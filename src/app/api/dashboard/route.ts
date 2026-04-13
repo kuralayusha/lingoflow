@@ -147,8 +147,7 @@ export async function GET(request: Request) {
     .from("translate_user_tracked_words")
     .select("id, word_analysis_id, status, mastery_score, created_at, last_reviewed_at")
     .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(500);
+    .order("created_at", { ascending: false });
 
   if (trackedError) {
     log.error("dashboard_tracked_words_read_fail", trackedError);
