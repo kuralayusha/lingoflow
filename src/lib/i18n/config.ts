@@ -11,7 +11,12 @@ export const SUPPORTED_UI_LOCALES = [
   "pt",
   "nl",
   "ru",
-  "zh",
+  "ja",
+  "ko",
+  "hi",
+  "pl",
+  "sv",
+  "no",
 ] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_UI_LOCALES)[number];

@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Kognitiv Kjerne",
+    "preparing": "Forbereder dashbordet ditt...",
+    "welcomeBack": "Velkommen tilbake, {name}.",
+    "defaultUserName": "Bruker",
+    "systemLive": "System direkte",
+    "metrics": {
+      "volume": "Volum",
+      "volumeDescription": "Totalt antall sporede ord",
+      "mastery": "Mestring",
+      "masteryDescription": "Antall ord du mestrer",
+      "consistency": "Konsistens",
+      "streakDays": "{count} dager",
+      "dailyFlowStreak": "Daglig flytstreak",
+      "status": "Status",
+      "rank": {
+        "beginnerTitle": "Fersk elev",
+        "beginnerSubtitle": "Bygger språkgrunnlaget ditt",
+        "hunterTitle": "Ordjeger",
+        "hunterSubtitle": "Utvider ordforrådet jevnt",
+        "voyagerTitle": "Språkreisende",
+        "voyagerSubtitle": "Utforsker avanserte læringsstier",
+        "masterTitle": "Språkmester",
+        "masterSubtitle": "Leder med eksepsjonell flyt"
+      }
+    },
+    "activity": {
+      "title": "Kognitiv aktivitet",
+      "subtitle": "Legging til og repetisjon de siste 7 dagene",
+      "week": "Uke",
+      "days": {
+        "mon": "MAN",
+        "tue": "TIR",
+        "wed": "ONS",
+        "thu": "TOR",
+        "fri": "FRE",
+        "sat": "LØR",
+        "sun": "SØN"
+      }
+    },
+    "practice": {
+      "title": "Klar til å starte?",
+      "subtitle": "Hold repetisjonsrytmen med en fokusert 5-minutters økt.",
+      "button": "Start 5 min økt"
+    },
+    "feed": {
+      "title": "Nevralt feed",
+      "empty": "Ingen dashbordaktivitet ennå.",
+      "entry": {
+        "addedTitle": "\"{term}\" ble lagt til",
+        "addedSubtitle": "Nytt sporet ord",
+        "reviewedTitle": "\"{term}\" ble repetert",
+        "reviewedSubtitle": "Ord inkludert i siste repetisjonsflyt",
+        "masteredTitle": "\"{term}\" ble mestret",
+        "masteredSubtitle": "Læringsstatus ble oppgradert til mestret"
+      },
+      "time": {
+        "today": "I dag",
+        "yesterday": "I går",
+        "daysAgo": "For {count} dager siden"
+      },
+      "fallbackTerm": "Ord"
+    },
+    "errors": {
+      "loadFailed": "Dashborddata kunne ikke lastes."
+    }
+  },
+  "settings": {
+    "title": "Innstillinger og integrasjoner",
+    "subtitle": "Konfigurer preferanser, administrer abonnement og synkroniser nettleserøkosystemet ditt.",
+    "account": {
+      "title": "Kontoinformasjon",
+      "subtitle": "Administrer legitimasjon og sikkerhet",
+      "email": "E-post",
+      "security": "Sikkerhet",
+      "securityDescription": "Be om en tilbakestillingslenke via e-post for å oppdatere passordet ditt.",
+      "resetPasswordAriaLabel": "Tilbakestill passord",
+      "displayNameLabel": "Visningsnavn",
+      "displayNamePlaceholder": "Navnet ditt eller kallenavn",
+      "displayNameHelp": "Hvis tomt, brukes delen før @ i e-posten din.",
+      "targetLanguageLabel": "Standard målspråk",
+      "targetLanguageHelp": "Valgt tekst i utvidelsen analyseres på dette språket.",
+      "saveButton": "Lagre alle innstillinger",
+      "savingButton": "Lagrer...",
+      "resetPasswordButton": "Tilbakestill passord",
+      "deleteAccountButton": "Slett konto",
+      "saveSuccess": "Lagret.",
+      "saveFailed": "Kunne ikke lagres.",
+      "networkError": "Nettverksfeil."
+    },
+    "extension": {
+      "title": "Utvidelsessynkronisering",
+      "active": "Aktiv",
+      "extensionId": "Utvidelses-ID",
+      "description": "Nettleserutvidelsen din synkroniserer nå nevral kontekst og ordkart i sanntid på tvers av alle enheter.",
+      "resyncButton": "Synkroniser økosystem på nytt"
+    },
+    "billing": {
+      "title": "Fakturering og Premium",
+      "subtitle": "Administrer abonnement og fakturaer",
+      "plan": "Pro Plan",
+      "nextBillingDateLabel": "Neste faktureringsdato",
+      "updatePaymentMethod": "Oppdater betalingsmetode",
+      "billingHistoryLabel": "Faktureringshistorikk",
+      "downloadInvoiceAriaLabel": "Last ned faktura {date}"
+    },
+    "footer": {
+      "systemOperational": "System operativt v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "Den kognitive flyten",
+    "nav": {
+      "dashboard": "Dashbord",
+      "library": "Mitt bibliotek",
+      "training": "Trening",
+      "community": "Fellesskap",
+      "settings": "Innstillinger"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Søk etter innsikt eller ordforråd...",
+    "searchAriaLabel": "Søk etter innsikt eller ordforråd",
+    "notificationsAriaLabel": "Varsler",
+    "sessionLabel": "Økt",
+    "displayNameLabel": "Visningsnavn: {name}",
+    "logoutButton": "Logg ut",
+    "logoutDialog": {
+      "title": "Logge ut?",
+      "description": "Økten din vil bli avsluttet. Er du sikker på at du vil fortsette?",
+      "cancel": "Avbryt",
+      "confirm": "Ja, logg ut",
+      "confirmLoading": "Logger ut..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

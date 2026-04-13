@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Rdzeń poznawczy",
+    "preparing": "Przygotowywanie pulpitu...",
+    "welcomeBack": "Witaj ponownie, {name}.",
+    "defaultUserName": "Użytkownik",
+    "systemLive": "System aktywny",
+    "metrics": {
+      "volume": "Wolumen",
+      "volumeDescription": "Łączna liczba śledzonych słów",
+      "mastery": "Biegłość",
+      "masteryDescription": "Liczba opanowanych słów",
+      "consistency": "Regularność",
+      "streakDays": "{count} dni",
+      "dailyFlowStreak": "Dzienna passa nauki",
+      "status": "Status",
+      "rank": {
+        "beginnerTitle": "Początkujący",
+        "beginnerSubtitle": "Budujesz podstawy języka",
+        "hunterTitle": "Łowca słów",
+        "hunterSubtitle": "Systematycznie poszerzasz słownictwo",
+        "voyagerTitle": "Podróżnik językowy",
+        "voyagerSubtitle": "Przechodzisz przez zaawansowane ścieżki nauki",
+        "masterTitle": "Mistrz języka",
+        "masterSubtitle": "Wyróżniasz się wyjątkową płynnością"
+      }
+    },
+    "activity": {
+      "title": "Aktywność poznawcza",
+      "subtitle": "Dodawanie i powtórki z ostatnich 7 dni",
+      "week": "Tydzień",
+      "days": {
+        "mon": "PON",
+        "tue": "WT",
+        "wed": "ŚR",
+        "thu": "CZW",
+        "fri": "PT",
+        "sat": "SOB",
+        "sun": "NIE"
+      }
+    },
+    "practice": {
+      "title": "Gotowy, aby zacząć?",
+      "subtitle": "Utrzymaj rytm powtórek dzięki 5-minutowej sesji.",
+      "button": "Rozpocznij 5-minutowe ćwiczenie"
+    },
+    "feed": {
+      "title": "Kanał aktywności",
+      "empty": "Brak aktywności na pulpicie.",
+      "entry": {
+        "addedTitle": "Dodano „{term}”",
+        "addedSubtitle": "Nowe śledzone słowo",
+        "reviewedTitle": "Powtórzono „{term}”",
+        "reviewedSubtitle": "Słowo dodane do ostatniego przepływu powtórek",
+        "masteredTitle": "Opanowano „{term}”",
+        "masteredSubtitle": "Status nauki awansował na opanowane"
+      },
+      "time": {
+        "today": "Dziś",
+        "yesterday": "Wczoraj",
+        "daysAgo": "{count} dni temu"
+      },
+      "fallbackTerm": "Słowo"
+    },
+    "errors": {
+      "loadFailed": "Nie udało się załadować danych pulpitu."
+    }
+  },
+  "settings": {
+    "title": "Ustawienia i integracje",
+    "subtitle": "Skonfiguruj preferencje nauki, zarządzaj subskrypcją i synchronizuj ekosystem przeglądarki.",
+    "account": {
+      "title": "Informacje o koncie",
+      "subtitle": "Zarządzaj danymi logowania i bezpieczeństwem",
+      "email": "E-mail",
+      "security": "Bezpieczeństwo",
+      "securityDescription": "Poproś o link resetujący hasło przez e-mail.",
+      "resetPasswordAriaLabel": "Zresetuj hasło",
+      "displayNameLabel": "Nazwa wyświetlana",
+      "displayNamePlaceholder": "Twoje imię lub pseudonim",
+      "displayNameHelp": "Jeśli pole pozostanie puste, użyjemy części e-maila przed @.",
+      "targetLanguageLabel": "Domyślny język docelowy",
+      "targetLanguageHelp": "Zaznaczony tekst w rozszerzeniu będzie analizowany w tym języku.",
+      "saveButton": "Zapisz wszystkie ustawienia",
+      "savingButton": "Zapisywanie...",
+      "resetPasswordButton": "Zresetuj hasło",
+      "deleteAccountButton": "Usuń konto",
+      "saveSuccess": "Zapisano.",
+      "saveFailed": "Nie udało się zapisać.",
+      "networkError": "Błąd sieci."
+    },
+    "extension": {
+      "title": "Synchronizacja rozszerzenia",
+      "active": "Aktywne",
+      "extensionId": "ID rozszerzenia",
+      "description": "Rozszerzenie przeglądarki synchronizuje kontekst i mapy słownictwa w czasie rzeczywistym na wszystkich urządzeniach.",
+      "resyncButton": "Synchronizuj ponownie"
+    },
+    "billing": {
+      "title": "Płatności i Premium",
+      "subtitle": "Zarządzaj subskrypcją i fakturami",
+      "plan": "Plan Pro",
+      "nextBillingDateLabel": "Następna data rozliczenia",
+      "updatePaymentMethod": "Zaktualizuj metodę płatności",
+      "billingHistoryLabel": "Historia płatności",
+      "downloadInvoiceAriaLabel": "Pobierz fakturę {date}"
+    },
+    "footer": {
+      "systemOperational": "System działa v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "Przepływ poznawczy",
+    "nav": {
+      "dashboard": "Pulpit",
+      "library": "Moja biblioteka",
+      "training": "Trening",
+      "community": "Społeczność",
+      "settings": "Ustawienia"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Szukaj słownictwa lub wskazówek...",
+    "searchAriaLabel": "Szukaj słownictwa lub wskazówek",
+    "notificationsAriaLabel": "Powiadomienia",
+    "sessionLabel": "Sesja",
+    "displayNameLabel": "Nazwa wyświetlana: {name}",
+    "logoutButton": "Wyloguj",
+    "logoutDialog": {
+      "title": "Wylogować?",
+      "description": "Twoja sesja zostanie zakończona. Czy na pewno chcesz kontynuować?",
+      "cancel": "Anuluj",
+      "confirm": "Tak, wyloguj",
+      "confirmLoading": "Wylogowywanie..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

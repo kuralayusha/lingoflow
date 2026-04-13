@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "인지 코어",
+    "preparing": "대시보드를 준비하는 중...",
+    "welcomeBack": "{name}님, 다시 오신 것을 환영합니다.",
+    "defaultUserName": "사용자",
+    "systemLive": "시스템 라이브",
+    "metrics": {
+      "volume": "볼륨",
+      "volumeDescription": "추적 중인 전체 단어",
+      "mastery": "숙련도",
+      "masteryDescription": "숙련 완료 단어 수",
+      "consistency": "일관성",
+      "streakDays": "{count}일",
+      "dailyFlowStreak": "일일 학습 연속 기록",
+      "status": "상태",
+      "rank": {
+        "beginnerTitle": "초급 학습자",
+        "beginnerSubtitle": "언어 기초를 다지는 중",
+        "hunterTitle": "단어 헌터",
+        "hunterSubtitle": "꾸준히 어휘를 확장하는 중",
+        "voyagerTitle": "언어 탐험가",
+        "voyagerSubtitle": "고급 학습 경로를 탐색하는 중",
+        "masterTitle": "언어 마스터",
+        "masterSubtitle": "탁월한 유창성으로 이끌어가는 중"
+      }
+    },
+    "activity": {
+      "title": "인지 활동",
+      "subtitle": "최근 7일간의 추가 및 복습 활동",
+      "week": "주간",
+      "days": {
+        "mon": "월",
+        "tue": "화",
+        "wed": "수",
+        "thu": "목",
+        "fri": "금",
+        "sat": "토",
+        "sun": "일"
+      }
+    },
+    "practice": {
+      "title": "시작할 준비가 되었나요?",
+      "subtitle": "집중된 5분 세션으로 복습 리듬을 유지하세요.",
+      "button": "5분 연습 시작"
+    },
+    "feed": {
+      "title": "신경 피드",
+      "empty": "아직 대시보드 활동이 없습니다.",
+      "entry": {
+        "addedTitle": "\"{term}\"이(가) 추가되었습니다",
+        "addedSubtitle": "새로 추적되는 단어",
+        "reviewedTitle": "\"{term}\"을(를) 복습했습니다",
+        "reviewedSubtitle": "최근 복습 흐름에 포함됨",
+        "masteredTitle": "\"{term}\"을(를) 숙달했습니다",
+        "masteredSubtitle": "학습 상태가 숙달로 변경됨"
+      },
+      "time": {
+        "today": "오늘",
+        "yesterday": "어제",
+        "daysAgo": "{count}일 전"
+      },
+      "fallbackTerm": "단어"
+    },
+    "errors": {
+      "loadFailed": "대시보드 데이터를 불러올 수 없습니다."
+    }
+  },
+  "settings": {
+    "title": "설정 및 연동",
+    "subtitle": "신경 학습 경로 설정을 구성하고, 결제 구독을 관리하며, 브라우저 생태계를 동기화하세요.",
+    "account": {
+      "title": "계정 정보",
+      "subtitle": "자격 증명과 보안을 관리하세요",
+      "email": "이메일",
+      "security": "보안",
+      "securityDescription": "비밀번호를 업데이트하려면 이메일 재설정 링크를 요청하세요.",
+      "resetPasswordAriaLabel": "비밀번호 재설정",
+      "displayNameLabel": "표시 이름",
+      "displayNamePlaceholder": "이름 또는 닉네임",
+      "displayNameHelp": "비워 두면 이메일의 @ 앞부분이 사용됩니다.",
+      "targetLanguageLabel": "기본 대상 언어",
+      "targetLanguageHelp": "확장 프로그램에서 선택한 텍스트는 이 언어로 분석됩니다.",
+      "saveButton": "모든 설정 저장",
+      "savingButton": "저장 중...",
+      "resetPasswordButton": "비밀번호 재설정",
+      "deleteAccountButton": "계정 삭제",
+      "saveSuccess": "저장되었습니다.",
+      "saveFailed": "저장하지 못했습니다.",
+      "networkError": "네트워크 오류입니다."
+    },
+    "extension": {
+      "title": "확장 프로그램 동기화",
+      "active": "활성",
+      "extensionId": "확장 프로그램 ID",
+      "description": "브라우저 확장 프로그램이 모든 기기에서 신경 컨텍스트와 어휘 맵을 실시간으로 동기화하고 있습니다.",
+      "resyncButton": "생태계 다시 동기화"
+    },
+    "billing": {
+      "title": "결제 및 프리미엄",
+      "subtitle": "구독 및 청구서를 관리하세요",
+      "plan": "프로 플랜",
+      "nextBillingDateLabel": "다음 결제일",
+      "updatePaymentMethod": "결제 수단 업데이트",
+      "billingHistoryLabel": "결제 내역",
+      "downloadInvoiceAriaLabel": "{date} 청구서 다운로드"
+    },
+    "footer": {
+      "systemOperational": "시스템 정상 작동 v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "인지 흐름",
+    "nav": {
+      "dashboard": "대시보드",
+      "library": "내 라이브러리",
+      "training": "훈련",
+      "community": "커뮤니티",
+      "settings": "설정"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "인사이트 또는 어휘 검색...",
+    "searchAriaLabel": "인사이트 또는 어휘 검색",
+    "notificationsAriaLabel": "알림",
+    "sessionLabel": "세션",
+    "displayNameLabel": "표시 이름: {name}",
+    "logoutButton": "로그아웃",
+    "logoutDialog": {
+      "title": "로그아웃하시겠습니까?",
+      "description": "세션이 종료됩니다. 계속하시겠습니까?",
+      "cancel": "취소",
+      "confirm": "예, 로그아웃",
+      "confirmLoading": "로그아웃 중..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

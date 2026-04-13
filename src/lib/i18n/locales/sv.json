@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Kognitiv kärna",
+    "preparing": "Förbereder din dashboard...",
+    "welcomeBack": "Välkommen tillbaka, {name}.",
+    "defaultUserName": "Användare",
+    "systemLive": "System live",
+    "metrics": {
+      "volume": "Volym",
+      "volumeDescription": "Totalt spårade ord",
+      "mastery": "Behärskning",
+      "masteryDescription": "Antal behärskade ord",
+      "consistency": "Konsekvens",
+      "streakDays": "{count} dagar",
+      "dailyFlowStreak": "Daglig flödesstreak",
+      "status": "Status",
+      "rank": {
+        "beginnerTitle": "Nybörjare",
+        "beginnerSubtitle": "Bygger din språkgrund",
+        "hunterTitle": "Ordjägare",
+        "hunterSubtitle": "Utökar ordförrådet konsekvent",
+        "voyagerTitle": "Språkresenär",
+        "voyagerSubtitle": "Navigerar avancerade lärvägar",
+        "masterTitle": "Språkmästare",
+        "masterSubtitle": "Leder med exceptionell flyt"
+      }
+    },
+    "activity": {
+      "title": "Kognitiv aktivitet",
+      "subtitle": "Lägg till- och repetitionsaktivitet de senaste 7 dagarna",
+      "week": "Vecka",
+      "days": {
+        "mon": "MÅN",
+        "tue": "TIS",
+        "wed": "ONS",
+        "thu": "TOR",
+        "fri": "FRE",
+        "sat": "LÖR",
+        "sun": "SÖN"
+      }
+    },
+    "practice": {
+      "title": "Redo att börja?",
+      "subtitle": "Behåll repetitionsrytmen med ett fokuserat 5-minuterspass.",
+      "button": "Starta 5-minutersövning"
+    },
+    "feed": {
+      "title": "Neuralt flöde",
+      "empty": "Ingen dashboard-aktivitet ännu.",
+      "entry": {
+        "addedTitle": "\"{term}\" lades till",
+        "addedSubtitle": "Nytt spårat ord",
+        "reviewedTitle": "\"{term}\" repeterades",
+        "reviewedSubtitle": "Ordet ingick i senaste repetitionsflödet",
+        "masteredTitle": "\"{term}\" behärskas",
+        "masteredSubtitle": "Inlärningsstatusen avancerade till behärskad"
+      },
+      "time": {
+        "today": "Idag",
+        "yesterday": "Igår",
+        "daysAgo": "för {count} dagar sedan"
+      },
+      "fallbackTerm": "Ord"
+    },
+    "errors": {
+      "loadFailed": "Dashboard-data kunde inte laddas."
+    }
+  },
+  "settings": {
+    "title": "Inställningar och integrationer",
+    "subtitle": "Konfigurera dina preferenser, hantera fakturering och synkronisera webbläsarekosen.",
+    "account": {
+      "title": "Kontoinformation",
+      "subtitle": "Hantera dina uppgifter och säkerhet",
+      "email": "E-post",
+      "security": "Säkerhet",
+      "securityDescription": "Begär en återställningslänk via e-post för att uppdatera ditt lösenord.",
+      "resetPasswordAriaLabel": "Återställ lösenord",
+      "displayNameLabel": "Visningsnamn",
+      "displayNamePlaceholder": "Ditt namn eller smeknamn",
+      "displayNameHelp": "Om fältet lämnas tomt används delen före @ i din e-post.",
+      "targetLanguageLabel": "Standardmålspråk",
+      "targetLanguageHelp": "Markerad text i tillägget analyseras på detta språk.",
+      "saveButton": "Spara alla inställningar",
+      "savingButton": "Sparar...",
+      "resetPasswordButton": "Återställ lösenord",
+      "deleteAccountButton": "Ta bort konto",
+      "saveSuccess": "Sparat.",
+      "saveFailed": "Kunde inte sparas.",
+      "networkError": "Nätverksfel."
+    },
+    "extension": {
+      "title": "Tilläggssynk",
+      "active": "Aktiv",
+      "extensionId": "Tilläggs-ID",
+      "description": "Ditt webbläsartillägg synkroniserar just nu neuralt sammanhang och ordförrådskartor i realtid på alla enheter.",
+      "resyncButton": "Synkronisera om ekosystemet"
+    },
+    "billing": {
+      "title": "Fakturering och Premium",
+      "subtitle": "Hantera din prenumeration och dina fakturor",
+      "plan": "Pro-plan",
+      "nextBillingDateLabel": "Nästa faktureringsdatum",
+      "updatePaymentMethod": "Uppdatera betalningsmetod",
+      "billingHistoryLabel": "Faktureringshistorik",
+      "downloadInvoiceAriaLabel": "Ladda ner faktura {date}"
+    },
+    "footer": {
+      "systemOperational": "Systemet fungerar v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "Det kognitiva flödet",
+    "nav": {
+      "dashboard": "Dashboard",
+      "library": "Mitt bibliotek",
+      "training": "Träning",
+      "community": "Community",
+      "settings": "Inställningar"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Sök insikter eller ordförråd...",
+    "searchAriaLabel": "Sök insikter eller ordförråd",
+    "notificationsAriaLabel": "Notiser",
+    "sessionLabel": "Session",
+    "displayNameLabel": "Visningsnamn: {name}",
+    "logoutButton": "Logga ut",
+    "logoutDialog": {
+      "title": "Logga ut?",
+      "description": "Din session kommer att stängas. Är du säker på att du vill fortsätta?",
+      "cancel": "Avbryt",
+      "confirm": "Ja, logga ut",
+      "confirmLoading": "Loggar ut..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}
