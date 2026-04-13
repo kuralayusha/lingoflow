@@ -31,6 +31,12 @@ export const SUPPORTED_UI_LOCALES = [
   "pt",
   "nl",
   "ru",
+  "fil",
+  "bn",
+  "ur",
+  "sr",
+  "sw",
+  "am",
 ] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_UI_LOCALES)[number];
@@ -45,5 +51,7 @@ export function resolveUiLocale(value: string | null | undefined): SupportedLoca
 }
 
 export function getLocaleDirection(locale: SupportedLocale): LocaleDirection {
-  return locale === "ar" || locale === "he" || locale === "fa" ? "rtl" : "ltr";
+  return locale === "ar" || locale === "he" || locale === "fa" || locale === "ur"
+    ? "rtl"
+    : "ltr";
 }

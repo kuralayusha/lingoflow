@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "@/lib/i18n/config";
+import { isSupportedLocale, type SupportedLocale } from "@/lib/i18n/config";
 
 export const UI_LOCALE_CACHE_KEY = "lingoflow.ui.locale";
 
