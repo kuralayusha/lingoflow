@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "النواة المعرفية",
+    "preparing": "جارٍ إعداد لوحة التحكم...",
+    "welcomeBack": "مرحبًا بعودتك، {name}.",
+    "defaultUserName": "المستخدم",
+    "systemLive": "النظام مباشر",
+    "metrics": {
+      "volume": "الحجم",
+      "volumeDescription": "إجمالي الكلمات المتابعة",
+      "mastery": "الإتقان",
+      "masteryDescription": "عدد الكلمات المتقنة",
+      "consistency": "الاستمرارية",
+      "streakDays": "{count} يومًا",
+      "dailyFlowStreak": "سلسلة التدفق اليومية",
+      "status": "الحالة",
+      "rank": {
+        "beginnerTitle": "متعلم جديد",
+        "beginnerSubtitle": "يبني أساسه اللغوي",
+        "hunterTitle": "صائد الكلمات",
+        "hunterSubtitle": "يوسّع مفرداته باستمرار",
+        "voyagerTitle": "رحّالة اللغة",
+        "voyagerSubtitle": "يتقدم في مسارات تعلم متقدمة",
+        "masterTitle": "أستاذ اللغة",
+        "masterSubtitle": "يقود بطلاقة استثنائية"
+      }
+    },
+    "activity": {
+      "title": "النشاط المعرفي",
+      "subtitle": "نشاط الإضافة والمراجعة خلال آخر 7 أيام",
+      "week": "أسبوع",
+      "days": {
+        "mon": "الاثنين",
+        "tue": "الثلاثاء",
+        "wed": "الأربعاء",
+        "thu": "الخميس",
+        "fri": "الجمعة",
+        "sat": "السبت",
+        "sun": "الأحد"
+      }
+    },
+    "practice": {
+      "title": "هل أنت مستعد؟",
+      "subtitle": "حافظ على إيقاع المراجعة بجلسة مركزة لمدة 5 دقائق.",
+      "button": "ابدأ تدريب 5 دقائق"
+    },
+    "feed": {
+      "title": "التدفق العصبي",
+      "empty": "لا يوجد نشاط على لوحة التحكم بعد.",
+      "entry": {
+        "addedTitle": "تمت إضافة \"{term}\"",
+        "addedSubtitle": "كلمة جديدة تمت متابعتها",
+        "reviewedTitle": "تمت مراجعة \"{term}\"",
+        "reviewedSubtitle": "أُدرجت الكلمة في أحدث دورة مراجعة",
+        "masteredTitle": "تم إتقان \"{term}\"",
+        "masteredSubtitle": "تقدمت حالة التعلم إلى متقن"
+      },
+      "time": {
+        "today": "اليوم",
+        "yesterday": "أمس",
+        "daysAgo": "قبل {count} يومًا"
+      },
+      "fallbackTerm": "كلمة"
+    },
+    "errors": {
+      "loadFailed": "تعذر تحميل بيانات لوحة التحكم."
+    }
+  },
+  "settings": {
+    "title": "الإعدادات والتكاملات",
+    "subtitle": "اضبط تفضيلات المسار العصبي لديك، وأدر اشتراكات الفوترة، وقم بمزامنة نظام المتصفح لديك.",
+    "account": {
+      "title": "معلومات الحساب",
+      "subtitle": "إدارة بيانات الاعتماد والأمان",
+      "email": "البريد الإلكتروني",
+      "security": "الأمان",
+      "securityDescription": "اطلب رابط إعادة تعيين عبر البريد الإلكتروني لتحديث كلمة المرور.",
+      "resetPasswordAriaLabel": "إعادة تعيين كلمة المرور",
+      "displayNameLabel": "الاسم الظاهر",
+      "displayNamePlaceholder": "اسمك أو لقبك",
+      "displayNameHelp": "إذا تُرك فارغًا، فسيتم استخدام الجزء الذي يسبق @ من بريدك الإلكتروني.",
+      "targetLanguageLabel": "لغة الهدف الافتراضية",
+      "targetLanguageHelp": "سيتم تحليل النص المحدد في الإضافة وفقًا لهذه اللغة.",
+      "saveButton": "حفظ كل الإعدادات",
+      "savingButton": "جارٍ الحفظ...",
+      "resetPasswordButton": "إعادة تعيين كلمة المرور",
+      "deleteAccountButton": "حذف الحساب",
+      "saveSuccess": "تم الحفظ.",
+      "saveFailed": "تعذر الحفظ.",
+      "networkError": "خطأ في الشبكة."
+    },
+    "extension": {
+      "title": "مزامنة الإضافة",
+      "active": "نشط",
+      "extensionId": "معرّف الإضافة",
+      "description": "إضافة المتصفح الخاصة بك تقوم حاليًا بمزامنة السياق العصبي وخرائط المفردات في الوقت الفعلي عبر جميع الأجهزة.",
+      "resyncButton": "إعادة مزامنة النظام"
+    },
+    "billing": {
+      "title": "الفوترة والمزايا المميزة",
+      "subtitle": "إدارة اشتراكك وفواتيرك",
+      "plan": "خطة احترافية",
+      "nextBillingDateLabel": "تاريخ الفوترة القادم",
+      "updatePaymentMethod": "تحديث طريقة الدفع",
+      "billingHistoryLabel": "سجل الفوترة",
+      "downloadInvoiceAriaLabel": "تنزيل فاتورة {date}"
+    },
+    "footer": {
+      "systemOperational": "النظام يعمل v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "التدفق المعرفي",
+    "nav": {
+      "dashboard": "لوحة التحكم",
+      "library": "مكتبتي",
+      "training": "التدريب",
+      "community": "المجتمع",
+      "settings": "الإعدادات"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "ابحث عن الرؤى أو المفردات...",
+    "searchAriaLabel": "ابحث عن الرؤى أو المفردات",
+    "notificationsAriaLabel": "الإشعارات",
+    "sessionLabel": "الجلسة",
+    "displayNameLabel": "الاسم الظاهر: {name}",
+    "logoutButton": "تسجيل الخروج",
+    "logoutDialog": {
+      "title": "تسجيل الخروج؟",
+      "description": "سيتم إنهاء جلستك. هل أنت متأكد أنك تريد المتابعة؟",
+      "cancel": "إلغاء",
+      "confirm": "نعم، سجّل الخروج",
+      "confirmLoading": "جارٍ تسجيل الخروج..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

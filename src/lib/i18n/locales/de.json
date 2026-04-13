@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Kognitiver Kern",
+    "preparing": "Dein Dashboard wird vorbereitet...",
+    "welcomeBack": "Willkommen zurück, {name}.",
+    "defaultUserName": "Nutzer",
+    "systemLive": "System aktiv",
+    "metrics": {
+      "volume": "Umfang",
+      "volumeDescription": "Gesamtzahl verfolgter Wörter",
+      "mastery": "Beherrschung",
+      "masteryDescription": "Anzahl beherrschter Wörter",
+      "consistency": "Konstanz",
+      "streakDays": "{count} Tage",
+      "dailyFlowStreak": "Tägliche Lernserie",
+      "status": "Status",
+      "rank": {
+        "beginnerTitle": "Einsteiger",
+        "beginnerSubtitle": "Legt die sprachlichen Grundlagen",
+        "hunterTitle": "Wortjäger",
+        "hunterSubtitle": "Erweitert den Wortschatz beständig",
+        "voyagerTitle": "Sprachentdecker",
+        "voyagerSubtitle": "Bewegt sich auf fortgeschrittenen Lernpfaden",
+        "masterTitle": "Sprachmeister",
+        "masterSubtitle": "Überzeugt mit außergewöhnlicher Sprachsicherheit"
+      }
+    },
+    "activity": {
+      "title": "Kognitive Aktivität",
+      "subtitle": "Hinzufügungs- und Wiederholungsaktivität der letzten 7 Tage",
+      "week": "Woche",
+      "days": {
+        "mon": "MO",
+        "tue": "DI",
+        "wed": "MI",
+        "thu": "DO",
+        "fri": "FR",
+        "sat": "SA",
+        "sun": "SO"
+      }
+    },
+    "practice": {
+      "title": "Bereit?",
+      "subtitle": "Halte deinen Wiederholungsrhythmus mit einer fokussierten 5-Minuten-Einheit.",
+      "button": "5-Minuten-Training starten"
+    },
+    "feed": {
+      "title": "Neuraler Feed",
+      "empty": "Noch keine Dashboard-Aktivität.",
+      "entry": {
+        "addedTitle": "\"{term}\" wurde hinzugefügt",
+        "addedSubtitle": "Neu verfolgtes Wort",
+        "reviewedTitle": "\"{term}\" wurde wiederholt",
+        "reviewedSubtitle": "Wort in den letzten Wiederholungsfluss aufgenommen",
+        "masteredTitle": "\"{term}\" wurde gemeistert",
+        "masteredSubtitle": "Lernstatus auf „gemeistert“ aktualisiert"
+      },
+      "time": {
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "daysAgo": "vor {count} Tagen"
+      },
+      "fallbackTerm": "Wort"
+    },
+    "errors": {
+      "loadFailed": "Dashboard-Daten konnten nicht geladen werden."
+    }
+  },
+  "settings": {
+    "title": "Einstellungen & Integrationen",
+    "subtitle": "Konfiguriere deine Lernpräferenzen, verwalte Abonnements und synchronisiere dein Browser-Ökosystem.",
+    "account": {
+      "title": "Kontoinformationen",
+      "subtitle": "Verwalte deine Zugangsdaten und Sicherheit",
+      "email": "E-Mail",
+      "security": "Sicherheit",
+      "securityDescription": "Fordere per E-Mail einen Link zum Zurücksetzen deines Passworts an.",
+      "resetPasswordAriaLabel": "Passwort zurücksetzen",
+      "displayNameLabel": "Anzeigename",
+      "displayNamePlaceholder": "Dein Name oder Spitzname",
+      "displayNameHelp": "Wenn leer, wird der Teil vor @ deiner E-Mail verwendet.",
+      "targetLanguageLabel": "Standard-Zielsprache",
+      "targetLanguageHelp": "Ausgewählter Text in der Erweiterung wird in dieser Sprache analysiert.",
+      "saveButton": "Alle Einstellungen speichern",
+      "savingButton": "Wird gespeichert...",
+      "resetPasswordButton": "Passwort zurücksetzen",
+      "deleteAccountButton": "Konto löschen",
+      "saveSuccess": "Gespeichert.",
+      "saveFailed": "Konnte nicht gespeichert werden.",
+      "networkError": "Netzwerkfehler."
+    },
+    "extension": {
+      "title": "Erweiterungs-Sync",
+      "active": "Aktiv",
+      "extensionId": "Erweiterungs-ID",
+      "description": "Deine Browser-Erweiterung synchronisiert derzeit in Echtzeit neuronalen Kontext und Wortschatzkarten auf allen Geräten.",
+      "resyncButton": "Ökosystem erneut synchronisieren"
+    },
+    "billing": {
+      "title": "Abrechnung & Premium",
+      "subtitle": "Verwalte dein Abonnement und deine Rechnungen",
+      "plan": "Pro-Plan",
+      "nextBillingDateLabel": "Nächstes Abrechnungsdatum",
+      "updatePaymentMethod": "Zahlungsmethode aktualisieren",
+      "billingHistoryLabel": "Abrechnungsverlauf",
+      "downloadInvoiceAriaLabel": "Rechnung vom {date} herunterladen"
+    },
+    "footer": {
+      "systemOperational": "System betriebsbereit v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "Der kognitive Fluss",
+    "nav": {
+      "dashboard": "Dashboard",
+      "library": "Meine Bibliothek",
+      "training": "Training",
+      "community": "Community",
+      "settings": "Einstellungen"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Erkenntnisse oder Vokabeln suchen...",
+    "searchAriaLabel": "Erkenntnisse oder Vokabeln suchen",
+    "notificationsAriaLabel": "Benachrichtigungen",
+    "sessionLabel": "Sitzung",
+    "displayNameLabel": "Anzeigename: {name}",
+    "logoutButton": "Abmelden",
+    "logoutDialog": {
+      "title": "Abmelden?",
+      "description": "Deine Sitzung wird beendet. Möchtest du fortfahren?",
+      "cancel": "Abbrechen",
+      "confirm": "Ja, abmelden",
+      "confirmLoading": "Abmeldung läuft..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

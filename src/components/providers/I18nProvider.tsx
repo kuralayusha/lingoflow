@@ -34,6 +34,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     writeCachedLocale(locale);
   }, [locale]);
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  }, [locale]);
+
   const value = useMemo<I18nContextValue>(() => {
     return {
       locale,

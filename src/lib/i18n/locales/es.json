@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Núcleo Cognitivo",
+    "preparing": "Preparando tu panel...",
+    "welcomeBack": "Bienvenido de nuevo, {name}.",
+    "defaultUserName": "Usuario",
+    "systemLive": "Sistema Activo",
+    "metrics": {
+      "volume": "Volumen",
+      "volumeDescription": "Total de palabras seguidas",
+      "mastery": "Dominio",
+      "masteryDescription": "Cantidad de palabras dominadas",
+      "consistency": "Constancia",
+      "streakDays": "{count} días",
+      "dailyFlowStreak": "Racha diaria de flujo",
+      "status": "Estado",
+      "rank": {
+        "beginnerTitle": "Aprendiz Inicial",
+        "beginnerSubtitle": "Construyendo tu base lingüística",
+        "hunterTitle": "Cazador de Palabras",
+        "hunterSubtitle": "Ampliando vocabulario con constancia",
+        "voyagerTitle": "Viajero del Idioma",
+        "voyagerSubtitle": "Avanzando por rutas de aprendizaje avanzado",
+        "masterTitle": "Maestro del Idioma",
+        "masterSubtitle": "Liderando con fluidez excepcional"
+      }
+    },
+    "activity": {
+      "title": "Actividad Cognitiva",
+      "subtitle": "Actividad de adición y repaso de los últimos 7 días",
+      "week": "Semana",
+      "days": {
+        "mon": "LUN",
+        "tue": "MAR",
+        "wed": "MIÉ",
+        "thu": "JUE",
+        "fri": "VIE",
+        "sat": "SÁB",
+        "sun": "DOM"
+      }
+    },
+    "practice": {
+      "title": "¿Listo para empezar?",
+      "subtitle": "Mantén tu ritmo de repaso con una sesión enfocada de 5 minutos.",
+      "button": "Iniciar práctica de 5 min"
+    },
+    "feed": {
+      "title": "Flujo Neural",
+      "empty": "Aún no hay actividad en el panel.",
+      "entry": {
+        "addedTitle": "Se añadió \"{term}\"",
+        "addedSubtitle": "Nueva palabra seguida",
+        "reviewedTitle": "Se repasó \"{term}\"",
+        "reviewedSubtitle": "Palabra incluida en el último flujo de repaso",
+        "masteredTitle": "Se dominó \"{term}\"",
+        "masteredSubtitle": "El estado de aprendizaje avanzó a dominado"
+      },
+      "time": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "daysAgo": "Hace {count} días"
+      },
+      "fallbackTerm": "Palabra"
+    },
+    "errors": {
+      "loadFailed": "No se pudieron cargar los datos del panel."
+    }
+  },
+  "settings": {
+    "title": "Configuración e Integraciones",
+    "subtitle": "Configura tus preferencias de ruta neural, gestiona tus suscripciones de facturación y sincroniza tu ecosistema del navegador.",
+    "account": {
+      "title": "Información de la Cuenta",
+      "subtitle": "Gestiona tus credenciales y seguridad",
+      "email": "Correo electrónico",
+      "security": "Seguridad",
+      "securityDescription": "Solicita un enlace de restablecimiento por correo para actualizar tu contraseña.",
+      "resetPasswordAriaLabel": "Restablecer contraseña",
+      "displayNameLabel": "Nombre visible",
+      "displayNamePlaceholder": "Tu nombre o apodo",
+      "displayNameHelp": "Si se deja vacío, se usará la parte anterior a @ de tu correo.",
+      "targetLanguageLabel": "Idioma de destino predeterminado",
+      "targetLanguageHelp": "El texto seleccionado en la extensión se analizará en este idioma.",
+      "saveButton": "Guardar toda la configuración",
+      "savingButton": "Guardando...",
+      "resetPasswordButton": "Restablecer contraseña",
+      "deleteAccountButton": "Eliminar cuenta",
+      "saveSuccess": "Guardado.",
+      "saveFailed": "No se pudo guardar.",
+      "networkError": "Error de red."
+    },
+    "extension": {
+      "title": "Sincronización de la Extensión",
+      "active": "Activo",
+      "extensionId": "ID de la extensión",
+      "description": "Tu extensión del navegador está sincronizando actualmente el contexto neural y los mapas de vocabulario en tiempo real en todos los dispositivos.",
+      "resyncButton": "Volver a sincronizar ecosistema"
+    },
+    "billing": {
+      "title": "Facturación y Premium",
+      "subtitle": "Gestiona tu suscripción y facturas",
+      "plan": "Plan Pro",
+      "nextBillingDateLabel": "Próxima fecha de facturación",
+      "updatePaymentMethod": "Actualizar método de pago",
+      "billingHistoryLabel": "Historial de facturación",
+      "downloadInvoiceAriaLabel": "Descargar factura de {date}"
+    },
+    "footer": {
+      "systemOperational": "Sistema Operativo v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "El Flujo Cognitivo",
+    "nav": {
+      "dashboard": "Panel",
+      "library": "Mi Biblioteca",
+      "training": "Entrenamiento",
+      "community": "Comunidad",
+      "settings": "Configuración"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Buscar ideas o vocabulario...",
+    "searchAriaLabel": "Buscar ideas o vocabulario",
+    "notificationsAriaLabel": "Notificaciones",
+    "sessionLabel": "Sesión",
+    "displayNameLabel": "Nombre visible: {name}",
+    "logoutButton": "Cerrar sesión",
+    "logoutDialog": {
+      "title": "¿Cerrar sesión?",
+      "description": "Tu sesión se cerrará. ¿Seguro que deseas continuar?",
+      "cancel": "Cancelar",
+      "confirm": "Sí, cerrar sesión",
+      "confirmLoading": "Cerrando sesión..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}
