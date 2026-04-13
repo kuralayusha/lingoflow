@@ -10,7 +10,8 @@ export function readCachedLocale(): SupportedLocale | null {
   if (!hasWindow()) return null;
   try {
     const raw = window.localStorage.getItem(UI_LOCALE_CACHE_KEY);
-    return isSupportedLocale(raw ?? "") ? raw : null;
+    if (raw == null || raw === "") return null;
+    return isSupportedLocale(raw) ? raw : null;
   } catch {
     return null;
   }

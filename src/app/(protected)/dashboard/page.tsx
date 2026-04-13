@@ -34,8 +34,9 @@ type DashboardResponse =
   | { ok: true; data: DashboardData }
   | { ok: false; error: string };
 
-function formatNumber(value: number, locale: "en" | "tr"): string {
-  return new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US").format(value);
+function formatNumber(value: number, locale: string): string {
+  const tag = locale === "tr" ? "tr-TR" : "en-US";
+  return new Intl.NumberFormat(tag).format(value);
 }
 
 export default function DashboardPage() {
