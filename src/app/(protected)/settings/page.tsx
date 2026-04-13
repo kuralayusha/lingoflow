@@ -4,7 +4,7 @@ import { useProfile } from "@/components/providers/ProfileProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
-import { isSupportedLocale } from "@/lib/i18n/config";
+import { resolveUiLocale } from "@/lib/i18n/config";
 import {
   ArrowRight,
   ChevronDown,
@@ -84,9 +84,7 @@ export default function SettingsPage() {
       });
       const d = (await r.json()) as { ok?: boolean; error?: string };
       if (d.ok) {
-        if (isSupportedLocale(preferredLanguage)) {
-          setLocale(preferredLanguage);
-        }
+        setLocale(resolveUiLocale(preferredLanguage));
         setTargetLanguageLocal(preferredLanguage);
         setMessage({ type: "ok", text: dictionary.settings.account.saveSuccess });
         await refreshProfile();

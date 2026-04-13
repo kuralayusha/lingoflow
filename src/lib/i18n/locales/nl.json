@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Cognitieve Kern",
+    "preparing": "Je dashboard wordt voorbereid...",
+    "welcomeBack": "Welkom terug, {name}.",
+    "defaultUserName": "Gebruiker",
+    "systemLive": "Systeem Live",
+    "metrics": {
+      "volume": "Omvang",
+      "volumeDescription": "Totaal aantal bijgehouden woorden",
+      "mastery": "Beheersing",
+      "masteryDescription": "Aantal beheerde woorden",
+      "consistency": "Consistentie",
+      "streakDays": "{count} dagen",
+      "dailyFlowStreak": "Dagelijkse Flow-reeks",
+      "status": "Status",
+      "rank": {
+        "beginnerTitle": "Startende Leerder",
+        "beginnerSubtitle": "Bouwt aan je taalfundament",
+        "hunterTitle": "Woordenjager",
+        "hunterSubtitle": "Breidt consequent je woordenschat uit",
+        "voyagerTitle": "Taalreiziger",
+        "voyagerSubtitle": "Verkent geavanceerde leerpaden",
+        "masterTitle": "Taalmeester",
+        "masterSubtitle": "Leidt met uitzonderlijke vloeiendheid"
+      }
+    },
+    "activity": {
+      "title": "Cognitieve Activiteit",
+      "subtitle": "Toevoegingen en herhalingen in de afgelopen 7 dagen",
+      "week": "Week",
+      "days": {
+        "mon": "MA",
+        "tue": "DI",
+        "wed": "WO",
+        "thu": "DO",
+        "fri": "VR",
+        "sat": "ZA",
+        "sun": "ZO"
+      }
+    },
+    "practice": {
+      "title": "Klaar om te beginnen?",
+      "subtitle": "Behoud je herhaalritme met een gerichte sessie van 5 minuten.",
+      "button": "Start 5-min Oefening"
+    },
+    "feed": {
+      "title": "Neurale Feed",
+      "empty": "Nog geen dashboardactiviteit.",
+      "entry": {
+        "addedTitle": "\"{term}\" is toegevoegd",
+        "addedSubtitle": "Nieuw bijgehouden woord",
+        "reviewedTitle": "\"{term}\" is herhaald",
+        "reviewedSubtitle": "Woord opgenomen in de laatste herhaalflow",
+        "masteredTitle": "\"{term}\" is beheerst",
+        "masteredSubtitle": "Leerstatus bijgewerkt naar beheerst"
+      },
+      "time": {
+        "today": "Vandaag",
+        "yesterday": "Gisteren",
+        "daysAgo": "{count} dagen geleden"
+      },
+      "fallbackTerm": "Woord"
+    },
+    "errors": {
+      "loadFailed": "Dashboardgegevens konden niet worden geladen."
+    }
+  },
+  "settings": {
+    "title": "Instellingen en Integraties",
+    "subtitle": "Stel je neurale voorkeuren in, beheer facturering en synchroniseer je browser-ecosysteem.",
+    "account": {
+      "title": "Accountinformatie",
+      "subtitle": "Beheer je gegevens en beveiliging",
+      "email": "E-mail",
+      "security": "Beveiliging",
+      "securityDescription": "Vraag een resetlink per e-mail aan om je wachtwoord te wijzigen.",
+      "resetPasswordAriaLabel": "Wachtwoord resetten",
+      "displayNameLabel": "Weergavenaam",
+      "displayNamePlaceholder": "Je naam of bijnaam",
+      "displayNameHelp": "Als je dit leeg laat, gebruiken we het deel voor @ in je e-mail.",
+      "targetLanguageLabel": "Standaard doeltaal",
+      "targetLanguageHelp": "Geselecteerde tekst in de extensie wordt in deze taal geanalyseerd.",
+      "saveButton": "Alle instellingen opslaan",
+      "savingButton": "Opslaan...",
+      "resetPasswordButton": "Wachtwoord resetten",
+      "deleteAccountButton": "Account verwijderen",
+      "saveSuccess": "Opgeslagen.",
+      "saveFailed": "Kon niet worden opgeslagen.",
+      "networkError": "Netwerkfout."
+    },
+    "extension": {
+      "title": "Extensiesynchronisatie",
+      "active": "Actief",
+      "extensionId": "Extensie-ID",
+      "description": "Je browserextensie synchroniseert momenteel neurale context en woordkaarten in realtime op al je apparaten.",
+      "resyncButton": "Ecosysteem opnieuw synchroniseren"
+    },
+    "billing": {
+      "title": "Facturering en Premium",
+      "subtitle": "Beheer je abonnement en facturen",
+      "plan": "Pro Plan",
+      "nextBillingDateLabel": "Volgende factuurdatum",
+      "updatePaymentMethod": "Betaalmethode bijwerken",
+      "billingHistoryLabel": "Factuurgeschiedenis",
+      "downloadInvoiceAriaLabel": "Factuur van {date} downloaden"
+    },
+    "footer": {
+      "systemOperational": "Systeem Operationeel v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "De Cognitieve Flow",
+    "nav": {
+      "dashboard": "Dashboard",
+      "library": "Mijn Bibliotheek",
+      "training": "Training",
+      "community": "Community",
+      "settings": "Instellingen"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Zoek inzichten of woordenschat...",
+    "searchAriaLabel": "Zoek inzichten of woordenschat",
+    "notificationsAriaLabel": "Meldingen",
+    "sessionLabel": "Sessie",
+    "displayNameLabel": "Weergavenaam: {name}",
+    "logoutButton": "Uitloggen",
+    "logoutDialog": {
+      "title": "Uitloggen?",
+      "description": "Je sessie wordt afgesloten. Weet je zeker dat je wilt doorgaan?",
+      "cancel": "Annuleren",
+      "confirm": "Ja, uitloggen",
+      "confirmLoading": "Bezig met uitloggen..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

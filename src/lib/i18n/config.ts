@@ -1,6 +1,18 @@
 export const DEFAULT_UI_LOCALE = "en" as const;
 
-export const SUPPORTED_UI_LOCALES = ["en", "tr", "de", "fr", "es", "ar"] as const;
+export const SUPPORTED_UI_LOCALES = [
+  "en",
+  "tr",
+  "de",
+  "fr",
+  "es",
+  "ar",
+  "it",
+  "pt",
+  "nl",
+  "ru",
+  "zh",
+] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_UI_LOCALES)[number];
 export type LocaleDirection = "ltr" | "rtl";

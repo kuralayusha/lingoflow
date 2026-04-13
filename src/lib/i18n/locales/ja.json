@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "認知コア",
+    "preparing": "ダッシュボードを準備しています...",
+    "welcomeBack": "お帰りなさい、{name}さん。",
+    "defaultUserName": "ユーザー",
+    "systemLive": "システム稼働中",
+    "metrics": {
+      "volume": "総量",
+      "volumeDescription": "追跡中の単語総数",
+      "mastery": "習熟度",
+      "masteryDescription": "習得済み単語数",
+      "consistency": "継続性",
+      "streakDays": "{count}日",
+      "dailyFlowStreak": "デイリーフローストリーク",
+      "status": "ステータス",
+      "rank": {
+        "beginnerTitle": "フレッシュラーナー",
+        "beginnerSubtitle": "語学の基礎を築いています",
+        "hunterTitle": "ワードハンター",
+        "hunterSubtitle": "継続して語彙を広げています",
+        "voyagerTitle": "ランゲージボイジャー",
+        "voyagerSubtitle": "高度な学習ルートを進んでいます",
+        "masterTitle": "ランゲージマスター",
+        "masterSubtitle": "卓越した流暢さで学習を牽引しています"
+      }
+    },
+    "activity": {
+      "title": "認知アクティビティ",
+      "subtitle": "直近7日間の追加と復習アクティビティ",
+      "week": "週",
+      "days": {
+        "mon": "月",
+        "tue": "火",
+        "wed": "水",
+        "thu": "木",
+        "fri": "金",
+        "sat": "土",
+        "sun": "日"
+      }
+    },
+    "practice": {
+      "title": "始める準備はできましたか？",
+      "subtitle": "5分間の集中セッションで復習リズムを維持しましょう。",
+      "button": "5分練習を開始"
+    },
+    "feed": {
+      "title": "ニューラルフィード",
+      "empty": "まだダッシュボードのアクティビティがありません。",
+      "entry": {
+        "addedTitle": "\"{term}\" を追加しました",
+        "addedSubtitle": "新しく追跡された単語",
+        "reviewedTitle": "\"{term}\" を復習しました",
+        "reviewedSubtitle": "直近の復習フローに追加されました",
+        "masteredTitle": "\"{term}\" を習得しました",
+        "masteredSubtitle": "学習ステータスが mastered に進みました"
+      },
+      "time": {
+        "today": "今日",
+        "yesterday": "昨日",
+        "daysAgo": "{count}日前"
+      },
+      "fallbackTerm": "単語"
+    },
+    "errors": {
+      "loadFailed": "ダッシュボードデータを読み込めませんでした。"
+    }
+  },
+  "settings": {
+    "title": "設定と連携",
+    "subtitle": "学習フローの設定、請求管理、ブラウザー連携の同期を行います。",
+    "account": {
+      "title": "アカウント情報",
+      "subtitle": "認証情報とセキュリティを管理",
+      "email": "メール",
+      "security": "セキュリティ",
+      "securityDescription": "パスワード更新用のリセットリンクをメールで受け取ります。",
+      "resetPasswordAriaLabel": "パスワードをリセット",
+      "displayNameLabel": "表示名",
+      "displayNamePlaceholder": "名前またはニックネーム",
+      "displayNameHelp": "空欄の場合、メールアドレスの @ 前を使用します。",
+      "targetLanguageLabel": "既定の学習言語",
+      "targetLanguageHelp": "拡張機能で選択したテキストはこの言語で解析されます。",
+      "saveButton": "すべての設定を保存",
+      "savingButton": "保存中...",
+      "resetPasswordButton": "パスワードをリセット",
+      "deleteAccountButton": "アカウントを削除",
+      "saveSuccess": "保存しました。",
+      "saveFailed": "保存できませんでした。",
+      "networkError": "ネットワークエラー。"
+    },
+    "extension": {
+      "title": "拡張機能の同期",
+      "active": "有効",
+      "extensionId": "拡張機能ID",
+      "description": "ブラウザー拡張機能は、ニューラルコンテキストと語彙マップを全デバイス間でリアルタイム同期しています。",
+      "resyncButton": "再同期する"
+    },
+    "billing": {
+      "title": "請求とプレミアム",
+      "subtitle": "サブスクリプションと請求書を管理",
+      "plan": "プロプラン",
+      "nextBillingDateLabel": "次回請求日",
+      "updatePaymentMethod": "支払い方法を更新",
+      "billingHistoryLabel": "請求履歴",
+      "downloadInvoiceAriaLabel": "{date} の請求書をダウンロード"
+    },
+    "footer": {
+      "systemOperational": "システム稼働中 v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "コグニティブフロー",
+    "nav": {
+      "dashboard": "ダッシュボード",
+      "library": "マイライブラリ",
+      "training": "トレーニング",
+      "community": "コミュニティ",
+      "settings": "設定"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "インサイトや語彙を検索...",
+    "searchAriaLabel": "インサイトや語彙を検索",
+    "notificationsAriaLabel": "通知",
+    "sessionLabel": "セッション",
+    "displayNameLabel": "表示名: {name}",
+    "logoutButton": "ログアウト",
+    "logoutDialog": {
+      "title": "ログアウトしますか？",
+      "description": "セッションが終了します。続行してもよろしいですか？",
+      "cancel": "キャンセル",
+      "confirm": "はい、ログアウト",
+      "confirmLoading": "ログアウト中..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

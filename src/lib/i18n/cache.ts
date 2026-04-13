@@ -10,7 +10,22 @@ export function readCachedLocale(): SupportedLocale | null {
   if (!hasWindow()) return null;
   try {
     const raw = window.localStorage.getItem(UI_LOCALE_CACHE_KEY);
-    return raw === "tr" || raw === "en" ? raw : null;
+    if (
+      raw === "en" ||
+      raw === "tr" ||
+      raw === "de" ||
+      raw === "fr" ||
+      raw === "es" ||
+      raw === "ar" ||
+      raw === "it" ||
+      raw === "pt" ||
+      raw === "nl" ||
+      raw === "ru" ||
+      raw === "zh"
+    ) {
+      return raw;
+    }
+    return null;
   } catch {
     return null;
   }

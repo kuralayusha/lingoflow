@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Когнитивное ядро",
+    "preparing": "Подготавливаем вашу панель...",
+    "welcomeBack": "С возвращением, {name}.",
+    "defaultUserName": "Пользователь",
+    "systemLive": "Система активна",
+    "metrics": {
+      "volume": "Объём",
+      "volumeDescription": "Всего отслеживаемых слов",
+      "mastery": "Освоение",
+      "masteryDescription": "Количество освоенных слов",
+      "consistency": "Стабильность",
+      "streakDays": "{count} дней",
+      "dailyFlowStreak": "Ежедневная серия",
+      "status": "Статус",
+      "rank": {
+        "beginnerTitle": "Начинающий",
+        "beginnerSubtitle": "Формирует языковую базу",
+        "hunterTitle": "Охотник за словами",
+        "hunterSubtitle": "Стабильно расширяет словарный запас",
+        "voyagerTitle": "Языковой исследователь",
+        "voyagerSubtitle": "Двигается по продвинутым траекториям",
+        "masterTitle": "Мастер языка",
+        "masterSubtitle": "Демонстрирует выдающуюся беглость"
+      }
+    },
+    "activity": {
+      "title": "Когнитивная активность",
+      "subtitle": "Добавления и повторения за последние 7 дней",
+      "week": "Неделя",
+      "days": {
+        "mon": "ПН",
+        "tue": "ВТ",
+        "wed": "СР",
+        "thu": "ЧТ",
+        "fri": "ПТ",
+        "sat": "СБ",
+        "sun": "ВС"
+      }
+    },
+    "practice": {
+      "title": "Готовы начать?",
+      "subtitle": "Сохраните ритм повторений с фокусной 5-минутной сессией.",
+      "button": "Начать 5-минутную практику"
+    },
+    "feed": {
+      "title": "Нейролента",
+      "empty": "Пока нет активности на панели.",
+      "entry": {
+        "addedTitle": "Добавлено: «{term}»",
+        "addedSubtitle": "Новое отслеживаемое слово",
+        "reviewedTitle": "Повторено: «{term}»",
+        "reviewedSubtitle": "Слово добавлено в последний цикл повторения",
+        "masteredTitle": "Освоено: «{term}»",
+        "masteredSubtitle": "Статус обучения повышен до mastered"
+      },
+      "time": {
+        "today": "Сегодня",
+        "yesterday": "Вчера",
+        "daysAgo": "{count} дней назад"
+      },
+      "fallbackTerm": "Слово"
+    },
+    "errors": {
+      "loadFailed": "Не удалось загрузить данные панели."
+    }
+  },
+  "settings": {
+    "title": "Настройки и интеграции",
+    "subtitle": "Настройте предпочтения, управляйте подпиской и синхронизируйте экосистему браузера.",
+    "account": {
+      "title": "Информация об аккаунте",
+      "subtitle": "Управляйте учётными данными и безопасностью",
+      "email": "Эл. почта",
+      "security": "Безопасность",
+      "securityDescription": "Запросите ссылку для сброса пароля по электронной почте.",
+      "resetPasswordAriaLabel": "Сбросить пароль",
+      "displayNameLabel": "Отображаемое имя",
+      "displayNamePlaceholder": "Ваше имя или никнейм",
+      "displayNameHelp": "Если оставить пустым, будет использована часть email до @.",
+      "targetLanguageLabel": "Язык интерфейса и цели по умолчанию",
+      "targetLanguageHelp": "Выбранный текст в расширении анализируется на этом языке.",
+      "saveButton": "Сохранить все настройки",
+      "savingButton": "Сохранение...",
+      "resetPasswordButton": "Сбросить пароль",
+      "deleteAccountButton": "Удалить аккаунт",
+      "saveSuccess": "Сохранено.",
+      "saveFailed": "Не удалось сохранить.",
+      "networkError": "Ошибка сети."
+    },
+    "extension": {
+      "title": "Синхронизация расширения",
+      "active": "Активно",
+      "extensionId": "ID расширения",
+      "description": "Ваше расширение сейчас синхронизирует контекст и словарные карты в реальном времени на всех устройствах.",
+      "resyncButton": "Пересинхронизировать экосистему"
+    },
+    "billing": {
+      "title": "Оплата и Premium",
+      "subtitle": "Управляйте подпиской и счетами",
+      "plan": "Тариф Pro",
+      "nextBillingDateLabel": "Следующая дата списания",
+      "updatePaymentMethod": "Обновить способ оплаты",
+      "billingHistoryLabel": "История платежей",
+      "downloadInvoiceAriaLabel": "Скачать счёт от {date}"
+    },
+    "footer": {
+      "systemOperational": "Система работает v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "Когнитивный поток",
+    "nav": {
+      "dashboard": "Панель",
+      "library": "Моя библиотека",
+      "training": "Тренировка",
+      "community": "Сообщество",
+      "settings": "Настройки"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Искать инсайты или словарь...",
+    "searchAriaLabel": "Искать инсайты или словарь",
+    "notificationsAriaLabel": "Уведомления",
+    "sessionLabel": "Сессия",
+    "displayNameLabel": "Отображаемое имя: {name}",
+    "logoutButton": "Выйти",
+    "logoutDialog": {
+      "title": "Выйти из системы?",
+      "description": "Ваша сессия будет завершена. Продолжить?",
+      "cancel": "Отмена",
+      "confirm": "Да, выйти",
+      "confirmLoading": "Выход..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

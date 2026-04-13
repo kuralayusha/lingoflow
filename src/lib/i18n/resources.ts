@@ -4,6 +4,11 @@ import de from "@/lib/i18n/locales/de.json";
 import fr from "@/lib/i18n/locales/fr.json";
 import es from "@/lib/i18n/locales/es.json";
 import ar from "@/lib/i18n/locales/ar.json";
+import it from "@/lib/i18n/locales/it.json";
+import pt from "@/lib/i18n/locales/pt.json";
+import nl from "@/lib/i18n/locales/nl.json";
+import ru from "@/lib/i18n/locales/ru.json";
+import zh from "@/lib/i18n/locales/zh.json";
 import type { SupportedLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -14,5 +19,10 @@ export const dictionaries: Record<SupportedLocale, Dictionary> = {
   fr: fr as Dictionary,
   es: es as Dictionary,
   ar: ar as Dictionary,
+  it: it as Dictionary,
+  pt: pt as Dictionary,
+  nl: nl as Dictionary,
+  ru: ru as Dictionary,
+  zh: zh as Dictionary,
 };
 

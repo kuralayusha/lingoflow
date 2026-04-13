@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Nucleo Cognitivo",
+    "preparing": "Preparazione della dashboard in corso...",
+    "welcomeBack": "Bentornato, {name}.",
+    "defaultUserName": "Utente",
+    "systemLive": "Sistema Attivo",
+    "metrics": {
+      "volume": "Volume",
+      "volumeDescription": "Totale parole monitorate",
+      "mastery": "Padronanza",
+      "masteryDescription": "Numero di parole padroneggiate",
+      "consistency": "Costanza",
+      "streakDays": "{count} giorni",
+      "dailyFlowStreak": "Serie giornaliera",
+      "status": "Stato",
+      "rank": {
+        "beginnerTitle": "Principiante",
+        "beginnerSubtitle": "Sta costruendo le basi linguistiche",
+        "hunterTitle": "Cacciatore di Parole",
+        "hunterSubtitle": "Espande il vocabolario con costanza",
+        "voyagerTitle": "Esploratore Linguistico",
+        "voyagerSubtitle": "Avanza nei percorsi di apprendimento",
+        "masterTitle": "Maestro della Lingua",
+        "masterSubtitle": "Dimostra una fluidità eccellente"
+      }
+    },
+    "activity": {
+      "title": "Attività Cognitiva",
+      "subtitle": "Aggiunte e ripassi negli ultimi 7 giorni",
+      "week": "Settimana",
+      "days": {
+        "mon": "LUN",
+        "tue": "MAR",
+        "wed": "MER",
+        "thu": "GIO",
+        "fri": "VEN",
+        "sat": "SAB",
+        "sun": "DOM"
+      }
+    },
+    "practice": {
+      "title": "Pronto a iniziare?",
+      "subtitle": "Mantieni il ritmo con una sessione mirata di 5 minuti.",
+      "button": "Avvia pratica 5 min"
+    },
+    "feed": {
+      "title": "Feed Neurale",
+      "empty": "Nessuna attività dashboard disponibile.",
+      "entry": {
+        "addedTitle": "\"{term}\" è stata aggiunta",
+        "addedSubtitle": "Nuova parola monitorata",
+        "reviewedTitle": "\"{term}\" è stata ripassata",
+        "reviewedSubtitle": "Parola inclusa nell'ultimo flusso di ripasso",
+        "masteredTitle": "\"{term}\" è stata padroneggiata",
+        "masteredSubtitle": "Lo stato di apprendimento è passato a mastered"
+      },
+      "time": {
+        "today": "Oggi",
+        "yesterday": "Ieri",
+        "daysAgo": "{count} giorni fa"
+      },
+      "fallbackTerm": "Parola"
+    },
+    "errors": {
+      "loadFailed": "Impossibile caricare i dati della dashboard."
+    }
+  },
+  "settings": {
+    "title": "Impostazioni e Integrazioni",
+    "subtitle": "Configura le preferenze del percorso neurale, gestisci gli abbonamenti e sincronizza l'ecosistema del browser.",
+    "account": {
+      "title": "Informazioni account",
+      "subtitle": "Gestisci credenziali e sicurezza",
+      "email": "Email",
+      "security": "Sicurezza",
+      "securityDescription": "Richiedi un link di reset via email per aggiornare la password.",
+      "resetPasswordAriaLabel": "Reimposta password",
+      "displayNameLabel": "Nome visualizzato",
+      "displayNamePlaceholder": "Il tuo nome o nickname",
+      "displayNameHelp": "Se vuoto, verrà usata la parte prima di @ dell'email.",
+      "targetLanguageLabel": "Lingua di destinazione predefinita",
+      "targetLanguageHelp": "Il testo selezionato nell'estensione sarà analizzato in questa lingua.",
+      "saveButton": "Salva tutte le impostazioni",
+      "savingButton": "Salvataggio...",
+      "resetPasswordButton": "Reimposta password",
+      "deleteAccountButton": "Elimina account",
+      "saveSuccess": "Salvato.",
+      "saveFailed": "Salvataggio non riuscito.",
+      "networkError": "Errore di rete."
+    },
+    "extension": {
+      "title": "Sincronizzazione Estensione",
+      "active": "Attiva",
+      "extensionId": "ID Estensione",
+      "description": "La tua estensione del browser sta sincronizzando contesto neurale e mappe lessicali in tempo reale su tutti i dispositivi.",
+      "resyncButton": "Risincronizza ecosistema"
+    },
+    "billing": {
+      "title": "Fatturazione e Premium",
+      "subtitle": "Gestisci abbonamento e fatture",
+      "plan": "Piano Pro",
+      "nextBillingDateLabel": "Prossima data di fatturazione",
+      "updatePaymentMethod": "Aggiorna metodo di pagamento",
+      "billingHistoryLabel": "Storico fatture",
+      "downloadInvoiceAriaLabel": "Scarica fattura del {date}"
+    },
+    "footer": {
+      "systemOperational": "Sistema Operativo v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "Il Flusso Cognitivo",
+    "nav": {
+      "dashboard": "Dashboard",
+      "library": "La mia libreria",
+      "training": "Allenamento",
+      "community": "Community",
+      "settings": "Impostazioni"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "Cerca insight o vocaboli...",
+    "searchAriaLabel": "Cerca insight o vocaboli",
+    "notificationsAriaLabel": "Notifiche",
+    "sessionLabel": "Sessione",
+    "displayNameLabel": "Nome visualizzato: {name}",
+    "logoutButton": "Esci",
+    "logoutDialog": {
+      "title": "Vuoi uscire?",
+      "description": "La sessione verrà chiusa. Vuoi continuare?",
+      "cancel": "Annulla",
+      "confirm": "Sì, esci",
+      "confirmLoading": "Uscita in corso..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

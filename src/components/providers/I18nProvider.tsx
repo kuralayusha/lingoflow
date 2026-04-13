@@ -1,6 +1,11 @@
 "use client";
 
-import { DEFAULT_UI_LOCALE, type SupportedLocale, isSupportedLocale } from "@/lib/i18n/config";
+import {
+  DEFAULT_UI_LOCALE,
+  getLocaleDirection,
+  type SupportedLocale,
+  resolveUiLocale,
+} from "@/lib/i18n/config";
 import { readCachedLocale, writeCachedLocale } from "@/lib/i18n/cache";
 import { dictionaries } from "@/lib/i18n/resources";
 import type { I18nContextValue, TranslateKey } from "@/lib/i18n/types";
@@ -24,8 +29,7 @@ function getByPath(obj: unknown, key: string): string | undefined {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<SupportedLocale>(() => {
-    const cached = readCachedLocale();
-    return cached && isSupportedLocale(cached) ? cached : DEFAULT_UI_LOCALE;
+    return resolveUiLocale(readCachedLocale());
   });
 
   const dictionary = dictionaries[locale];
@@ -37,7 +41,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof document === "undefined") return;
     document.documentElement.lang = locale;
-    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = getLocaleDirection(locale);
   }, [locale]);
 
   const value = useMemo<I18nContextValue>(() => {
