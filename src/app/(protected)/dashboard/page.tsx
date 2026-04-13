@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/providers/I18nProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
@@ -19,16 +20,13 @@ type DashboardData = {
     averageMastery: number;
     streakDays: number;
     rankPoint: number;
-    rankTitle: string;
-    rankSubtitle: string;
   };
-  weeklyActivity: { label: string; value: number }[];
+  weeklyActivity: { isoDate: string; value: number }[];
   recent: {
     id: string;
     type: "added" | "reviewed" | "mastered";
-    title: string;
-    subtitle: string;
-    timeLabel: string;
+    term: string;
+    occurredAt: string;
   }[];
 };
 
@@ -36,15 +34,12 @@ type DashboardResponse =
   | { ok: true; data: DashboardData }
   | { ok: false; error: string };
 
-const DEFAULT_WEEK = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map(
-  (label) => ({ label, value: 0 }),
-);
-
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat("tr-TR").format(value);
+function formatNumber(value: number, locale: "en" | "tr"): string {
+  return new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US").format(value);
 }
 
 export default function DashboardPage() {
+  const { dictionary, locale, t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -62,15 +57,13 @@ export default function DashboardPage() {
         });
         const payload = (await response.json()) as DashboardResponse;
         if (!response.ok || !payload.ok) {
-          setError(
-            payload.ok ? "Dashboard verileri yüklenemedi." : payload.error,
-          );
+          setError(payload.ok ? t("dashboard.errors.loadFailed") : payload.error);
           return;
         }
         setDashboard(payload.data);
       } catch {
         if (!controller.signal.aborted) {
-          setError("Dashboard verileri yüklenemedi.");
+          setError(t("dashboard.errors.loadFailed"));
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -79,21 +72,30 @@ export default function DashboardPage() {
 
     void loadDashboard();
     return () => controller.abort();
-  }, []);
+  }, [t]);
 
   const activityBars = useMemo(() => {
-    const base = dashboard?.weeklyActivity.length
-      ? dashboard.weeklyActivity
-      : DEFAULT_WEEK;
+    const dayLabelMap: Record<number, string> = {
+      0: dictionary.dashboard.activity.days.sun,
+      1: dictionary.dashboard.activity.days.mon,
+      2: dictionary.dashboard.activity.days.tue,
+      3: dictionary.dashboard.activity.days.wed,
+      4: dictionary.dashboard.activity.days.thu,
+      5: dictionary.dashboard.activity.days.fri,
+      6: dictionary.dashboard.activity.days.sat,
+    };
+    const base = dashboard?.weeklyActivity.length ? dashboard.weeklyActivity : [];
     const max = Math.max(...base.map((item) => item.value), 1);
     return base.map((item) => {
+      const day = new Date(`${item.isoDate}T00:00:00Z`).getUTCDay();
       const scaled = Math.round((item.value / max) * 100);
       return {
-        ...item,
+        label: dayLabelMap[day] ?? "",
+        value: item.value,
         height: `${Math.max(12, scaled)}%`,
       };
     });
-  }, [dashboard?.weeklyActivity]);
+  }, [dashboard?.weeklyActivity, dictionary.dashboard.activity.days]);
 
   const highlightedBarIndex = useMemo(() => {
     const values = activityBars.map((item) => item.value);
@@ -107,23 +109,82 @@ export default function DashboardPage() {
   const circleLength = 176;
   const circleOffset = circleLength * (1 - masteryCircle / 100);
 
+  const rank = useMemo(() => {
+    const points = dashboard?.metrics.rankPoint ?? 0;
+    if (points >= 2000) {
+      return {
+        title: dictionary.dashboard.metrics.rank.masterTitle,
+        subtitle: dictionary.dashboard.metrics.rank.masterSubtitle,
+      };
+    }
+    if (points >= 1000) {
+      return {
+        title: dictionary.dashboard.metrics.rank.voyagerTitle,
+        subtitle: dictionary.dashboard.metrics.rank.voyagerSubtitle,
+      };
+    }
+    if (points >= 300) {
+      return {
+        title: dictionary.dashboard.metrics.rank.hunterTitle,
+        subtitle: dictionary.dashboard.metrics.rank.hunterSubtitle,
+      };
+    }
+    return {
+      title: dictionary.dashboard.metrics.rank.beginnerTitle,
+      subtitle: dictionary.dashboard.metrics.rank.beginnerSubtitle,
+    };
+  }, [dashboard?.metrics.rankPoint, dictionary.dashboard.metrics.rank]);
+
+  function formatRelativeDay(isoDate: string): string {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    if (isoDate === todayIso) return dictionary.dashboard.feed.time.today;
+    const today = new Date(`${todayIso}T00:00:00Z`);
+    const target = new Date(`${isoDate}T00:00:00Z`);
+    const diffMs = today.getTime() - target.getTime();
+    const diffDays = Math.max(1, Math.round(diffMs / 86_400_000));
+    if (diffDays === 1) return dictionary.dashboard.feed.time.yesterday;
+    return t("dashboard.feed.time.daysAgo", { count: diffDays });
+  }
+
+  function formatFeedEntry(entry: DashboardData["recent"][number]) {
+    const term = entry.term || dictionary.dashboard.feed.fallbackTerm;
+    if (entry.type === "mastered") {
+      return {
+        title: t("dashboard.feed.entry.masteredTitle", { term }),
+        subtitle: dictionary.dashboard.feed.entry.masteredSubtitle,
+      };
+    }
+    if (entry.type === "reviewed") {
+      return {
+        title: t("dashboard.feed.entry.reviewedTitle", { term }),
+        subtitle: dictionary.dashboard.feed.entry.reviewedSubtitle,
+      };
+    }
+    return {
+      title: t("dashboard.feed.entry.addedTitle", { term }),
+      subtitle: dictionary.dashboard.feed.entry.addedSubtitle,
+    };
+  }
+
   return (
     <>
       <div className="mb-10 flex items-end justify-between">
         <div>
           <h2 className="font-headline text-on-surface mb-2 text-4xl font-black tracking-tight">
-            Cognitive Core
+            {dictionary.dashboard.title}
           </h2>
           <p className="font-body text-on-surface-variant">
             {loading
-              ? "Dashboard verileri hazırlanıyor..."
-              : `Tekrar hoş geldin, ${dashboard?.welcomeName ?? "Kullanıcı"}.`}
+              ? dictionary.dashboard.preparing
+              : t("dashboard.welcomeBack", {
+                  name: dashboard?.welcomeName ?? dictionary.dashboard.defaultUserName,
+                })}
           </p>
         </div>
         <div className="border-outline-variant/10 bg-surface-container-low flex items-center gap-2 rounded-full border px-4 py-2">
           <span className="bg-tertiary h-2 w-2 rounded-full" />
           <span className="text-tertiary text-xs font-bold tracking-wider uppercase">
-            System Live
+            {dictionary.dashboard.systemLive}
           </span>
         </div>
       </div>
@@ -144,15 +205,15 @@ export default function DashboardPage() {
                 strokeWidth={2}
               />
               <span className="text-primary/60 text-[10px] font-bold tracking-widest uppercase">
-                Volume
+                {dictionary.dashboard.metrics.volume}
               </span>
             </div>
             <div className="mt-4">
               <p className="font-headline text-on-surface text-3xl font-black">
-                {formatNumber(dashboard?.metrics.volume ?? 0)}
+                {formatNumber(dashboard?.metrics.volume ?? 0, locale)}
               </p>
               <p className="text-on-surface-variant mt-1 text-xs">
-                Toplam takip edilen kelime
+                {dictionary.dashboard.metrics.volumeDescription}
               </p>
             </div>
           </div>
@@ -161,13 +222,13 @@ export default function DashboardPage() {
         <div className="glass-panel-shimmer shimmer-card group flex items-center justify-between rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
           <div>
             <p className="text-tertiary/60 mb-1 text-[10px] font-bold tracking-widest uppercase">
-              Mastery
+              {dictionary.dashboard.metrics.mastery}
             </p>
             <p className="font-headline text-tertiary text-3xl font-black">
-              {formatNumber(dashboard?.metrics.masteredWords ?? 0)}
+              {formatNumber(dashboard?.metrics.masteredWords ?? 0, locale)}
             </p>
             <p className="text-on-surface-variant mt-1 text-xs">
-              Mastered kelime adedi
+              {dictionary.dashboard.metrics.masteryDescription}
             </p>
           </div>
           <div className="relative h-16 w-16">
@@ -207,13 +268,17 @@ export default function DashboardPage() {
               strokeWidth={2}
             />
             <span className="text-secondary/60 text-[10px] font-bold tracking-widest uppercase">
-              Consistency
+              {dictionary.dashboard.metrics.consistency}
             </span>
           </div>
           <p className="font-headline text-on-surface text-3xl font-black">
-            {dashboard?.metrics.streakDays ?? 0} Gün
+            {t("dashboard.metrics.streakDays", {
+              count: dashboard?.metrics.streakDays ?? 0,
+            })}
           </p>
-          <p className="text-on-surface-variant mt-1 text-xs">Daily Flow Streak</p>
+          <p className="text-on-surface-variant mt-1 text-xs">
+            {dictionary.dashboard.metrics.dailyFlowStreak}
+          </p>
         </div>
 
         <div className="glass-panel-shimmer shimmer-card group rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
@@ -224,14 +289,14 @@ export default function DashboardPage() {
               strokeWidth={2}
             />
             <span className="text-primary/60 text-[10px] font-bold tracking-widest uppercase">
-              Status
+              {dictionary.dashboard.metrics.status}
             </span>
           </div>
           <p className="font-headline text-on-surface truncate text-xl font-black">
-            {dashboard?.metrics.rankTitle ?? "Yeni Başlayan"}
+            {rank.title}
           </p>
           <p className="text-on-surface-variant mt-1 text-xs">
-            {dashboard?.metrics.rankSubtitle ?? "Fresh Learner"}
+            {rank.subtitle}
           </p>
         </div>
       </div>
@@ -241,10 +306,10 @@ export default function DashboardPage() {
           <div className="mb-10 flex items-center justify-between">
             <div>
               <h3 className="font-headline text-on-surface text-lg font-bold">
-                Cognitive Activity
+                {dictionary.dashboard.activity.title}
               </h3>
               <p className="text-on-surface-variant text-sm">
-                Son 7 gün ekleme &amp; tekrar aktivitesi
+                {dictionary.dashboard.activity.subtitle}
               </p>
             </div>
             <div className="flex gap-2">
@@ -252,7 +317,7 @@ export default function DashboardPage() {
                 type="button"
                 className="bg-surface-container-high text-primary-fixed rounded-lg px-3 py-1.5 text-xs font-bold"
               >
-                Week
+                {dictionary.dashboard.activity.week}
               </button>
             </div>
           </div>
@@ -293,10 +358,10 @@ export default function DashboardPage() {
           <div className="bg-secondary/10 absolute top-0 right-0 h-32 w-32 -translate-y-1/2 translate-x-1/2 blur-3xl" />
           <div>
             <h3 className="font-headline text-on-secondary-container mb-2 text-3xl leading-tight font-black">
-              Hazır mısın?
+              {dictionary.dashboard.practice.title}
             </h3>
             <p className="font-body text-secondary/60 max-w-[200px] text-sm">
-              5 dakikalık pratikle tekrar ritmini koru.
+              {dictionary.dashboard.practice.subtitle}
             </p>
           </div>
           <button
@@ -304,23 +369,24 @@ export default function DashboardPage() {
             className="text-on-secondary bg-secondary group-hover:bg-secondary-fixed mt-8 flex items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all duration-300"
           >
             <Zap className="h-5 w-5" aria-hidden strokeWidth={2} />
-            Start 5-min Practice
+            {dictionary.dashboard.practice.button}
           </button>
         </div>
 
         <div className="col-span-12 rounded-[1.5rem] bg-surface-container-low p-8 lg:col-span-12">
           <div className="mb-8 flex items-center justify-between">
             <h3 className="font-headline text-on-surface text-lg font-bold">
-              Neural Feed
+              {dictionary.dashboard.feed.title}
             </h3>
           </div>
           <div className="space-y-4">
             {(dashboard?.recent ?? []).length === 0 ? (
               <div className="text-on-surface-variant rounded-2xl bg-surface-container-highest/40 p-4 text-sm">
-                Henüz dashboard aktivitesi oluşmadı.
+                {dictionary.dashboard.feed.empty}
               </div>
             ) : (
               (dashboard?.recent ?? []).map((entry) => {
+                const entryText = formatFeedEntry(entry);
                 const isMastered = entry.type === "mastered";
                 const isReviewed = entry.type === "reviewed";
                 const iconWrapClass = isMastered
@@ -361,17 +427,17 @@ export default function DashboardPage() {
                       </div>
                       <div>
                         <p className="text-on-surface text-sm font-bold">
-                          {entry.title}
+                          {entryText.title}
                         </p>
                         <p className="text-on-surface-variant text-xs">
-                          {entry.subtitle}
+                          {entryText.subtitle}
                         </p>
                       </div>
                     </div>
                     <span
                       className={`text-on-surface-variant text-xs font-medium transition-colors ${timeColorClass}`}
                     >
-                      {entry.timeLabel}
+                      {formatRelativeDay(entry.occurredAt)}
                     </span>
                   </div>
                 );

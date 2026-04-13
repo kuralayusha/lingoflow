@@ -26,23 +26,6 @@ function toIsoDateUTC(value: string): string {
   return new Date(value).toISOString().slice(0, 10);
 }
 
-function dateFromIsoUTC(isoDate: string): Date {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
-}
-
-function formatRelativeDay(isoDate: string): string {
-  const todayIso = toIsoDateUTC(new Date().toISOString());
-  if (isoDate === todayIso) return "Bugün";
-
-  const today = dateFromIsoUTC(todayIso);
-  const target = dateFromIsoUTC(isoDate);
-  const diffMs = today.getTime() - target.getTime();
-  const diffDays = Math.max(1, Math.round(diffMs / 86_400_000));
-  if (diffDays === 1) return "Dün";
-  return `${diffDays} gün önce`;
-}
-
 function calculateStreakDays(rows: TrackedWordRow[]): number {
   const activeDays = new Set<string>();
   for (const row of rows) {
@@ -64,7 +47,6 @@ function calculateStreakDays(rows: TrackedWordRow[]): number {
 }
 
 function calculateLast7DaysActivity(rows: TrackedWordRow[]) {
-  const dayLabels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
   const today = new Date();
   const dayKeys: string[] = [];
 
@@ -93,25 +75,11 @@ function calculateLast7DaysActivity(rows: TrackedWordRow[]) {
   }
 
   return dayKeys.map((key) => {
-    const d = dateFromIsoUTC(key);
     return {
-      label: dayLabels[(d.getUTCDay() + 6) % 7],
+      isoDate: key,
       value: counts.get(key) ?? 0,
     };
   });
-}
-
-function resolveRank(rankPoint: number) {
-  if (rankPoint >= 2000) {
-    return { title: "Dil Ustası", subtitle: "Master Linguist" };
-  }
-  if (rankPoint >= 1000) {
-    return { title: "Dil Gezgini", subtitle: "Language Voyager" };
-  }
-  if (rankPoint >= 300) {
-    return { title: "Kelime Avcısı", subtitle: "Word Hunter" };
-  }
-  return { title: "Yeni Başlayan", subtitle: "Fresh Learner" };
 }
 
 export async function GET(request: Request) {
@@ -224,40 +192,22 @@ export async function GET(request: Request) {
           );
   }
 
-  const rank = resolveRank(rankPoint);
   const streakDays = calculateStreakDays(trackedRows);
   const weeklyActivity = calculateLast7DaysActivity(trackedRows);
 
   const recent = trackedRows.slice(0, 5).map((row) => {
-    const term = termsById.get(row.word_analysis_id) ?? "Kelime";
+    const term = termsById.get(row.word_analysis_id) ?? "";
     const rowDay = toIsoDateUTC(row.last_reviewed_at ?? row.created_at);
-
-    if (row.status === "mastered") {
-      return {
-        id: row.id,
-        type: "mastered",
-        title: `'${term}' ustalaşıldı`,
-        subtitle: "Öğrenme seviyesi mastered durumuna geldi",
-        timeLabel: formatRelativeDay(rowDay),
-      };
-    }
-
-    if (row.last_reviewed_at) {
-      return {
-        id: row.id,
-        type: "reviewed",
-        title: `'${term}' tekrar edildi`,
-        subtitle: "Kelime son tekrar akışına eklendi",
-        timeLabel: formatRelativeDay(rowDay),
-      };
-    }
-
     return {
       id: row.id,
-      type: "added",
-      title: `'${term}' listene eklendi`,
-      subtitle: "Yeni takip edilen kelime",
-      timeLabel: formatRelativeDay(rowDay),
+      type:
+        row.status === "mastered"
+          ? ("mastered" as const)
+          : row.last_reviewed_at
+            ? ("reviewed" as const)
+            : ("added" as const),
+      term,
+      occurredAt: rowDay,
     };
   });
 
@@ -281,8 +231,6 @@ export async function GET(request: Request) {
         averageMastery,
         streakDays,
         rankPoint,
-        rankTitle: rank.title,
-        rankSubtitle: rank.subtitle,
       },
       weeklyActivity,
       recent,

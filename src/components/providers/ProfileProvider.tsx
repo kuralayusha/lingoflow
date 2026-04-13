@@ -1,5 +1,6 @@
 "use client";
 
+import { readCachedLocale } from "@/lib/i18n/cache";
 import {
   createContext,
   useCallback,
@@ -33,10 +34,17 @@ const initial: ProfileState = {
 const ProfileContext = createContext<{
   profile: ProfileState;
   refresh: () => Promise<void>;
+  setTargetLanguageLocal: (targetLanguage: string) => void;
 } | null>(null);
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<ProfileState>(initial);
+  const [profile, setProfile] = useState<ProfileState>(() => {
+    const cached = readCachedLocale();
+    return cached ? { ...initial, targetLanguage: cached } : initial;
+  });
+  const setTargetLanguageLocal = useCallback((targetLanguage: string) => {
+    setProfile((prev) => ({ ...prev, targetLanguage }));
+  }, []);
 
   const refresh = useCallback(async () => {
     setProfile((p) => ({ ...p, loading: true, error: null }));
@@ -93,7 +101,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   return (
-    <ProfileContext.Provider value={{ profile, refresh }}>
+    <ProfileContext.Provider value={{ profile, refresh, setTargetLanguageLocal }}>
       {children}
     </ProfileContext.Provider>
   );

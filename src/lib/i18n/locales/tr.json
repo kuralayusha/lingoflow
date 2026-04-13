@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Bilişsel Çekirdek",
+    "preparing": "Panel verileri hazırlanıyor...",
+    "welcomeBack": "Tekrar hoş geldin, {name}.",
+    "defaultUserName": "Kullanıcı",
+    "systemLive": "Sistem Canlı",
+    "metrics": {
+      "volume": "Hacim",
+      "volumeDescription": "Toplam takip edilen kelime",
+      "mastery": "Ustalık",
+      "masteryDescription": "Ustalaşılan kelime sayısı",
+      "consistency": "Tutarlılık",
+      "streakDays": "{count} gün",
+      "dailyFlowStreak": "Günlük Akış Serisi",
+      "status": "Durum",
+      "rank": {
+        "beginnerTitle": "Yeni Başlayan",
+        "beginnerSubtitle": "Dil temelini oluşturuyor",
+        "hunterTitle": "Kelime Avcısı",
+        "hunterSubtitle": "İstikrarlı şekilde kelime dağarcığını genişletiyor",
+        "voyagerTitle": "Dil Gezgini",
+        "voyagerSubtitle": "İleri seviye öğrenme yollarında ilerliyor",
+        "masterTitle": "Dil Ustası",
+        "masterSubtitle": "Olağanüstü akıcılıkla liderlik ediyor"
+      }
+    },
+    "activity": {
+      "title": "Bilişsel Aktivite",
+      "subtitle": "Son 7 gündeki ekleme ve tekrar aktivitesi",
+      "week": "Hafta",
+      "days": {
+        "mon": "PZT",
+        "tue": "SAL",
+        "wed": "ÇAR",
+        "thu": "PER",
+        "fri": "CUM",
+        "sat": "CMT",
+        "sun": "PAZ"
+      }
+    },
+    "practice": {
+      "title": "Hazır mısın?",
+      "subtitle": "Odaklı 5 dakikalık bir oturumla tekrar ritmini koru.",
+      "button": "5 Dakikalık Pratik Başlat"
+    },
+    "feed": {
+      "title": "Sinir Ağı Akışı",
+      "empty": "Henüz panel aktivitesi oluşmadı.",
+      "entry": {
+        "addedTitle": "\"{term}\" eklendi",
+        "addedSubtitle": "Yeni takip edilen kelime",
+        "reviewedTitle": "\"{term}\" tekrar edildi",
+        "reviewedSubtitle": "Kelime son tekrar akışına dahil edildi",
+        "masteredTitle": "\"{term}\" ustalaşıldı",
+        "masteredSubtitle": "Öğrenme seviyesi mastered durumuna geçti"
+      },
+      "time": {
+        "today": "Bugün",
+        "yesterday": "Dün",
+        "daysAgo": "{count} gün önce"
+      },
+      "fallbackTerm": "Kelime"
+    },
+    "errors": {
+      "loadFailed": "Panel verileri yüklenemedi."
+    }
+  },
+  "settings": {
+    "title": "Ayarlar ve Entegrasyonlar",
+    "subtitle": "Nöral akış tercihlerini yapılandır, aboneliklerini yönet ve tarayıcı ekosistemini senkronize et.",
+    "account": {
+      "title": "Hesap Bilgileri",
+      "subtitle": "Kimlik bilgilerini ve güvenliğini yönet",
+      "email": "E-posta",
+      "security": "Güvenlik",
+      "securityDescription": "Parolanı güncellemek için e-posta üzerinden sıfırlama bağlantısı iste.",
+      "resetPasswordAriaLabel": "Parolayı sıfırla",
+      "displayNameLabel": "Görünen ad",
+      "displayNamePlaceholder": "Adın veya takma adın",
+      "displayNameHelp": "Boş bırakırsan e-postandaki @ işaretinden önceki kısım kullanılır.",
+      "targetLanguageLabel": "Varsayılan hedef dil",
+      "targetLanguageHelp": "Uzantıda seçilen metin bu dile göre analiz edilir.",
+      "saveButton": "Tüm ayarları kaydet",
+      "savingButton": "Kaydediliyor...",
+      "resetPasswordButton": "Parolayı sıfırla",
+      "deleteAccountButton": "Hesabı sil",
+      "saveSuccess": "Kaydedildi.",
+      "saveFailed": "Kaydedilemedi.",
+      "networkError": "Ağ hatası."
+    },
+    "extension": {
+      "title": "Uzantı Senkronizasyonu",
+      "active": "Aktif",
+      "extensionId": "Uzantı Kimliği",
+      "description": "Tarayıcı uzantın şu anda tüm cihazlarda nöral bağlamı ve kelime haritalarını gerçek zamanlı olarak senkronize ediyor.",
+      "resyncButton": "Ekosistemi tekrar senkronize et"
+    },
+    "billing": {
+      "title": "Faturalandırma ve Premium",
+      "subtitle": "Aboneliğini ve faturalarını yönet",
+      "plan": "Pro Plan",
+      "nextBillingDateLabel": "Sonraki fatura tarihi",
+      "updatePaymentMethod": "Ödeme yöntemini güncelle",
+      "billingHistoryLabel": "Fatura geçmişi",
+      "downloadInvoiceAriaLabel": "{date} tarihli faturayı indir"
+    },
+    "footer": {
+      "systemOperational": "Sistem Çalışıyor v.2.4.0",
+      "copyright": "LingoFlow AI © 2026"
+    }
+  },
+  "appSidebar": {
+    "tagline": "Bilişsel Akış",
+    "nav": {
+      "dashboard": "Panel",
+      "library": "Kütüphanem",
+      "training": "Antrenman",
+      "community": "Topluluk",
+      "settings": "Ayarlar"
+    }
+  },
+  "appTopBar": {
+    "searchPlaceholder": "İçgörü veya kelime ara...",
+    "searchAriaLabel": "İçgörü veya kelime ara",
+    "notificationsAriaLabel": "Bildirimler",
+    "sessionLabel": "Oturum",
+    "displayNameLabel": "Görünen ad: {name}",
+    "logoutButton": "Çıkış yap",
+    "logoutDialog": {
+      "title": "Çıkış yapılsın mı?",
+      "description": "Oturumun kapatılacak. Devam etmek istediğine emin misin?",
+      "cancel": "İptal",
+      "confirm": "Evet, çıkış yap",
+      "confirmLoading": "Çıkılıyor..."
+    }
+  },
+  "common": {
+    "dash": "—"
+  }
+}

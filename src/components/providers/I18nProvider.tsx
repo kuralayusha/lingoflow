@@ -1,0 +1,61 @@
+"use client";
+
+import { DEFAULT_UI_LOCALE, type SupportedLocale, isSupportedLocale } from "@/lib/i18n/config";
+import { readCachedLocale, writeCachedLocale } from "@/lib/i18n/cache";
+import { dictionaries } from "@/lib/i18n/resources";
+import type { I18nContextValue, TranslateKey } from "@/lib/i18n/types";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
+const I18nContext = createContext<I18nContextValue | null>(null);
+
+function interpolate(template: string, vars?: Record<string, string | number>) {
+  if (!vars) return template;
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? ""));
+}
+
+function getByPath(obj: unknown, key: string): string | undefined {
+  let current: unknown = obj;
+  for (const part of key.split(".")) {
+    if (typeof current !== "object" || current === null) return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return typeof current === "string" ? current : undefined;
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
+    const cached = readCachedLocale();
+    return cached && isSupportedLocale(cached) ? cached : DEFAULT_UI_LOCALE;
+  });
+
+  const dictionary = dictionaries[locale];
+
+  useEffect(() => {
+    writeCachedLocale(locale);
+  }, [locale]);
+
+  const value = useMemo<I18nContextValue>(() => {
+    return {
+      locale,
+      dictionary,
+      setLocale: setLocaleState,
+      t: (key: TranslateKey, vars) => {
+        const template =
+          getByPath(dictionary, key) ??
+          getByPath(dictionaries[DEFAULT_UI_LOCALE], key) ??
+          key;
+        return interpolate(template, vars);
+      },
+    };
+  }, [dictionary, locale]);
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext);
+  if (!ctx) {
+    throw new Error("useI18n yalnızca I18nProvider içinde kullanılabilir.");
+  }
+  return ctx;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/providers/I18nProvider";
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Bell, ChevronDown, LogOut, Search } from "lucide-react";
@@ -14,6 +15,7 @@ function avatarLetter(displayName: string): string {
 export function AppTopBar() {
   const router = useRouter();
   const { profile, refresh } = useProfile();
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
@@ -65,9 +67,9 @@ export function AppTopBar() {
             />
             <input
               type="search"
-              placeholder="Search insights or vocabulary..."
+              placeholder={t("appTopBar.searchPlaceholder")}
               className="focus:ring-tertiary/50 w-full rounded-full border-none bg-surface-container-high py-2.5 pr-4 pl-11 text-sm text-on-surface placeholder:text-[#bec6e0]/40 transition-all focus:ring-2"
-              aria-label="Search insights or vocabulary"
+              aria-label={t("appTopBar.searchAriaLabel")}
             />
           </div>
         </div>
@@ -75,7 +77,7 @@ export function AppTopBar() {
           <button
             type="button"
             className="relative p-2 text-[#bec6e0]/40 transition-colors hover:text-[#4ae176]"
-            aria-label="Notifications"
+            aria-label={t("appTopBar.notificationsAriaLabel")}
           >
             <Bell className="h-[22px] w-[22px]" aria-hidden strokeWidth={2} />
             <span className="bg-tertiary absolute top-2 right-2 h-2 w-2 rounded-full" />
@@ -130,14 +132,14 @@ export function AppTopBar() {
                       className="border-outline-variant/15 border-b px-4 py-3"
                     >
                       <p className="text-on-surface-variant mb-1 text-[10px] font-bold tracking-widest uppercase">
-                        Oturum
+                        {t("appTopBar.sessionLabel")}
                       </p>
                       <p className="text-on-surface break-all text-sm font-medium text-[#bec6e0]">
                         {profile.email ?? "—"}
                       </p>
                       {profile.name ? (
                         <p className="text-on-surface-variant mt-2 text-xs">
-                          Görünen ad: {profile.name}
+                          {t("appTopBar.displayNameLabel", { name: profile.name })}
                         </p>
                       ) : null}
                     </div>
@@ -152,7 +154,7 @@ export function AppTopBar() {
                         className="text-error hover:bg-error/10 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-bold transition-colors"
                       >
                         <LogOut className="h-4 w-4 shrink-0" aria-hidden />
-                        Çıkış yap
+                        {t("appTopBar.logoutButton")}
                       </button>
                     </div>
                   </div>
@@ -180,10 +182,10 @@ export function AppTopBar() {
               id="logout-confirm-title"
               className="font-headline text-on-surface mb-2 text-lg font-bold"
             >
-              Çıkış yapılsın mı?
+              {t("appTopBar.logoutDialog.title")}
             </h2>
             <p className="text-on-surface-variant mb-6 text-sm leading-relaxed">
-              Oturumunuz kapatılacak. Devam etmek istediğinize emin misiniz?
+              {t("appTopBar.logoutDialog.description")}
             </p>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
@@ -192,7 +194,7 @@ export function AppTopBar() {
                 className="text-on-surface-variant hover:bg-on-surface/5 rounded-xl px-4 py-3 text-sm font-bold transition-colors disabled:opacity-50"
                 onClick={() => setLogoutConfirmOpen(false)}
               >
-                İptal
+                {t("appTopBar.logoutDialog.cancel")}
               </button>
               <button
                 type="button"
@@ -200,7 +202,9 @@ export function AppTopBar() {
                 className="bg-error text-on-error hover:brightness-110 rounded-xl px-4 py-3 text-sm font-bold transition-all disabled:opacity-50"
                 onClick={() => void performLogout()}
               >
-                {logoutLoading ? "Çıkılıyor…" : "Evet, çıkış yap"}
+                {logoutLoading
+                  ? t("appTopBar.logoutDialog.confirmLoading")
+                  : t("appTopBar.logoutDialog.confirm")}
               </button>
             </div>
           </div>
