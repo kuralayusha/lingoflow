@@ -15,6 +15,8 @@ export type LibraryEntryDetail = {
   examples: { source: string; target: string }[];
   /** Kelime modunda altta “quick gloss” olarak */
   inputType: "word";
+  /** Kaynak dilde okunuş (IPA vb.); yoksa gösterilmez */
+  sourcePronunciation?: string;
 };
 
 export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
@@ -33,6 +35,7 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
       "ephemeral moment",
       "ephemeral beauty",
     ],
+    sourcePronunciation: "/ɪˈfemərəl/",
     examples: [
       {
         source: "The joy was ephemeral but intense.",

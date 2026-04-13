@@ -1,14 +1,14 @@
 "use client";
 
 import { DEFAULT_EXTENSION_UI } from "@/lib/extension-ui";
-import type { LibraryEntryDetail } from "@/lib/library-entry-detail";
+import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 import { X } from "lucide-react";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Props = {
   open: boolean;
+  trackedEntryId: string | null;
   onClose: () => void;
-  detail: LibraryEntryDetail | null;
 };
 
 const ui = DEFAULT_EXTENSION_UI;
@@ -84,7 +84,99 @@ function ExamplesBlock({
   );
 }
 
-export function LibraryEntrySheet({ open, onClose, detail }: Props) {
+function renderWordAnalysis(r: LearnerAnalysisJson) {
+  const a = r.analysis;
+  const transSmall =
+    r.translation.trim().length > 0 ? (
+      <ParagraphBlock
+        title={ui.quickGlossTitle}
+        body={r.translation}
+        bodyClass="text-on-surface text-sm font-medium"
+      />
+    ) : null;
+  const pron =
+    r.sourcePronunciation.trim().length > 0 ? (
+      <ParagraphBlock
+        title={ui.sectionPronunciation}
+        body={r.sourcePronunciation.trim()}
+        bodyClass="text-on-surface-variant font-serif text-sm tracking-wide"
+      />
+    ) : null;
+
+  return (
+    <>
+      <ParagraphBlock title={ui.sectionMeaning} body={a.meaning} />
+      <ParagraphBlock title={ui.sectionGrammar} body={a.grammar} />
+      <ListBlock title={ui.sectionSynonyms} items={a.synonyms} />
+      <ListBlock title={ui.sectionAntonyms} items={a.antonyms} />
+      <ListBlock title={ui.sectionCollocations} items={a.collocations} />
+      <ExamplesBlock examples={r.examples} title={ui.sectionExamples} />
+      {transSmall}
+      {pron}
+    </>
+  );
+}
+
+function renderSentenceOrMultiple(r: LearnerAnalysisJson) {
+  const a = r.analysis;
+  const trans =
+    r.translation.trim().length > 0 ? (
+      <ParagraphBlock
+        title={ui.sectionTranslation}
+        body={r.translation.trim()}
+        bodyClass="text-on-surface text-sm font-medium"
+      />
+    ) : null;
+  return (
+    <>
+      {trans}
+      <ParagraphBlock title={ui.sectionMeaning} body={a.meaning} />
+      <ParagraphBlock title={ui.sectionGrammar} body={a.grammar} />
+      <ExamplesBlock examples={r.examples} title={ui.sectionExamples} />
+    </>
+  );
+}
+
+export function LibraryEntrySheet({ open, trackedEntryId, onClose }: Props) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<LearnerAnalysisJson | null>(null);
+
+  const load = useCallback(async (id: string) => {
+    setLoading(true);
+    setError(null);
+    setAnalysis(null);
+    try {
+      const res = await fetch(`/api/library/entries/${encodeURIComponent(id)}`, {
+        credentials: "include",
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        data?: { analysis: LearnerAnalysisJson };
+      };
+      if (!res.ok || !json.ok || !json.data?.analysis) {
+        setError(json.error ?? "Could not load analysis.");
+        return;
+      }
+      setAnalysis(json.data.analysis);
+    } catch {
+      setError("Network error.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open || !trackedEntryId) {
+      setAnalysis(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    void load(trackedEntryId);
+  }, [open, trackedEntryId, load]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -95,16 +187,22 @@ export function LibraryEntrySheet({ open, onClose, detail }: Props) {
   }, [open, onClose]);
 
   useEffect(() => {
-    if (open) {
-      const prev = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = prev;
-      };
-    }
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
   }, [open]);
 
-  if (!open || !detail) return null;
+  if (!open) return null;
+
+  const badgeLabel =
+    analysis && analysis.sourceLanguageName && analysis.targetLanguageName
+      ? `${analysis.sourceLanguageName} → ${analysis.targetLanguageName}`
+      : "…";
+
+  const titleText = analysis?.original ?? "…";
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-end" role="dialog" aria-modal="true">
@@ -123,13 +221,13 @@ export function LibraryEntrySheet({ open, onClose, detail }: Props) {
               {ui.pageTitle}
             </p>
             <h2 className="font-headline text-on-surface truncate text-2xl font-black tracking-tighter">
-              {detail.original}
+              {titleText}
             </h2>
             <span
               className="border-secondary/25 bg-secondary/10 text-secondary mt-3 inline-block rounded-full border px-3 py-1 text-[10px] font-bold tracking-wide"
               title={ui.badgeTitle}
             >
-              {detail.badgeLabel}
+              {badgeLabel}
             </span>
           </div>
           <button
@@ -143,26 +241,27 @@ export function LibraryEntrySheet({ open, onClose, detail }: Props) {
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          <div className="glass-card border-outline-variant/10 mb-6 rounded-2xl border p-5">
-            <h3 className="text-primary/90 font-label mb-3 text-[10px] font-bold tracking-[0.2em] uppercase">
-              {ui.sectionSelection}
-            </h3>
-            <p className="text-on-surface font-medium">{detail.original}</p>
-          </div>
-
-          <div className="space-y-6">
-            <ParagraphBlock title={ui.sectionMeaning} body={detail.meaning} />
-            <ParagraphBlock title={ui.sectionGrammar} body={detail.grammar} />
-            <ListBlock title={ui.sectionSynonyms} items={detail.synonyms} />
-            <ListBlock title={ui.sectionAntonyms} items={detail.antonyms} />
-            <ListBlock title={ui.sectionCollocations} items={detail.collocations} />
-            <ExamplesBlock examples={detail.examples} title={ui.sectionExamples} />
-            <ParagraphBlock
-              title={ui.quickGlossTitle}
-              body={detail.translation}
-              bodyClass="text-on-surface text-sm font-medium"
-            />
-          </div>
+          {loading ? (
+            <p className="text-on-surface-variant text-sm">{ui.loadingStatus}</p>
+          ) : error ? (
+            <p className="text-error text-sm">{error}</p>
+          ) : analysis ? (
+            <>
+              <div className="glass-card border-outline-variant/10 mb-6 rounded-2xl border p-5">
+                <h3 className="text-primary/90 font-label mb-3 text-[10px] font-bold tracking-[0.2em] uppercase">
+                  {ui.sectionSelection}
+                </h3>
+                <p className="text-on-surface font-medium">{analysis.original}</p>
+              </div>
+              <div className="space-y-6">
+                {analysis.inputType === "word"
+                  ? renderWordAnalysis(analysis)
+                  : renderSentenceOrMultiple(analysis)}
+              </div>
+            </>
+          ) : (
+            <p className="text-on-surface-variant text-sm">No data.</p>
+          )}
         </div>
       </aside>
     </div>

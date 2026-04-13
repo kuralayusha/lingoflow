@@ -27,6 +27,19 @@
 
 * {
   box-sizing: border-box;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+option,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
 }
 
 body {
@@ -439,4 +452,17 @@ body {
 .bd-custom-tip__gloss {
   color: var(--muted);
   font-size: 12px;
+}
+
+/* IPA / phonetic line (word mode, bottom) */
+.text.pronunciation-ipa {
+  font-family:
+    ui-serif,
+    "Noto Serif",
+    "Times New Roman",
+    Times,
+    serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
 }

@@ -158,6 +158,22 @@
 }
 
 @layer base {
+  * {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  select,
+  option,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    user-select: text;
+  }
+
   body {
     background-color: var(--lf-surface);
     color: var(--lf-on-background);

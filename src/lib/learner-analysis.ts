@@ -37,6 +37,11 @@ export type LearnerAnalysisJson = {
     variation: string;
   };
   translation: string;
+  /**
+   * Kaynak dilde telaffuz: IPA veya dilin yaygın notasyonu, çoğunlukla eğik çizgi ile (örn. /ˈfæmɪli/).
+   * Yalnızca inputType === "word"; sentence/multiple için "".
+   */
+  sourcePronunciation: string;
   examples: { source: string; target: string }[];
 };
 
@@ -197,6 +202,12 @@ export function buildLearnerAnalysisResponseSchema(): Schema {
         description:
           "Fluent idiomatic rendering in learner language—not word-for-word. sentence/multiple: full natural text. word: optional one-line natural gloss or empty. Never unnatural calques.",
       },
+      sourcePronunciation: {
+        type: SchemaType.STRING,
+        nullable: true,
+        description:
+          'TYPE word only: pronunciation of the headword in the SOURCE language (not learner language). Use IPA or conventional phonetics, wrapped in slashes, e.g. /ˈfæmɪli/ (English), /ʃɑːˈpɛl/ (French). TYPE sentence or multiple: always "".',
+      },
       examples: {
         type: SchemaType.ARRAY,
         items: examplePairSchema,
@@ -212,6 +223,7 @@ export function buildLearnerAnalysisResponseSchema(): Schema {
       "targetLanguageName",
       "analysis",
       "translation",
+      "sourcePronunciation",
       "examples",
     ],
   } satisfies Schema;
@@ -271,6 +283,7 @@ export function normalizeLearnerAnalysisPayload(input: unknown): unknown {
   out.sourceLanguageName = toStr(o.sourceLanguageName).trim();
   out.targetLanguageName = toStr(o.targetLanguageName).trim();
   out.translation = toStr(o.translation);
+  out.sourcePronunciation = toStr(o.sourcePronunciation);
 
   const analysisIn = o.analysis;
   const a: Record<string, unknown> =
@@ -374,6 +387,7 @@ export function isLearnerAnalysisJson(
   }
   if (!isAnalysisShape(o.analysis)) return false;
   if (typeof o.translation !== "string") return false;
+  if (typeof o.sourcePronunciation !== "string") return false;
   if (!Array.isArray(o.examples) || !o.examples.every(isExamplePair)) {
     return false;
   }

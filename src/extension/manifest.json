@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LingoFlow Translate",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Analyzes selected text for language learners: meaning, grammar, examples, and more.",
   "minimum_chrome_version": "114",
   "permissions": ["storage", "sidePanel", "activeTab", "tabs"],

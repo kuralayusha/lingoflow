@@ -14,7 +14,9 @@ import { ensureUserTracksWordAnalysis } from "@/lib/user-tracked-words";
 import {
   detectSourceLangIso6391,
   getMaxVersion,
+  getSourceLangDetectionDebug,
   getWordAnalysisV0Row,
+  getWordAnalysisV0RowIfUniqueForTermAndTarget,
   hasWordAnalysisV0,
   insertWordAnalysisRow,
   isLikelySingleWordForCache,
@@ -78,6 +80,7 @@ function buildLearnerPrompt(targetLanguage: string, selectedText: string): strin
     "FIELD-BY-FIELD LANGUAGE (SOURCE = language of the selection / \"original\"; LEARNER = targetLanguage):",
     "",
     "SOURCE only — real lexical material as written in the source language (no learner-language wording inside these strings):",
+    "- \"sourcePronunciation\" (TYPE word only): how to pronounce the headword in the SOURCE language—IPA or that language’s usual phonetic style, in slashes (e.g. English /ˈfæmɪli/, French /ɔ̃.bɔ.ʃɑ̃.pjɔ̃/). Must not be in the learner/target language. For TYPE sentence or multiple use \"\".",
     "- analysis.synonyms: other words or short phrases in SOURCE that are close in meaning to the head expression.",
     "- analysis.collocations: CRITICAL — typical multi-word chunks in SOURCE where the headword naturally appears (e.g. if the word is English \"important\", use English strings like \"an important decision\", \"play an important role\"). Never put Turkish (or learner-language) phrases in this array. Learners need to see authentic source-language usage.",
     "- analysis.antonyms: opposite or contrasting words/phrases in SOURCE.",
@@ -107,9 +110,9 @@ function buildLearnerPrompt(targetLanguage: string, selectedText: string): strin
     "analysis.variation: one natural paraphrase in the SOURCE language with the same meaning.",
     "",
     "BY inputType:",
-    "- word: meaning & grammar in learner language; synonyms/collocations/antonyms strictly in SOURCE (especially collocations: real source-language chunks); ~2 example pairs (source + learner); translation optional one natural gloss or \"\".",
-    "- sentence: full natural translation in learner language; breakdown.parts + variation in source; analysis.grammar = \"\" ; examples optional.",
-    "- multiple: full natural translation in learner language (whole passage reads fluently); leave analysis strings/arrays and examples empty unless briefly useful.",
+    "- word: meaning & grammar in learner language; synonyms/collocations/antonyms strictly in SOURCE (especially collocations: real source-language chunks); ~2 example pairs (source + learner); translation optional one natural gloss or \"\"; sourcePronunciation filled as above (never \"\" for a normal content word unless truly unpronounceable).",
+    "- sentence: full natural translation in learner language; breakdown.parts + variation in source; analysis.grammar = \"\" ; examples optional; sourcePronunciation \"\".",
+    "- multiple: full natural translation in learner language (whole passage reads fluently); leave analysis strings/arrays and examples empty unless briefly useful; sourcePronunciation \"\".",
     "",
     "Do not invent facts; if unsure, say so briefly in the learner language.",
     "",
@@ -231,40 +234,112 @@ export async function POST(request: Request) {
   }
 
   const admin = getAdminClient();
+  const singleWordCandidate = isLikelySingleWordForCache(text);
 
-  if (!refresh && isLikelySingleWordForCache(text) && admin) {
+  if (!refresh && singleWordCandidate && admin) {
     const term = normalizeTerm(text);
-    const detected = detectSourceLangIso6391(text);
-    if (detected) {
-      const cachedRow = await getWordAnalysisV0Row(
-        admin,
+    const detection = getSourceLangDetectionDebug(text);
+    const detected = detection.iso6391;
+
+    log.info("translate_word_cache_probe", {
+      term,
+      targetLanguage,
+      francIso6393: detection.franc6393,
+      mappedSourceLangIso6391: detected,
+    });
+
+    let cachedRow = detected
+      ? await getWordAnalysisV0Row(admin, term, detected, targetLanguage)
+      : null;
+
+    if (detected && !cachedRow) {
+      log.info("translate_word_cache_miss", {
+        reason: "no_row_for_key",
         term,
-        detected,
+        sourceLangQuery: detected,
         targetLanguage,
-      );
-      if (cachedRow) {
-        log.info("translate_cache_hit", {
+      });
+    } else if (!detected) {
+      log.info("translate_word_cache_detector_gap", {
+        detail:
+          detection.franc6393 === "und"
+            ? "franc_undetermined"
+            : "iso6393_to_6391_unmapped",
+        francIso6393: detection.franc6393,
+        term,
+        targetLanguage,
+      });
+    }
+
+    if (!cachedRow) {
+      const uniqueFallback =
+        await getWordAnalysisV0RowIfUniqueForTermAndTarget(
+          admin,
           term,
-          sourceLang: detected,
+          targetLanguage,
+        );
+      if (uniqueFallback) {
+        cachedRow = uniqueFallback;
+        log.info("translate_word_cache_hit", {
+          term,
+          targetLanguage,
+          resolution: "unique_v0_for_term_and_target",
+          sourceLangPrimaryQuery: detected,
+          sourceLangStored: cachedRow.sourceLang,
+          wordAnalysisId: cachedRow.id,
+        });
+      } else if (!detected) {
+        log.info("translate_word_cache_bypass", {
+          reason: "no_row_after_detector_gap",
+          term,
           targetLanguage,
         });
-        if (cachedRow.meaningJson.inputType === "word") {
-          const tr = await ensureUserTracksWordAnalysis(
-            admin,
-            user.id,
-            cachedRow.id,
-            cachedRow.sourceLang,
-          );
-          if (!tr.ok) {
-            log.warn("translate_track_word_insert_fail", { message: tr.message });
-          }
-        }
-        return NextResponse.json(
-          { ok: true, data: cachedRow.meaningJson, fromCache: true },
-          { headers: getCorsHeaders(request) },
-        );
       }
+    } else {
+      log.info("translate_word_cache_hit", {
+        term,
+        targetLanguage,
+        resolution: "primary_source_lang_key",
+        sourceLangQuery: detected,
+        sourceLangStored: cachedRow.sourceLang,
+        wordAnalysisId: cachedRow.id,
+      });
     }
+
+    if (cachedRow) {
+      if (cachedRow.meaningJson.inputType === "word") {
+        const tr = await ensureUserTracksWordAnalysis(
+          admin,
+          user.id,
+          cachedRow.id,
+          cachedRow.sourceLang,
+        );
+        if (!tr.ok) {
+          log.warn("translate_track_word_insert_fail", { message: tr.message });
+        }
+      }
+      const normalizedCache = normalizeLearnerAnalysisPayload(cachedRow.meaningJson);
+      const cachePayload = isLearnerAnalysisJson(normalizedCache)
+        ? normalizedCache
+        : cachedRow.meaningJson;
+      if (!isLearnerAnalysisJson(normalizedCache)) {
+        log.warn("translate_cache_payload_shape", {
+          wordAnalysisId: cachedRow.id,
+        });
+      }
+      return NextResponse.json(
+        { ok: true, data: cachePayload, fromCache: true },
+        { headers: getCorsHeaders(request) },
+      );
+    }
+  } else if (!refresh && singleWordCandidate && !admin) {
+    log.warn("translate_word_cache_bypass", {
+      reason: "admin_client_unavailable",
+      term: normalizeTerm(text),
+      targetLanguage,
+    });
+  } else if (refresh) {
+    log.info("translate_word_cache_bypass", { reason: "refresh_requested" });
   }
 
   try {

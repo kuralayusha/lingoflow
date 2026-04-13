@@ -25,6 +25,7 @@ type LearnerAnalysisJson = {
     variation: string;
   };
   translation: string;
+  sourcePronunciation: string;
   examples: { source: string; target: string }[];
 };
 

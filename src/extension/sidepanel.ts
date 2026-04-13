@@ -28,6 +28,8 @@ type LearnerAnalysisJson = {
     variation: string;
   };
   translation: string;
+  /** Kaynak dilde telaffuz (IPA vb.); yalnızca kelime modunda dolu olmalı */
+  sourcePronunciation: string;
   examples: { source: string; target: string }[];
 };
 
@@ -415,6 +417,15 @@ function renderDone(
       ${listSection(ui.sectionCollocations, a.collocations)}
       ${examplesBlock(r.examples, ui)}
       ${transSmall}
+      ${
+        r.sourcePronunciation.trim().length > 0
+          ? paragraphSection(
+              ui.sectionPronunciation,
+              r.sourcePronunciation.trim(),
+              "text pronunciation-ipa",
+            )
+          : ""
+      }
     </div>`;
   }
 

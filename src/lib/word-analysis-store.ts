@@ -19,13 +19,27 @@ export function isLikelySingleWordForCache(text: string): boolean {
   return true;
 }
 
+/** franc çıktısı + ISO 639-1 eşlemesi (log / teşhis için tek kaynak). */
+export type SourceLangDetectionDebug = {
+  franc6393: string;
+  iso6391: string | null;
+};
+
+export function getSourceLangDetectionDebug(text: string): SourceLangDetectionDebug {
+  const franc6393 = franc(text, { minLength: 1 });
+  if (franc6393 === "und") {
+    return { franc6393, iso6391: null };
+  }
+  const one = iso6393To1[franc6393];
+  if (!one || one.length < 2) {
+    return { franc6393, iso6391: null };
+  }
+  return { franc6393, iso6391: one.toLowerCase().slice(0, 2) };
+}
+
 /** franc (ISO 639-3) → ISO 639-1; yoksa null. */
 export function detectSourceLangIso6391(text: string): string | null {
-  const three = franc(text, { minLength: 1 });
-  if (three === "und") return null;
-  const one = iso6393To1[three];
-  if (!one || one.length < 2) return null;
-  return one.toLowerCase().slice(0, 2);
+  return getSourceLangDetectionDebug(text).iso6391;
 }
 
 export function normalizeSourceLangCode(iso: string): string {
@@ -75,6 +89,35 @@ export async function getWordAnalysisV0Row(
   return {
     id: data.id as string,
     sourceLang: String(data.source_lang ?? sl),
+    meaningJson: j as LearnerAnalysisJson,
+  };
+}
+
+/**
+ * Aynı term + target_lang için yalnızca tek bir v0 satırı varsa döndürür.
+ * Dedektör ISO üretemediğinde veya yanlış source_lang ile anahtar kaçırdığında önbellek yedek yolu.
+ */
+export async function getWordAnalysisV0RowIfUniqueForTermAndTarget(
+  admin: SupabaseClient,
+  term: string,
+  targetLang: string,
+): Promise<WordAnalysisV0Row | null> {
+  const tl = normalizeSourceLangCode(targetLang);
+  const { data, error } = await admin
+    .from("translate_word_analyses")
+    .select("id, source_lang, meaning_json")
+    .eq("term", term)
+    .eq("target_lang", tl)
+    .eq("version", 0);
+
+  if (error || !data || data.length !== 1) return null;
+  const row = data[0];
+  if (!row?.id || !row.meaning_json) return null;
+  const j = row.meaning_json as unknown;
+  if (typeof j !== "object" || j === null) return null;
+  return {
+    id: row.id as string,
+    sourceLang: String(row.source_lang ?? ""),
     meaningJson: j as LearnerAnalysisJson,
   };
 }

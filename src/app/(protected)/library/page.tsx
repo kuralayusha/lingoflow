@@ -1,120 +1,270 @@
 "use client";
 
+import { LibraryWordCheckbox } from "@/components/library/LibraryWordCheckbox";
 import { LibraryEntrySheet } from "@/components/library/LibraryEntrySheet";
-import { getLibraryEntryDetail } from "@/lib/library-entry-detail";
+import type { LibraryEntryListItem } from "@/lib/library-api";
 import {
   BadgeCheck,
   Calendar,
-  ChevronDown,
-  Folder,
+  FolderOpen,
   LayoutGrid,
   List,
-  MoreVertical,
-  Plus,
-  Trash2,
-  X,
+  Loader2,
 } from "lucide-react";
-import { useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 
-const LIBRARY_WORDS = [
-  {
-    word: "Ephemeral",
-    gloss: "Geçici, fani",
-    mastery: 65,
-    lastLabel: "Last practiced: 2 days ago",
-    barVariant: "success" as const,
-  },
-  {
-    word: "Serendipity",
-    gloss: "Mutlu tesadüf",
-    mastery: 88,
-    lastLabel: "Last practiced: Today",
-    barVariant: "success" as const,
-  },
-  {
-    word: "Luminous",
-    gloss: "Işıltılı, parlak",
-    mastery: 20,
-    lastLabel: "Last practiced: 1 week ago",
-    barVariant: "error" as const,
-  },
-  {
-    word: "Quintessential",
-    gloss: "Mükemmel örnek",
-    mastery: 42,
-    lastLabel: "Last practiced: 3 days ago",
-    barVariant: "success" as const,
-  },
-] as const;
+type BarVariant = "success" | "error";
 
 const EMPTY_ILLUSTRATION =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuBpUQWpXwzkGdWdSGbZG8R63-f-9L8Vi3loXBDY7JOwsd9ODqWum2y5Ip7J087CKwr1bHArxMPR9YPacsyQA_N6JMxfuvx5Viy7T9nohzmEbPb_HEXoc21vy4231UUzVs7ZOKkZ9Ycbw2sIg-hQgkWSq9vS65SZZGCVkDB33aZ7OtImTYCvqKTU_g6Y8vbF2IV4jS_YekTDq2x1I0XEelJaBsbQKAWQYpro-WUwp5gXTZEaquo489Al8dp-fJFaFTeyP1qZXnEdJDju";
 
-type BarVariant = "success" | "error";
+function masteryVariant(m: number): BarVariant {
+  return m < 40 ? "error" : "success";
+}
 
-function MasteryTrack({
-  mastery,
-  variant,
-}: {
-  mastery: number;
-  variant: BarVariant;
-}) {
+function formatLastPracticed(iso: string | null): string {
+  if (!iso) return "Son çalışma: —";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Son çalışma: —";
+  return `Son çalışma: ${new Intl.DateTimeFormat("tr", { dateStyle: "medium" }).format(d)}`;
+}
+
+function MasteryTrack({ mastery, variant }: { mastery: number; variant: BarVariant }) {
   return (
     <div className="bg-surface-container-highest h-1 w-full overflow-hidden rounded-full">
       <div
         className={`h-full ${variant === "error" ? "bg-error" : "bg-tertiary shadow-[0_0_10px_rgba(74,225,118,0.4)]"}`}
-        style={{ width: `${mastery}%` }}
+        style={{ width: `${Math.min(100, Math.max(0, mastery))}%` }}
       />
     </div>
   );
 }
 
-function MasteryBar({
-  mastery,
-  variant,
-}: {
-  mastery: number;
-  variant: BarVariant;
-}) {
+function MasteryBar({ mastery, variant }: { mastery: number; variant: BarVariant }) {
   return (
     <div>
       <div className="text-on-surface-variant mb-1 flex justify-between text-[10px] font-bold tracking-widest uppercase">
         <span>Mastery</span>
-        <span>{mastery}%</span>
+        <span>{Math.round(mastery)}%</span>
       </div>
       <MasteryTrack mastery={mastery} variant={variant} />
     </div>
   );
 }
 
-/** Liste satırı: tek satırlık ince mastery göstergesi */
-function MasteryBarCompact({
-  mastery,
-  variant,
-}: {
-  mastery: number;
-  variant: BarVariant;
-}) {
+function MasteryBarCompact({ mastery, variant }: { mastery: number; variant: BarVariant }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div className="min-w-0 flex-1">
         <MasteryTrack mastery={mastery} variant={variant} />
       </div>
       <span className="text-on-surface w-10 shrink-0 text-right text-xs font-bold tabular-nums">
-        {mastery}%
+        {Math.round(mastery)}%
       </span>
     </div>
   );
 }
 
+type LangOption = { code: string; label: string };
+
+type EntriesResponse = {
+  ok: boolean;
+  data?: {
+    items: LibraryEntryListItem[];
+    totalCount: number;
+    hasMore: boolean;
+    nextCursor: string | null;
+    availableSourceLangs: LangOption[];
+  };
+  error?: string;
+};
+
 export default function LibraryPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [sheetWord, setSheetWord] = useState<string | null>(null);
-  const sheetDetail = sheetWord ? getLibraryEntryDetail(sheetWord) : null;
+  const [sourceLang, setSourceLang] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "learning" | "mastered">("all");
+  const [sort, setSort] = useState<"newest" | "oldest">("newest");
 
-  function openEntrySheet(word: string) {
-    if (getLibraryEntryDetail(word)) setSheetWord(word);
+  const [items, setItems] = useState<LibraryEntryListItem[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [availableLangs, setAvailableLangs] = useState<LangOption[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
+
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [sheetTrackedId, setSheetTrackedId] = useState<string | null>(null);
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  /** Son tek tıklanan satır indeksi (Shift+aralık seçiminin başlangıcı). */
+  const lastAnchorIndexRef = useRef<number | null>(null);
+  const filterKey = useMemo(
+    () => `${sourceLang}|${statusFilter}|${sort}`,
+    [sourceLang, statusFilter, sort],
+  );
+
+  const fetchPage = useCallback(
+    async (cursor: string | null, append: boolean) => {
+      const params = new URLSearchParams();
+      params.set("sourceLang", sourceLang);
+      params.set("status", statusFilter);
+      params.set("sort", sort);
+      params.set("limit", "50");
+      if (cursor) params.set("cursor", cursor);
+
+      const res = await fetch(`/api/library/entries?${params.toString()}`, {
+        credentials: "include",
+      });
+      const json = (await res.json()) as EntriesResponse;
+      if (!res.ok || !json.ok || !json.data) {
+        throw new Error(json.error ?? "Liste yüklenemedi.");
+      }
+      const d = json.data;
+      if (append) {
+        setItems((prev) => {
+          const seen = new Set(prev.map((x) => x.id));
+          const extra = d.items.filter((x) => !seen.has(x.id));
+          return [...prev, ...extra];
+        });
+      } else {
+        setItems(d.items);
+        setAvailableLangs(d.availableSourceLangs);
+      }
+      setTotalCount(d.totalCount);
+      setHasMore(d.hasMore);
+      setNextCursor(d.nextCursor);
+    },
+    [sourceLang, statusFilter, sort],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setListError(null);
+    setNextCursor(null);
+    setHasMore(false);
+    void (async () => {
+      try {
+        await fetchPage(null, false);
+      } catch (e) {
+        if (!cancelled) {
+          setListError(e instanceof Error ? e.message : "Hata");
+          setItems([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [filterKey, fetchPage]);
+
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMore || !nextCursor || loading) return;
+    setLoadingMore(true);
+    setListError(null);
+    try {
+      await fetchPage(nextCursor, true);
+    } catch (e) {
+      setListError(e instanceof Error ? e.message : "Hata");
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [fetchPage, hasMore, nextCursor, loadingMore, loading]);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) void loadMore();
+      },
+      { root: null, rootMargin: "240px", threshold: 0 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [hasMore, loadMore, items.length]);
+
+  useEffect(() => {
+    lastAnchorIndexRef.current = null;
+  }, [filterKey]);
+
+  const handleCheckboxClick = useCallback(
+    (e: MouseEvent<HTMLInputElement>, index: number) => {
+      if (e.shiftKey && lastAnchorIndexRef.current !== null) {
+        e.preventDefault();
+        const a = lastAnchorIndexRef.current;
+        const lo = Math.min(a, index);
+        const hi = Math.max(a, index);
+        setSelectedIds((prev) => {
+          const n = new Set(prev);
+          for (let i = lo; i <= hi; i++) {
+            const it = items[i];
+            if (it) n.add(it.id);
+          }
+          return n;
+        });
+      }
+    },
+    [items],
+  );
+
+  const handleCheckboxChange = useCallback((entryId: string, index: number, next: boolean) => {
+    setSelectedIds((prev) => {
+      const n = new Set(prev);
+      if (next) n.add(entryId);
+      else n.delete(entryId);
+      return n;
+    });
+    lastAnchorIndexRef.current = index;
+  }, []);
+
+  async function runBatch(action: "mastered" | "learning") {
+    if (selectedIds.size === 0 || batchBusy) return;
+    setBatchBusy(true);
+    setListError(null);
+    try {
+      const res = await fetch("/api/library/entries/batch", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ ids: [...selectedIds], action }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error ?? "Güncellenemedi.");
+      }
+      setSelectedIds(new Set());
+      lastAnchorIndexRef.current = null;
+      await fetchPage(null, false);
+    } catch (e) {
+      setListError(e instanceof Error ? e.message : "Hata");
+    } finally {
+      setBatchBusy(false);
+    }
   }
+
+  const langOptions: { value: string; label: string }[] = useMemo(() => {
+    const rest = availableLangs.map((l) => ({
+      value: l.code,
+      label: `${l.label} (${l.code})`,
+    }));
+    return [{ value: "all", label: "All" }, ...rest];
+  }, [availableLangs]);
+
+  const emptyLibrary = !loading && totalCount === 0;
 
   return (
     <div className="relative">
@@ -123,14 +273,15 @@ export default function LibraryPage() {
         aria-hidden
       />
 
-      {/* Header Section */}
       <div className="mb-8 flex items-end justify-between">
         <div>
           <h2 className="font-headline text-on-surface mb-1 text-4xl font-black tracking-tighter uppercase">
             My Library
           </h2>
           <p className="font-label text-on-primary-container text-sm">
-            1,248 words synchronized across your digital flow.
+            {loading && !items.length
+              ? "…"
+              : `${totalCount.toLocaleString("tr-TR")} kelime — çalışma listen.`}
           </p>
         </div>
         <div className="flex gap-4">
@@ -169,33 +320,51 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      {/* Toolbar / Filters */}
       <div className="glass-panel border-outline-variant/10 mb-8 flex flex-wrap items-center gap-4 rounded-xl border p-4">
-        <button
-          type="button"
-          className="bg-surface-container-highest/30 text-on-surface hover:bg-surface-container-highest/50 font-label flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm transition-all"
-        >
+        <label className="bg-surface-container-highest/30 text-on-surface font-label flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm">
           <span className="opacity-60">Language:</span>
-          <span className="font-bold">EN-TR</span>
-          <ChevronDown className="h-4 w-4" strokeWidth={2} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="bg-surface-container-highest/30 text-on-surface hover:bg-surface-container-highest/50 font-label flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm transition-all"
-        >
+          <select
+            className="bg-transparent font-bold outline-none"
+            value={sourceLang}
+            onChange={(e) => setSourceLang(e.target.value)}
+          >
+            {langOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="bg-surface-container-highest/30 text-on-surface font-label flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm">
           <span className="opacity-60">Status:</span>
-          <span className="font-bold">Learning</span>
-          <ChevronDown className="h-4 w-4" strokeWidth={2} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="bg-surface-container-highest/30 text-on-surface hover:bg-surface-container-highest/50 font-label flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm transition-all"
-        >
+          <select
+            className="bg-transparent font-bold outline-none"
+            value={statusFilter}
+            onChange={(e) =>
+              setStatusFilter(e.target.value as "all" | "learning" | "mastered")
+            }
+          >
+            <option value="all">All</option>
+            <option value="learning">Learning</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </label>
+
+        <label className="bg-surface-container-highest/30 text-on-surface font-label flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm">
           <span className="opacity-60">Sort:</span>
-          <span className="font-bold">Recent</span>
-          <ChevronDown className="h-4 w-4" strokeWidth={2} aria-hidden />
-        </button>
+          <select
+            className="bg-transparent font-bold outline-none"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
+          >
+            <option value="newest">Recent first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+
         <div className="ml-auto flex gap-2">
+          {/* New Entry
           <button
             type="button"
             className="text-on-primary bg-primary hover:brightness-110 flex items-center gap-2 rounded-lg px-6 py-2 font-bold transition-all"
@@ -203,50 +372,88 @@ export default function LibraryPage() {
             <Plus className="h-4 w-4" strokeWidth={2} aria-hidden />
             New Entry
           </button>
+          */}
         </div>
       </div>
 
-      {view === "grid" ? (
+      {listError ? (
+        <p className="text-error mb-4 text-sm" role="alert">
+          {listError}
+        </p>
+      ) : null}
+
+      {loading && !items.length ? (
+        <div className="text-on-surface-variant flex items-center gap-2 py-16">
+          <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
+          <span>Yükleniyor…</span>
+        </div>
+      ) : emptyLibrary ? (
+        <div className="flex flex-col items-center justify-center py-24 text-center">
+          <div className="relative mb-8 h-64 w-64">
+            <div className="bg-secondary/10 absolute inset-0 rounded-full blur-[100px]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt=""
+              className="relative z-10 h-full w-full object-contain opacity-60 mix-blend-screen grayscale transition-all duration-700 hover:grayscale-0"
+              src={EMPTY_ILLUSTRATION}
+            />
+          </div>
+          <h3 className="font-headline text-on-surface mb-2 text-2xl font-black">
+            Kütüphanen henüz boş
+          </h3>
+          <p className="text-on-surface-variant mb-8 max-w-sm leading-relaxed">
+            Chrome uzantısından kelime seçip analiz ettiğinde, takip edilen kelimeler burada
+            listelenir.
+          </p>
+        </div>
+      ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {LIBRARY_WORDS.map((entry) => (
-            <div key={entry.word} className="group relative">
-              <button
-                type="button"
-                onClick={() => openEntrySheet(entry.word)}
-                className="hover:bg-surface-bright group-hover:-translate-y-1 relative w-full transform overflow-hidden rounded-xl bg-surface-container-low p-6 text-left transition-all duration-300"
-                aria-label={`${entry.word} — detayı aç`}
-              >
-                <div className="mb-4">
-                  <h3 className="text-on-surface mb-1 text-2xl font-black tracking-tight">
-                    {entry.word}
-                  </h3>
-                  <p className="text-secondary font-medium italic">{entry.gloss}</p>
-                </div>
-                <div className="space-y-4">
-                  <MasteryBar
-                    mastery={entry.mastery}
-                    variant={entry.barVariant === "error" ? "error" : "success"}
-                  />
-                  <div className="text-on-surface-variant flex items-center gap-2 text-xs">
-                    <Calendar className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
-                    <span>{entry.lastLabel}</span>
+          {items.map((entry, index) => {
+            const bar = masteryVariant(entry.masteryScore);
+            const checked = selectedIds.has(entry.id);
+            return (
+              <div key={entry.id} className="group relative">
+                <button
+                  type="button"
+                  onClick={() => setSheetTrackedId(entry.id)}
+                  className="hover:bg-surface-bright group-hover:-translate-y-1 relative w-full transform overflow-hidden rounded-xl bg-surface-container-low p-6 pr-12 text-left transition-all duration-300"
+                  aria-label={`${entry.term} — detayı aç`}
+                >
+                  <div className="mb-4">
+                    <h3 className="text-on-surface mb-1 text-2xl font-black tracking-tight">
+                      {entry.term || "—"}
+                    </h3>
+                    <p className="text-secondary font-medium italic">
+                      {entry.gloss || "—"}
+                    </p>
                   </div>
+                  <div className="space-y-4">
+                    <MasteryBar mastery={entry.masteryScore} variant={bar} />
+                    <div className="text-on-surface-variant flex items-center gap-2 text-xs">
+                      <Calendar className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+                      <span>{formatLastPracticed(entry.lastReviewedAt)}</span>
+                    </div>
+                  </div>
+                  <div className="shimmer-card pointer-events-none absolute inset-0" />
+                </button>
+                <div
+                  className="absolute top-4 right-4 z-[2]"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                >
+                  <LibraryWordCheckbox
+                    checked={checked}
+                    onInputClick={(e) => handleCheckboxClick(e, index)}
+                    onCheckedChange={(n) => handleCheckboxChange(entry.id, index, n)}
+                    ariaLabel={`Seç: ${entry.term}`}
+                  />
                 </div>
-                <div className="shimmer-card pointer-events-none absolute inset-0" />
-              </button>
-              <button
-                type="button"
-                className="text-on-surface-variant hover:text-primary absolute top-4 right-4 z-[2] cursor-pointer rounded-md p-1 opacity-0 transition-opacity group-hover:opacity-100"
-                aria-label={`More actions for ${entry.word}`}
-              >
-                <MoreVertical className="h-5 w-5" strokeWidth={2} />
-              </button>
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          {/* Tablo başlığı — sadece md+ */}
           <div
             className="border-outline-variant/15 text-on-surface-variant font-label hidden grid-cols-[minmax(0,1.2fr)_minmax(10rem,14rem)_minmax(8rem,1fr)] gap-4 border-b px-4 py-2 pr-14 text-[10px] font-bold tracking-widest uppercase md:grid"
             role="row"
@@ -257,25 +464,25 @@ export default function LibraryPage() {
           </div>
 
           <ul className="flex flex-col gap-2" aria-label="Word list">
-            {LIBRARY_WORDS.map((entry) => {
-              const bar =
-                entry.barVariant === "error" ? ("error" as const) : ("success" as const);
+            {items.map((entry, index) => {
+              const bar = masteryVariant(entry.masteryScore);
+              const checked = selectedIds.has(entry.id);
               return (
-                <li key={entry.word}>
+                <li key={entry.id}>
                   <div className="group relative">
                     <button
                       type="button"
-                      onClick={() => openEntrySheet(entry.word)}
-                      className="border-outline-variant/10 hover:bg-surface-bright hover:border-outline-variant/25 relative w-full overflow-hidden rounded-xl border bg-surface-container-low px-4 py-3 text-left shadow-sm transition-colors md:py-3.5"
-                      aria-label={`${entry.word} — detayı aç`}
+                      onClick={() => setSheetTrackedId(entry.id)}
+                      className="border-outline-variant/10 hover:bg-surface-bright hover:border-outline-variant/25 relative w-full overflow-hidden rounded-xl border bg-surface-container-low px-4 py-3 pr-14 text-left shadow-sm transition-colors md:py-3.5"
+                      aria-label={`${entry.term} — detayı aç`}
                     >
-                      <div className="relative z-[1] grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(10rem,14rem)_minmax(8rem,1fr)] md:items-center md:gap-4 md:pr-12">
+                      <div className="relative z-[1] grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(10rem,14rem)_minmax(8rem,1fr)] md:items-center md:gap-4 md:pr-4">
                         <div className="min-w-0">
                           <h3 className="text-on-surface font-headline text-lg font-black tracking-tight md:text-xl">
-                            {entry.word}
+                            {entry.term}
                           </h3>
                           <p className="text-secondary mt-0.5 text-sm font-medium italic">
-                            {entry.gloss}
+                            {entry.gloss || "—"}
                           </p>
                         </div>
 
@@ -283,7 +490,7 @@ export default function LibraryPage() {
                           <p className="text-on-surface-variant font-label mb-1 text-[10px] font-bold tracking-widest uppercase md:hidden">
                             Mastery
                           </p>
-                          <MasteryBarCompact mastery={entry.mastery} variant={bar} />
+                          <MasteryBarCompact mastery={entry.masteryScore} variant={bar} />
                         </div>
 
                         <div className="text-on-surface-variant flex items-center gap-2 text-xs md:justify-start">
@@ -292,19 +499,25 @@ export default function LibraryPage() {
                             strokeWidth={2}
                             aria-hidden
                           />
-                          <span className="min-w-0 leading-snug">{entry.lastLabel}</span>
+                          <span className="min-w-0 leading-snug">
+                            {formatLastPracticed(entry.lastReviewedAt)}
+                          </span>
                         </div>
                       </div>
                       <div className="shimmer-card pointer-events-none absolute inset-0 opacity-40" />
                     </button>
-                    <div className="absolute top-1/2 right-3 z-[2] -translate-y-1/2 md:right-4">
-                      <button
-                        type="button"
-                        className="text-on-surface-variant hover:text-primary rounded-md p-1.5 transition-colors"
-                        aria-label={`More actions for ${entry.word}`}
-                      >
-                        <MoreVertical className="h-5 w-5" strokeWidth={2} />
-                      </button>
+                    <div
+                      className="absolute top-1/2 right-3 z-[2] -translate-y-1/2 md:right-4"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <LibraryWordCheckbox
+                        checked={checked}
+                        onInputClick={(e) => handleCheckboxClick(e, index)}
+                        onCheckedChange={(n) =>
+                          handleCheckboxChange(entry.id, index, n)
+                        }
+                        ariaLabel={`Seç: ${entry.term}`}
+                      />
                     </div>
                   </div>
                 </li>
@@ -314,82 +527,55 @@ export default function LibraryPage() {
         </div>
       )}
 
-      {/* Empty state */}
-      <div className="hidden flex-col items-center justify-center py-24 text-center">
-        <div className="relative mb-8 h-64 w-64">
-          <div className="bg-secondary/10 absolute inset-0 rounded-full blur-[100px]" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            alt="Illustration of a clean library"
-            className="relative z-10 h-full w-full object-contain opacity-60 mix-blend-screen grayscale transition-all duration-700 hover:grayscale-0"
-            src={EMPTY_ILLUSTRATION}
-          />
+      {!emptyLibrary && hasMore ? (
+        <div ref={sentinelRef} className="py-8" aria-hidden />
+      ) : null}
+      {loadingMore ? (
+        <div className="text-on-surface-variant flex justify-center gap-2 py-4 text-sm">
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+          Devamı yükleniyor…
         </div>
-        <h3 className="font-headline text-on-surface mb-2 text-2xl font-black">
-          Your library is waiting to be filled
-        </h3>
-        <p className="text-on-surface-variant mb-8 max-w-sm leading-relaxed">
-          Start capturing words with the Chrome extension to build your
-          personalized cognitive network.
-        </p>
-        <button
-          type="button"
-          className="border-primary/20 bg-surface-container-high text-primary hover:bg-surface-bright rounded-lg border px-8 py-3 font-bold transition-all"
-        >
-          Download Extension
-        </button>
-      </div>
+      ) : null}
 
-      {/* Batch actions floating bar */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-8 z-40 flex justify-center px-4">
-        <div
-          className="animate-bounce-subtle text-on-primary bg-primary pointer-events-auto flex items-center gap-6 rounded-full px-8 py-4 shadow-2xl shadow-black/50"
-          role="toolbar"
-          aria-label="Batch actions"
-        >
-          <div className="border-on-primary/20 flex items-center gap-3 border-r pr-6">
-            <span className="text-lg font-black">3</span>
-            <span className="font-label text-xs font-bold tracking-widest uppercase">
-              Selected
-            </span>
-          </div>
-          <div className="flex gap-4">
+      {selectedIds.size > 0 ? (
+        <div className="pointer-events-none fixed inset-x-0 bottom-8 z-40 flex justify-center px-4">
+          <div
+            className="text-on-primary bg-primary pointer-events-auto flex flex-wrap items-center justify-center gap-4 rounded-full px-6 py-4 shadow-2xl shadow-black/50 sm:gap-6 sm:px-8"
+            role="toolbar"
+            aria-label="Toplu işlemler"
+          >
+            <div className="border-on-primary/20 flex items-center gap-2 border-r border-dashed pr-4 sm:gap-3 sm:pr-6">
+              <span className="text-lg font-black">{selectedIds.size}</span>
+              <span className="font-label text-xs font-bold tracking-widest uppercase">
+                seçili
+              </span>
+            </div>
             <button
               type="button"
-              className="hover:scale-110 flex items-center gap-2 transition-transform"
+              disabled={batchBusy}
+              onClick={() => void runBatch("mastered")}
+              className="hover:scale-105 flex items-center gap-2 rounded-full px-2 py-1 text-sm font-bold transition-transform disabled:opacity-60"
             >
               <BadgeCheck className="h-5 w-5" strokeWidth={2} aria-hidden />
-              <span className="text-xs font-bold">Mark as Mastered</span>
+              Mark as mastered
             </button>
             <button
               type="button"
-              className="hover:scale-110 flex items-center gap-2 transition-transform"
+              disabled={batchBusy}
+              onClick={() => void runBatch("learning")}
+              className="hover:scale-105 flex items-center gap-2 rounded-full px-2 py-1 text-sm font-bold transition-transform disabled:opacity-60"
             >
-              <Folder className="h-5 w-5" strokeWidth={2} aria-hidden />
-              <span className="text-xs font-bold">Move to Folder</span>
-            </button>
-            <button
-              type="button"
-              className="text-on-error-container/80 hover:scale-110 flex items-center gap-2 transition-transform"
-            >
-              <Trash2 className="h-5 w-5" strokeWidth={2} aria-hidden />
-              <span className="text-xs font-bold">Delete</span>
+              <FolderOpen className="h-5 w-5" strokeWidth={2} aria-hidden />
+              Mark as learning
             </button>
           </div>
-          <button
-            type="button"
-            className="hover:bg-on-primary/10 ml-4 rounded-full p-1 transition-colors"
-            aria-label="Close batch bar"
-          >
-            <X className="h-5 w-5" strokeWidth={2} />
-          </button>
         </div>
-      </div>
+      ) : null}
 
       <LibraryEntrySheet
-        open={sheetDetail !== null}
-        onClose={() => setSheetWord(null)}
-        detail={sheetDetail}
+        open={sheetTrackedId !== null}
+        trackedEntryId={sheetTrackedId}
+        onClose={() => setSheetTrackedId(null)}
       />
     </div>
   );
