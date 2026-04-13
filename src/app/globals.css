@@ -1,26 +1,238 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Canonik tasarım jetonları — özet: docs/landing-design-tokens.md */
+@keyframes lf-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes lf-pulse-subtle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes lf-bounce-subtle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+:root {
+  --lf-primary-container: #0f172a;
+  --lf-outline-variant: #45464d;
+  --lf-error-container: #93000a;
+  --lf-primary-fixed-dim: #bec6e0;
+  --lf-error: #ffb4ab;
+  --lf-on-secondary-container: #c9aeff;
+  --lf-on-secondary-fixed: #25005a;
+  --lf-inverse-surface: #dae2fd;
+  --lf-on-error-container: #ffdad6;
+  --lf-tertiary-fixed-dim: #4ae176;
+  --lf-surface-variant: #2d3449;
+  --lf-surface-container-high: #222a3d;
+  --lf-surface: #0b1326;
+  --lf-on-secondary-fixed-variant: #5a00c6;
+  --lf-secondary-fixed: #eaddff;
+  --lf-surface-container-highest: #2d3449;
+  --lf-inverse-primary: #565e74;
+  --lf-surface-container-lowest: #060e20;
+  --lf-primary: #bec6e0;
+  --lf-secondary: #d2bbff;
+  --lf-secondary-gradient-end: #b388ff;
+  --lf-on-error: #690005;
+  --lf-on-tertiary: #003915;
+  --lf-on-background: #dae2fd;
+  --lf-on-surface: #dae2fd;
+  --lf-on-tertiary-container: #009542;
+  --lf-on-primary-fixed: #131b2e;
+  --lf-on-primary: #283044;
+  --lf-surface-container-low: #131b2e;
+  --lf-primary-fixed: #dae2fd;
+  --lf-on-primary-container: #798098;
+  --lf-surface-container: #171f33;
+  --lf-tertiary: #4ae176;
+  --lf-on-secondary: #3f008e;
+  --lf-tertiary-container: #001d07;
+  --lf-secondary-container: #6001d1;
+  --lf-inverse-on-surface: #283044;
+  --lf-on-tertiary-fixed: #002109;
+  --lf-surface-tint: #bec6e0;
+  --lf-on-primary-fixed-variant: #3f465c;
+  --lf-on-surface-variant: #c6c6cd;
+  --lf-tertiary-fixed: #6bff8f;
+  --lf-on-tertiary-fixed-variant: #005321;
+  /* Auth mock: hover yüzeyleri (#31394d) */
+  --lf-surface-bright: #31394d;
+  --lf-background: #0b1326;
+  --lf-outline: #909097;
+  --lf-surface-dim: #0b1326;
+  --lf-secondary-fixed-dim: #d2bbff;
+  --lf-radius: 0.25rem;
+  --lf-radius-lg: 0.5rem;
+  --lf-radius-xl: 0.75rem;
+  --lf-radius-full: 9999px;
+}
+
+@theme inline {
+  --color-primary-container: var(--lf-primary-container);
+  --color-outline-variant: var(--lf-outline-variant);
+  --color-error-container: var(--lf-error-container);
+  --color-primary-fixed-dim: var(--lf-primary-fixed-dim);
+  --color-error: var(--lf-error);
+  --color-on-secondary-container: var(--lf-on-secondary-container);
+  --color-on-secondary-fixed: var(--lf-on-secondary-fixed);
+  --color-inverse-surface: var(--lf-inverse-surface);
+  --color-on-error-container: var(--lf-on-error-container);
+  --color-tertiary-fixed-dim: var(--lf-tertiary-fixed-dim);
+  --color-surface-variant: var(--lf-surface-variant);
+  --color-surface-container-high: var(--lf-surface-container-high);
+  --color-surface: var(--lf-surface);
+  --color-on-secondary-fixed-variant: var(--lf-on-secondary-fixed-variant);
+  --color-secondary-fixed: var(--lf-secondary-fixed);
+  --color-surface-container-highest: var(--lf-surface-container-highest);
+  --color-inverse-primary: var(--lf-inverse-primary);
+  --color-surface-container-lowest: var(--lf-surface-container-lowest);
+  --color-primary: var(--lf-primary);
+  --color-secondary: var(--lf-secondary);
+  --color-secondary-gradient-end: var(--lf-secondary-gradient-end);
+  --color-on-error: var(--lf-on-error);
+  --color-on-tertiary: var(--lf-on-tertiary);
+  --color-on-background: var(--lf-on-background);
+  --color-on-surface: var(--lf-on-surface);
+  --color-on-tertiary-container: var(--lf-on-tertiary-container);
+  --color-on-primary-fixed: var(--lf-on-primary-fixed);
+  --color-on-primary: var(--lf-on-primary);
+  --color-surface-container-low: var(--lf-surface-container-low);
+  --color-primary-fixed: var(--lf-primary-fixed);
+  --color-on-primary-container: var(--lf-on-primary-container);
+  --color-surface-container: var(--lf-surface-container);
+  --color-tertiary: var(--lf-tertiary);
+  --color-on-secondary: var(--lf-on-secondary);
+  --color-tertiary-container: var(--lf-tertiary-container);
+  --color-secondary-container: var(--lf-secondary-container);
+  --color-inverse-on-surface: var(--lf-inverse-on-surface);
+  --color-on-tertiary-fixed: var(--lf-on-tertiary-fixed);
+  --color-surface-tint: var(--lf-surface-tint);
+  --color-on-primary-fixed-variant: var(--lf-on-primary-fixed-variant);
+  --color-on-surface-variant: var(--lf-on-surface-variant);
+  --color-tertiary-fixed: var(--lf-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--lf-on-tertiary-fixed-variant);
+  --color-surface-bright: var(--lf-surface-bright);
+  --color-background: var(--lf-background);
+  --color-outline: var(--lf-outline);
+  --color-surface-dim: var(--lf-surface-dim);
+  --color-secondary-fixed-dim: var(--lf-secondary-fixed-dim);
+  --color-surface-bento: #1a1c24;
+
+  --radius-sm: var(--lf-radius);
+  --radius-lg: var(--lf-radius-lg);
+  --radius-xl: var(--lf-radius-xl);
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+  --radius-full: var(--lf-radius-full);
+
+  --font-headline: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-float: lf-float 6s ease-in-out infinite;
+  --animate-pulse-subtle: lf-pulse-subtle 3s ease-in-out infinite;
+  --animate-bounce-subtle: lf-bounce-subtle 2.5s ease-in-out infinite;
+}
+
+@layer base {
+  body {
+    background-color: var(--lf-surface);
+    color: var(--lf-on-background);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+}
+
+.glass-panel {
+  background: rgba(11, 19, 38, 0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Dashboard bento: HTML mock ile aynı cam + shimmer */
+.glass-panel-shimmer {
+  background: rgba(23, 31, 51, 0.4);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.shimmer-card {
+  background: linear-gradient(
+    135deg,
+    rgba(190, 198, 224, 0.08) 0%,
+    rgba(190, 198, 224, 0) 100%
+  );
+}
+
+.hero-gradient {
+  background: radial-gradient(
+    circle at top center,
+    rgba(210, 187, 255, 0.08) 0%,
+    transparent 70%
+  );
+}
+
+.text-glow-purple {
+  text-shadow: 0 0 20px rgba(210, 187, 255, 0.3);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bento-glow:hover {
+  box-shadow: 0 0 30px rgba(210, 187, 255, 0.15);
+}
+
+.bento-glow-green:hover {
+  box-shadow: 0 0 30px rgba(74, 225, 118, 0.15);
+}
+
+.nav-scrolled {
+  background-color: rgba(11, 19, 38, 0.9);
+  border-bottom: 1px solid rgba(234, 221, 255, 0.1);
+}
+
+/* Auth: şifre sıfırlama / cam kart */
+.glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(190, 198, 224, 0.05) 0%,
+    rgba(190, 198, 224, 0.02) 100%
+  );
+  border: 0.5px solid rgba(218, 226, 253, 0.1);
+}
+
+.ambient-glow {
+  box-shadow: 0 0 60px -15px rgba(210, 187, 255, 0.15);
 }

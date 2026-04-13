@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Translate",
+  "version": "1.0.0",
+  "description": "Analyzes selected text for language learners: meaning, grammar, examples, and more.",
+  "minimum_chrome_version": "114",
+  "permissions": ["storage", "sidePanel", "activeTab", "tabs"],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "http://127.0.0.1:3000/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Learning panel"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "translate-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+T",
+        "mac": "Alt+Shift+T"
+      },
+      "description": "Analyze selection"
+    }
+  }
+}

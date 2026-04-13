@@ -1,0 +1,232 @@
+import { getCorsHeaders } from "@/lib/cors";
+import {
+  buildLearnerAnalysisResponseSchema,
+  isLearnerAnalysisJson,
+  normalizeLearnerAnalysisPayload,
+  type LearnerAnalysisJson,
+} from "@/lib/learner-analysis";
+import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
+import { getTargetLanguage } from "@/lib/settings-service";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { NextResponse } from "next/server";
+
+const MAX_TEXT_LEN = 2000;
+
+export type { LearnerAnalysisJson };
+
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
+}
+
+function buildLearnerPrompt(targetLanguage: string, selectedText: string): string {
+  return [
+    "You are an expert language tutor. The learner selected text on a webpage.",
+    "Return exactly ONE JSON object matching the response schema. No markdown, no commentary outside JSON.",
+    "",
+    "Infer the SOURCE language of the selection (the language the text is written in).",
+    `The learner-facing explanations and glosses use ISO code "${targetLanguage}".`,
+    `The JSON field "targetLanguage" MUST be exactly "${targetLanguage}" (same code as here).`,
+    "",
+    "Also set:",
+    "- \"sourceLanguageName\": the detected SOURCE language written as native speakers usually write that language's name (endonym or standard form: e.g. English, Türkçe, español, Deutsch, 日本語).",
+    `- \"targetLanguageName\": the learner language's name as native speakers write it for code "${targetLanguage}" (e.g. tr → Türkçe, en → English, de → Deutsch, fr → français).`,
+    "",
+    'Set "inputType" to one of: "word" | "sentence" | "multiple".',
+    "- TYPE word: a single word, idiom, or short lexical chunk.",
+    "- TYPE sentence: one sentence or long clause to analyze as a unit.",
+    "- TYPE multiple: several sentences or a paragraph; the main need is a full translation.",
+    "",
+    "Always include every schema key. Use empty string \"\" or empty arrays [] for parts that do not apply.",
+    "",
+    "GLOBAL — learner language for all explanations:",
+    "Any explanatory prose anywhere (meaning, grammar, optional notes) MUST be written in the learner language matching targetLanguage.",
+    "For analysis.breakdown.parts: \"label\", \"segmentTranslation\", and \"gloss\" are in the learner language; \"span\" is an exact substring copied from \"original\" (source language).",
+    "",
+    "FIELD-BY-FIELD LANGUAGE (SOURCE = language of the selection / \"original\"; LEARNER = targetLanguage):",
+    "",
+    "SOURCE only — real lexical material as written in the source language (no learner-language wording inside these strings):",
+    "- analysis.synonyms: other words or short phrases in SOURCE that are close in meaning to the head expression.",
+    "- analysis.collocations: CRITICAL — typical multi-word chunks in SOURCE where the headword naturally appears (e.g. if the word is English \"important\", use English strings like \"an important decision\", \"play an important role\"). Never put Turkish (or learner-language) phrases in this array. Learners need to see authentic source-language usage.",
+    "- analysis.antonyms: opposite or contrasting words/phrases in SOURCE.",
+    "- examples[].source: full example sentences or clauses in SOURCE.",
+    "- analysis.variation (sentence type): one full alternative sentence in SOURCE.",
+    "",
+    "LEARNER only:",
+    "- analysis.meaning, \"translation\" (when used), and each breakdown.parts[].label, breakdown.parts[].segmentTranslation, and breakdown.parts[].gloss.",
+    "- analysis.grammar: only for TYPE word (POS, register, etc. in learner language). For TYPE sentence always \"\" — do not duplicate breakdown tooltips as a flat grammar list.",
+    "",
+    "BOTH languages, paired (explanatory layout):",
+    "- examples[]: each item has \"source\" in SOURCE and \"target\" in LEARNER (natural translation or gloss of that line). This is the right place for source + learner together—not inside synonyms/collocations/antonyms arrays.",
+    "",
+    "Sanity check for TYPE word: if \"original\" is English, synonyms/collocations/antonyms entries must be English (or whatever the source language is), not Turkish/targetLanguage strings.",
+    "",
+    "Field \"translation\" (when non-empty): always the NATURAL, idiomatic rendering in the learner language—how a fluent speaker would say it. Do NOT give word-for-word or calqued word order if that would be unnatural or confusing; preserve meaning and register (formal/colloquial) appropriately. Word-level glosses belong in meaning, grammar, or breakdown—not in translation.",
+    "",
+    "\"original\": verbatim user selection.",
+    "",
+    "When inputType is \"sentence\", analysis.breakdown.parts must be rich, ordered left-to-right through \"original\":",
+    "- Each part: \"span\" = exact contiguous copy from \"original\" (include spaces/punctuation as needed); parts should tile the sentence with minimal gaps.",
+    "- \"label\" = short role name in LEARNER language (e.g. Subject, Verb).",
+    "- \"segmentTranslation\" = natural short rendering of that span in LEARNER language (e.g. English \"together\" → Turkish \"birlikte\").",
+    "- \"gloss\" = brief grammatical/contextual explanation in LEARNER language for the tooltip (how it fits in the sentence).",
+    "- Order parts as they appear in \"original\". If a substring repeats, prefer a longer distinctive span to avoid ambiguity.",
+    "For word or multiple: breakdown.parts = [].",
+    "analysis.variation: one natural paraphrase in the SOURCE language with the same meaning.",
+    "",
+    "BY inputType:",
+    "- word: meaning & grammar in learner language; synonyms/collocations/antonyms strictly in SOURCE (especially collocations: real source-language chunks); ~2 example pairs (source + learner); translation optional one natural gloss or \"\".",
+    "- sentence: full natural translation in learner language; breakdown.parts + variation in source; analysis.grammar = \"\" ; examples optional.",
+    "- multiple: full natural translation in learner language (whole passage reads fluently); leave analysis strings/arrays and examples empty unless briefly useful.",
+    "",
+    "Do not invent facts; if unsure, say so briefly in the learner language.",
+    "",
+    "Selected text:",
+    '"""',
+    selectedText,
+    '"""',
+  ].join("\n");
+}
+
+export async function POST(request: Request) {
+  const requestId = getOrCreateRequestId(request);
+  const log = createRequestLogger(requestId);
+  const started = performance.now();
+  log.info("translate_post_start", { path: "/api/translate" });
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  const modelName = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
+  if (!apiKey) {
+    log.error("translate_missing_gemini_key", undefined);
+    return NextResponse.json(
+      { ok: false, error: "Server configuration is incomplete." },
+      { status: 500, headers: getCorsHeaders(request) },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    log.warn("translate_invalid_json");
+    return NextResponse.json(
+      { ok: false, error: "Invalid JSON body." },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const text =
+    typeof body === "object" &&
+    body !== null &&
+    "text" in body &&
+    typeof (body as { text: unknown }).text === "string"
+      ? (body as { text: string }).text.trim()
+      : null;
+
+  if (!text) {
+    log.warn("translate_missing_text");
+    return NextResponse.json(
+      { ok: false, error: "Text is required." },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  if (text.length > MAX_TEXT_LEN) {
+    log.warn("translate_text_too_long", { length: text.length });
+    return NextResponse.json(
+      { ok: false, error: `Text must be at most ${MAX_TEXT_LEN} characters.` },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  log.info("translate_input_summary", {
+    textLength: text.length,
+    textPreview: text.slice(0, 80),
+  });
+
+  let targetLanguage: string;
+  try {
+    const fromDb = await getTargetLanguage();
+    targetLanguage = fromDb ?? "en";
+    log.info("translate_target_language", { targetLanguage });
+  } catch (e) {
+    log.error("translate_settings_read_fail", e);
+    return NextResponse.json(
+      { ok: false, error: "Could not read language setting." },
+      { status: 500, headers: getCorsHeaders(request) },
+    );
+  }
+
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({
+      model: modelName,
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: buildLearnerAnalysisResponseSchema(),
+      },
+    });
+
+    const prompt = buildLearnerPrompt(targetLanguage, text);
+
+    const result = await model.generateContent(prompt);
+    const out = result.response.text();
+    log.info("translate_gemini_raw_length", { length: out?.length ?? 0 });
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(out);
+    } catch (e) {
+      log.error("translate_json_parse_fail", e, { snippet: out?.slice(0, 200) });
+      return NextResponse.json(
+        { ok: false, error: "Could not parse the response." },
+        { status: 502, headers: getCorsHeaders(request) },
+      );
+    }
+
+    parsed = normalizeLearnerAnalysisPayload(parsed);
+
+    if (!isLearnerAnalysisJson(parsed)) {
+      log.warn("translate_schema_mismatch", {
+        parsedPreview: JSON.stringify(parsed).slice(0, 200),
+      });
+      return NextResponse.json(
+        { ok: false, error: "Invalid analysis response." },
+        { status: 502, headers: getCorsHeaders(request) },
+      );
+    }
+
+    const payload: LearnerAnalysisJson = parsed;
+
+    const a = payload.analysis;
+    log.info("translate_ok", {
+      ms: Math.round(performance.now() - started),
+      inputType: payload.inputType,
+      targetLanguage: payload.targetLanguage,
+      sourceLanguageName: payload.sourceLanguageName.slice(0, 40),
+      targetLanguageName: payload.targetLanguageName.slice(0, 40),
+      lens: {
+        originalLen: payload.original.length,
+        translationLen: payload.translation.length,
+        meaningLen: a.meaning.length,
+        grammarLen: a.grammar.length,
+        synonymsN: a.synonyms.length,
+        collocationsN: a.collocations.length,
+        antonymsN: a.antonyms.length,
+        breakdownPartsN: a.breakdown.parts.length,
+        variationLen: a.variation.length,
+        examplesN: payload.examples.length,
+      },
+    });
+
+    return NextResponse.json(
+      { ok: true, data: payload },
+      { headers: getCorsHeaders(request) },
+    );
+  } catch (e) {
+    log.error("translate_gemini_fail", e);
+    return NextResponse.json(
+      { ok: false, error: "Analysis service is unavailable." },
+      { status: 502, headers: getCorsHeaders(request) },
+    );
+  }
+}

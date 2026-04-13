@@ -1,0 +1,77 @@
+/** Canonical keys for extension side panel chrome (not learner content from Gemini). */
+
+export const EXTENSION_UI_KEYS = [
+  "pageTitle",
+  "sectionSelection",
+  "sectionTranslation",
+  "sectionBreakdown",
+  "breakdownSubhint",
+  "sectionVariation",
+  "sectionGrammar",
+  "sectionMeaning",
+  "sectionExamples",
+  "sectionSynonyms",
+  "sectionAntonyms",
+  "sectionCollocations",
+  "quickGlossTitle",
+  "loadingStatus",
+  "badgeTitle",
+  "inputTypeWord",
+  "inputTypeSentence",
+  "inputTypeMultiple",
+  "idleHintBefore",
+  "idleHintStrong",
+  "idleHintMiddle",
+  "idleHintAfterKbd",
+] as const;
+
+export type ExtensionUiKey = (typeof EXTENSION_UI_KEYS)[number];
+
+export type ExtensionUiLabels = Record<ExtensionUiKey, string>;
+
+export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
+  pageTitle: "Learning note",
+  sectionSelection: "Selection",
+  sectionTranslation: "Translation",
+  sectionBreakdown: "Breakdown",
+  breakdownSubhint:
+    "Point at highlighted segments for role, translation, and explanation.",
+  sectionVariation: "Variation",
+  sectionGrammar: "Grammar",
+  sectionMeaning: "Meaning",
+  sectionExamples: "Examples",
+  sectionSynonyms: "Synonyms",
+  sectionAntonyms: "Antonyms",
+  sectionCollocations: "Collocations",
+  quickGlossTitle: "Quick gloss",
+  loadingStatus: "Analyzing…",
+  badgeTitle: "Detected source language → learner language",
+  inputTypeWord: "word",
+  inputTypeSentence: "sentence",
+  inputTypeMultiple: "multiple",
+  idleHintBefore: "Select text on a page, then click ",
+  idleHintStrong: "Analyze",
+  idleHintMiddle: " or press ",
+  idleHintAfterKbd: ".",
+};
+
+/**
+ * Merge DB jsonb overrides into English defaults. Unknown keys ignored; missing keys use defaults.
+ */
+export function mergeExtensionUi(overrides: unknown): ExtensionUiLabels {
+  const out: ExtensionUiLabels = { ...DEFAULT_EXTENSION_UI };
+  if (typeof overrides !== "object" || overrides === null) return out;
+  const o = overrides as Record<string, unknown>;
+  for (const key of EXTENSION_UI_KEYS) {
+    const v = o[key];
+    if (typeof v === "string" && v.length > 0) {
+      out[key] = v;
+    }
+  }
+  return out;
+}
+
+/** Accept API/JSON objects with only known keys (snake_case not used). */
+export function parseExtensionUiFromJson(value: unknown): ExtensionUiLabels {
+  return mergeExtensionUi(value);
+}

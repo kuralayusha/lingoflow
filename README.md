@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Translate (Next.js + Supabase + Gemini + Chrome extension)
 
-## Getting Started
+## Setup
 
-First, run the development server:
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env.local` and fill in values.
+3. Run the SQL in [supabase/migrations/001_app_settings.sql](supabase/migrations/001_app_settings.sql) on your Supabase project (single table, row `id = 1`).
+4. Run [supabase/migrations/002_extension_ui.sql](supabase/migrations/002_extension_ui.sql) — creates `extension_ui` (`locale` PK, `strings` jsonb) for translated extension side-panel labels. Keys match [src/lib/extension-ui.ts](src/lib/extension-ui.ts) (`pageTitle`, `sectionSelection`, …). Missing locales or keys fall back to English from code. Add a row per language, e.g. `insert into public.extension_ui (locale, strings) values ('de', '{"pageTitle":"Lernnotiz",...}'::jsonb) on conflict (locale) do update set strings = excluded.strings, updated_at = now();`
+5. Dev server: `npm run dev` → open [http://localhost:3000](http://localhost:3000), pick a target language, and save.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Environment variables
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Description |
+|----------|-------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server-side) |
+| `GEMINI_API_KEY` | Google AI / Gemini API key |
+| `GEMINI_MODEL` | e.g. `gemini-2.5-flash-lite` |
+| `EXTENSION_ALLOWED_ORIGINS` | Optional CORS; use `*` in development |
+| `NEXT_PUBLIC_APP_URL` | Optional; default `http://localhost:3000` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Chrome extension
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Build: `npm run build:extension`
+2. In Chrome: **Extensions** → **Developer mode** → **Load unpacked**
+3. Choose the **`public/extension`** folder (created after the build).
 
-## Learn More
+The extension calls `http://localhost:3000` by default. You can set `apiOrigin` in `chrome.storage.local` for another URL (an options page may be added later).
 
-To learn more about Next.js, take a look at the following resources:
+**Usage:** Select text on any page → click the **Analyze** chip or press **Alt+Shift+T**. Results appear in the side panel.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `GET` / `PATCH` `/api/settings` — `GET` returns `{ ok, targetLanguage, extensionUi }`: `extensionUi` is a flat map of side-panel strings for `targetLanguage` (merged from [src/lib/extension-ui.ts](src/lib/extension-ui.ts) defaults + `extension_ui` row if present). `PATCH` body still `{ targetLanguage }` only.
+- `POST` `/api/translate` — body: `{ "text": "..." }`, response: `{ ok, data }` where `data` is the Language Tutor JSON: `inputType`, `original`, `targetLanguage` (ISO code from settings), `sourceLanguageName` and `targetLanguageName` (human-readable language names, e.g. `English` → `Türkçe`), nested `analysis` (…), `translation`, `examples`. Sentences: `analysis.breakdown` is `{ parts: [{ label, span, segmentTranslation, gloss }] }`.
