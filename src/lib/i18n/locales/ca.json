@@ -135,6 +135,17 @@
       "confirmLoading": "Tancant la sessió..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} paraules — la teva llista de pràctica."
+  },
+  "trainingPage": {
+    "title": "Sessió de flux",
+    "subtitle": "Tria una font i practica amb targetes."
+  },
+  "communityPage": {
+    "title": "Comunitat",
+    "subtitle": "Paraules en tendència, classificacions i paquets seleccionats."
+  },
   "common": {
     "dash": "—"
   }

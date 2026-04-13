@@ -135,6 +135,17 @@
       "confirmLoading": "Ag síniú amach..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} focal — do liosta cleachtaidh."
+  },
+  "trainingPage": {
+    "title": "Seisiún sreabhadh",
+    "subtitle": "Roghnaigh foinse agus cleacht le cártaí splanc."
+  },
+  "communityPage": {
+    "title": "Pobal",
+    "subtitle": "Focail treochta, cláir cheannais agus pacáistí roghnaithe."
+  },
   "common": {
     "dash": "—"
   }

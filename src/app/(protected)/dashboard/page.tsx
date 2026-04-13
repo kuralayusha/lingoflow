@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -169,26 +170,24 @@ export default function DashboardPage() {
 
   return (
     <>
-      <div className="mb-10 flex items-end justify-between">
-        <div>
-          <h2 className="font-headline text-on-surface mb-2 text-4xl font-black tracking-tight">
-            {dictionary.dashboard.title}
-          </h2>
-          <p className="font-body text-on-surface-variant">
-            {loading
-              ? dictionary.dashboard.preparing
-              : t("dashboard.welcomeBack", {
-                  name: dashboard?.welcomeName ?? dictionary.dashboard.defaultUserName,
-                })}
-          </p>
-        </div>
-        <div className="border-outline-variant/10 bg-surface-container-low flex items-center gap-2 rounded-full border px-4 py-2">
-          <span className="bg-tertiary h-2 w-2 rounded-full" />
-          <span className="text-tertiary text-xs font-bold tracking-wider uppercase">
-            {dictionary.dashboard.systemLive}
-          </span>
-        </div>
-      </div>
+      <ProtectedPageHeader
+        title={dictionary.dashboard.title}
+        description={
+          loading
+            ? dictionary.dashboard.preparing
+            : t("dashboard.welcomeBack", {
+                name: dashboard?.welcomeName ?? dictionary.dashboard.defaultUserName,
+              })
+        }
+        actions={
+          <div className="border-outline-variant/10 bg-surface-container-low flex items-center gap-2 rounded-full border px-4 py-2">
+            <span className="bg-tertiary h-2 w-2 rounded-full" />
+            <span className="text-tertiary text-xs font-bold tracking-wider uppercase">
+              {dictionary.dashboard.systemLive}
+            </span>
+          </div>
+        }
+      />
 
       {error ? (
         <div className="bg-error/10 text-error mb-6 rounded-xl px-4 py-3 text-sm font-medium">

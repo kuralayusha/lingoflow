@@ -135,6 +135,17 @@
       "confirmLoading": "Notiek izrakstīšanās..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} vārdi — tava prakses saraksts."
+  },
+  "trainingPage": {
+    "title": "Plūsmas sesija",
+    "subtitle": "Izvēlies avotu un vingro ar kartītēm."
+  },
+  "communityPage": {
+    "title": "Kopiena",
+    "subtitle": "Tendences vārdi, līderu tabulas un atlasīti komplekti."
+  },
   "common": {
     "dash": "—"
   }

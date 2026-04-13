@@ -135,6 +135,17 @@
       "confirmLoading": "Ka bixida..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} erey — liiska tababarkaaga."
+  },
+  "trainingPage": {
+    "title": "Fadhiga socodka",
+    "subtitle": "Dooro ilaha oo ku tababar kaararka flash."
+  },
+  "communityPage": {
+    "title": "Bulshada",
+    "subtitle": "Erayada caanka ah, hogaamiyaasha iyo baakadaha la doortay."
+  },
   "common": {
     "dash": "—"
   }

@@ -135,6 +135,17 @@
       "confirmLoading": "Դուրս գալ..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} բառ — քո պարապման ցուցակը."
+  },
+  "trainingPage": {
+    "title": "Հոսքի սեսիա",
+    "subtitle": "Ընտրեք աղբյուրը և պարապեք քարտերով։"
+  },
+  "communityPage": {
+    "title": "Համայնք",
+    "subtitle": "Թրենդային բառեր, աղյուսակներ և ընտրված փաթեթներ։"
+  },
   "common": {
     "dash": "—"
   }

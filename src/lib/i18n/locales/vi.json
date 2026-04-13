@@ -135,6 +135,17 @@
       "confirmLoading": "Đang đăng xuất..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} từ — danh sách luyện tập của bạn."
+  },
+  "trainingPage": {
+    "title": "Phiên flow",
+    "subtitle": "Chọn nguồn và luyện tập với thẻ ghi nhớ."
+  },
+  "communityPage": {
+    "title": "Cộng đồng",
+    "subtitle": "Từ xu hướng, bảng xếp hạng và gói tuyển chọn."
+  },
   "common": {
     "dash": "—"
   }

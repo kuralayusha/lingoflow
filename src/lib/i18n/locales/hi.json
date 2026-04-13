@@ -135,6 +135,17 @@
       "confirmLoading": "लॉग आउट हो रहा है..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} शब्द — आपकी अभ्यास सूची।"
+  },
+  "trainingPage": {
+    "title": "फ़्लो सत्र",
+    "subtitle": "स्रोत चुनें और फ़्लैशकार्ड से अभ्यास करें।"
+  },
+  "communityPage": {
+    "title": "समुदाय",
+    "subtitle": "ट्रेंडिंग शब्द, लीडरबोर्ड और चयनित पैक।"
+  },
   "common": {
     "dash": "—"
   }

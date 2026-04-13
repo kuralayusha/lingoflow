@@ -135,6 +135,17 @@
       "confirmLoading": "Έξοδος..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} λέξεις — η λίστα εξάσκησής σου."
+  },
+  "trainingPage": {
+    "title": "Συνεδρία ροής",
+    "subtitle": "Διάλεξε πηγή και εξασκήσου με κάρτες."
+  },
+  "communityPage": {
+    "title": "Κοινότητα",
+    "subtitle": "Τάσεις λέξεων, κατατάξεις και επιλεγμένα πακέτα."
+  },
   "common": {
     "dash": "—"
   }

@@ -135,6 +135,17 @@
       "confirmLoading": "Bezig met uitloggen..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} woorden — je oefenlijst."
+  },
+  "trainingPage": {
+    "title": "Flow-sessie",
+    "subtitle": "Kies een bron en oefen met flashcards."
+  },
+  "communityPage": {
+    "title": "Community",
+    "subtitle": "Trendwoorden, ranglijsten en samengestelde pakketten."
+  },
   "common": {
     "dash": "—"
   }

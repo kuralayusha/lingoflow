@@ -135,6 +135,17 @@
       "confirmLoading": "Meld tans af …"
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} woorde — jou oefenlys."
+  },
+  "trainingPage": {
+    "title": "Vloei-sessie",
+    "subtitle": "Kies ’n bron en oefen met flitskaarte."
+  },
+  "communityPage": {
+    "title": "Gemeenskap",
+    "subtitle": "Trendwoorde, ranglyste en geselekteerde pakkette."
+  },
   "common": {
     "dash": "—"
   }

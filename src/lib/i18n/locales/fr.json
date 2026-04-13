@@ -135,6 +135,17 @@
       "confirmLoading": "Déconnexion..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} mots — ta liste d’entraînement."
+  },
+  "trainingPage": {
+    "title": "Séance de flux",
+    "subtitle": "Choisis une source et entraîne-toi avec des cartes."
+  },
+  "communityPage": {
+    "title": "Communauté",
+    "subtitle": "Mots tendance, classements et packs sélectionnés."
+  },
   "common": {
     "dash": "—"
   }

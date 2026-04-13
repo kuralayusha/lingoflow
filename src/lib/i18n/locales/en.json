@@ -135,6 +135,17 @@
       "confirmLoading": "Signing out..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} words — your practice list."
+  },
+  "trainingPage": {
+    "title": "Flow session",
+    "subtitle": "Pick a source and practice with flashcards."
+  },
+  "communityPage": {
+    "title": "Community",
+    "subtitle": "Trending words, leaderboards, and curated packs."
+  },
   "common": {
     "dash": "—"
   }

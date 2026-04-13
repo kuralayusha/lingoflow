@@ -135,6 +135,17 @@
       "confirmLoading": "Выхад..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} слоў — твой спіс для практыкі."
+  },
+  "trainingPage": {
+    "title": "Патокавая сесія",
+    "subtitle": "Абярыце крыніцу і трэніруйцеся з карткамі."
+  },
+  "communityPage": {
+    "title": "Супольнасць",
+    "subtitle": "Трэнды, табліцы лідараў і падборкі пакетаў."
+  },
   "common": {
     "dash": "—"
   }

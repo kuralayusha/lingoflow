@@ -135,6 +135,17 @@
       "confirmLoading": "Melog keluar..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} perkataan — senarai latihan anda."
+  },
+  "trainingPage": {
+    "title": "Sesi aliran",
+    "subtitle": "Pilih sumber dan berlatih dengan kad imbas."
+  },
+  "communityPage": {
+    "title": "Komuniti",
+    "subtitle": "Perkataan trending, papan pendahulu dan pakej terpilih."
+  },
   "common": {
     "dash": "—"
   }

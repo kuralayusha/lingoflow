@@ -135,6 +135,17 @@
       "confirmLoading": "Kijelentkezés..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} szó — a gyakorlólistád."
+  },
+  "trainingPage": {
+    "title": "Flow alkalom",
+    "subtitle": "Válassz forrást és gyakorolj kártyákkal."
+  },
+  "communityPage": {
+    "title": "Közösség",
+    "subtitle": "Felkapott szavak, ranglisták és válogatott csomagok."
+  },
   "common": {
     "dash": "—"
   }

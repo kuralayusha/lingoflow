@@ -135,6 +135,17 @@
       "confirmLoading": "වරනය වෙමින්..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} වචන — ඔබේ පුහුණු ලැයිස්තුව."
+  },
+  "trainingPage": {
+    "title": "ප්‍රවාහ සැසිය",
+    "subtitle": "මූලාශ්‍රය තෝරා කාඩ් සමඟ පුහුණු වන්න."
+  },
+  "communityPage": {
+    "title": "ප්‍රජාව",
+    "subtitle": "ට්‍රෙන්ඩ් වචන, නායක පුවරු සහ තෝරාගත් පැකේජ."
+  },
   "common": {
     "dash": "—"
   }

@@ -135,6 +135,17 @@
       "confirmLoading": "خروج از سیستم..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} واژه — فهرست تمرین تو."
+  },
+  "trainingPage": {
+    "title": "جلسه جریان",
+    "subtitle": "منبع را انتخاب کن و با فلش‌کارت تمرین کن."
+  },
+  "communityPage": {
+    "title": "جامعه",
+    "subtitle": "واژه‌های ترند، جدول برترها و بسته‌های گزیده."
+  },
   "common": {
     "dash": "—"
   }

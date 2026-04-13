@@ -135,6 +135,17 @@
       "confirmLoading": "Çıxılır..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} söz — məşq siyahın."
+  },
+  "trainingPage": {
+    "title": "Axın sessiyası",
+    "subtitle": "Mənbə seçin və fləşkartlarla məşq edin."
+  },
+  "communityPage": {
+    "title": "İcma",
+    "subtitle": "Trend sözlər, liderlər cədvəli və seçilmiş paketlər."
+  },
   "common": {
     "dash": "—"
   }

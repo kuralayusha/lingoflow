@@ -135,6 +135,17 @@
       "confirmLoading": "Çıkılıyor..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} kelime — çalışma listen."
+  },
+  "trainingPage": {
+    "title": "Akış oturumu",
+    "subtitle": "Kaynağı seçin; flashcard ile pratik yapın."
+  },
+  "communityPage": {
+    "title": "Topluluk",
+    "subtitle": "Trend olan kelimeler, liderlik tabloları ve seçilmiş paketler."
+  },
   "common": {
     "dash": "—"
   }

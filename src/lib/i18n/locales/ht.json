@@ -135,6 +135,17 @@
       "confirmLoading": "Siyen soti..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} mo — lis pratik ou."
+  },
+  "trainingPage": {
+    "title": "Sesyon flux",
+    "subtitle": "Chwazi yon sous epi pratike ak kat flash."
+  },
+  "communityPage": {
+    "title": "Kominote",
+    "subtitle": "Mo ki an tandans, tablo lidè, ak pake ki chwazi."
+  },
   "common": {
     "dash": "—"
   }

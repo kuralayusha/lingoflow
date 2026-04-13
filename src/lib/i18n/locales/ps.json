@@ -135,6 +135,17 @@
       "confirmLoading": "لاسلیک کول..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} کلمې — ستاسو د تمرین لیست."
+  },
+  "trainingPage": {
+    "title": "د جریان ناسته",
+    "subtitle": "سرچینه وټاکئ او د فلش کارټونو سره تمرین وکړئ."
+  },
+  "communityPage": {
+    "title": "ټولنه",
+    "subtitle": "ترند کلمې، مشرانو جدولونه او ټاکل شوي بستې."
+  },
   "common": {
     "dash": "—"
   }

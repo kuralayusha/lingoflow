@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -108,14 +109,11 @@ export default function SettingsPage() {
         aria-hidden
       />
 
-      <header className="relative z-10 mb-10 lg:mb-12">
-        <h1 className="font-headline text-primary mb-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {dictionary.settings.title}
-        </h1>
-        <p className="text-on-surface-variant max-w-2xl text-sm leading-relaxed sm:text-base">
-          {dictionary.settings.subtitle}
-        </p>
-      </header>
+      <ProtectedPageHeader
+        marginBottomClass="mb-10 lg:mb-12"
+        title={dictionary.settings.title}
+        description={dictionary.settings.subtitle}
+      />
 
       <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Account */}

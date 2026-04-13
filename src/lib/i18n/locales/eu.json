@@ -135,6 +135,17 @@
       "confirmLoading": "Saioa amaitzen..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} hitz — zure praktika-zerrenda."
+  },
+  "trainingPage": {
+    "title": "Fluxu-saioa",
+    "subtitle": "Aukeratu iturria eta praktikatu txarteletan."
+  },
+  "communityPage": {
+    "title": "Komunitatea",
+    "subtitle": "Joerako hitzak, sailkapenak eta pakete aukeratuak."
+  },
   "common": {
     "dash": "—"
   }

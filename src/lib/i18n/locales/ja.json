@@ -135,6 +135,17 @@
       "confirmLoading": "ログアウト中..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count}語 — 練習リスト"
+  },
+  "trainingPage": {
+    "title": "フローセッション",
+    "subtitle": "ソースを選び、フラッシュカードで練習しましょう。"
+  },
+  "communityPage": {
+    "title": "コミュニティ",
+    "subtitle": "トレンド語、ランキング、厳選パック。"
+  },
   "common": {
     "dash": "—"
   }

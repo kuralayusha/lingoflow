@@ -135,6 +135,17 @@
       "confirmLoading": "Se deconectează..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} cuvinte — lista ta de practică."
+  },
+  "trainingPage": {
+    "title": "Sesiune flow",
+    "subtitle": "Alege o sursă și exersează cu flashcard-uri."
+  },
+  "communityPage": {
+    "title": "Comunitate",
+    "subtitle": "Cuvinte în tendință, clasamente și pachete selectate."
+  },
   "common": {
     "dash": "—"
   }

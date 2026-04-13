@@ -135,6 +135,17 @@
       "confirmLoading": "Uscita in corso..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} parole — la tua lista di pratica."
+  },
+  "trainingPage": {
+    "title": "Sessione flow",
+    "subtitle": "Scegli una fonte e allenati con le flashcard."
+  },
+  "communityPage": {
+    "title": "Community",
+    "subtitle": "Parole di tendenza, classifiche e pacchetti curati."
+  },
   "common": {
     "dash": "—"
   }

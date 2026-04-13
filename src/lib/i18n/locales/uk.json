@@ -135,6 +135,17 @@
       "confirmLoading": "Вихід..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} слів — твій список для практики."
+  },
+  "trainingPage": {
+    "title": "Потокова сесія",
+    "subtitle": "Оберіть джерело та тренуйтеся з картками."
+  },
+  "communityPage": {
+    "title": "Спільнота",
+    "subtitle": "Тренди, таблиці лідерів і підбірки пакетів."
+  },
   "common": {
     "dash": "—"
   }

@@ -135,6 +135,17 @@
       "confirmLoading": "로그아웃 중..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count}개 단어 — 연습 목록"
+  },
+  "trainingPage": {
+    "title": "플로우 세션",
+    "subtitle": "출처를 고르고 플래시카드로 연습하세요."
+  },
+  "communityPage": {
+    "title": "커뮤니티",
+    "subtitle": "인기 단어, 리더보드, 엄선된 팩."
+  },
   "common": {
     "dash": "—"
   }

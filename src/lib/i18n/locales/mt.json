@@ -135,6 +135,17 @@
       "confirmLoading": "Iffirma..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} kelma — il-lista ta’ prattika tiegħek."
+  },
+  "trainingPage": {
+    "title": "Sessjoni ta’ fluss",
+    "subtitle": "Agħżel sors u prattika bil-kards."
+  },
+  "communityPage": {
+    "title": "Komunità",
+    "subtitle": "Kliem trending, klassifiki u pakketti magħżula."
+  },
   "common": {
     "dash": "—"
   }

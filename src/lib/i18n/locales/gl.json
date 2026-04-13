@@ -135,6 +135,17 @@
       "confirmLoading": "Pechando sesión..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} palabras — a túa lista de práctica."
+  },
+  "trainingPage": {
+    "title": "Sesión de fluxo",
+    "subtitle": "Elixe unha fonte e practica con tarxetas."
+  },
+  "communityPage": {
+    "title": "Comunidade",
+    "subtitle": "Palabras en tendencia, clasificacións e paquetes escollidos."
+  },
   "common": {
     "dash": "—"
   }

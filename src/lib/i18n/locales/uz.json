@@ -135,6 +135,17 @@
       "confirmLoading": "Chiqish..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} ta so‘z — mashq ro‘yxatingiz."
+  },
+  "trainingPage": {
+    "title": "Oqim sessiyasi",
+    "subtitle": "Manbani tanlang va flashkartalar bilan mashq qiling."
+  },
+  "communityPage": {
+    "title": "Jamiyat",
+    "subtitle": "Trend so‘zlar, yetakchilar jadvali va tanlangan to‘plamlar."
+  },
   "common": {
     "dash": "—"
   }

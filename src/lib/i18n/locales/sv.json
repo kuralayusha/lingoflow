@@ -135,6 +135,17 @@
       "confirmLoading": "Loggar ut..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} ord — din träningslista."
+  },
+  "trainingPage": {
+    "title": "Flödessession",
+    "subtitle": "Välj källa och öva med flashcards."
+  },
+  "communityPage": {
+    "title": "Community",
+    "subtitle": "Trendord, topplistor och utvalda paket."
+  },
   "common": {
     "dash": "—"
   }

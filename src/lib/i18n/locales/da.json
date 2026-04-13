@@ -135,6 +135,17 @@
       "confirmLoading": "Logger ud..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} ord — din øvelsesliste."
+  },
+  "trainingPage": {
+    "title": "Flow-session",
+    "subtitle": "Vælg kilde og øv med flashcards."
+  },
+  "communityPage": {
+    "title": "Fællesskab",
+    "subtitle": "Trendord, ranglister og udvalgte pakker."
+  },
   "common": {
     "dash": "—"
   }

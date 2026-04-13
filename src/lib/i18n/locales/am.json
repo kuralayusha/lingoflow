@@ -135,6 +135,17 @@
       "confirmLoading": "በመውጣት ላይ..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} ቃላት — የእርስዎ ልምምድ ዝርዝር።"
+  },
+  "trainingPage": {
+    "title": "የፍሰት ክፍለ ጊዜ",
+    "subtitle": "ምንጭ ይምረጡ እና በፍላሽ ካርዶች ይለማመዱ።"
+  },
+  "communityPage": {
+    "title": "ማህበረሰብ",
+    "subtitle": "በመንገድ ላይ ያሉ ቃላት፣ መሪዎች ሰንጠረዥ እና የተመረጡ ጥቅሎች።"
+  },
   "common": {
     "dash": "—"
   }

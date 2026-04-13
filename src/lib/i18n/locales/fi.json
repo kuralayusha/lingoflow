@@ -135,6 +135,17 @@
       "confirmLoading": "Kirjaudutaan ulos..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} sanaa — harjoituslistasi."
+  },
+  "trainingPage": {
+    "title": "Virtaussessio",
+    "subtitle": "Valitse lähde ja harjoittele korteilla."
+  },
+  "communityPage": {
+    "title": "Yhteisö",
+    "subtitle": "Trendisanat, tulostaulukot ja kuratoidut paketit."
+  },
   "common": {
     "dash": "—"
   }

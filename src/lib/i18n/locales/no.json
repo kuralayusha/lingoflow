@@ -135,6 +135,17 @@
       "confirmLoading": "Logger ut..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} ord — øvingslisten din."
+  },
+  "trainingPage": {
+    "title": "Flytøkt",
+    "subtitle": "Velg kilde og øv med flashkort."
+  },
+  "communityPage": {
+    "title": "Fellesskap",
+    "subtitle": "Trendord, topplister og utvalgte pakker."
+  },
   "common": {
     "dash": "—"
   }

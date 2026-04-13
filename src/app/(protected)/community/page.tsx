@@ -1,3 +1,7 @@
+"use client";
+
+import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
+import { useI18n } from "@/components/providers/I18nProvider";
 import {
   ArrowRight,
   Award,
@@ -86,8 +90,15 @@ const badgeClass = {
 } as const;
 
 export default function CommunityPage() {
+  const { t } = useI18n();
+
   return (
     <>
+      <ProtectedPageHeader
+        marginBottomClass="mb-10"
+        title={t("communityPage.title")}
+        description={t("communityPage.subtitle")}
+      />
       <div className="mx-auto max-w-7xl space-y-12">
         {/* Word of the Day + Leaderboard */}
         <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -102,7 +113,7 @@ export default function CommunityPage() {
                   </span>
                 </div>
                 <div>
-                  <h2 className="font-headline text-on-surface mb-2 text-5xl font-extrabold tracking-tighter sm:text-6xl">
+                  <h2 className="font-headline text-on-surface mb-2 text-4xl font-black tracking-tight sm:text-5xl">
                     Ephemeral
                   </h2>
                   <p className="text-secondary flex items-center gap-2 font-medium tracking-wide">
@@ -116,7 +127,7 @@ export default function CommunityPage() {
                     </button>
                   </p>
                 </div>
-                <p className="text-on-surface-variant max-w-md text-lg leading-relaxed">
+                <p className="text-on-surface-variant max-w-md text-base leading-relaxed">
                   Lasting for a very short time; fleeting. The beauty of the
                   sunset was{" "}
                   <span className="text-on-surface italic">ephemeral</span>,
@@ -154,7 +165,7 @@ export default function CommunityPage() {
 
           <div className="border-outline-variant/10 rounded-[2rem] border bg-surface-container-low p-8 lg:col-span-4">
             <div className="mb-8 flex items-center justify-between">
-              <h3 className="font-headline text-xl font-bold tracking-tight text-[#bec6e0]">
+              <h3 className="font-headline text-on-surface-variant text-xl font-bold tracking-tight">
                 Top Learners
               </h3>
               <Award className="text-secondary h-6 w-6" aria-hidden />
@@ -204,10 +215,10 @@ export default function CommunityPage() {
         <section className="space-y-6">
           <div className="flex items-end justify-between px-2">
             <div>
-              <h3 className="font-headline text-on-surface text-2xl font-extrabold tracking-tighter">
+              <h3 className="font-headline text-on-surface text-2xl font-bold tracking-tight">
                 Trending Globally
               </h3>
-              <p className="text-on-surface-variant mt-1 text-sm">
+              <p className="text-on-surface-variant mt-1 text-sm leading-relaxed">
                 Most searched terms in the last 24 hours
               </p>
             </div>
@@ -249,7 +260,7 @@ export default function CommunityPage() {
         {/* Curated packs */}
         <section className="space-y-8">
           <div className="flex items-center justify-between px-2">
-            <h3 className="font-headline text-on-surface text-2xl font-extrabold tracking-tighter">
+            <h3 className="font-headline text-on-surface text-2xl font-bold tracking-tight">
               Curated Flow Packs
             </h3>
             <Link

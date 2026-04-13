@@ -135,6 +135,17 @@
       "confirmLoading": "יוצא..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} מילים — רשימת התרגול שלך."
+  },
+  "trainingPage": {
+    "title": "מפגש זרימה",
+    "subtitle": "בחר מקור ותרגל עם כרטיסיות."
+  },
+  "communityPage": {
+    "title": "קהילה",
+    "subtitle": "מילים חמות, לוחות מובילים וחבילות נבחרות."
+  },
   "common": {
     "dash": "—"
   }

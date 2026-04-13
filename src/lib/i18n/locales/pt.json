@@ -135,6 +135,17 @@
       "confirmLoading": "Saindo..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} palavras — a tua lista de prática."
+  },
+  "trainingPage": {
+    "title": "Sessão de fluxo",
+    "subtitle": "Escolhe uma fonte e pratica com flashcards."
+  },
+  "communityPage": {
+    "title": "Comunidade",
+    "subtitle": "Palavras em tendência, tabelas de líderes e pacotes selecionados."
+  },
   "common": {
     "dash": "—"
   }

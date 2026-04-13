@@ -135,6 +135,17 @@
       "confirmLoading": "سائن آؤٹ ہو رہا ہے..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} الفاظ — آپ کی مشق کی فہرست۔"
+  },
+  "trainingPage": {
+    "title": "فلو سیشن",
+    "subtitle": "ماخذ منتخب کریں اور فلیش کارڈز سے مشق کریں۔"
+  },
+  "communityPage": {
+    "title": "برادری",
+    "subtitle": "ٹرینڈنگ الفاظ، لیڈر بورڈز اور منتخب پیکجز۔"
+  },
   "common": {
     "dash": "—"
   }

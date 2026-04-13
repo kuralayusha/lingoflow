@@ -135,6 +135,17 @@
       "confirmLoading": "Odjava ..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} besed — tvoj seznam za vadbo."
+  },
+  "trainingPage": {
+    "title": "Tokovna seja",
+    "subtitle": "Izberi vir in vadite s karticami."
+  },
+  "communityPage": {
+    "title": "Skupnost",
+    "subtitle": "Priljubljene besede, lestvice in izbrane zbirke."
+  },
   "common": {
     "dash": "—"
   }

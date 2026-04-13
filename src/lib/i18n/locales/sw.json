@@ -135,6 +135,17 @@
       "confirmLoading": "Unaondoka..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} maneno — orodha yako ya mazoezi."
+  },
+  "trainingPage": {
+    "title": "Kipindi cha mtiririko",
+    "subtitle": "Chagua chanzo na zoeza kwa kadi."
+  },
+  "communityPage": {
+    "title": "Jumuiya",
+    "subtitle": "Maneno ya mwelekeo, viongozi na vifurushi vilivyochaguliwa."
+  },
   "common": {
     "dash": "—"
   }

@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
+import { useI18n } from "@/components/providers/I18nProvider";
 import { cn } from "@/lib/cn";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
 import {
@@ -22,6 +24,7 @@ const LIBRARY_STACK_IMG_2 =
 type PoolSource = "library" | "global";
 
 export function TrainingPageContent() {
+  const { t } = useI18n();
   const router = useRouter();
   const [source, setSource] = useState<PoolSource>("library");
   const [modalOpen, setModalOpen] = useState(false);
@@ -90,19 +93,16 @@ export function TrainingPageContent() {
         </div>
       ) : null}
 
-      <header className="mb-12">
-        <h1 className="font-headline text-on-background mb-3 text-4xl font-black tracking-tighter md:text-5xl">
-          Akış oturumu
-        </h1>
-        <p className="text-on-surface-variant text-lg">
-          Kaynağı seçin; flashcard ile pratik yapın.
-        </p>
-      </header>
+      <ProtectedPageHeader
+        marginBottomClass="mb-12"
+        title={t("trainingPage.title")}
+        description={t("trainingPage.subtitle")}
+      />
 
       <section className="mb-16">
         <div className="mb-6 flex items-center gap-2">
           <Layers className="text-tertiary h-6 w-6" aria-hidden />
-          <h2 className="font-headline text-primary text-xl font-bold tracking-tight">
+          <h2 className="font-headline text-on-surface text-xl font-bold tracking-tight">
             Kaynak
           </h2>
         </div>
@@ -200,7 +200,7 @@ export function TrainingPageContent() {
       <section className="mb-20">
         <div className="mb-6 flex items-center gap-2">
           <GraduationCap className="text-secondary h-6 w-6" aria-hidden />
-          <h2 className="font-headline text-primary text-xl font-bold tracking-tight">
+          <h2 className="font-headline text-on-surface text-xl font-bold tracking-tight">
             Mod
           </h2>
         </div>

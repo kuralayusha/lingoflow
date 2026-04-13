@@ -135,6 +135,17 @@
       "confirmLoading": "გასვლა..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} სიტყვა — შენი სავარჯიშო სია."
+  },
+  "trainingPage": {
+    "title": "ნაკადის სესია",
+    "subtitle": "აირჩიე წყარო და ივარჯიშე ბარათებით."
+  },
+  "communityPage": {
+    "title": "საზოგადოება",
+    "subtitle": "ტრენდული სიტყვები, რეიტინგები და შერჩეული პაკეტები."
+  },
   "common": {
     "dash": "—"
   }

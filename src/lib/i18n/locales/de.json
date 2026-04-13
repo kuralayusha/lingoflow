@@ -135,6 +135,17 @@
       "confirmLoading": "Abmeldung läuft..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} Wörter — deine Übungsliste."
+  },
+  "trainingPage": {
+    "title": "Flow-Sitzung",
+    "subtitle": "Wähle eine Quelle und übe mit Karteikarten."
+  },
+  "communityPage": {
+    "title": "Community",
+    "subtitle": "Trendbegriffe, Bestenlisten und kuratierte Pakete."
+  },
   "common": {
     "dash": "—"
   }

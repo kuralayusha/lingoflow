@@ -135,6 +135,17 @@
       "confirmLoading": "Nagsa-sign out..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} salita — listahan mo ng pagsasanay."
+  },
+  "trainingPage": {
+    "title": "Flow session",
+    "subtitle": "Pumili ng pinagmulan at mag-practice gamit ang flashcards."
+  },
+  "communityPage": {
+    "title": "Komunidad",
+    "subtitle": "Trending na salita, leaderboard, at curated packs."
+  },
   "common": {
     "dash": "—"
   }

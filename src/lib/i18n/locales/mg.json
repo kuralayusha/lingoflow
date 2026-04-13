@@ -135,6 +135,17 @@
       "confirmLoading": "Hivoaka..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} teny — ny lisitrao fanazarana."
+  },
+  "trainingPage": {
+    "title": "Fotoana mandeha",
+    "subtitle": "Misafidiana loharano ary manazarana amin’ny karatra."
+  },
+  "communityPage": {
+    "title": "Fiaraha-monina",
+    "subtitle": "Teny malaza, tabilao mpitarika ary fonosana voafantina."
+  },
   "common": {
     "dash": "—"
   }

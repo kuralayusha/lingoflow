@@ -135,6 +135,17 @@
       "confirmLoading": "正在退出..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} 个词 — 你的练习清单"
+  },
+  "trainingPage": {
+    "title": "心流练习",
+    "subtitle": "选择来源，用闪卡练习。"
+  },
+  "communityPage": {
+    "title": "社区",
+    "subtitle": "热门词、排行榜与精选词包。"
+  },
   "common": {
     "dash": "—"
   }

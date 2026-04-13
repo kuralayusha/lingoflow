@@ -135,6 +135,17 @@
       "confirmLoading": "Prebieha odhlasovanie..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} slov — tvoj tréningový zoznam."
+  },
+  "trainingPage": {
+    "title": "Toková relácia",
+    "subtitle": "Vyber zdroj a precvičuj si s kartičkami."
+  },
+  "communityPage": {
+    "title": "Komunita",
+    "subtitle": "Trendové slová, rebríčky a vybrané balíčky."
+  },
   "common": {
     "dash": "—"
   }

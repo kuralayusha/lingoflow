@@ -135,6 +135,17 @@
       "confirmLoading": "جارٍ تسجيل الخروج..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} كلمة — قائمة تدربك."
+  },
+  "trainingPage": {
+    "title": "جلسة التدفق",
+    "subtitle": "اختر مصدرًا وتدرّب ببطاقات تعليمية."
+  },
+  "communityPage": {
+    "title": "المجتمع",
+    "subtitle": "كلمات رائجة، لوحات المتصدرين وحزم مختارة."
+  },
   "common": {
     "dash": "—"
   }

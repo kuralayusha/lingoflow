@@ -135,6 +135,17 @@
       "confirmLoading": "Skráir þig út..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} orð — æfingalistinn þinn."
+  },
+  "trainingPage": {
+    "title": "Flæðislot",
+    "subtitle": "Veldu uppruna og æfðu með flísukortum."
+  },
+  "communityPage": {
+    "title": "Samfélag",
+    "subtitle": "Vinsæl orð, stigatöflur og valin pakkar."
+  },
   "common": {
     "dash": "—"
   }

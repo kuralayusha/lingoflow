@@ -135,6 +135,17 @@
       "confirmLoading": "Keluar..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} kata — daftar latihanmu."
+  },
+  "trainingPage": {
+    "title": "Sesi alur",
+    "subtitle": "Pilih sumber dan berlatih dengan kartu flash."
+  },
+  "communityPage": {
+    "title": "Komunitas",
+    "subtitle": "Kata trending, papan peringkat, dan paket pilihan."
+  },
   "common": {
     "dash": "—"
   }

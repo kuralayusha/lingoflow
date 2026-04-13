@@ -135,6 +135,17 @@
       "confirmLoading": "កំពុងចេញ..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} ពាក្យ — បញ្ជីអំណាប់របស់អ្នក។"
+  },
+  "trainingPage": {
+    "title": "សម័យហូរ",
+    "subtitle": "ជ្រើសរើសប្រភព ហើយអនុវត្តជាមួយកាត។"
+  },
+  "communityPage": {
+    "title": "សហគមន៍",
+    "subtitle": "ពាក្យនិយម តារាងឈ្នះ និងកញ្ចប់ដែលបានជ្រើសរើស។"
+  },
   "common": {
     "dash": "—"
   }

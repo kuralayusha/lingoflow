@@ -199,10 +199,10 @@ export function FlashcardSessionView() {
   if (done) {
     return (
       <div className="max-w-lg space-y-6 text-center">
-        <h1 className="font-headline text-on-background text-3xl font-bold">
+        <h1 className="font-headline text-on-surface text-4xl font-black tracking-tight">
           Oturum tamamlandı
         </h1>
-        <p className="text-on-surface-variant">
+        <p className="text-on-surface-variant text-base leading-relaxed">
           +1 puan hesabına eklendi. İyi çalışmalar!
         </p>
         {completeError ? (

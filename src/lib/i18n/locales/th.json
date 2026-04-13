@@ -135,6 +135,17 @@
       "confirmLoading": "กำลังออกจากระบบ..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} คำ — รายการฝึกของคุณ"
+  },
+  "trainingPage": {
+    "title": "เซสชันฟลว์",
+    "subtitle": "เลือกแหล่งที่มาแล้วฝึกด้วยแฟลชการ์ด"
+  },
+  "communityPage": {
+    "title": "ชุมชน",
+    "subtitle": "คำยอดนิยม กระดานผู้นำ และแพ็กคัดสรร"
+  },
   "common": {
     "dash": "—"
   }

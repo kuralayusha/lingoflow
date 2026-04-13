@@ -135,6 +135,17 @@
       "confirmLoading": "Излизане..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} думи — твоят списък за упражнение."
+  },
+  "trainingPage": {
+    "title": "Поточна сесия",
+    "subtitle": "Изберете източник и упражнявайте с флашкарти."
+  },
+  "communityPage": {
+    "title": "Общност",
+    "subtitle": "Тенденции, класации и подбрани пакети."
+  },
   "common": {
     "dash": "—"
   }

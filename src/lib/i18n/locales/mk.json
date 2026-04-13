@@ -135,6 +135,17 @@
       "confirmLoading": "Се одјавува..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} зборови — твојата листа за вежбање."
+  },
+  "trainingPage": {
+    "title": "Ток сесија",
+    "subtitle": "Избери извор и вежбај со картички."
+  },
+  "communityPage": {
+    "title": "Заедница",
+    "subtitle": "Трендови, табели и избрани пакети."
+  },
   "common": {
     "dash": "—"
   }

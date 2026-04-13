@@ -135,6 +135,17 @@
       "confirmLoading": "ກຳລັງອອກຈາກລະບົບ..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} ຄຳ — ລາຍການຝຶກຂອງທ່ານ."
+  },
+  "trainingPage": {
+    "title": "ເຊສຊັນກະແສ",
+    "subtitle": "ເລືອກແຫຼ່ງຂໍ້ມູນແລະຝຶກດ້ວຍແຟລັສກາດ."
+  },
+  "communityPage": {
+    "title": "ຊຸມຊົນ",
+    "subtitle": "ຄຳຍອດນິຍົມ, ກະດານຜູ້ນຳ ແລະແພັກຄັດສັນ."
+  },
   "common": {
     "dash": "—"
   }

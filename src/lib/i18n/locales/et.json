@@ -135,6 +135,17 @@
       "confirmLoading": "Väljalogimine..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} sõna — sinu harjutusnimekiri."
+  },
+  "trainingPage": {
+    "title": "Vooluseanss",
+    "subtitle": "Vali allikas ja harjuta kaartidega."
+  },
+  "communityPage": {
+    "title": "Kogukond",
+    "subtitle": "Trendisõnad, edetabelid ja kureeritud paketid."
+  },
   "common": {
     "dash": "—"
   }

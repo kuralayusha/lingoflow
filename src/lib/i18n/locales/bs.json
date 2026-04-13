@@ -135,6 +135,17 @@
       "confirmLoading": "Odjava..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} riječi — tvoja lista za vježbu."
+  },
+  "trainingPage": {
+    "title": "Tok sesija",
+    "subtitle": "Odaberite izvor i vježbajte s karticama."
+  },
+  "communityPage": {
+    "title": "Zajednica",
+    "subtitle": "Popularne riječi, ljestvice i odabrani paketi."
+  },
   "common": {
     "dash": "—"
   }

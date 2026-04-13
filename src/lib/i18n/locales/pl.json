@@ -135,6 +135,17 @@
       "confirmLoading": "Wylogowywanie..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} słów — twoja lista ćwiczeń."
+  },
+  "trainingPage": {
+    "title": "Sesja flow",
+    "subtitle": "Wybierz źródło i ćwicz fiszkami."
+  },
+  "communityPage": {
+    "title": "Społeczność",
+    "subtitle": "Popularne słowa, rankingi i wybrane zestawy."
+  },
   "common": {
     "dash": "—"
   }

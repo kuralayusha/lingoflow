@@ -135,6 +135,17 @@
       "confirmLoading": "Iyaphuma..."
     }
   },
+  "libraryPage": {
+    "subtitle": "Amagama angu-{count} — uhlu lwakho lokuzivocavoca."
+  },
+  "trainingPage": {
+    "title": "Iseshini yokugeleza",
+    "subtitle": "Khetha umthombo bese uzivocavoca ngamakhadi."
+  },
+  "communityPage": {
+    "title": "Umphakathi",
+    "subtitle": "Amagama athandwayo, amabhalwe wabaholi namaqembu akhethiwe."
+  },
   "common": {
     "dash": "—"
   }

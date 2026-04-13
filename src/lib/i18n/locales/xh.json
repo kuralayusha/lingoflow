@@ -135,6 +135,17 @@
       "confirmLoading": "Iyaphuma...\n_K18__\n-"
     }
   },
+  "libraryPage": {
+    "subtitle": "Amagama angu-{count} — uluhlu lwakho lokuziqhelanisa."
+  },
+  "trainingPage": {
+    "title": "Iseshoni yomtsalane",
+    "subtitle": "Khetha umthombo uze uziqhelanise ngamakhadi."
+  },
+  "communityPage": {
+    "title": "Uluntu",
+    "subtitle": "Amagama atrendayo, iilebhodi zabakhosi namaqela akhethiweyo."
+  },
   "common": {
     "dash": "—"
   }

@@ -135,6 +135,17 @@
       "confirmLoading": "Umellen ..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} Wierder — deng Übungslëscht."
+  },
+  "trainingPage": {
+    "title": "Flow-Sessioun",
+    "subtitle": "Wielt eng Quell a übt mat Kaarten."
+  },
+  "communityPage": {
+    "title": "Communautéit",
+    "subtitle": "Trend-Wierder, Bestelëschten a kuratéiert Paketen."
+  },
   "common": {
     "dash": "—"
   }

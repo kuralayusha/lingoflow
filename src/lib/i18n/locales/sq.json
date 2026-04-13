@@ -135,6 +135,17 @@
       "confirmLoading": "Po del..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} fjalë — lista jote e praktikës."
+  },
+  "trainingPage": {
+    "title": "Sesioni i rrjedhës",
+    "subtitle": "Zgjidh një burim dhe praktiko me karta flash."
+  },
+  "communityPage": {
+    "title": "Komuniteti",
+    "subtitle": "Fjalë në trend, renditje dhe paketa të përzgjedhura."
+  },
   "common": {
     "dash": "—"
   }

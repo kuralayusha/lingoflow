@@ -135,6 +135,17 @@
       "confirmLoading": "Atsijungiama..."
     }
   },
+  "libraryPage": {
+    "subtitle": "{count} žodžiai — tavo praktikos sąrašas."
+  },
+  "trainingPage": {
+    "title": "Srauto sesija",
+    "subtitle": "Pasirink šaltinį ir treniruokis su kortelėmis."
+  },
+  "communityPage": {
+    "title": "Bendruomenė",
+    "subtitle": "Populiarūs žodžiai, lyderių lentelės ir atrinkti rinkiniai."
+  },
   "common": {
     "dash": "—"
   }

@@ -1,6 +1,8 @@
 "use client";
 
+import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
 import { LibraryWordCheckbox } from "@/components/library/LibraryWordCheckbox";
+import { useI18n } from "@/components/providers/I18nProvider";
 import { LibraryEntrySheet } from "@/components/library/LibraryEntrySheet";
 import type { LibraryEntryListItem } from "@/lib/library-api";
 import {
@@ -87,6 +89,7 @@ type EntriesResponse = {
 };
 
 export default function LibraryPage() {
+  const { t, dictionary, locale } = useI18n();
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sourceLang, setSourceLang] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "learning" | "mastered">("all");
@@ -273,52 +276,53 @@ export default function LibraryPage() {
         aria-hidden
       />
 
-      <div className="mb-8 flex items-end justify-between">
-        <div>
-          <h2 className="font-headline text-on-surface mb-1 text-4xl font-black tracking-tighter uppercase">
-            My Library
-          </h2>
-          <p className="font-label text-on-primary-container text-sm">
-            {loading && !items.length
-              ? "…"
-              : `${totalCount.toLocaleString("tr-TR")} kelime — çalışma listen.`}
-          </p>
-        </div>
-        <div className="flex gap-4">
-          <div
-            className="bg-surface-container-low flex rounded-lg p-1"
-            role="group"
-            aria-label="View mode"
-          >
-            <button
-              type="button"
-              onClick={() => setView("grid")}
-              className={`rounded-md p-2 transition-colors ${
-                view === "grid"
-                  ? "bg-surface-container-high text-primary shadow-sm"
-                  : "text-on-surface-variant hover:text-primary"
-              }`}
-              aria-pressed={view === "grid"}
-              aria-label="Grid view"
+      <ProtectedPageHeader
+        marginBottomClass="mb-8"
+        title={dictionary.appSidebar.nav.library}
+        description={
+          loading && !items.length
+            ? "…"
+            : t("libraryPage.subtitle", {
+                count: new Intl.NumberFormat(locale).format(totalCount),
+              })
+        }
+        actions={
+          <div className="flex gap-4">
+            <div
+              className="bg-surface-container-low flex rounded-lg p-1"
+              role="group"
+              aria-label="View mode"
             >
-              <LayoutGrid className="h-5 w-5" strokeWidth={2} aria-hidden />
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("list")}
-              className={`rounded-md p-2 transition-colors ${
-                view === "list"
-                  ? "bg-surface-container-high text-primary shadow-sm"
-                  : "text-on-surface-variant hover:text-primary"
-              }`}
-              aria-pressed={view === "list"}
-              aria-label="List view"
-            >
-              <List className="h-5 w-5" strokeWidth={2} aria-hidden />
-            </button>
+              <button
+                type="button"
+                onClick={() => setView("grid")}
+                className={`rounded-md p-2 transition-colors ${
+                  view === "grid"
+                    ? "bg-surface-container-high text-primary shadow-sm"
+                    : "text-on-surface-variant hover:text-primary"
+                }`}
+                aria-pressed={view === "grid"}
+                aria-label="Grid view"
+              >
+                <LayoutGrid className="h-5 w-5" strokeWidth={2} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("list")}
+                className={`rounded-md p-2 transition-colors ${
+                  view === "list"
+                    ? "bg-surface-container-high text-primary shadow-sm"
+                    : "text-on-surface-variant hover:text-primary"
+                }`}
+                aria-pressed={view === "list"}
+                aria-label="List view"
+              >
+                <List className="h-5 w-5" strokeWidth={2} aria-hidden />
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <div className="glass-panel border-outline-variant/10 mb-8 flex flex-wrap items-center gap-4 rounded-xl border p-4">
         <label className="bg-surface-container-highest/30 text-on-surface font-label flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm">
