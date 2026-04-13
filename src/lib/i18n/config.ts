@@ -3,6 +3,12 @@ export const DEFAULT_UI_LOCALE = "en" as const;
 export const SUPPORTED_UI_LOCALES = [
   "en",
   "tr",
+  "bg",
+  "et",
+  "ga",
+  "lv",
+  "lt",
+  "mt",
   "de",
   "fr",
   "es",
@@ -44,6 +50,32 @@ export const SUPPORTED_UI_LOCALES = [
   "my",
   "km",
   "lo",
+  "af",
+  "sq",
+  "az",
+  "be",
+  "ca",
+  "eu",
+  "gl",
+  "hy",
+  "is",
+  "ka",
+  "kk",
+  "ky",
+  "lb",
+  "mk",
+  "mn",
+  "ne",
+  "ps",
+  "si",
+  "so",
+  "ta",
+  "te",
+  "uz",
+  "xh",
+  "zu",
+  "ht",
+  "mg",
 ] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_UI_LOCALES)[number];
@@ -58,7 +90,11 @@ export function resolveUiLocale(value: string | null | undefined): SupportedLoca
 }
 
 export function getLocaleDirection(locale: SupportedLocale): LocaleDirection {
-  return locale === "ar" || locale === "he" || locale === "fa" || locale === "ur"
+  return locale === "ar" ||
+    locale === "he" ||
+    locale === "fa" ||
+    locale === "ur" ||
+    locale === "ps"
     ? "rtl"
     : "ltr";
 }

@@ -3,11 +3,18 @@ import tr from "@/lib/i18n/locales/tr.json";
 import de from "@/lib/i18n/locales/de.json";
 import fr from "@/lib/i18n/locales/fr.json";
 import es from "@/lib/i18n/locales/es.json";
+import bg from "@/lib/i18n/locales/bg.json";
+import et from "@/lib/i18n/locales/et.json";
+import ga from "@/lib/i18n/locales/ga.json";
 import ar from "@/lib/i18n/locales/ar.json";
 import it from "@/lib/i18n/locales/it.json";
+import lv from "@/lib/i18n/locales/lv.json";
+import lt from "@/lib/i18n/locales/lt.json";
+import mt from "@/lib/i18n/locales/mt.json";
 import pt from "@/lib/i18n/locales/pt.json";
 import nl from "@/lib/i18n/locales/nl.json";
 import ru from "@/lib/i18n/locales/ru.json";
+import ja from "@/lib/i18n/locales/ja.json";
 import ko from "@/lib/i18n/locales/ko.json";
 import hi from "@/lib/i18n/locales/hi.json";
 import pl from "@/lib/i18n/locales/pl.json";
@@ -40,6 +47,32 @@ import bs from "@/lib/i18n/locales/bs.json";
 import my from "@/lib/i18n/locales/my.json";
 import km from "@/lib/i18n/locales/km.json";
 import lo from "@/lib/i18n/locales/lo.json";
+import af from "@/lib/i18n/locales/af.json";
+import sq from "@/lib/i18n/locales/sq.json";
+import az from "@/lib/i18n/locales/az.json";
+import be from "@/lib/i18n/locales/be.json";
+import ca from "@/lib/i18n/locales/ca.json";
+import eu from "@/lib/i18n/locales/eu.json";
+import gl from "@/lib/i18n/locales/gl.json";
+import hy from "@/lib/i18n/locales/hy.json";
+import is from "@/lib/i18n/locales/is.json";
+import ka from "@/lib/i18n/locales/ka.json";
+import kk from "@/lib/i18n/locales/kk.json";
+import ky from "@/lib/i18n/locales/ky.json";
+import lb from "@/lib/i18n/locales/lb.json";
+import mk from "@/lib/i18n/locales/mk.json";
+import mn from "@/lib/i18n/locales/mn.json";
+import ne from "@/lib/i18n/locales/ne.json";
+import ps from "@/lib/i18n/locales/ps.json";
+import si from "@/lib/i18n/locales/si.json";
+import so from "@/lib/i18n/locales/so.json";
+import ta from "@/lib/i18n/locales/ta.json";
+import te from "@/lib/i18n/locales/te.json";
+import uz from "@/lib/i18n/locales/uz.json";
+import xh from "@/lib/i18n/locales/xh.json";
+import zu from "@/lib/i18n/locales/zu.json";
+import ht from "@/lib/i18n/locales/ht.json";
+import mg from "@/lib/i18n/locales/mg.json";
 import type { SupportedLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -49,11 +82,18 @@ export const dictionaries: Record<SupportedLocale, Dictionary> = {
   de: de as Dictionary,
   fr: fr as Dictionary,
   es: es as Dictionary,
+  bg: bg as Dictionary,
+  et: et as Dictionary,
+  ga: ga as Dictionary,
   ar: ar as Dictionary,
   it: it as Dictionary,
+  lv: lv as Dictionary,
+  lt: lt as Dictionary,
+  mt: mt as Dictionary,
   pt: pt as Dictionary,
   nl: nl as Dictionary,
   ru: ru as Dictionary,
+  ja: ja as Dictionary,
   ko: ko as Dictionary,
   hi: hi as Dictionary,
   pl: pl as Dictionary,
@@ -86,5 +126,31 @@ export const dictionaries: Record<SupportedLocale, Dictionary> = {
   my: my as Dictionary,
   km: km as Dictionary,
   lo: lo as Dictionary,
+  af: af as Dictionary,
+  sq: sq as Dictionary,
+  az: az as Dictionary,
+  be: be as Dictionary,
+  ca: ca as Dictionary,
+  eu: eu as Dictionary,
+  gl: gl as Dictionary,
+  hy: hy as Dictionary,
+  is: is as Dictionary,
+  ka: ka as Dictionary,
+  kk: kk as Dictionary,
+  ky: ky as Dictionary,
+  lb: lb as Dictionary,
+  mk: mk as Dictionary,
+  mn: mn as Dictionary,
+  ne: ne as Dictionary,
+  ps: ps as Dictionary,
+  si: si as Dictionary,
+  so: so as Dictionary,
+  ta: ta as Dictionary,
+  te: te as Dictionary,
+  uz: uz as Dictionary,
+  xh: xh as Dictionary,
+  zu: zu as Dictionary,
+  ht: ht as Dictionary,
+  mg: mg as Dictionary,
 };
 
