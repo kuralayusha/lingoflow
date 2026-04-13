@@ -54,8 +54,15 @@ export type TranslateProfileRow = {
   id: string;
   email: string;
   preferred_language: string;
-  rank_point: number;
   name: string;
+};
+
+/** translate_profile_stats: kullanıcı başına tek satır (rank, takip sayısı, mastery toplamı). */
+export type TranslateProfileStatsRow = {
+  user_id: string;
+  tracked_words_count: number;
+  mastery_sum: number;
+  rank_point: number;
 };
 
 export async function fetchTranslateProfileRow(
@@ -64,7 +71,7 @@ export async function fetchTranslateProfileRow(
 ): Promise<{ data: TranslateProfileRow | null; error: Error | null }> {
   const { data, error } = await supabase
     .from("translate_profiles")
-    .select("id, email, preferred_language, rank_point, name")
+    .select("id, email, preferred_language, name")
     .eq("id", userId)
     .maybeSingle();
 
@@ -72,6 +79,33 @@ export async function fetchTranslateProfileRow(
     return { data: null, error: new Error(error.message) };
   }
   return { data: data as TranslateProfileRow | null, error: null };
+}
+
+export async function fetchTranslateProfileStatsRow(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<{ data: TranslateProfileStatsRow | null; error: Error | null }> {
+  const { data, error } = await supabase
+    .from("translate_profile_stats")
+    .select("user_id, tracked_words_count, mastery_sum, rank_point")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: new Error(error.message) };
+  }
+  return { data: data as TranslateProfileStatsRow | null, error: null };
+}
+
+/** Boş stats satırı oluşturur (migration RPC; RLS bypass). */
+export async function ensureTranslateProfileStats(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<{ error: Error | null }> {
+  const { error } = await supabase.rpc("ensure_translate_profile_stats", {
+    p_user_id: userId,
+  });
+  return { error: error ? new Error(error.message) : null };
 }
 
 export async function upsertTranslateProfileRow(
@@ -116,5 +150,54 @@ export async function ensureTranslateProfileForUser(
     name,
   });
   if (up.error) return { created: false, error: up.error };
+
+  const stats = await ensureTranslateProfileStats(supabase, user.id);
+  if (stats.error) return { created: false, error: stats.error };
+
   return { created: true, error: null };
+}
+
+/** Stats satırı yoksa RPC ile oluşturup tekrar okur. */
+export async function fetchTranslateProfileStatsWithEnsure(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<{ data: TranslateProfileStatsRow | null; error: Error | null }> {
+  let { data, error } = await fetchTranslateProfileStatsRow(supabase, userId);
+  if (error) return { data: null, error };
+  if (!data) {
+    const ens = await ensureTranslateProfileStats(supabase, userId);
+    if (ens.error) return { data: null, error: ens.error };
+    ({ data, error } = await fetchTranslateProfileStatsRow(supabase, userId));
+    if (error) return { data: null, error };
+  }
+  return { data, error: null };
+}
+
+/** Ayarlar / dashboard: tablo yok veya PostgREST şema önbelleği hataları. */
+export function isMissingTranslateTableError(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : String(e);
+  const lower = msg.toLowerCase();
+  return (
+    (msg.includes("relation") && lower.includes("does not exist")) ||
+    msg.includes("42P01") ||
+    lower.includes("pgrst205") ||
+    lower.includes("schema cache") ||
+    ((lower.includes("translate_profiles") ||
+      lower.includes("translate_profile_stats")) &&
+      (lower.includes("not find") || lower.includes("could not find")))
+  );
+}
+
+function isPermissionOrRlsError(e: unknown): boolean {
+  const msg = (e instanceof Error ? e.message : String(e)).toLowerCase();
+  return (
+    msg.includes("permission denied") ||
+    msg.includes("row-level security") ||
+    msg.includes("rls") ||
+    msg.includes("42501")
+  );
+}
+
+export function isRecoverableTranslateTableError(e: unknown): boolean {
+  return isMissingTranslateTableError(e) || isPermissionOrRlsError(e);
 }

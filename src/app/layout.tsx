@@ -33,7 +33,7 @@ export default function RootLayout({
     >
       {/* suppressHydrationWarning: browser extensions may inject extra attributes on body/html */}
       <body
-        className="selection:bg-secondary/30 selection:text-secondary min-h-full flex flex-col"
+        className="select-none selection:bg-secondary/30 selection:text-secondary min-h-full flex flex-col"
         suppressHydrationWarning
       >
         {children}

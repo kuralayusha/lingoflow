@@ -1,5 +1,9 @@
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
-import { fetchTranslateProfileRow } from "@/lib/settings-service";
+import {
+  fetchTranslateProfileRow,
+  fetchTranslateProfileStatsWithEnsure,
+  isRecoverableTranslateTableError,
+} from "@/lib/settings-service";
 import { createServerClient } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
@@ -143,14 +147,32 @@ export async function GET(request: Request) {
     );
   }
 
-  const { data: trackedRowsData, error: trackedError } = await supabase
-    .from("translate_user_tracked_words")
-    .select("id, word_analysis_id, status, mastery_score, created_at, last_reviewed_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
+  const [trackedRes, profileRes, statsRes] = await Promise.all([
+    supabase
+      .from("translate_user_tracked_words")
+      .select(
+        "id, word_analysis_id, status, mastery_score, created_at, last_reviewed_at",
+      )
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
+    fetchTranslateProfileRow(supabase, user.id),
+    fetchTranslateProfileStatsWithEnsure(supabase, user.id),
+  ]);
+
+  const { data: trackedRowsData, error: trackedError } = trackedRes;
+  const { data: profileData } = profileRes;
+  const { data: statsData, error: statsErr } = statsRes;
 
   if (trackedError) {
     log.error("dashboard_tracked_words_read_fail", trackedError);
+    return NextResponse.json(
+      { ok: false, error: "Dashboard verileri okunamadı." },
+      { status: 500 },
+    );
+  }
+
+  if (statsErr && !isRecoverableTranslateTableError(statsErr)) {
+    log.error("dashboard_tracked_stats_read_fail", statsErr);
     return NextResponse.json(
       { ok: false, error: "Dashboard verileri okunamadı." },
       { status: 500 },
@@ -178,19 +200,31 @@ export async function GET(request: Request) {
     }
   }
 
-  const { data: profileData } = await fetchTranslateProfileRow(supabase, user.id);
-  const rankPoint = profileData?.rank_point ?? 0;
-  const rank = resolveRank(rankPoint);
-
   const totalTrackedWords = trackedRows.length;
   const masteredWords = trackedRows.filter((row) => row.status === "mastered").length;
-  const averageMastery =
+
+  let rankPoint = 0;
+  let volumeMetric = totalTrackedWords;
+  let averageMastery =
     totalTrackedWords === 0
       ? 0
       : Math.round(
           trackedRows.reduce((sum, row) => sum + Number(row.mastery_score ?? 0), 0) /
             totalTrackedWords,
         );
+
+  if (statsData && !statsErr) {
+    rankPoint = statsData.rank_point;
+    volumeMetric = statsData.tracked_words_count;
+    averageMastery =
+      statsData.tracked_words_count === 0
+        ? 0
+        : Math.round(
+            Number(statsData.mastery_sum) / statsData.tracked_words_count,
+          );
+  }
+
+  const rank = resolveRank(rankPoint);
   const streakDays = calculateStreakDays(trackedRows);
   const weeklyActivity = calculateLast7DaysActivity(trackedRows);
 
@@ -242,7 +276,7 @@ export async function GET(request: Request) {
         user.email?.split("@")[0]?.trim() ||
         "Kullanıcı",
       metrics: {
-        volume: totalTrackedWords,
+        volume: volumeMetric,
         masteredWords,
         averageMastery,
         streakDays,

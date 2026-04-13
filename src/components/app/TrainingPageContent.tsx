@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
 import { cn } from "@/lib/cn";
+import { LANGUAGE_OPTIONS } from "@/lib/languages";
 import {
   CheckCircle2,
   ChevronRight,
@@ -10,41 +9,101 @@ import {
   GraduationCap,
   Layers,
   Library,
-  ListChecks,
-  PenLine,
-  Timer,
+  X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const LIBRARY_STACK_IMG_1 =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuBbLpgrMPbtz0Dlv974xRvIs5KBJfzZ4xMo0aWjxezPzjD3h8mdcBukuCc2nhSm61YX1B7lmnxdox6Oo9yj-vWdsIfZrhfIFb6HnjSgpdCswH_YRuwFsg92e5gGzXqj_I_N8DnCLQcXMd_MdI8LFt2WdcGRfmVb4eMvEnPsD8vJn07-iXMwVCMtBQph3XI0vN78htgtlvKI_I_2NtyQgRmCbRtVkHPdz7_kHzJALRLl7IX3ufpx7iGJEGx9e2XVGnTUVNYwB7Qc3HxU";
-
 const LIBRARY_STACK_IMG_2 =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuBrFlWNV3vePmvXhIygVgPzTad1ARCjoXpi7sNlnaeDrPJVgXlB8606FbUDWjkE5_YOEGGsSlU0VU0C9KXFd6e2A_IhAw_lryLnq9CLG76t5qH5nNI4qAA6UwVK7fN6VRr493FGlZ1TCkjVb7SQ1vAXi790QGg68CjZP3uftEOZOeWdfX73lLg4espkmYHKXwBFD51K9TKx9AmVelIW8006Bm9tiKCiXTDeI4Rd-COl2KIGoyVfZWmKII1h_bMgu57T24nIKcyQc93L";
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuBrFlWNV3vePmvXhIygVgPzTad1ARCjoXpi7sNlnaeDrPJVgXlB8606FbUDWjk5_Y0EGGsSlU0VU0C9KXFd6e2A_IhAw_lryLnq9CLG76t5qH5nNI4qAA6UwVK7fN6VRr493FGlZ1TCkjVb7SQ1vAXi790QGg68CjZP3uftEOZOeWdfX73lLg4espkmYHKXwBFD51K9TKx9AmVelIW8006Bm9tiKCiXTDeI4Rd-COl2KIGoyVfZWmKII1h_bMgu57T24nIKcyQc93L";
 
-type Source = "library" | "packs";
-type Mode = "flashcards" | "quiz" | "writing";
+type PoolSource = "library" | "global";
 
 export function TrainingPageContent() {
-  const [source, setSource] = useState<Source>("library");
-  const [mode, setMode] = useState<Mode>("flashcards");
+  const router = useRouter();
+  const [source, setSource] = useState<PoolSource>("library");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [cardLang, setCardLang] = useState<string>("en");
+
+  const startSession = () => {
+    const q = new URLSearchParams({
+      source,
+      cardLang,
+    });
+    router.push(`/training/flashcard/session?${q.toString()}`);
+    setModalOpen(false);
+  };
 
   return (
     <>
+      {modalOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="training-lang-title"
+        >
+          <div className="border-outline-variant/30 bg-surface-container-high relative w-full max-w-md rounded-2xl border p-6 shadow-xl">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="text-on-surface-variant hover:text-on-background absolute right-4 top-4 rounded-lg p-1"
+              aria-label="Kapat"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <h2
+              id="training-lang-title"
+              className="font-headline text-on-background mb-2 pr-10 text-xl font-bold"
+            >
+              Kartın ön yüzü hangi dilde olsun?
+            </h2>
+            <p className="text-on-surface-variant mb-4 text-sm">
+              Arka yüz, profilinizdeki öğrenilen dile göre gösterilir (ör. İngilizce →
+              Türkçe).
+            </p>
+            <label htmlFor="card-lang" className="sr-only">
+              Kaynak dil
+            </label>
+            <select
+              id="card-lang"
+              value={cardLang}
+              onChange={(e) => setCardLang(e.target.value)}
+              className="border-outline-variant bg-surface text-on-background font-label mb-6 w-full rounded-xl border px-4 py-3"
+            >
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.label} ({opt.code})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={startSession}
+              className="from-tertiary to-[#2dd462] text-on-tertiary font-headline w-full rounded-xl bg-gradient-to-r py-4 font-bold shadow-lg"
+            >
+              Etkinliğe başla
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <header className="mb-12">
         <h1 className="font-headline text-on-background mb-3 text-4xl font-black tracking-tighter md:text-5xl">
-          Start Your Flow Session
+          Akış oturumu
         </h1>
         <p className="text-on-surface-variant text-lg">
-          Choose your source and training mode.
+          Kaynağı seçin; flashcard ile pratik yapın.
         </p>
       </header>
 
-      {/* Select Source */}
       <section className="mb-16">
         <div className="mb-6 flex items-center gap-2">
           <Layers className="text-tertiary h-6 w-6" aria-hidden />
           <h2 className="font-headline text-primary text-xl font-bold tracking-tight">
-            Select Source
+            Kaynak
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-5">
@@ -60,7 +119,8 @@ export function TrainingPageContent() {
               className={cn(
                 "border-outline-variant/20 h-full rounded-xl border bg-surface-container-high p-8 transition-all duration-300",
                 "group-hover:bg-surface-bright group-hover:scale-[1.02] active:scale-[0.98]",
-                source === "library" && "border-secondary/40 ring-secondary/20 shadow-[0_0_32px_rgba(210,187,255,0.08)] ring-2",
+                source === "library" &&
+                  "border-secondary/40 ring-secondary/20 shadow-[0_0_32px_rgba(210,187,255,0.08)] ring-2",
               )}
             >
               <div className="flex h-full flex-col">
@@ -68,10 +128,10 @@ export function TrainingPageContent() {
                   <Library className="text-secondary h-8 w-8" strokeWidth={2} />
                 </div>
                 <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold">
-                  My Library
+                  Kütüphanem
                 </h3>
                 <p className="text-on-surface-variant">
-                  Practice words you&apos;ve personally saved.
+                  Henüz ustalaşmadığınız kayıtlı kelimeler.
                 </p>
                 <div className="mt-auto flex items-center gap-4 pt-8">
                   <div className="flex -space-x-2">
@@ -92,9 +152,6 @@ export function TrainingPageContent() {
                       />
                     </div>
                   </div>
-                  <span className="text-on-surface-variant font-label text-xs">
-                    1,240 terms ready
-                  </span>
                 </div>
               </div>
             </div>
@@ -102,7 +159,7 @@ export function TrainingPageContent() {
 
           <button
             type="button"
-            onClick={() => setSource("packs")}
+            onClick={() => setSource("global")}
             className={cn(
               "group relative text-left outline-none md:col-span-2",
               "focus-visible:ring-secondary/40 rounded-xl focus-visible:ring-2",
@@ -112,7 +169,7 @@ export function TrainingPageContent() {
               className={cn(
                 "border-outline-variant/20 h-full rounded-xl border bg-surface-container-high p-8 transition-all duration-300",
                 "group-hover:bg-surface-bright group-hover:scale-[1.02] active:scale-[0.98]",
-                source === "packs" &&
+                source === "global" &&
                   "border-secondary/40 ring-secondary/20 shadow-[0_0_32px_rgba(210,187,255,0.08)] ring-2",
               )}
             >
@@ -121,16 +178,16 @@ export function TrainingPageContent() {
                   <Globe className="text-primary h-8 w-8" strokeWidth={2} />
                 </div>
                 <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold">
-                  Global Packs
+                  Global
                 </h3>
                 <p className="text-on-surface-variant">
-                  Explore curated collections from the community.
+                  Veritabanındaki kelime analizlerinden rastgele havuz.
                 </p>
                 <div className="mt-auto pt-8">
                   <div className="border-tertiary/10 bg-tertiary-container/30 inline-flex items-center gap-2 rounded-full border px-3 py-1">
                     <span className="bg-tertiary h-2 w-2 rounded-full" />
                     <span className="text-on-tertiary-container font-label text-xs">
-                      Trending Now
+                      Rastgele
                     </span>
                   </div>
                 </div>
@@ -140,130 +197,50 @@ export function TrainingPageContent() {
         </div>
       </section>
 
-      {/* Training Mode */}
       <section className="mb-20">
         <div className="mb-6 flex items-center gap-2">
           <GraduationCap className="text-secondary h-6 w-6" aria-hidden />
           <h2 className="font-headline text-primary text-xl font-bold tracking-tight">
-            Training Mode
+            Mod
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => setMode("flashcards")}
-            className="group cursor-pointer text-left outline-none"
+          <div
+            className={cn(
+              "rounded-xl border-2 p-6",
+              "border-tertiary bg-surface-container-high shadow-[0_0_32px_rgba(74,225,118,0.15)]",
+            )}
           >
-            <div
-              className={cn(
-                "rounded-xl p-6 transition-all duration-300",
-                mode === "flashcards"
-                  ? "border-tertiary bg-surface-container-high shadow-[0_0_32px_rgba(74,225,118,0.15)] border-2"
-                  : "border-transparent hover:border-outline-variant/30 border bg-surface-container-low hover:bg-surface-container-high",
-              )}
-            >
-              <div className="mb-4 flex items-start justify-between">
-                <Layers
-                  className={cn(
-                    "h-8 w-8",
-                    mode === "flashcards"
-                      ? "text-tertiary"
-                      : "text-on-surface-variant",
-                  )}
-                  strokeWidth={2}
-                />
-                {mode === "flashcards" ? (
-                  <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
-                ) : null}
-              </div>
-              <h4 className="font-headline text-on-surface mb-1 font-bold">
-                Flashcards
-              </h4>
-              <p className="text-on-surface-variant text-sm leading-relaxed">
-                Standard spaced repetition.
-              </p>
+            <div className="mb-4 flex items-start justify-between">
+              <Layers className="text-tertiary h-8 w-8" strokeWidth={2} />
+              <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
             </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMode("quiz")}
-            className="group cursor-pointer text-left outline-none"
-          >
-            <div
-              className={cn(
-                "rounded-xl p-6 transition-all duration-300",
-                mode === "quiz"
-                  ? "border-tertiary bg-surface-container-high shadow-[0_0_32px_rgba(74,225,118,0.15)] border-2"
-                  : "border-transparent hover:border-outline-variant/30 border bg-surface-container-low hover:bg-surface-container-high",
-              )}
-            >
-              <div className="mb-4 flex items-start justify-between">
-                <ListChecks
-                  className={cn(
-                    "h-8 w-8",
-                    mode === "quiz"
-                      ? "text-tertiary"
-                      : "text-on-surface-variant",
-                  )}
-                  strokeWidth={2}
-                />
-                {mode === "quiz" ? (
-                  <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
-                ) : null}
-              </div>
-              <h4 className="font-headline text-on-surface mb-1 font-bold">Quiz</h4>
-              <p className="text-on-surface-variant text-sm leading-relaxed">
-                Test your knowledge with multiple choice.
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMode("writing")}
-            className="group cursor-pointer text-left outline-none"
-          >
-            <div
-              className={cn(
-                "rounded-xl p-6 transition-all duration-300",
-                mode === "writing"
-                  ? "border-tertiary bg-surface-container-high shadow-[0_0_32px_rgba(74,225,118,0.15)] border-2"
-                  : "border-transparent hover:border-outline-variant/30 border bg-surface-container-low hover:bg-surface-container-high",
-              )}
-            >
-              <div className="mb-4 flex items-start justify-between">
-                <PenLine
-                  className={cn(
-                    "h-8 w-8",
-                    mode === "writing"
-                      ? "text-tertiary"
-                      : "text-on-surface-variant",
-                  )}
-                  strokeWidth={2}
-                />
-                {mode === "writing" ? (
-                  <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
-                ) : null}
-              </div>
-              <h4 className="font-headline text-on-surface mb-1 font-bold">
-                Writing
-              </h4>
-              <p className="text-on-surface-variant text-sm leading-relaxed">
-                Practice spelling and sentence structure.
-              </p>
-            </div>
-          </button>
+            <h4 className="font-headline text-on-surface mb-1 font-bold">
+              Flashcard
+            </h4>
+            <p className="text-on-surface-variant text-sm leading-relaxed">
+              Ön yüz / arka yüz ile tekrar.
+            </p>
+          </div>
+          <div className="border-outline-variant/20 text-on-surface-variant/50 rounded-xl border bg-surface-container-low p-6 opacity-60">
+            <h4 className="font-headline mb-1 text-base font-bold">Quiz</h4>
+            <p className="text-sm">Yakında</p>
+          </div>
+          <div className="border-outline-variant/20 text-on-surface-variant/50 rounded-xl border bg-surface-container-low p-6 opacity-60">
+            <h4 className="font-headline mb-1 text-base font-bold">Yazma</h4>
+            <p className="text-sm">Yakında</p>
+          </div>
         </div>
       </section>
 
       <footer className="flex flex-col items-center gap-6">
         <button
           type="button"
+          onClick={() => setModalOpen(true)}
           className="from-tertiary to-[#2dd462] text-on-tertiary font-headline group relative w-full rounded-xl bg-gradient-to-r px-12 py-5 text-lg font-black shadow-[0_0_40px_rgba(74,225,118,0.2)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_60px_rgba(74,225,118,0.4)] active:scale-[0.97] md:w-auto"
         >
           <span className="flex items-center justify-center gap-3">
-            Start Training Session
+            Oturumu başlat
             <ChevronRight
               className="h-5 w-5 transition-transform group-hover:translate-x-1"
               aria-hidden
@@ -271,10 +248,6 @@ export function TrainingPageContent() {
             />
           </span>
         </button>
-        <p className="text-on-surface-variant/60 font-label flex items-center gap-2 text-sm">
-          <Timer className="h-4 w-4" aria-hidden />
-          Estimated session time: 12 minutes
-        </p>
       </footer>
     </>
   );

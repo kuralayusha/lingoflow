@@ -1,0 +1,342 @@
+"use client";
+
+import { cn } from "@/lib/cn";
+import type {
+  FlashcardCardPayload,
+  PoolSource,
+  TrainingSessionSummaryItem,
+} from "@/lib/training-flashcard";
+import { LANGUAGE_OPTIONS } from "@/lib/languages";
+import { ChevronLeft, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+
+type PoolResponse = {
+  ok: boolean;
+  data?: {
+    poolSource: PoolSource;
+    cardSourceLang: string;
+    targetLang: string;
+    cards: FlashcardCardPayload[];
+    warning?: string;
+  };
+  error?: string;
+};
+
+export function FlashcardSessionView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const source = searchParams.get("source") as PoolSource | null;
+  const cardLang = searchParams.get("cardLang")?.trim() ?? "";
+
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [cards, setCards] = useState<FlashcardCardPayload[]>([]);
+  const [warning, setWarning] = useState<string | null>(null);
+  const [poolMeta, setPoolMeta] = useState<{
+    poolSource: PoolSource;
+    cardSourceLang: string;
+    targetLang: string;
+  } | null>(null);
+
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [summary, setSummary] = useState<TrainingSessionSummaryItem[]>([]);
+  const [done, setDone] = useState(false);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+
+  const loadPool = useCallback(async () => {
+    if (source !== "library" && source !== "global") {
+      setLoadError("Geçersiz kaynak. Training sayfasından tekrar başlayın.");
+      setLoading(false);
+      return;
+    }
+    if (!cardLang) {
+      setLoadError("Kart dili eksik.");
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const r = await fetch("/api/training/flashcard/pool", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          poolSource: source,
+          cardSourceLang: cardLang,
+        }),
+      });
+      const j = (await r.json()) as PoolResponse;
+      if (!r.ok || !j.ok || !j.data) {
+        setLoadError(j.error ?? "Havuz yüklenemedi.");
+        setLoading(false);
+        return;
+      }
+      setCards(j.data.cards);
+      setWarning(j.data.warning ?? null);
+      setPoolMeta({
+        poolSource: j.data.poolSource,
+        cardSourceLang: j.data.cardSourceLang,
+        targetLang: j.data.targetLang,
+      });
+      if (j.data.cards.length === 0) {
+        setLoadError("Bu ayarlarla gösterilecek kart yok.");
+      }
+    } catch {
+      setLoadError("Ağ hatası.");
+    } finally {
+      setLoading(false);
+    }
+  }, [source, cardLang]);
+
+  useEffect(() => {
+    void loadPool();
+  }, [loadPool]);
+
+  const current = cards[index] ?? null;
+
+  const submitAnswer = async (answer: "known" | "unknown") => {
+    if (!current || !poolMeta || submitting) return;
+    setSubmitting(true);
+    setCompleteError(null);
+    try {
+      const r = await fetch("/api/training/flashcard/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          wordAnalysisId: current.wordAnalysisId,
+          answer,
+          poolSource: poolMeta.poolSource,
+          cardSourceLang: poolMeta.cardSourceLang,
+        }),
+      });
+      const j = (await r.json()) as {
+        ok?: boolean;
+        data?: {
+          word_analysis_id: string;
+          was_tracked: boolean;
+          answer: "known" | "unknown";
+          mastery_before: number | null;
+          mastery_after: number;
+        };
+        error?: string;
+      };
+      if (!r.ok || !j.ok || !j.data) {
+        setCompleteError(j.error ?? "Cevap kaydedilemedi.");
+        setSubmitting(false);
+        return;
+      }
+
+      const newItem: TrainingSessionSummaryItem = {
+        word_analysis_id: j.data.word_analysis_id,
+        was_tracked: j.data.was_tracked,
+        answer: j.data.answer,
+        mastery_before: j.data.mastery_before,
+        mastery_after: j.data.mastery_after,
+      };
+      const finalSummary = [...summary, newItem];
+      setSummary(finalSummary);
+
+      setFlipped(false);
+      if (index + 1 >= cards.length) {
+        const cr = await fetch("/api/training/flashcard/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            poolSource: poolMeta.poolSource,
+            cardSourceLang: poolMeta.cardSourceLang,
+            summary: finalSummary,
+          }),
+        });
+        const cj = (await cr.json()) as { ok?: boolean; error?: string };
+        if (!cr.ok || !cj.ok) {
+          setCompleteError(cj.error ?? "Oturum tamamlanamadı.");
+          setSubmitting(false);
+          return;
+        }
+        setDone(true);
+      } else {
+        setIndex((i) => i + 1);
+      }
+    } catch {
+      setCompleteError("Ağ hatası.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-on-surface-variant">
+        <Loader2 className="h-10 w-10 animate-spin text-tertiary" aria-hidden />
+        <p>Kartlar hazırlanıyor…</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="max-w-lg space-y-4">
+        <p className="text-error">{loadError}</p>
+        <Link
+          href="/training"
+          className="text-secondary inline-flex items-center gap-2 font-medium hover:underline"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden />
+          Training’e dön
+        </Link>
+      </div>
+    );
+  }
+
+  if (done) {
+    return (
+      <div className="max-w-lg space-y-6 text-center">
+        <h1 className="font-headline text-on-background text-3xl font-bold">
+          Oturum tamamlandı
+        </h1>
+        <p className="text-on-surface-variant">
+          +1 puan hesabına eklendi. İyi çalışmalar!
+        </p>
+        {completeError ? (
+          <p className="text-error text-sm">{completeError}</p>
+        ) : null}
+        <div className="flex flex-wrap justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => router.push("/training")}
+            className="bg-secondary text-on-secondary font-label rounded-xl px-6 py-3 font-semibold"
+          >
+            Training ana sayfa
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDone(false);
+              setIndex(0);
+              setSummary([]);
+              setFlipped(false);
+              void loadPool();
+            }}
+            className="border-outline-variant text-on-surface font-label rounded-xl border px-6 py-3 font-semibold"
+          >
+            Yeni havuz
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!current) {
+    return null;
+  }
+
+  const langLabel =
+    LANGUAGE_OPTIONS.find((l) => l.code === poolMeta?.cardSourceLang)?.label ??
+    poolMeta?.cardSourceLang;
+
+  return (
+    <div className="mx-auto max-w-xl space-y-8">
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          href="/training"
+          className="text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 text-sm"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden />
+          Geri
+        </Link>
+        <p className="text-on-surface-variant font-label text-sm">
+          {index + 1} / {cards.length}
+          {poolMeta ? (
+            <span className="text-on-surface-variant/70 ml-2">
+              ({poolMeta.poolSource === "library" ? "Kütüphane" : "Global"} ·{" "}
+              {langLabel})
+            </span>
+          ) : null}
+        </p>
+      </div>
+
+      {warning ? (
+        <p className="text-on-surface-variant bg-surface-container-high rounded-lg px-4 py-2 text-sm">
+          {warning}
+        </p>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={() => setFlipped((f) => !f)}
+        className={cn(
+          "border-outline-variant/30 bg-surface-container-high w-full rounded-2xl border p-10 text-left shadow-lg transition-all",
+          "hover:border-secondary/30 min-h-[220px] focus-visible:ring-secondary/40 focus:outline-none focus-visible:ring-2",
+        )}
+      >
+        {!flipped ? (
+          <div className="space-y-3">
+            <p className="text-on-surface-variant font-label text-xs uppercase tracking-wide">
+              Ön yüz
+            </p>
+            <p className="text-on-background font-headline text-2xl font-bold leading-snug">
+              {current.frontText}
+            </p>
+            <p className="text-on-surface-variant text-sm">Çevirmek için dokunun</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-on-surface-variant font-label text-xs uppercase tracking-wide">
+              Arka yüz
+            </p>
+            {current.back.translation ? (
+              <p className="text-secondary font-headline text-xl font-semibold">
+                {current.back.translation}
+              </p>
+            ) : null}
+            {current.back.meaning ? (
+              <p className="text-on-surface text-base leading-relaxed">
+                {current.back.meaning}
+              </p>
+            ) : null}
+            {current.back.grammar ? (
+              <p className="text-on-surface-variant text-sm">{current.back.grammar}</p>
+            ) : null}
+            {current.back.sourcePronunciation ? (
+              <p className="text-on-surface-variant font-mono text-sm">
+                {current.back.sourcePronunciation}
+              </p>
+            ) : null}
+            <p className="text-on-surface-variant text-sm">Öne dönmek için dokunun</p>
+          </div>
+        )}
+      </button>
+
+      <div className="grid grid-cols-2 gap-4">
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={() => void submitAnswer("unknown")}
+          className="border-error/40 text-error font-headline rounded-xl border-2 py-4 font-bold transition-opacity disabled:opacity-50"
+        >
+          {submitting ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Bilmiyorum"}
+        </button>
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={() => void submitAnswer("known")}
+          className="from-tertiary to-[#2dd462] text-on-tertiary font-headline rounded-xl bg-gradient-to-r py-4 font-bold shadow-lg transition-opacity disabled:opacity-50"
+        >
+          {submitting ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Biliyorum"}
+        </button>
+      </div>
+
+      {completeError ? (
+        <p className="text-error text-center text-sm">{completeError}</p>
+      ) : null}
+    </div>
+  );
+}

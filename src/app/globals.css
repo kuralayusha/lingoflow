@@ -158,9 +158,12 @@
 }
 
 @layer base {
-  * {
+  /* Global: metin seçimini kapat (form / düzenlenebilir alanlar hariç). */
+  html,
+  body {
     -webkit-user-select: none;
     -moz-user-select: none;
+    -ms-user-select: none;
     user-select: none;
   }
 
@@ -168,9 +171,12 @@
   textarea,
   select,
   option,
-  [contenteditable="true"] {
+  [contenteditable="true"],
+  [contenteditable=""],
+  [role="textbox"] {
     -webkit-user-select: text;
     -moz-user-select: text;
+    -ms-user-select: text;
     user-select: text;
   }
 
