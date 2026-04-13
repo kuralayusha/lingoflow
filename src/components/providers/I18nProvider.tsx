@@ -5,7 +5,10 @@ import {
   getLocaleDirection,
   type SupportedLocale,
 } from "@/lib/i18n/config";
-import { readCachedLocale, writeCachedLocale } from "@/lib/i18n/cache";
+import {
+  readCachedLocale,
+  writeCachedLocale,
+} from "@/lib/i18n/cache";
 import { dictionaries } from "@/lib/i18n/resources";
 import type { I18nContextValue, TranslateKey } from "@/lib/i18n/types";
 import {
@@ -34,18 +37,32 @@ function getByPath(obj: unknown, key: string): string | undefined {
   return typeof current === "string" ? current : undefined;
 }
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  /** SSR ve hidrasyon ilk karesi aynı olmalı; localStorage yalnızca mount sonrası okunur. */
-  const [locale, setLocaleState] = useState<SupportedLocale>(DEFAULT_UI_LOCALE);
+export function I18nProvider({
+  children,
+  initialLocale = DEFAULT_UI_LOCALE,
+}: {
+  children: ReactNode;
+  /** Sunucu `lingoflow_ui_locale` çerezinden okur; istemciyle aynı olmalı (hidrasyon). */
+  initialLocale?: SupportedLocale;
+}) {
+  const [locale, setLocaleState] = useState<SupportedLocale>(initialLocale);
 
   const dictionary = dictionaries[locale];
 
   useLayoutEffect(() => {
-    const cached = readCachedLocale();
-    if (cached) {
-      setLocaleState(cached);
+    if (initialLocale !== DEFAULT_UI_LOCALE) {
+      const stored = readCachedLocale();
+      if (stored !== initialLocale) {
+        writeCachedLocale(initialLocale);
+      }
+      return;
     }
-  }, []);
+    const stored = readCachedLocale();
+    if (stored && stored !== initialLocale) {
+      setLocaleState(stored);
+      writeCachedLocale(stored);
+    }
+  }, [initialLocale]);
 
   useEffect(() => {
     writeCachedLocale(locale);
