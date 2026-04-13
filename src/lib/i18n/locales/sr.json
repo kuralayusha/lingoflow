@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Kognitivno jezgro",
+    "preparing": "Pripremamo tvoj kontrolni panel...",
+    "welcomeBack": "Dobrodošao nazad, {name}.",
+    "defaultUserName": "Korisnik",
+    "systemLive": "Sistem aktivan",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "volume": "Obim",
+      "volumeDescription": "Ukupan broj praćenih reči",
+      "mastery": "Savladanost",
+      "masteryDescription": "Broj savladanih reči",
+      "consistency": "Doslednost",
+      "streakDays": "{count} dana",
+      "dailyFlowStreak": "Dnevni niz učenja",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Novi učenik",
+        "beginnerSubtitle": "Gradiš jezičku osnovu",
+        "hunterTitle": "Lovac na reči",
+        "hunterSubtitle": "Dosledno proširuješ vokabular",
+        "voyagerTitle": "Jezički putnik",
+        "voyagerSubtitle": "Napreduješ kroz napredne putanje učenja",
+        "masterTitle": "Majstor jezika",
+        "masterSubtitle": "Vodiš uz izuzetnu tečnost"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitivna aktivnost",
+      "subtitle": "Aktivnost dodavanja i ponavljanja u poslednjih 7 dana",
+      "week": "Nedelja",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "PON",
+        "tue": "UTO",
+        "wed": "SRE",
+        "thu": "ČET",
+        "fri": "PET",
+        "sat": "SUB",
+        "sun": "NED"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Spreman za početak?",
+      "subtitle": "Održi ritam ponavljanja uz fokusiranu sesiju od 5 minuta.",
+      "button": "Pokreni vežbu od 5 min"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neuralni feed",
+      "empty": "Još nema aktivnosti na kontrolnom panelu.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" je dodat",
+        "addedSubtitle": "Nova praćena reč",
+        "reviewedTitle": "\"{term}\" je ponovljen",
+        "reviewedSubtitle": "Reč je uključena u poslednji tok ponavljanja",
+        "masteredTitle": "\"{term}\" je savladan",
+        "masteredSubtitle": "Status učenja je unapređen na mastered"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Danas",
+        "yesterday": "Juče",
+        "daysAgo": "pre {count} dana"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Reč"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Podaci kontrolnog panela nisu mogli da se učitaju."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Podešavanja i integracije",
+    "subtitle": "Podesi svoje neuralne preference, upravljaj naplatom pretplate i sinhronizuj svoj ekosistem pregledača.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Informacije o nalogu",
+      "subtitle": "Upravljaj svojim kredencijalima i bezbednošću",
+      "email": "E-pošta",
+      "security": "Bezbednost",
+      "securityDescription": "Zatraži link za reset lozinke putem e-pošte da ažuriraš lozinku.",
+      "resetPasswordAriaLabel": "Resetuj lozinku",
+      "displayNameLabel": "Prikazano ime",
+      "displayNamePlaceholder": "Tvoje ime ili nadimak",
+      "displayNameHelp": "Ako ostaviš prazno, koristiće se deo ispred @ iz tvoje e-pošte.",
+      "targetLanguageLabel": "Podrazumevani ciljni jezik",
+      "targetLanguageHelp": "Izabrani tekst u ekstenziji biće analiziran na ovom jeziku.",
+      "saveButton": "Sačuvaj sva podešavanja",
+      "savingButton": "Čuvanje...",
+      "resetPasswordButton": "Resetuj lozinku",
+      "deleteAccountButton": "Obriši nalog",
+      "saveSuccess": "Sačuvano.",
+      "saveFailed": "Nije moguće sačuvati.",
+      "networkError": "Greška mreže."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Sinhronizacija ekstenzije",
+      "active": "Aktivno",
+      "extensionId": "ID ekstenzije",
+      "description": "Tvoja ekstenzija pregledača trenutno sinhronizuje neuralni kontekst i mape vokabulara u realnom vremenu na svim uređajima.",
+      "resyncButton": "Ponovo sinhronizuj ekosistem"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Naplata i Premium",
+      "subtitle": "Upravljaj pretplatom i računima",
+      "plan": "Pro plan",
+      "nextBillingDateLabel": "Sledeći datum naplate",
+      "updatePaymentMethod": "Ažuriraj način plaćanja",
+      "billingHistoryLabel": "Istorija naplate",
+      "downloadInvoiceAriaLabel": "Preuzmi račun {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistem operativan v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognitivni tok",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Kontrolni panel",
+      "library": "Moja biblioteka",
+      "training": "Trening",
+      "community": "Zajednica",
+      "settings": "Podešavanja"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Pretraži uvide ili vokabular...",
+    "searchAriaLabel": "Pretraži uvide ili vokabular",
+    "notificationsAriaLabel": "Obaveštenja",
+    "sessionLabel": "Sesija",
+    "displayNameLabel": "Prikazano ime: {name}",
+    "logoutButton": "Odjavi se",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Odjava?",
+      "description": "Tvoja sesija će biti zatvorena. Da li si siguran da želiš da nastaviš?",
+      "cancel": "Otkaži",
+      "confirm": "Da, odjavi se",
+      "confirmLoading": "Odjavljivanje..."
     }
   },
   "common": {

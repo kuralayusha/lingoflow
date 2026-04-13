@@ -1,34 +1,34 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Kognitiv Kär",
+    "preparing": "Preparéiert Ären Dashboard ...",
+    "welcomeBack": "Wëllkomm zréck, {name}.",
+    "defaultUserName": "Benotzer",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "volume": "Volumen",
+      "volumeDescription": "Total verfollegt Wierder",
+      "mastery": "Meeschterleeschtung",
+      "masteryDescription": "Beherrscht Wuertzuel",
+      "consistency": "Konsistenz",
+      "streakDays": "{count} Deeg",
+      "dailyFlowStreak": "Deeglech Flow Streak",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Frësch Schüler",
+        "beginnerSubtitle": "Bauen Är Sprooch Fundament",
+        "hunterTitle": "Wuert Hunter",
+        "hunterSubtitle": "Ausbaue Vocabulaire mat Konsequenz",
+        "voyagerTitle": "Sprooch Voyager",
+        "voyagerSubtitle": "Navigéiert fortgeschratt Léierweeër",
+        "masterTitle": "Sprooch Master",
+        "masterSubtitle": "Leading mat aussergewéinlecher Fléissegkeet"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitiv Aktivitéit",
+      "subtitle": "Ergänzunge & Iwwerpréiwungsaktivitéit an de leschten 7 Deeg",
+      "week": "Woch",
       "days": {
         "mon": "MON",
         "tue": "TUE",
@@ -36,103 +36,103 @@
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "SONN"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Prett fir unzefänken?",
+      "subtitle": "Halt Äre Bewäertungsrhythmus mat enger fokusséierter 5-Minute Sessioun.",
+      "button": "Start 5-min Praxis"
     },
     "feed": {
       "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "empty": "Keng Dashboard Aktivitéit nach.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" gouf dobäigesat",
+        "addedSubtitle": "Neit verfollegt Wuert",
+        "reviewedTitle": "\"{term}\" gouf iwwerpréift",
+        "reviewedSubtitle": "Wuert abegraff am leschte review Flux",
+        "masteredTitle": "\"{term}\" gouf beherrscht",
+        "masteredSubtitle": "Léierstatus fortgeschratt bis beherrscht"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Haut",
+        "yesterday": "Gëschter",
+        "daysAgo": "{count} Deeg virun"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Wuert"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Dashboarddaten konnten net geluede ginn."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Astellungen & Integratiounen",
+    "subtitle": "Konfiguréiert Är neurale Wee Virléiften, verwalten Rechnungsabonnementer a synchroniséiert Äre Browser-Ökosystem.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Kont Informatiounen",
+      "subtitle": "Verwalten Är Umeldungsinformatiounen a Sécherheet",
+      "email": "E-Mail",
+      "security": "Sécherheet",
+      "securityDescription": "Ufro e Resetlink per E-Mail fir Äert Passwuert ze aktualiséieren.",
+      "resetPasswordAriaLabel": "Passwuert zrécksetzen",
+      "displayNameLabel": "Affichéiert Numm",
+      "displayNamePlaceholder": "Ären Numm oder Spëtznumm",
+      "displayNameHelp": "Wann eidel gelooss gëtt, gëtt den Deel virum @ an Ärer E-Mail benotzt.",
+      "targetLanguageLabel": "Standard Zilsprooch",
+      "targetLanguageHelp": "Ausgewielten Text an der Extensioun gëtt an dëser Sprooch analyséiert.",
+      "saveButton": "Späichert all Astellungen",
+      "savingButton": "Spuert ...",
+      "resetPasswordButton": "Passwuert zrécksetzen",
+      "deleteAccountButton": "Kont läschen",
+      "saveSuccess": "Gespäichert.",
+      "saveFailed": "Konnt net späicheren.",
+      "networkError": "Netzfehler."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
+      "title": "Extensioun Sync",
+      "active": "Aktiv",
+      "extensionId": "Extensioun ID",
+      "description": "Är Browserverlängerung synchroniséiert de Moment neurale Kontext a Vokabulärkaarten an Echtzäit iwwer all Apparater.",
       "resyncButton": "Re-sync Ecosystem"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Rechnung & Premium",
+      "subtitle": "Verwalte Ären Abonnement a Rechnungen",
+      "plan": "Pro Plang",
+      "nextBillingDateLabel": "Nächste Rechnungsdatum",
+      "updatePaymentMethod": "Update Bezuelen Method",
+      "billingHistoryLabel": "Billing Geschicht",
+      "downloadInvoiceAriaLabel": "Download Rechnung {Datum}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "System operationell v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognitiven Flow",
     "nav": {
       "dashboard": "Dashboard",
-      "library": "My Library",
+      "library": "Meng Bibliothéik",
       "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "community": "Communautéit",
+      "settings": "Astellungen"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Sichen Abléck oder Vokabulär ...",
+    "searchAriaLabel": "Sich Abléck oder Vokabulär",
+    "notificationsAriaLabel": "Notifikatiounen",
+    "sessionLabel": "Sëtzung",
+    "displayNameLabel": "Affichage Numm: {name}",
+    "logoutButton": "Log aus",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Ofmellen?",
+      "description": "Är Sëtzung gëtt zougemaach. Sidd Dir sécher datt Dir weider wëllt?",
+      "cancel": "Ofbriechen",
+      "confirm": "Jo, mellt Iech aus",
+      "confirmLoading": "Umellen ..."
     }
   },
   "common": {

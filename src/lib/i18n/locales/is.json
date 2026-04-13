@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Vitsmunalegur kjarni",
+    "preparing": "Undirbýr mælaborðið þitt...",
+    "welcomeBack": "Velkominn aftur, {name}.",
+    "defaultUserName": "Notandi",
+    "systemLive": "Kerfi í beinni",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Bindi",
+      "volumeDescription": "Samtals rakin orð",
+      "mastery": "Leikni",
+      "masteryDescription": "Náði tökum á orðafjölda",
+      "consistency": "Samræmi",
+      "streakDays": "{count} dagar",
+      "dailyFlowStreak": "Dagleg flæðislota",
+      "status": "Staða",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "beginnerTitle": "Ferskur nemandi",
+        "beginnerSubtitle": "Byggja upp tungumálagrunninn þinn",
+        "hunterTitle": "Orðaveiðimaður",
+        "hunterSubtitle": "Stækka orðaforða með samkvæmni",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Sigla háþróaðar námsleiðir",
+        "masterTitle": "Tungumálameistari",
+        "masterSubtitle": "Leiðandi með einstakri kunnáttu"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Vitsmunaleg virkni",
+      "subtitle": "Viðbætur og endurskoðunarvirkni síðustu 7 daga",
+      "week": "Vika",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "MÁN",
+        "tue": "ÞRI",
+        "wed": "MIÐVIK",
+        "thu": "FIM",
+        "fri": "FÍS",
+        "sat": "LAUR",
+        "sun": "SÓL"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Tilbúinn til að byrja?",
+      "subtitle": "Haltu endurskoðunartaktinum þínum með einbeittri 5 mínútna lotu.",
+      "button": "Byrjaðu 5 mínútna æfingu"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Taugafóður",
+      "empty": "Engin virkni í mælaborði ennþá.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "„{term}“ var bætt við",
+        "addedSubtitle": "Nýtt rakið orð",
+        "reviewedTitle": "„{term}“ var skoðað",
+        "reviewedSubtitle": "Orð innifalið í nýjasta endurskoðunarflæðinu",
+        "masteredTitle": "„{term}“ náðist",
+        "masteredSubtitle": "Námsstaða háþróuð í tökum"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Í dag",
+        "yesterday": "Í gær",
+        "daysAgo": "fyrir {count} dögum"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Orð"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Ekki var hægt að hlaða mælaborðsgögnum."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Stillingar og samþættingar",
+    "subtitle": "Stilltu kjörstillingar þínar fyrir taugabraut, stjórnaðu innheimtuáskriftum og samstilltu vistkerfi vafrans þíns.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Reikningsupplýsingar",
+      "subtitle": "Stjórnaðu skilríkjum þínum og öryggi",
+      "email": "Tölvupóstur",
+      "security": "Öryggi",
+      "securityDescription": "Biddu um endurstillingartengil með tölvupósti til að uppfæra lykilorðið þitt.",
+      "resetPasswordAriaLabel": "Endurstilla lykilorð",
+      "displayNameLabel": "Birta nafn",
+      "displayNamePlaceholder": "Nafn þitt eða gælunafn",
+      "displayNameHelp": "Ef hann er skilinn eftir tómur verður hlutinn á undan @ í tölvupóstinum þínum notaður.",
+      "targetLanguageLabel": "Sjálfgefið markmál",
+      "targetLanguageHelp": "Valinn texti í viðbótinni verður greindur á þessu tungumáli.",
+      "saveButton": "Vistaðu allar stillingar",
+      "savingButton": "Vistar...",
+      "resetPasswordButton": "Endurstilla lykilorð",
+      "deleteAccountButton": "Eyða reikningi",
+      "saveSuccess": "Vistað.",
+      "saveFailed": "Ekki tókst að vista.",
+      "networkError": "Netvilla."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Eftirnafn Sync",
+      "active": "Virkur",
+      "extensionId": "Auðkenni framlengingar",
+      "description": "Vafraviðbót þín samstillir taugasamhengi og orðaforðakort í rauntíma í öllum tækjum.",
+      "resyncButton": "Endursamstilltu vistkerfi"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Innheimta & Premium",
+      "subtitle": "Stjórnaðu áskriftinni þinni og reikningum",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Næsti innheimtudagur",
+      "updatePaymentMethod": "Uppfærðu greiðslumáta",
+      "billingHistoryLabel": "Innheimtuferill",
+      "downloadInvoiceAriaLabel": "Sækja reikning {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Kerfisrekstur v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Vitsmunaflæðið",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Mælaborð",
+      "library": "Bókasafnið mitt",
+      "training": "Þjálfun",
+      "community": "Samfélag",
+      "settings": "Stillingar"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Leitaðu að innsýn eða orðaforða...",
+    "searchAriaLabel": "Leitaðu að innsýn eða orðaforða",
+    "notificationsAriaLabel": "Tilkynningar",
+    "sessionLabel": "Þing",
+    "displayNameLabel": "Birtingarnafn: {name}",
+    "logoutButton": "Skráðu þig út",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Skráðu þig út?",
+      "description": "Fundinum þínum verður lokað. Ertu viss um að þú viljir halda áfram?",
+      "cancel": "Hætta við",
+      "confirm": "Já, skrá þig út",
+      "confirmLoading": "Skráir þig út..."
     }
   },
   "common": {

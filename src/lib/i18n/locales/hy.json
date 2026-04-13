@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Ճանաչողական կորիզ",
+    "preparing": "Ձեր կառավարման վահանակը պատրաստվում է...",
+    "welcomeBack": "Բարի վերադարձ, {name}:",
+    "defaultUserName": "Օգտատեր",
+    "systemLive": "Համակարգ Ուղիղ",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Ծավալը",
+      "volumeDescription": "Հետագծված բառերի ընդհանուր թիվը",
+      "mastery": "Վարպետություն",
+      "masteryDescription": "Տիրապետել բառերի հաշվարկին",
+      "consistency": "Հետևողականություն",
+      "streakDays": "{count} օր",
+      "dailyFlowStreak": "Ամենօրյա հոսքի շերտ",
+      "status": "Կարգավիճակ",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Թարմ սովորող",
+        "beginnerSubtitle": "Կառուցեք ձեր լեզվի հիմքը",
+        "hunterTitle": "Բառի որսորդ",
+        "hunterSubtitle": "Հետևողականությամբ բառապաշարի ընդլայնում",
+        "voyagerTitle": "Լեզու Վոյաջեր",
+        "voyagerSubtitle": "Նավարկություն առաջադեմ ուսուցման ուղիներով",
+        "masterTitle": "Լեզվի վարպետ",
+        "masterSubtitle": "Առաջատար բացառիկ սահունությամբ"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Ճանաչողական գործունեություն",
+      "subtitle": "Հավելումներ և վերանայման գործողությունները վերջին 7 օրվա ընթացքում",
+      "week": "Շաբաթ",
       "days": {
-        "mon": "MON",
+        "mon": "ԵՐԿԲ",
         "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "wed": "ՉՈՐՔ",
+        "thu": "ՀԲ",
+        "fri": "ՈՒՐԲ",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "ԱՐԵՎ"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Պատրա՞ստ եք սկսել:",
+      "subtitle": "Պահպանեք ձեր վերանայման ռիթմը կենտրոնացված 5 րոպեանոց նիստով:",
+      "button": "Սկսեք 5 րոպեանոց պրակտիկա"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Նյարդային սնուցում",
+      "empty": "Կառավարման վահանակի գործողությունները դեռևս չկան:",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "«{term}»-ն ավելացվեց",
+        "addedSubtitle": "Նոր հետևված բառ",
+        "reviewedTitle": "«{term}»-ը վերանայվել է",
+        "reviewedSubtitle": "Բառը ներառված է վերջին վերանայման հոսքում",
+        "masteredTitle": "«{term}»-ը յուրացվել է",
+        "masteredSubtitle": "Ուսուցման կարգավիճակը բարձրացված է մինչև յուրացված"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Այսօր",
+        "yesterday": "Երեկ",
+        "daysAgo": "{count} օր առաջ"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Խոսք"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Վահանակի տվյալները չհաջողվեց բեռնել:"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Կարգավորումներ և ինտեգրումներ",
+    "subtitle": "Կազմաձևեք ձեր նյարդային ուղիների նախապատվությունները, կառավարեք վճարային բաժանորդագրությունները և համաժամացրեք ձեր բրաուզերի էկոհամակարգը:",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Հաշվի տեղեկատվություն",
+      "subtitle": "Կառավարեք ձեր հավատարմագրերը և անվտանգությունը",
+      "email": "Էլ",
+      "security": "Անվտանգություն",
+      "securityDescription": "Ձեր գաղտնաբառը թարմացնելու համար էլփոստով պահանջեք վերակայման հղում:",
+      "resetPasswordAriaLabel": "Վերականգնել գաղտնաբառը",
+      "displayNameLabel": "Ցուցադրվող անուն",
+      "displayNamePlaceholder": "Ձեր անունը կամ մականունը",
+      "displayNameHelp": "Եթե դատարկ մնա, ձեր էլ.փոստի @-ից առաջ հատվածը կօգտագործվի:",
+      "targetLanguageLabel": "Նախնական թիրախային լեզուն",
+      "targetLanguageHelp": "Ընդլայնման մեջ ընտրված տեքստը կվերլուծվի այս լեզվով:",
+      "saveButton": "Պահպանեք բոլոր կարգավորումները",
+      "savingButton": "Պահվում է...",
+      "resetPasswordButton": "Վերականգնել գաղտնաբառը",
+      "deleteAccountButton": "Ջնջել հաշիվը",
+      "saveSuccess": "Պահպանված է:",
+      "saveFailed": "Չհաջողվեց պահպանել:",
+      "networkError": "Ցանցի սխալ."
     },
     "extension": {
       "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "active": "Ակտիվ",
+      "extensionId": "Ընդլայնման ID",
+      "description": "Ձեր դիտարկիչի ընդլայնումը ներկայումս իրական ժամանակում համաժամացնում է նյարդային համատեքստը և բառապաշարի քարտեզները բոլոր սարքերում:",
+      "resyncButton": "Կրկին համաժամեցեք էկոհամակարգը"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Բիլինգ և Պրեմիում",
+      "subtitle": "Կառավարեք ձեր բաժանորդագրությունը և հաշիվ-ապրանքագրերը",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Հաջորդ վճարման ամսաթիվը",
+      "updatePaymentMethod": "Թարմացրեք վճարման եղանակը",
+      "billingHistoryLabel": "Վճարման պատմություն",
+      "downloadInvoiceAriaLabel": "Ներբեռնեք հաշիվ-ապրանքագիրը {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Համակարգի գործառնական v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Ճանաչողական հոսքը",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Վահանակ",
+      "library": "Իմ գրադարանը",
+      "training": "Ուսուցում",
+      "community": "Համայնք",
+      "settings": "Կարգավորումներ"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Որոնեք պատկերացումներ կամ բառապաշար...",
+    "searchAriaLabel": "Որոնեք պատկերացումներ կամ բառապաշար",
+    "notificationsAriaLabel": "Ծանուցումներ",
+    "sessionLabel": "Նիստ",
+    "displayNameLabel": "Ցուցադրվող անուն՝ {name}",
+    "logoutButton": "Դուրս գալ",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Դուրս գալ",
+      "description": "Ձեր նիստը փակ կլինի։ Վստա՞հ եք, որ ցանկանում եք շարունակել:",
+      "cancel": "Չեղարկել",
+      "confirm": "Այո, դուրս գալ",
+      "confirmLoading": "Դուրս գալ..."
     }
   },
   "common": {

@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "هسته شناختی",
+    "preparing": "در حال آماده سازی داشبورد شما...",
+    "welcomeBack": "خوش آمدید، {name}.",
+    "defaultUserName": "کاربر",
+    "systemLive": "سیستم زنده",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "حجم",
+      "volumeDescription": "کل کلمات ردیابی شده",
+      "mastery": "تسلط",
+      "masteryDescription": "تسلط بر شمارش کلمات",
+      "consistency": "سازگاری",
+      "streakDays": "{count} روز",
+      "dailyFlowStreak": "جریان روزانه",
+      "status": "وضعیت",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "تازه آموز",
+        "beginnerSubtitle": "پایه زبان خود را بسازید",
+        "hunterTitle": "شکارچی کلمه",
+        "hunterSubtitle": "گسترش دایره لغات با ثبات",
+        "voyagerTitle": "ویجر زبان",
+        "voyagerSubtitle": "پیمایش مسیرهای یادگیر�� پیشرفته",
+        "masterTitle": "استاد زبان",
+        "masterSubtitle": "پیشرو با تسلط استثنایی"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "فعالیت شناختی",
+      "subtitle": "موارد اضافی و بررسی فعالیت در 7 روز گذشته",
+      "week": "هفته",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
+        "mon": "دوشنبه",
+        "tue": "سه شنبه",
+        "wed": "چهارشنبه",
+        "thu": "پنج شنبه",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "خورشید"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "آماده برای شروع؟",
+      "subtitle": "ریتم مرور خود را با یک جلسه 5 دقیقه ای متمرکز حفظ کنید.",
+      "button": "شروع تمرین 5 دقیقه ای"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "تغذیه عصبی",
+      "empty": "هنوز فعالیت داشبورد وجود ندارد.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" اضافه شد",
+        "addedSubtitle": "کلمه پیگیری شده جدید",
+        "reviewedTitle": "\"{term}\" بررسی شد",
+        "reviewedSubtitle": "کلمه در آخرین جریان بررسی گنجانده شده است",
+        "masteredTitle": "\"{term}\" مسلط شد",
+        "masteredSubtitle": "وضعیت یادگیری پیشرفته به تسلط"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "امروز",
+        "yesterday": "دیروز",
+        "daysAgo": "{count} روز پیش"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "کلمه"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "اطلاعات داشبورد بارگیری نشد."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "تنظیمات و ادغام",
+    "subtitle": "تنظیمات برگزیده مسیر عصبی خود را پیکربندی کنید، اشتراک‌های صورت‌حساب را مدیریت کنید و اکوسیستم مرورگر خود را همگام‌سازی کنید.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "اطلاعات حساب",
+      "subtitle": "اعتبار و امنیت خود را مدیریت کنید",
+      "email": "ایمیل",
+      "security": "امنیت",
+      "securityDescription": "برای به‌روزرسانی رمز عبور خود، از طریق ایمیل، پیوند بازنشانی را درخواست کنید.",
+      "resetPasswordAriaLabel": "بازنشانی رمز عبور",
+      "displayNameLabel": "نام نمایشی",
+      "displayNamePlaceholder": "نام یا نام مستعار شما",
+      "displayNameHelp": "در صورت خالی ماندن قسمت قبل از @ در ایمیل شما استفاده خواهد شد.",
+      "targetLanguageLabel": "زبان مقصد پیش فرض",
+      "targetLanguageHelp": "متن انتخاب شده در پسوند به این زبان تجزیه و تحلیل خواهد شد.",
+      "saveButton": "تمام تنظیمات را ذخیره کنید",
+      "savingButton": "در حال ذخیره...",
+      "resetPasswordButton": "بازنشانی رمز عبور",
+      "deleteAccountButton": "حذف اکانت",
+      "saveSuccess": "ذخیره شد.",
+      "saveFailed": "ذخیره نشد.",
+      "networkError": "خطای شبکه"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "همگام سازی برنامه افزودنی",
+      "active": "فعال",
+      "extensionId": "شناسه پسوند",
+      "description": "برنامه افزودنی مرورگر شما در حال حاضر در حال همگام سازی بافت عصبی و نقشه های واژگان در زمان واقعی در همه دستگاه ها است.",
+      "resyncButton": "همگام سازی مجدد اکوسیستم"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "صورتحساب و حق بیمه",
+      "subtitle": "اشتراک و فاکتورهای خود را مدیریت کنید",
+      "plan": "طرح حرفه ای",
+      "nextBillingDateLabel": "تاریخ صورتحساب بعدی",
+      "updatePaymentMethod": "به روز رسانی روش پرداخت",
+      "billingHistoryLabel": "تاریخچه صورتحساب",
+      "downloadInvoiceAriaLabel": "دانلود فاکتور {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "سیستم عامل نسخه 2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "جریان شناختی",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "داشبورد",
+      "library": "کتابخانه من",
+      "training": "آموزش",
+      "community": "جامعه",
+      "settings": "تنظیمات"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "جستجوی بینش یا واژگان...",
+    "searchAriaLabel": "جستجوی بینش یا واژگان",
+    "notificationsAriaLabel": "اطلاعیه ها",
+    "sessionLabel": "جلسه",
+    "displayNameLabel": "نام نمایشی: {name}",
+    "logoutButton": "از سیستم خارج شوید",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "از سیستم خارج شوید؟",
+      "description": "جلسه شما بسته خواهد شد آیا مطمئن هستید که می خواهید ادامه دهید؟",
+      "cancel": "لغو کنید",
+      "confirm": "بله، از سیستم خارج شوید",
+      "confirmLoading": "خروج از سیستم..."
     }
   },
   "common": {

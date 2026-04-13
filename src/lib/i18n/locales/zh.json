@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "认知核心",
+    "preparing": "正在准备您的仪表板...",
+    "welcomeBack": "欢迎回来，{name}。",
+    "defaultUserName": "用户",
+    "systemLive": "系统直播",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "体积",
+      "volumeDescription": "总跟踪单词数",
+      "mastery": "精通",
+      "masteryDescription": "掌握字数",
+      "consistency": "一致性",
+      "streakDays": "{count} 天",
+      "dailyFlowStreak": "每日流量连续",
+      "status": "状态",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "新学员",
+        "beginnerSubtitle": "建立你的语言基础",
+        "hunterTitle": "文字猎人",
+        "hunterSubtitle": "持续扩大词汇量",
+        "voyagerTitle": "语言航行者",
+        "voyagerSubtitle": "探索高级学习路径",
+        "masterTitle": "语言大师",
+        "masterSubtitle": "以非凡的流畅性引导"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "认知活动",
+      "subtitle": "过去 7 天内的添加和审核活动",
+      "week": "周",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "周一",
+        "tue": "治疗费用",
+        "wed": "周三",
+        "thu": "周四",
+        "fri": "弗瑞",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "太阳"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "准备好开始了吗？",
+      "subtitle": "通过 5 分钟的集中复习来保持复习节奏。",
+      "button": "开始 5 分钟练习"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "神经馈送",
+      "empty": "还没有仪表板活动。",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "添加了“{term}”",
+        "addedSubtitle": "新跟踪词",
+        "reviewedTitle": "“{term}”已被审核",
+        "reviewedSubtitle": "最新审核流程中包含的单词",
+        "masteredTitle": "“{term}”已掌握",
+        "masteredSubtitle": "学习状态从高级到掌握"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "今天",
+        "yesterday": "昨天",
+        "daysAgo": "{count} 天前"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "词"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "无法加载仪表板数据。"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "设置和集成",
+    "subtitle": "配置您的神经通路首选项、管理计费订阅并同步您的浏览器生态系统。",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "账户信息",
+      "subtitle": "管理您的凭据和安全",
+      "email": "电子邮件",
+      "security": "安全性",
+      "securityDescription": "通过电子邮件请求重置链接以更新您的密码。",
+      "resetPasswordAriaLabel": "重置密码",
+      "displayNameLabel": "显示名称",
+      "displayNamePlaceholder": "你的名字或昵称",
+      "displayNameHelp": "如果留空，将使用您电子邮件中@之前的部分。",
+      "targetLanguageLabel": "默认目标语言",
+      "targetLanguageHelp": "扩展程序中选定的文本将以这种语言进行分析。",
+      "saveButton": "保存所有设置",
+      "savingButton": "正在保存...",
+      "resetPasswordButton": "重置密码",
+      "deleteAccountButton": "删除账户",
+      "saveSuccess": "已保存。",
+      "saveFailed": "无法保存。",
+      "networkError": "网络错误。"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "扩展同步",
+      "active": "活跃",
+      "extensionId": "分机号",
+      "description": "您的浏览器扩展程序当前正在所有设备上实时同步神经上下文和词汇图。",
+      "resyncButton": "重新同步生态系统"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "计费和保费",
+      "subtitle": "管理您的订阅和发票",
+      "plan": "专业计划",
+      "nextBillingDateLabel": "下一个账单日期",
+      "updatePaymentMethod": "更新付款方式",
+      "billingHistoryLabel": "账单历史记录",
+      "downloadInvoiceAriaLabel": "下载发票{日期}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "系统运行v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "认知流",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "仪表板",
+      "library": "我的图书馆",
+      "training": "培训",
+      "community": "社区",
+      "settings": "设置"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "搜索见解或词汇...",
+    "searchAriaLabel": "搜索见解或词汇",
+    "notificationsAriaLabel": "通知",
+    "sessionLabel": "会议",
+    "displayNameLabel": "显示名称：{名称}",
+    "logoutButton": "退出",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "退出？",
+      "description": "您的会议将关闭。您确定要继续吗？",
+      "cancel": "取消",
+      "confirm": "是的，退出",
+      "confirmLoading": "正在退出..."
     }
   },
   "common": {

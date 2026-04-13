@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Nucli Cognitiu",
+    "preparing": "S'està preparant el tauler...",
+    "welcomeBack": "Benvingut de nou, {name}.",
+    "defaultUserName": "Usuari",
+    "systemLive": "Sistema en directe",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Volum",
+      "volumeDescription": "Total de paraules rastrejades",
+      "mastery": "Mestratge",
+      "masteryDescription": "Recompte de paraules dominat",
+      "consistency": "Coherència",
+      "streakDays": "{count} dies",
+      "dailyFlowStreak": "Ratxa de flux diari",
+      "status": "Estat",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Aprenent fresc",
+        "beginnerSubtitle": "Construir la teva base lingüística",
+        "hunterTitle": "Caçador de paraules",
+        "hunterSubtitle": "Ampliar el vocabulari amb coherència",
+        "voyagerTitle": "Viatger lingüístic",
+        "voyagerSubtitle": "Navegant per camins d'aprenentatge avançat",
+        "masterTitle": "Màster d'idiomes",
+        "masterSubtitle": "Liderar amb una fluïdesa excepcional"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Activitat cognitiva",
+      "subtitle": "Addicions i activitat de revisió dels darrers 7 dies",
+      "week": "Setmana",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "Dl",
+        "tue": "DIMAR",
+        "wed": "DIM",
+        "thu": "Dj",
+        "fri": "DIV",
+        "sat": "Ds",
+        "sun": "SOL"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Preparat per començar?",
+      "subtitle": "Mantingueu el vostre ritme de revisió amb una sessió concentrada de 5 minuts.",
+      "button": "Inici de la pràctica de 5 minuts"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Alimentació Neural",
+      "empty": "Encara no hi ha activitat al tauler.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "S'ha afegit \"{term}\".",
+        "addedSubtitle": "Nova paraula de seguiment",
+        "reviewedTitle": "S'ha revisat \"{term}\".",
+        "reviewedSubtitle": "Paraula inclosa al darrer flux de revisió",
+        "masteredTitle": "\"{term}\" s'ha dominat",
+        "masteredSubtitle": "Estat d'aprenentatge avançat a dominat"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Avui",
+        "yesterday": "Ahir",
+        "daysAgo": "fa {count} dies"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Paraula"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "No s'han pogut carregar les dades del tauler."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Configuració i integracions",
+    "subtitle": "Configureu les vostres preferències de la via neuronal, gestioneu les subscripcions de facturació i sincronitzeu l'ecosistema del vostre navegador.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Informació del compte",
+      "subtitle": "Gestioneu les vostres credencials i seguretat",
+      "email": "Correu electrònic",
+      "security": "Seguretat",
+      "securityDescription": "Sol·liciteu un enllaç de restabliment per correu electrònic per actualitzar la vostra contrasenya.",
+      "resetPasswordAriaLabel": "Restableix la contrasenya",
+      "displayNameLabel": "Nom de visualització",
+      "displayNamePlaceholder": "El teu nom o sobrenom",
+      "displayNameHelp": "Si es deixa buit, s'utilitzarà la part abans de @ al vostre correu electrònic.",
+      "targetLanguageLabel": "Idioma de destinació per defecte",
+      "targetLanguageHelp": "El text seleccionat a l'extensió s'analitzarà en aquest idioma.",
+      "saveButton": "Desa tota la configuració",
+      "savingButton": "S'està desant...",
+      "resetPasswordButton": "Restableix la contrasenya",
+      "deleteAccountButton": "Suprimeix el compte",
+      "saveSuccess": "Desat.",
+      "saveFailed": "No s'ha pogut desar.",
+      "networkError": "Error de xarxa."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Sincronització d'extensions",
+      "active": "Actius",
+      "extensionId": "ID de l'extensió",
+      "description": "Actualment, l'extensió del vostre navegador està sincronitzant el context neuronal i els mapes de vocabulari en temps real a tots els dispositius.",
+      "resyncButton": "Torna a sincronitzar l'ecosistema"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Facturació i Premium",
+      "subtitle": "Gestioneu la vostra subscripció i les factures",
+      "plan": "Pla Pro",
+      "nextBillingDateLabel": "Propera data de facturació",
+      "updatePaymentMethod": "Actualitza la forma de pagament",
+      "billingHistoryLabel": "Historial de facturació",
+      "downloadInvoiceAriaLabel": "Baixeu la factura {data}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistema operatiu v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "El flux cognitiu",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Tauler de control",
+      "library": "La meva biblioteca",
+      "training": "Formació",
+      "community": "Comunitat",
+      "settings": "Configuració"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Cerca informació o vocabulari...",
+    "searchAriaLabel": "Cerca coneixements o vocabulari",
+    "notificationsAriaLabel": "Notificacions",
+    "sessionLabel": "Sessió",
+    "displayNameLabel": "Nom de visualització: {name}",
+    "logoutButton": "Tanca la sessió",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Tancar la sessió?",
+      "description": "La vostra sessió estarà tancada. Esteu segur que voleu continuar?",
+      "cancel": "Cancel·la",
+      "confirm": "Sí, tanca la sessió",
+      "confirmLoading": "Tancant la sessió..."
     }
   },
   "common": {

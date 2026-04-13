@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Γνωστικός Πυρήνας",
+    "preparing": "Προετοιμασία του πίνακα ελέγχου σας...",
+    "welcomeBack": "Καλώς ήρθατε πίσω, {name}.",
+    "defaultUserName": "Χρήστης",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Όγκος",
+      "volumeDescription": "Σύνολο λέξεων που παρακολουθούνται",
+      "mastery": "Μαεστρία",
+      "masteryDescription": "Κατακτημένη καταμέτρηση λέξεων",
+      "consistency": "Συνέπεια",
+      "streakDays": "{count} ημέρες",
+      "dailyFlowStreak": "Ημερήσια ροή",
+      "status": "Κατάσταση",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
+        "beginnerTitle": "Νεομαθής",
+        "beginnerSubtitle": "Χτίζοντας τα θεμέλια της γλώσσας σας",
         "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "hunterSubtitle": "Διεύρυνση του λεξιλογίου με συνέπεια",
+        "voyagerTitle": "Γλώσσα Voyager",
+        "voyagerSubtitle": "Πλοήγηση σε προηγμένες διαδρομές μάθησης",
+        "masterTitle": "Master Language",
+        "masterSubtitle": "Κορυφαίος με εξαιρετική ευφράδεια"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Γνωστική Δραστηριότητα",
+      "subtitle": "Προσθήκες και δραστηριότητα κριτικής τις τελευταίες 7 ημέρες",
+      "week": "Εβδομάδα",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "ΔΕΥ",
+        "tue": "ΤΡΙ",
+        "wed": "ΤΕΤ",
+        "thu": "ΠΕΜ",
+        "fri": "ΠΑΡ",
+        "sat": "ΣΑΤ",
+        "sun": "ΗΛΙΟΣ"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Έτοιμοι να ξεκινήσετε;",
+      "subtitle": "Διατηρήστε τον ρυθμό της κριτικής σας με μια εστιασμένη συνεδρία 5 λεπτών.",
+      "button": "Έναρξη προπόνησης 5 λεπτών"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Νευρωνική Τροφοδοσία",
+      "empty": "Δεν υπάρχει δραστηριότητα στον πίνακα ελέγχου ακόμα.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "Προστέθηκε το \"{term}\".",
+        "addedSubtitle": "Νέα παρακολούθηση λέξης",
+        "reviewedTitle": "Το \"{term}\" ελέγχθηκε",
+        "reviewedSubtitle": "Η λέξη περιλαμβάνεται στην πιο πρόσφατη ροή αναθεώρησης",
+        "masteredTitle": "Το \"{term}\" κατακτήθηκε",
+        "masteredSubtitle": "Η κατάσταση εκμάθησης προχώρησε σε κατακτημένη"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Σήμερα",
+        "yesterday": "Χθες",
+        "daysAgo": "πριν από {count} ημέρες"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Λέξη"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Δεν ήταν δυνατή η φόρτωση των δεδομένων του πίνακα ελέγχου."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Ρυθμίσεις & Ενσωματώσεις",
+    "subtitle": "Διαμορφώστε τις προτιμήσεις του νευρικού μονοπατιού σας, διαχειριστείτε τις συνδρομές χρέωσης και συγχρονίστε το οικοσύστημα του προγράμματος περιήγησής σας.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
+      "title": "Πληροφορίες λογαριασμού",
+      "subtitle": "Διαχειριστείτε τα διαπιστευτήρια και την ασφάλειά σας",
       "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "security": "Ασφάλεια",
+      "securityDescription": "Ζητήστε έναν σύνδεσμο επαναφοράς μέσω email για να ενημερώσετε τον κωδικό πρόσβασής σας.",
+      "resetPasswordAriaLabel": "Επαναφορά κωδικού πρόσβασης",
+      "displayNameLabel": "Εμφανιζόμενο όνομα",
+      "displayNamePlaceholder": "Το όνομά σας ή το ψευδώνυμό σας",
+      "displayNameHelp": "Εάν μείνει κενό, θα χρησιμοποιηθεί το τμήμα πριν από το @ στο email σας.",
+      "targetLanguageLabel": "Προεπιλεγμένη γλώσσα-στόχος",
+      "targetLanguageHelp": "Το επιλεγμένο κείμενο στην επέκταση θα αναλυθεί σε αυτήν τη γλώσσα.",
+      "saveButton": "Αποθηκεύστε όλες τις ρυθμίσεις",
+      "savingButton": "Αποθήκευση...",
+      "resetPasswordButton": "Επαναφορά κωδικού πρόσβασης",
+      "deleteAccountButton": "Διαγραφή λογαριασμού",
+      "saveSuccess": "Αποθηκεύτηκε.",
+      "saveFailed": "Δεν ήταν δυνατή η αποθήκευση.",
+      "networkError": "Σφάλμα δικτύου."
     },
     "extension": {
       "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "active": "Ενεργός",
+      "extensionId": "Αναγνωριστικό επέκτασης",
+      "description": "Επί του παρόντος, η επέκταση του προγράμματος περιήγησής σας συγχρονίζει χάρτες νευρικού πλαισίου και λεξιλογίου σε πραγματικό χρόνο σε όλες τις συσκευές.",
+      "resyncButton": "Εκ νέου συγχρονισμός οικοσυστήματος"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Χρέωση & Premium",
+      "subtitle": "Διαχειριστείτε τη συνδρομή και τα τιμολόγιά σας",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Επόμενη Ημερομηνία Χρέωσης",
+      "updatePaymentMethod": "Ενημέρωση Τρόπου Πληρωμής",
+      "billingHistoryLabel": "Ιστορικό τιμολόγησης",
+      "downloadInvoiceAriaLabel": "Λήψη τιμολογίου {ημερομηνία}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Λειτουργικό συστήματος v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Η Γνωστική Ροή",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Ταμπλό",
+      "library": "Η βιβλιοθήκη μου",
+      "training": "Εκπαίδευση",
+      "community": "Κοινότητα",
+      "settings": "Ρυθμίσεις"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Αναζήτηση πληροφοριών ή λεξιλογίου...",
+    "searchAriaLabel": "Αναζήτηση πληροφοριών ή λεξιλογίου",
+    "notificationsAriaLabel": "Ειδοποιήσεις",
+    "sessionLabel": "συνεδρία",
+    "displayNameLabel": "Εμφανιζόμενο όνομα: {name}",
+    "logoutButton": "Αποσυνδεθείτε",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Αποσύνδεση;",
+      "description": "Η συνεδρία σας θα κλείσει. Είστε βέβαιοι ότι θέλετε να συνεχίσετε;",
+      "cancel": "Ακύρωση",
+      "confirm": "Ναι, αποσυνδεθείτε",
+      "confirmLoading": "Έξοδος..."
     }
   },
   "common": {

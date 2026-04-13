@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "သိမှုအခြေခံ",
+    "preparing": "သင်၏ ဒက်ရှ်ဘုတ်ကို ပြင်ဆင်နေသည်...",
+    "welcomeBack": "ကြိုဆိုပါတယ် {name}။",
+    "defaultUserName": "အသုံးပြုသူ",
+    "systemLive": "စနစ်တိုက်ရိုက်",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
+      "volume": "အတွဲ",
+      "volumeDescription": "စုစုပေါင်း ခြေရာခံထားသော စကားလုံးများ",
+      "mastery": "ကျွမ်းကျင်တယ်။",
+      "masteryDescription": "ကျွမ်းကျင်သောစကားလုံးရေတွက်",
+      "consistency": "ရှေ့နောက်ညီညွတ်မှု",
+      "streakDays": "{count} ရက်",
       "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "status": "အဆင့်အတန်း",
       "rank": {
         "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
+        "beginnerSubtitle": "သင်၏ဘာသာစကားအခြေခံကိုတည်ဆောက်ပါ။",
         "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "hunterSubtitle": "လိုက်လျောညီထွေရှိသော ဝေါဟာရကို ချဲ့ထွင်ခြင်း။",
+        "voyagerTitle": "ဘာသာစကား Voyager",
+        "voyagerSubtitle": "အဆင့်မြင့် သင်ကြားရေးလမ်းကြောင်းများကို လမ်းညွှန်ခြင်း။",
+        "masterTitle": "ဘာသာစကားမာစတာ",
+        "masterSubtitle": "ထူးထူးခြားခြား သွက်သွက်လက်လက်ဖြင့် ဦးဆောင်သည်။"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "သိမှုလှုပ်ရှားမှု",
+      "subtitle": "ပြီးခဲ့သော 7 ရက်အတွင်း ထပ်လောင်းမှုများနှင့် လုပ်ဆောင်ချက်ကို ပြန်လည်သုံးသပ်ပါ။",
+      "week": "အေးလေ",
       "days": {
-        "mon": "MON",
+        "mon": "မွန်",
         "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
+        "wed": "ဗုဒ္ဓဟူးနေ့",
+        "thu": "သူ",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "နေမင်း"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "စတင်ရန် အဆင်သင့်ဖြစ်ပြီလား။",
+      "subtitle": "အာရုံစူးစိုက်ထားသော 5 မိနစ်စာဆက်ရှင်ဖြင့် သင်၏ပြန်လည်သုံးသပ်ခြင်းစည်းချက်ကို ထိန်းသိမ်းပါ။",
+      "button": "၅ မိနစ် လေ့ကျင့်မှု စတင်ပါ။"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "အာရုံကြောအစာ",
+      "empty": "ဒက်ရှ်ဘုတ် လုပ်ဆောင်ချက် မရှိသေးပါ။",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" ကို ထည့်ထားသည်။",
+        "addedSubtitle": "ခြေရာခံထာ��သော စကားလုံးအသစ်",
+        "reviewedTitle": "\"{term}\" ကို သုံးသပ်ခဲ့သည်။",
+        "reviewedSubtitle": "နောက်ဆုံးသုံးသပ်ချက်အစီအစဥ်တွင် ပါဝင်သောစကားလုံး",
+        "masteredTitle": "\"{term}\" ကို ကျွမ်းကျင်ခဲ့သည်။",
+        "masteredSubtitle": "သင်ယူမှု အဆင့်အတန်းကို ကျွမ်းကျင်အောင် မြှင့်တင်ပါ။"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "ဒီနေ့",
+        "yesterday": "မနေ့က",
+        "daysAgo": "လွန်ခဲ့သော {count} ရက်"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "စကားလုံး"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "ဒက်ရှ်ဘုတ်ဒေတာကို တင်၍မရပါ။"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "ဆက်တင်များနှင့် ပေါင်းစပ်မှုများ",
+    "subtitle": "သင်၏အာရုံကြောလမ်းကြောင်းဆိုင်ရာ ဦးစားပေးမ��ားကို စီစဉ်သတ်မှတ်ပါ၊ ငွေပေးချေမှုစာရင်းသွင်းမှုများကို စီမံခန့်ခွဲပြီး သင့်ဘရောက်ဆာဂေဟစနစ်ကို တစ်ပြိုင်တည်းလုပ်ဆောင်ပါ။",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "အကောင့်အချက်အလက်",
+      "subtitle": "သင်၏အထောက်အထားများနှင့် လုံခြုံရေးကို စီမံခန့်ခွဲပါ။",
+      "email": "အီးမေးလ်",
+      "security": "လုံခြုံရေး",
+      "securityDescription": "သင့်စကားဝှက်ကို အပ်ဒိတ်လုပ်ရန် အီးမေးလ်မှတစ်ဆင့် ပြန်လည်သတ်မှတ်သည့်လင့်ခ်ကို တောင်းဆိုပါ။",
+      "resetPasswordAriaLabel": "စကားဝှက်ကို ပြန်လည်သတ်မှတ်ပါ။",
+      "displayNameLabel": "ပြသအမည်",
+      "displayNamePlaceholder": "သင့်အမည် သို့မဟုတ် နာမည်ပြောင်",
+      "displayNameHelp": "ဗလာဖြစ်သွားပါက၊ သင့်အီးမေးလ်ရှိ @ ရှေ့အပိုင်းကို အသုံးပြုပါမည်။",
+      "targetLanguageLabel": "မူရင်းပစ်မှတ်ဘာသာစကား",
+      "targetLanguageHelp": "တိုးချဲ့မှုတွင် ရွေးချယ်ထားသော စာသားကို ဤဘာသာစကားဖြင့် ခွဲခြမ်းစိတ်ဖြာပါမည်။",
+      "saveButton": "ဆက်တင်အားလုံးကို သိမ်းဆည်းပါ။",
+      "savingButton": "သိမ်းဆည်းနေသည်...",
+      "resetPasswordButton": "စကားဝှက်ကို ပြန်လည်သတ်မှတ်ပါ။",
+      "deleteAccountButton": "အကောင့်ဖျက်ပါ။",
+      "saveSuccess": "��ိမ်းဆည်းထားသည်။",
+      "saveFailed": "မကယ်နိုင်ပါ။",
+      "networkError": "ကွန်ရက် အမှားအယွင်း"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "တိုးချဲ့မှု စင့်ခ်လုပ်ခြင်း။",
+      "active": "လှုပ်လှုပ်ရှားရှား",
+      "extensionId": "တိုးချဲ့ ID",
+      "description": "သင့်ဘရောက်ဆာ တိုးချဲ့မှုသည် စက်ပစ္စည်းအားလုံးရှိ အာရုံကြောဆိုင်ရာ အကြောင်းအရာနှင့် ဝေါဟာရမြေပုံများကို လောလောဆယ်တွင် တစ်ပြိုင်တည်းလုပ်ဆောင်နေပါသည်။",
+      "resyncButton": "ဂေဟစနစ်ကို ပြန်လည်စင့်ခ်လုပ်ပါ။"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "ငွေတောင်းခံခြင်းနှင့် ပရီမီယံ",
+      "subtitle": "သင်၏ စာရင်းသွင်းမှုနှင့် ငွေတောင်းခံလွှာများကို စီမံခန့်ခွဲပါ။",
+      "plan": "ပရိုအစီအစဉ်",
+      "nextBillingDateLabel": "နောက်တစ်ခု Billing Date",
+      "updatePaymentMethod": "ငွေပေးချေမှုနည်းလမ်းကို အပ်ဒိတ်လုပ်ပါ။",
+      "billingHistoryLabel": "ငွေတောင်းခံမှုမှတ်တမ်း",
+      "downloadInvoiceAriaLabel": "ပြေစာ ဒေါင်းလုဒ်လုပ်ရန် {ရက်စွဲ}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "စနစ်လည်ပတ်မှု v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "သိမှု စီးဆင်းမှု",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "ဒိုင်ခွက်",
+      "library": "ငါ့စာကြည့်တိုက်",
+      "training": "လေ့ကျင့်ရေး",
+      "community": "ရပ်ရွာ",
+      "settings": "ဆက်တင်များ"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "ဗဟုသုတများ သို့မဟုတ် ဝေါဟာရများကို ရှာဖွေပါ...",
+    "searchAriaLabel": "ထိုးထွင်းသိမြင်မှု သို့မဟုတ် ဝေါဟာရကို ရှာဖွေပါ။",
+    "notificationsAriaLabel": "အသိပေးချက်များ",
+    "sessionLabel": "အပိုင်း",
+    "displayNameLabel": "ပြသအမည်- {name}",
+    "logoutButton": "ထွက်လိုက်ပါ။",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "ထွက်မလား။",
+      "description": "သင့်စက်ရှင်ကို ပိတ်ပါမည်။ ရှေ့ဆက်လိုသည်မှာ သေချာပါသလား။",
+      "cancel": "မလုပ်တော့",
+      "confirm": "ဟုတ်ကဲ့၊ ထွက်ပါ။",
+      "confirmLoading": "ထွက်နေသည်..."
     }
   },
   "common": {

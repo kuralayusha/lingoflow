@@ -1,34 +1,34 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Kognitive Core",
+    "preparing": "Manomana ny dashboard-nao...",
+    "welcomeBack": "Tongasoa eto, {name}.",
+    "defaultUserName": "mpampiasa",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
+      "volume": "Boky",
+      "volumeDescription": "Total teny narahina",
       "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
+      "masteryDescription": "Mahafehy ny isan'ny teny",
       "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "streakDays": "{count} andro",
+      "dailyFlowStreak": "Fikoriana isan'andro",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
+        "beginnerTitle": "Mpianatra vaovao",
+        "beginnerSubtitle": "Manorina ny fototry ny fiteninao",
         "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "hunterSubtitle": "Fanitarana voambolana tsy miovaova",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Mandeha lalana fianarana mandroso",
+        "masterTitle": "Mpitarika ny fiteny",
+        "masterSubtitle": "Mitarika amin'ny fahaizana miteny miavaka"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Asa ara-tsaina",
+      "subtitle": "Hetsika fanampiny sy famerenana tao anatin'ny 7 andro farany",
+      "week": "Herinandro",
       "days": {
         "mon": "MON",
         "tue": "TUE",
@@ -40,70 +40,70 @@
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Vonona hanomboka?",
+      "subtitle": "Tazony ny gadona famerenanao miaraka amin'ny fotoam-pivoriana 5 minitra mifantoka.",
+      "button": "Atombohy ny fanazaran-tena 5 minitra"
     },
     "feed": {
       "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "empty": "Tsy mbola misy hetsika dashboard.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" dia nampiana",
+        "addedSubtitle": "Teny narahina vaovao",
+        "reviewedTitle": "\"{term}\" dia nodinihina",
+        "reviewedSubtitle": "Tafiditra ao anatin'ny fizotry ny famerenana farany ny teny",
+        "masteredTitle": "\"{term}\" dia voafehy",
+        "masteredSubtitle": "Sata fianarana nandroso ho mahay"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Androany",
+        "yesterday": "Omaly",
+        "daysAgo": "{count} andro lasa izay"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Teny"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Tsy azo nalaina ny angona dashboard."
     }
   },
   "settings": {
     "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "subtitle": "Ampifanaraho ny safidinao amin'ny lalan'ny neural, tantano ny famandrihana faktiora, ary ampifanaraho amin'ny tontolon'ny navigateur.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Fampahafantarana kaonty",
+      "subtitle": "Tantano ny mombamomba anao sy ny fiarovanao",
+      "email": "mailaka",
+      "security": "Fiarovana",
+      "securityDescription": "Mangataha rohy famerenana amin'ny alàlan'ny mailaka hanavaozana ny tenimiafinao.",
+      "resetPasswordAriaLabel": "Avereno ny tenimiafina",
+      "displayNameLabel": "Anarana aseho",
+      "displayNamePlaceholder": "Ny anaranao na ny anaram-bositra",
+      "displayNameHelp": "Raha avela ho foana dia ny ampahany alohan'ny @ mailakao no ampiasaina.",
+      "targetLanguageLabel": "Fiteny kendrena default",
+      "targetLanguageHelp": "Ireo lahatsoratra voafantina ao amin'ny fanitarana dia hodinihina amin'ity fiteny ity.",
+      "saveButton": "Tehirizo ny fanovana rehetra",
+      "savingButton": "Mitahiry...",
+      "resetPasswordButton": "Avereno ny tenimiafina",
+      "deleteAccountButton": "Fafao ny kaonty",
+      "saveSuccess": "Voavonjy.",
+      "saveFailed": "Tsy afaka namonjy.",
+      "networkError": "Error amin'ny tambajotra."
     },
     "extension": {
       "title": "Extension Sync",
       "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
+      "extensionId": "ID fanitarana",
+      "description": "Ny fanitarana ny navigateur anao dia mampifanaraka ny sari-tany momba ny neural sy ny voambolana amin'ny fotoana tena izy amin'ny fitaovana rehetra.",
       "resyncButton": "Re-sync Ecosystem"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Faktiora & Premium",
+      "subtitle": "Tantano ny famandrihanao sy ny faktiora",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Daty faktiora manaraka",
+      "updatePaymentMethod": "Fanavaozana ny fomba fandoavam-bola",
+      "billingHistoryLabel": "Tantara momba ny faktiora",
+      "downloadInvoiceAriaLabel": "Sintony ny faktiora {daty}"
     },
     "footer": {
       "systemOperational": "System Operational v.2.4.0",
@@ -111,28 +111,28 @@
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Ny Flow Cognitive",
     "nav": {
       "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
+      "library": "Ny Tranombokiko",
+      "training": "Fampiofanana",
+      "community": "Fiaraha-monina",
       "settings": "Settings"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Mikaroka hevitra na voambolana...",
+    "searchAriaLabel": "Mitadiava hevitra na voambolana",
+    "notificationsAriaLabel": "Fampandrenesana",
+    "sessionLabel": "Fivoriana",
+    "displayNameLabel": "Anarana aseho: {name}",
+    "logoutButton": "Mivoaha",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Hivoaka?",
+      "description": "Hikatona ny fivorianao. Tena te hanohy ve ianao?",
+      "cancel": "Manafoana",
+      "confirm": "Eny, mivoaha",
+      "confirmLoading": "Hivoaka..."
     }
   },
   "common": {

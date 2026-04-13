@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "ស្នូលនៃការយល់ដឹង",
+    "preparing": "កំពុងរៀបចំផ្ទាំងគ្រប់គ្រងរបស់អ្នក...",
+    "welcomeBack": "សូមស្វាគមន៍ការត្រឡប់មកវិញ {name}។",
+    "defaultUserName": "អ្នកប្រើប្រាស់",
+    "systemLive": "ប្រព័ន្ធផ្សាយបន្តផ្ទាល់",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "កម្រិតសំឡេង",
+      "volumeDescription": "ពាក្យដែលបានតាមដានសរុប",
+      "mastery": "ជំនាញ",
+      "masteryDescription": "ការរាប់ពាក្យដែលស្ទាត់ជំនាញ",
+      "consistency": "ភាពជាប់លាប់",
+      "streakDays": "{count} ថ្ងៃ។",
+      "dailyFlowStreak": "លំហូរប្រចាំថ្ងៃ",
+      "status": "ស្ថានភាព",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "អ្នកសិក្សាស្រស់",
+        "beginnerSubtitle": "ការកសាងមូលដ្ឋានគ្រឹះភាសារបស់អ្នក។",
+        "hunterTitle": "អ្នកប្រមាញ់ពាក្យ",
+        "hunterSubtitle": "ពង្រីកវាក្យសព្ទដោយភាពស៊ីសង្វាក់គ្នា។",
+        "voyagerTitle": "ភាសាអ្នកជិះទូកលេង",
+        "voyagerSubtitle": "រុករកផ្លូវរៀនកម្រិតខ្ពស់",
+        "masterTitle": "គ្រូភាសា",
+        "masterSubtitle": "នាំមុខដោយភាពស្ទាត់ជំនាញពិសេស"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "សកម្មភាពយល់ដឹង",
+      "subtitle": "ការបន្ថែម និងពិនិត្យមើលសកម្មភាពក្នុងរយៈពេល 7 ថ្ងៃចុងក្រោយ",
+      "week": "សប្តាហ៍",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "ច័ន្ទ",
+        "tue": "ថ្ងៃអង្គារ",
+        "wed": "ថ្ងៃពុធ",
+        "thu": "ធូ",
+        "fri": "ហ្វ្រី",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "ព្រះអាទិត្យ"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "ត្រៀមខ្លួនហើយឬនៅ?",
+      "subtitle": "រក្សាចង្វាក់នៃការពិនិត្យឡើងវិញរបស់អ្នកជាមួយនឹងវគ្គផ្តោតអារម្មណ៍រយៈពេល 5 នាទី។",
+      "button": "ចាប់ផ្តើមការអនុវត្��ន៍ ៥ នាទី។"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "ចំណីសរសៃប្រសាទ",
+      "empty": "មិនមានសកម្មភាពផ្ទាំងគ្រប់គ្រងនៅឡើយទេ។",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" ត្រូវបានបន្ថែម",
+        "addedSubtitle": "ពាក្យថ្មីដែលបានតាមដាន",
+        "reviewedTitle": "\"{term}\" ត្រូវបានពិនិត្យ",
+        "reviewedSubtitle": "ពាក្យដែលរួមបញ្ចូលនៅក្នុងលំហូរពិនិត្យចុងក្រោយបំផុត។",
+        "masteredTitle": "\"{term}\" ត្រូវបានស្ទាត់ជំនាញ",
+        "masteredSubtitle": "ស្ថានភាពសិក្សាបានឈានទៅដល់ការស្ទាត់ជំនាញ"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "ថ្ងៃនេះ",
+        "yesterday": "ម្សិលមិញ",
+        "daysAgo": "{count} ��្ងៃមុន។"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "ពាក្យ"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "ទិន្នន័យផ្ទាំងគ្រប់គ្រងមិនអាចផ្ទុកបានទេ។"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "ការកំណត់ និងការរួមបញ្ចូល",
+    "subtitle": "កំណត់រចនាសម្ព័ន្ធចំណូលចិត្តផ្លូវសរសៃប្រសាទរបស់អ្នក គ្រប់គ្រងការជាវវិក្កយបត្រ និងធ្វើសមកាលកម្មប្រព័ន្ធអេកូកម្មវិធីរុករករបស់អ្នក។",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "ព័ត៌មានគណនី",
+      "subtitle": "គ្រប់គ្រងព័ត៌មានសម្ងាត់ និងសុវត្ថិភាពរបស់អ្នក។",
+      "email": "អ៊ីមែល",
+      "security": "សន្តិសុខ",
+      "securityDescription": "ស្នើសុំតំណកំណត់ឡើងវិញតាមរយៈអ៊ីមែល ដើម្បីធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់របស់អ្នក។",
+      "resetPasswordAriaLabel": "កំណត់ពាក្យសម្ងាត់ឡើងវិញ",
+      "displayNameLabel": "បង្ហាញឈ្មោះ",
+      "displayNamePlaceholder": "ឈ្មោះឬសម្មតិនាមរបស់អ្នក។",
+      "displayNameHelp": "ប្រសិនបើទុកចោលទទេ ផ្នែកមុន @ នៅក្នុងអ៊ីមែលរបស់អ្នកនឹងត្រូវបានប្រើ។",
+      "targetLanguageLabel": "ភាសាគោលដៅលំនាំដើម",
+      "targetLanguageHelp": "អត្ថបទដែលបានជ្រើសរើសនៅក្នុងផ្នែកបន្ថែមនឹងត្រូវបានវិភាគជា���ាសានេះ។",
+      "saveButton": "រក្សាទុកការកំណត់ទាំងអស់។",
+      "savingButton": "កំពុងរក្សាទុក...",
+      "resetPasswordButton": "កំណត់ពាក្យសម្ងាត់ឡើងវិញ",
+      "deleteAccountButton": "លុបគណនី",
+      "saveSuccess": "បានរក្សាទុក។",
+      "saveFailed": "មិនអាចរក្សាទុកបានទេ។",
+      "networkError": "កំហុសបណ្តាញ។"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "សមកាលកម្មផ្នែកបន្ថែម",
+      "active": "សកម្ម",
+      "extensionId": "លេខសម្គាល់ផ្នែកបន្ថែម",
+      "description": "ផ្នែកបន្ថែមកម្មវិធីរុករករបស់អ្នកបច្ចុប្បន្នកំពុងធ្វើសមកាលកម្មបរិបទសរសៃប្រសាទ និងផែនទីវាក្យសព្ទក្នុងពេលជាក់ស្តែងនៅគ្រប់ឧបករណ៍ទាំងអស់។",
+      "resyncButton": "ធ្វើសមកាលកម្មប្រព័ន្ធអេកូឡើងវិញ"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "កា��ចេញវិក្កយបត្រ និងបុព្វលាភ",
+      "subtitle": "គ្រប់គ្រងការជាវ និងវិក្កយបត្ររបស់អ្នក។",
+      "plan": "ផែនការគាំទ្រ",
+      "nextBillingDateLabel": "កាលបរិច្ឆេទចេញវិក្កយបត្របន្ទាប់",
+      "updatePaymentMethod": "ធ្វើបច្ចុប្បន្នភា���វិធីបង់ប្រាក់",
+      "billingHistoryLabel": "ប្រវត្តិវិក្កយបត្រ",
+      "downloadInvoiceAriaLabel": "ទាញយកវិក្កយបត្រ {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "ប្រព័ន្ធប្រតិបត្តិការ v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "លំហូរការយល់ដឹង",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "ផ្ទាំងគ្រប់គ្រង",
+      "library": "បណ្ណាល័យរបស់ខ្ញុំ",
+      "training": "ការបណ្តុះបណ្តាល",
+      "community": "សហគមន៍",
+      "settings": "ការកំណត់"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "ស្វែងរកការយល់ដឹង ឬវាក្យសព្ទ...",
+    "searchAriaLabel": "ស្វែងរកការយល់ដឹង ឬវាក្យសព្ទ",
+    "notificationsAriaLabel": "ការជូនដំណឹង",
+    "sessionLabel": "សម័យ",
+    "displayNameLabel": "ឈ្មោះបង្ហាញ៖ {name}",
+    "logoutButton": "ចេញ",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "ចេញ?",
+      "description": "វគ្គរបស់អ្នកនឹងត្រូវបានបិទ។ តើអ្នកប្រាកដថាចង់បន្តទេ?",
+      "cancel": "បោះបង់",
+      "confirm": "បាទ/ចាស ចេញ",
+      "confirmLoading": "កំពុងចេញ..."
     }
   },
   "common": {

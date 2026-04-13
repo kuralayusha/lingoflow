@@ -1,34 +1,34 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "ادراکي کور",
+    "preparing": "ستاسو ډشبورډ چمتو کول ...",
+    "welcomeBack": "بیرته ښه راغلاست، {نوم}.",
+    "defaultUserName": "کارن",
+    "systemLive": "سیسټم ژوندی",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "حجم",
+      "volumeDescription": "ټول تعقیب شوي ټکي",
+      "mastery": "ماسټري",
+      "masteryDescription": "د کلمو شمیره کې مهارت لري",
+      "consistency": "تسلسل",
+      "streakDays": "{شمار} ورځې",
+      "dailyFlowStreak": "د ورځني جریان جریان",
+      "status": "حالت",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "تازه زده کوونکی",
+        "beginnerSubtitle": "د خپلې ژبې بنسټ جوړول",
+        "hunterTitle": "د کلمې ښکار",
+        "hunterSubtitle": "په دوامدارۍ سره د لغتونو پراخول",
+        "voyagerTitle": "د ژبې وایجر",
+        "voyagerSubtitle": "د پرمختللو زده کړو لارو حرکت کول",
+        "masterTitle": "د ژبې ماسټر",
+        "masterSubtitle": "د استثنایی روانی سره رهبري کول"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "ادراکي فعاليت",
+      "subtitle": "په تیرو 7 ورځو کې د فعالیت اضافه کول او بیاکتنه",
+      "week": "اونۍ",
       "days": {
         "mon": "MON",
         "tue": "TUE",
@@ -40,99 +40,99 @@
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "د پیل لپاره چمتو یاست؟",
+      "subtitle": "خپل د بیاکتنې تال د تمرکز 5 دقیقې ناستې سره وساتئ.",
+      "button": "د 5 دقیقو تمرین پیل کړئ"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "عصبي تغذیه",
+      "empty": "تر اوسه د ډشبورډ هیڅ فعالیت نشته.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" اضافه شو",
+        "addedSubtitle": "نوې تعقیب شوې کلمه",
+        "reviewedTitle": "\"{term}\" بیاکتنه وشوه",
+        "reviewedSubtitle": "کلمه د وروستي بیاکتنې جریان کې شامله ده",
+        "masteredTitle": "\"{term}\" مهارت درلود",
+        "masteredSubtitle": "د زده کړې حالت د ماسټرۍ لپاره پرمختللی"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "نن",
+        "yesterday": "پرون",
+        "daysAgo": "{count} ورځې وړاندې"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "کلمه"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "د ډشبورډ ډاټا نشي پورته کولی."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "ترتیبات او ادغام",
+    "subtitle": "خپل د عصبي لارې غوره توبونه تنظیم کړئ، د بلینګ ګډونونه اداره کړئ، او د خپل براوزر اکوسیستم همغږي کړئ.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "د حساب معلومات",
+      "subtitle": "خپل اعتبار او امنیت اداره کړئ",
+      "email": "ایمیل",
+      "security": "امنیت",
+      "securityDescription": "د خپل پټنوم تازه کولو لپاره د بریښنالیک له لارې د ری سیٹ لینک غوښتنه وکړئ.",
+      "resetPasswordAriaLabel": "پټنوم بیا تنظیم کړئ",
+      "displayNameLabel": "د ښودلو نوم",
+      "displayNamePlaceholder": "ستاسو نوم یا مستعار نوم",
+      "displayNameHelp": "که خالي پاتې شي، ستاسو په بریښنالیک کې د @ څخه مخکې برخه به وکارول شي.",
+      "targetLanguageLabel": "د اصلي هدف ژبه",
+      "targetLanguageHelp": "په تمدید کې ټاکل شوی متن به په دې ژبه کې تحلیل شي.",
+      "saveButton": "ټول ترتیبات خوندي کړئ",
+      "savingButton": "خوندي کول...",
+      "resetPasswordButton": "پټنوم بیا تنظیم کړئ",
+      "deleteAccountButton": "حساب ړنګ کړئ",
+      "saveSuccess": "خوندي شوی.",
+      "saveFailed": "خوندي نه شو.",
+      "networkError": "د شبکې تېروتنه."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "د تمدید همغږي",
+      "active": "فعاله",
+      "extensionId": "د تمدید ID",
+      "description": "ستاسو د براوزر توسیع اوس مهال په ټولو وسیلو کې په ریښتیني وخت کې د عصبي شرایطو او لغتونو نقشې همغږي کوي.",
+      "resyncButton": "د اکوسیستم بیا همغږي کول"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "بلینګ او پریمیم",
+      "subtitle": "خپل ګډون او رسیدونه اداره کړئ",
+      "plan": "پرو پلان",
+      "nextBillingDateLabel": "د بل کولو بله نیټه",
+      "updatePaymentMethod": "د تادیاتو طریقه تازه کړئ",
+      "billingHistoryLabel": "د بیل کولو تاریخ",
+      "downloadInvoiceAriaLabel": "انوائس ډاونلوډ کړئ {تاریخ}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "د سیسټم عملیاتي v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "د ادراکي جریان",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "ډشبورډ",
+      "library": "زما کتابتون",
+      "training": "روزنه",
+      "community": "ټولنه",
+      "settings": "ترتیبات"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "د بصیرت او لغتونو لټون...",
+    "searchAriaLabel": "بصیرت یا لغتونه وپلټئ",
+    "notificationsAriaLabel": "خبرتیاوې",
+    "sessionLabel": "غونډه",
+    "displayNameLabel": "د ښودلو نوم: {name}",
+    "logoutButton": "ننوتل",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "ننوتل؟",
+      "description": "ستاسو ناسته به بنده شي. ایا تاسو ډاډه یاست چې دوام ورکړئ؟",
+      "cancel": "لغوه کړئ",
+      "confirm": "هو، لاسلیک کړئ",
+      "confirmLoading": "لاسلیک کول..."
     }
   },
   "common": {

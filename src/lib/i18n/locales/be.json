@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Кагнітыўнае ядро",
+    "preparing": "Падрыхтоўка прыборнай панэлі...",
+    "welcomeBack": "З вяртаннем, {name}.",
+    "defaultUserName": "Карыстальнік",
+    "systemLive": "Сістэма Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Аб'ём",
+      "volumeDescription": "Усяго адсочваных слоў",
+      "mastery": "Майстэрства",
+      "masteryDescription": "Авалодаў падлікам слоў",
+      "consistency": "Кансістэнцыя",
+      "streakDays": "{count} дзён",
+      "dailyFlowStreak": "Штодзённая серыя патоку",
+      "status": "Статус",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Свежы навучэнец",
+        "beginnerSubtitle": "Стварэнне моўнай асновы",
+        "hunterTitle": "Паляўнічы за словамі",
+        "hunterSubtitle": "Пашырэнне слоўнікавага запасу з паслядоўнасцю",
+        "voyagerTitle": "Мова Вояджэр",
+        "voyagerSubtitle": "Навігацыя па пашыраных шляхах навучання",
+        "masterTitle": "Майстар мовы",
+        "masterSubtitle": "Вядучы з выключнай бегласцю"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Пазнавальная дзейнасць",
+      "subtitle": "Дапаўненні і агляды за апошнія 7 дзён",
+      "week": "тыдзень",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "ПН",
+        "tue": "аўторак",
+        "wed": "СР",
+        "thu": "ЧВ",
+        "fri": "ПЯТНІЦА",
+        "sat": "СБ",
+        "sun": "СОНЦА"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Гатовы пачаць?",
+      "subtitle": "Падтрымлівайце рытм разгляду з мэтанакіраваным 5-хвілінным заняткам.",
+      "button": "Пачніце 5-хвілінную практыку"
     },
     "feed": {
       "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "empty": "Пакуль няма актыўнасці на панэлі кіравання.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "Быў дададзены \"{term}\".",
+        "addedSubtitle": "Новае адсочванае слова",
+        "reviewedTitle": "\"{term}\" быў разгледжаны",
+        "reviewedSubtitle": "Слова ўключана ў апошнюю плынь агляду",
+        "masteredTitle": "\"{term}\" быў засвоены",
+        "masteredSubtitle": "Статус навучання павышаны да засвоенага"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "сёння",
+        "yesterday": "Учора",
+        "daysAgo": "{count} дзён таму"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Слова"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Не ўдалося загрузіць даныя панэлі кіравання."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Налады і інтэграцыі",
+    "subtitle": "Наладзьце параметры нейронавых шляхоў, кіруйце падпіскамі на выстаўленне рахункаў і сінхранізуйце экасістэму браўзера.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Інфармацыя аб уліковым запісе",
+      "subtitle": "Кіруйце сваімі ўліковымі дадзенымі і бяспекай",
+      "email": "Электронная пошта",
+      "security": "Бяспека",
+      "securityDescription": "Запытайце спасылку для скіду па электроннай пошце, каб абнавіць пароль.",
+      "resetPasswordAriaLabel": "Скінуць пароль",
+      "displayNameLabel": "Адлюстраванае імя",
+      "displayNamePlaceholder": "Ваша імя або нік",
+      "displayNameHelp": "Калі пакінуць пустым, будзе выкарыстоўвацца частка перад @ у вашай электроннай пошце.",
+      "targetLanguageLabel": "Пераходная мова па змаўчанні",
+      "targetLanguageHelp": "Выбраны тэкст у пашырэнні будзе прааналізаваны на гэтай мове.",
+      "saveButton": "Захавайце ўсе налады",
+      "savingButton": "Захаванне...",
+      "resetPasswordButton": "Скінуць пароль",
+      "deleteAccountButton": "Выдаліць уліковы запіс",
+      "saveSuccess": "Захавана.",
+      "saveFailed": "Не атрымалася захаваць.",
+      "networkError": "Памылка сеткі."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Сінхранізацыя пашырэнняў",
+      "active": "Актыўны",
+      "extensionId": "Ідэнтыфікатар пашырэння",
+      "description": "Пашырэнне вашага браўзера зараз сінхранізуе нейронавы кантэкст і карты слоўніка ў рэжыме рэальнага часу на ўсіх прыладах.",
+      "resyncButton": "Паўторная сінхранізацыя экасістэмы"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Выстаўленне рахункаў і прэміум",
+      "subtitle": "Кіруйце сваёй падпіскай і рахункамі",
+      "plan": "Пра план",
+      "nextBillingDateLabel": "Дата наступнага плацяжу",
+      "updatePaymentMethod": "Абнавіце спосаб аплаты",
+      "billingHistoryLabel": "Гісторыя білінгу",
+      "downloadInvoiceAriaLabel": "Спампаваць рахунак-фактуру {дата}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Аперацыйная сістэма v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Кагнітыўная плынь",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Прыборная панэль",
+      "library": "Мая бібліятэка",
+      "training": "Навучанне",
+      "community": "Супольнасць",
+      "settings": "Налады"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Шукайце інфармацыю або слоўнікавы запас...",
+    "searchAriaLabel": "Шукайце інфармацыю або слоўнікавы запас",
+    "notificationsAriaLabel": "Апавяшчэнні",
+    "sessionLabel": "сесія",
+    "displayNameLabel": "Адлюстраванае імя: {name}",
+    "logoutButton": "Выйсці",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Выйсці?",
+      "description": "Ваша сесія будзе закрыта. Вы ўпэўнены, што хочаце працягнуць?",
+      "cancel": "Адмяніць",
+      "confirm": "Так, выйсці",
+      "confirmLoading": "Выхад..."
     }
   },
   "common": {

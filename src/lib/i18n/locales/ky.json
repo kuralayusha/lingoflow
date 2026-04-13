@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Когнитивдик өзөк",
+    "preparing": "Куралдар тактаңыз даярдалууда...",
+    "welcomeBack": "Кайрадан кош келиңиз, {name}.",
+    "defaultUserName": "Колдонуучу",
+    "systemLive": "Система Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
+      "volume": "Көлөм",
+      "volumeDescription": "Жалпы көз салган сөздөр",
+      "mastery": "Устат",
+      "masteryDescription": "Сөздөрдүн санын өздөштүргөн",
+      "consistency": "ырааттуулук",
+      "streakDays": "{count} күн",
       "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "status": "Статус",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
+        "beginnerTitle": "Жаңы окуучу",
+        "beginnerSubtitle": "Сиздин тил пайдубалын түзүү",
         "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "hunterSubtitle": "Сөз байлыгын ырааттуулук менен кеңейтүү",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Өркүндөтүлгөн окуу жолдорун багыттоо",
+        "masterTitle": "Тил чебери",
+        "masterSubtitle": "Өзгөчө чечкиндүүлүк менен жетектөө"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Когнитивдик активдүүлүк",
+      "subtitle": "Акыркы 7 күндөгү толуктоолор жана карап чыгуу аракеттери",
+      "week": "Апта",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "МОН",
+        "tue": "ШЕЙМ",
+        "wed": "ШАР",
+        "thu": "БШ",
+        "fri": "ЖУМ",
         "sat": "SAT",
         "sun": "SUN"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Баштоого даярсызбы?",
+      "subtitle": "5 мүнөттүк сеанс менен карап чыгуу ритмин сактаңыз.",
+      "button": "5 мүнөттүк машыгууну баштоо"
     },
     "feed": {
       "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "empty": "Азырынча башкаруу тактасынын аракети жок.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" кошулду",
+        "addedSubtitle": "Жаңы көз салынган сөз",
+        "reviewedTitle": "\"{term}\" каралып чыкты",
+        "reviewedSubtitle": "Word акыркы карап чыгуу агымына киргизилген",
+        "masteredTitle": "\"{term}\" өздөштүрүлдү",
+        "masteredSubtitle": "Окуу статусу өздөштүрүлдү"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Бүгүн",
+        "yesterday": "Кечээ",
+        "daysAgo": "{count} күн мурун"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Сөз"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Куралдар тактасынын дайындары жүктөлгөн жок."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Орнотуулар жана интеграциялар",
+    "subtitle": "Нейрондук жол тандоолоруңузду конфигурациялаңыз, эсепке жазылууларды башкарыңыз жана серепчиңиздин экосистемаңызды синхрондоңуз.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
+      "title": "Каттоо эсебинин маалыматы",
+      "subtitle": "Каттоо маалыматтарыңызды жана коопсуздукту башкарыңыз",
       "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "security": "Коопсуздук",
+      "securityDescription": "Сырсөзүңүздү жаңыртуу үчүн электрондук почта аркылуу баштапкы абалга келтирүү шилтемесин сураңыз.",
+      "resetPasswordAriaLabel": "Сырсөздү кайра коюу",
+      "displayNameLabel": "Көрсөтүлгөн ысым",
+      "displayNamePlaceholder": "Сиздин атыңыз же лакап атыңыз",
+      "displayNameHelp": "Эгер бош калтырылса, электрондук почтаңыздагы @ белгисине чейинки бөлүк колдонулат.",
+      "targetLanguageLabel": "Демейки максаттуу тил",
+      "targetLanguageHelp": "Кеңейтүүдөгү тандалган текст ушул тилде талданат.",
+      "saveButton": "Бардык орнотууларды сактаңыз",
+      "savingButton": "Сакталууда...",
+      "resetPasswordButton": "Сырсөздү кайра коюу",
+      "deleteAccountButton": "Каттоо эсебин жок кылуу",
+      "saveSuccess": "Сакталган.",
+      "saveFailed": "Сактай алган жок.",
+      "networkError": "Тармак катасы."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Кеңейтүү синхрондоштуруу",
+      "active": "Активдүү",
+      "extensionId": "Кеңейтүү ID",
+      "description": "Серепчиңиздин кеңейтүүсү учурда бардык түзмөктөрдө реалдуу убакытта нейрон контекстти жана лексика карталарын синхрондоп жатат.",
+      "resyncButton": "Экосистеманы кайра шайкештирүү"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Эсеп коюу жана премиум",
+      "subtitle": "Жазылууңузду жана эсеп-фактураларыңызды башкарыңыз",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Кийинки Эсептөө күнү",
+      "updatePaymentMethod": "Төлөм ыкмасын жаңыртуу",
+      "billingHistoryLabel": "Эсеп коюу тарыхы",
+      "downloadInvoiceAriaLabel": "Эсеп-фактураны жүктөп алуу {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Системанын операциялык v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Когнитивдик агым",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Куралдар тактасы",
+      "library": "Менин китепканам",
+      "training": "Тренинг",
+      "community": "Коомчулук",
+      "settings": "Орнотуулар"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Статистиканы же сөз байлыгын издеңиз...",
+    "searchAriaLabel": "Статистиканы же сөз байлыгын издеңиз",
+    "notificationsAriaLabel": "Эскертмелер",
+    "sessionLabel": "Сессия",
+    "displayNameLabel": "Көрсөтүлгөн аты: {name}",
+    "logoutButton": "Чыгыңыз",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Чыгыңызбы?",
+      "description": "Сеансыңыз жабылат. Чын эле улантууну каалайсызбы?",
+      "cancel": "Жокко чыгаруу",
+      "confirm": "Ооба, чык",
+      "confirmLoading": "Чыгууда..."
     }
   },
   "common": {

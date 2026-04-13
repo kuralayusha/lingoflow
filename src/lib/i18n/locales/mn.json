@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Танин мэдэхүйн цөм",
+    "preparing": "Таны хяналтын самбарыг бэлдэж байна...",
+    "welcomeBack": "Эргээд тавтай морил, {name}.",
+    "defaultUserName": "Хэрэглэгч",
+    "systemLive": "Шууд систем",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Эзлэхүүн",
+      "volumeDescription": "Нийт хянагдсан үгс",
+      "mastery": "Ур чадвар",
+      "masteryDescription": "Үгийн тоог эзэмшсэн",
+      "consistency": "Тууштай байдал",
+      "streakDays": "{count} өдөр",
+      "dailyFlowStreak": "Өдөр тутмын урсгал",
+      "status": "Статус",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
+        "beginnerTitle": "Шинэхэн суралцагч",
+        "beginnerSubtitle": "Таны хэлний суурийг бий болгох",
         "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "hunterSubtitle": "Тогтвортой үгсийн санг өргөжүүлэх",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Дэвшилтэт сургалтын замуудыг удирдах",
+        "masterTitle": "Хэлний мастер",
+        "masterSubtitle": "Гайхалтай ур чадвараараа тэргүүлдэг"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Танин мэдэхүйн үйл ажиллагаа",
+      "subtitle": "Сүүлийн 7 хоногийн нэмэлтүүд болон хяналтын үйл ажиллагаа",
+      "week": "Долоо хоног",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "МОН",
+        "tue": "МЯА",
+        "wed": "Лхагва гараг",
+        "thu": "БАЯР",
+        "fri": "БАА",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "НАР"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Эхлэхэд бэлэн үү?",
+      "subtitle": "Анхаарал хандуулсан 5 минутын сессээр тойм хэмнэлээ барь.",
+      "button": "5 минутын дадлага хийж эхлэх"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Мэдрэлийн тэжээл",
+      "empty": "Хяналтын самбарын үйл ажиллагаа хараахан алга.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" нэмэгдсэн",
+        "addedSubtitle": "Хянагдсан шинэ үг",
+        "reviewedTitle": "\"{term}\"-г шалгасан",
+        "reviewedSubtitle": "Үг нь хамгийн сүүлийн үеийн шүүмжийн урсгалд орсон",
+        "masteredTitle": "\"{term}\"-г эзэмшсэн",
+        "masteredSubtitle": "Суралцах байдал нь ахисан, эзэмшсэн"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Өнөөдөр",
+        "yesterday": "Өчигдөр",
+        "daysAgo": "{count} өдрийн өмнө"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Үг"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Хяналтын самбарын өгөгдлийг ачаалж чадсангүй."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Тохиргоо ба интеграци",
+    "subtitle": "Өөрийн мэдрэлийн замын тохиргоог тохируулах, тооцооны захиалгыг удирдах, хөтчийн экосистемээ синхрончлох.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Дансны мэдээлэл",
+      "subtitle": "Өөрийн итгэмжлэл болон аюулгүй байдлыг удирдана уу",
+      "email": "Имэйл",
+      "security": "Аюулгүй байдал",
+      "securityDescription": "Нууц үгээ шинэчлэхийн тулд и-мэйлээр дахин тохируулах холбоосыг хүснэ үү.",
+      "resetPasswordAriaLabel": "Нууц үгийг дахин тохируулах",
+      "displayNameLabel": "Дэлгэцийн нэр",
+      "displayNamePlaceholder": "Таны нэр эсвэл хоч",
+      "displayNameHelp": "Хэрэв хоосон орхивол таны имэйл дэх @-ээс өмнөх хэсг��йг ашиглана.",
+      "targetLanguageLabel": "Өгөгдмөл зорилтот хэл",
+      "targetLanguageHelp": "Өргөтгөлийн сонгосон текстийг энэ хэлээр шинжлэх болно.",
+      "saveButton": "Бүх тохиргоог хадгал",
+      "savingButton": "Хадгалж байна...",
+      "resetPasswordButton": "Нууц үгийг дахин тохируулах",
+      "deleteAccountButton": "Бүртгэл устгах",
+      "saveSuccess": "Хадгалсан.",
+      "saveFailed": "Хадгалж чадсангүй.",
+      "networkError": "Сүлжээний алдаа."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Өргөтгөлийн синк",
+      "active": "Идэвхтэй",
+      "extensionId": "Өргөтгөлийн ID",
+      "description": "Таны хөтчийн өргөтгөл яг одоо бүх төхөөрөмж дээр мэдрэлийн контекст болон үгсийн сангийн газрын зургийг бодит цаг хугацаанд синхрончилж байна.",
+      "resyncButton": "Экосистемийг дахин синк хийнэ үү"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Тооцоо ба Дээд зэрэглэлийн",
+      "subtitle": "Захиалга болон нэхэмжлэхээ удирдаарай",
+      "plan": "Pro төлөвлөгөө",
+      "nextBillingDateLabel": "Дараагийн тооцооны огноо",
+      "updatePaymentMethod": "Төлбөрийн аргыг шинэчлэх",
+      "billingHistoryLabel": "Төлбөрийн түүх",
+      "downloadInvoiceAriaLabel": "Нэхэмжлэх {огноо} татаж авах"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Системийн үйлдлийн v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Танин мэдэхүйн урсгал",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Хяналтын самбар",
+      "library": "Миний номын сан",
+      "training": "Сургалт",
+      "community": "Нийгэмлэг",
+      "settings": "Тохиргоо"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Үзэл баримтлал эсвэл үгсийн санг хайх...",
+    "searchAriaLabel": "Үзэл баримтлал эсвэл үгсийн санг хайх",
+    "notificationsAriaLabel": "Мэдэгдэл",
+    "sessionLabel": "Сессия",
+    "displayNameLabel": "Дэлгэцийн нэр: {name}",
+    "logoutButton": "Гарах",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Гарах уу?",
+      "description": "Таны хуралдаан хаагдах болно. Та үргэлжлүүлэхдээ итгэлтэй байна уу?",
+      "cancel": "Цуцлах",
+      "confirm": "Тийм, гарна уу",
+      "confirmLoading": "Гарч байна..."
     }
   },
   "common": {

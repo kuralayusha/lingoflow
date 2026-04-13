@@ -1,34 +1,34 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "ICognitive Core",
+    "preparing": "Ilungiselela ideshibhodi yakho...",
+    "welcomeBack": "Wamkelekile kwakhona, {name}.",
+    "defaultUserName": "Umsebenzisi",
+    "systemLive": "Inkqubo Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Umthamo",
+      "volumeDescription": "Amagama alandelweyo ewonke",
+      "mastery": "Ubuchule",
+      "masteryDescription": "Ubalo lwamagama olugqwesileyo",
+      "consistency": "Ukungqinelana",
+      "streakDays": "{count} iintsuku",
+      "dailyFlowStreak": "I-Daily Flow Streak",
+      "status": "Ubume",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
+        "beginnerTitle": "uMfundi Omtsha",
+        "beginnerSubtitle": "Ukwakha isiseko solwimi lwakho",
+        "hunterTitle": "Igama Hunter",
+        "hunterSubtitle": "Ukwandisa isigama ngokuhambelana",
+        "voyagerTitle": "Ulwimi lweVoyager\n_K18__\nUkuhamba kwiindlela zokufunda eziphambili\n__K19__\nUMlawuli woLwimi",
         "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "masterTitle": "UMlawuli woLwimi",
+        "masterSubtitle": "Ukukhokela ngobuchule obukhethekileyo"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Umsebenzi wokuqonda",
+      "subtitle": "Ukongezwa kunye nomsebenzi wophononongo kwiintsuku ezi-7 ezidlulileyo",
+      "week": "Iveki",
       "days": {
         "mon": "MON",
         "tue": "TUE",
@@ -36,103 +36,103 @@
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "ILANGA"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Ukulungele ukuqalisa?",
+      "subtitle": "Gcina isigqi sakho sophononongo kunye neseshini yemizuzu emi-5.",
+      "button": "Qala i-5-minz Ukuziqhelanisa"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Ukutya kweNeural",
+      "empty": "Akukho msebenzi wedeshibhodi okwangoku.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
+        "addedTitle": "\"{term}\" yongezwa",
+        "addedSubtitle": "Igama elitsha elilandelwayo\n_K18__\n\"{term}\" iye yajongwa kwakhona\n__K19__\nIlizwi libandakanyiwe kuqukuqelo lophononongo lwamva nje",
         "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "reviewedSubtitle": "Ilizwi libandakanyiwe kuqukuqelo lophononongo lwamva nje",
+        "masteredTitle": "\"{term}\" yaphathwa",
+        "masteredSubtitle": "Ubume bokufunda buqhubele phambili ukuya kwincutshe"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Namhlanje",
+        "yesterday": "Izolo",
+        "daysAgo": "{count} iintsuku ezidlulileyo"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Ilizwi"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Idatha yedeshibhodi ayikwazanga kulayishwa."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Izicwangciso & Udibaniso",
+    "subtitle": "Lungisa izinto ozikhethayo kwi-neural pathway, lawula urhumo lwentlawulo, kwaye ungqamanise inkqubo yebrowser yakho yendalo.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
+      "title": "Ulwazi lweakhawunti",
+      "subtitle": "Lawula iziqinisekiso zakho kunye nokhuseleko",
+      "email": "I-imeyile",
+      "security": "Ukhuseleko",
+      "securityDescription": "Cela ikhonkco lokuseta ngokutsha nge-imeyile ukuze uhlaziye igama eligqithisiweyo.",
+      "resetPasswordAriaLabel": "Phinda umisele igama lokugqitha",
+      "displayNameLabel": "Bonisa igama",
+      "displayNamePlaceholder": "Igama lakho okanye isiteketiso",
+      "displayNameHelp": "Ukuba ishiywe ingenanto, indawo engaphambi @ kwi-imeyile yakho iya kusetyenziswa.\n_K18__\nUlwimi ekujoliswe kulo\n__K19__\nUmbhalo okhethiweyo kulwandiso uya kucazululwa kolu lwimi.",
       "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "targetLanguageHelp": "Umbhalo okhethiweyo kulwandiso uya kucazululwa kolu lwimi.",
+      "saveButton": "Gcina zonke iisetingi",
+      "savingButton": "Iyagcina...",
+      "resetPasswordButton": "Phinda umisele igama lokugqitha",
+      "deleteAccountButton": "Cima iAkhawunti",
+      "saveSuccess": "Igciniwe.",
+      "saveFailed": "Ayikwazanga ukugcina.",
+      "networkError": "Impazamo yenethiwekhi."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Ukwandiswa koNgqamaniso",
+      "active": "Iyasebenza",
+      "extensionId": "Isazisi Sokwandiswa",
+      "description": "Ukongezwa kwesikhangeli sakho ngoku singqamanisa umxholo we-neural kunye neemephu zesigama ngexesha lokwenyani kuzo zonke izixhobo.",
+      "resyncButton": "Ungqamaniso kwakhona lwe-Ecosystem"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
+      "title": "Intlawulo kunye nePremium",
+      "subtitle": "Lawula umrhumo wakho kunye nee-invoyisi",
+      "plan": "Isicwangciso sePro",
+      "nextBillingDateLabel": "Umhla weBill elandelayo",
+      "updatePaymentMethod": "Hlaziya Indlela yeNtlawulo",
+      "billingHistoryLabel": "Imbali yokuTyala\n_K18__\nKhuphela i-invoyisi {umhla}\n__K19__\nUkuSebenza kweNkqubo v.2.4.0",
       "downloadInvoiceAriaLabel": "Download invoice {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
-      "copyright": "LingoFlow AI © 2026"
+      "systemOperational": "UkuSebenza kweNkqubo v.2.4.0",
+      "copyright": "ILingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "I-Cognitive Flow",
     "nav": {
       "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "library": "Ithala lam leencwadi",
+      "training": "Uqeqesho",
+      "community": "Uluntu",
+      "settings": "Iisetingi"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Khangela ingqiqo okanye isigama...",
+    "searchAriaLabel": "Khangela ingqiqo okanye isigama",
+    "notificationsAriaLabel": "Izaziso",
+    "sessionLabel": "Iseshoni",
+    "displayNameLabel": "Bonisa igama: {igama}",
+    "logoutButton": "Phuma ngaphandle",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Phuma?",
+      "description": "Iseshoni yakho iya kuvalwa. Uqinisekile ufuna ukuqhubeka?",
+      "cancel": "Rhoxisa",
+      "confirm": "Ewe, phuma",
+      "confirmLoading": "Iyaphuma...\n_K18__\n-"
     }
   },
   "common": {

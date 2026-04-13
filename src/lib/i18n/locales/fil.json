@@ -1,109 +1,109 @@
 {
   "dashboard": {
     "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "preparing": "Inihahanda ang iyong dashboard...",
+    "welcomeBack": "Maligayang pagbabalik, {name}.",
+    "defaultUserName": "Gumagamit",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
+      "volume": "Dami",
+      "volumeDescription": "Kabuuang sinusubaybayang salita",
       "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
+      "masteryDescription": "Pinagkadalubhasaan ang bilang ng salita",
       "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "streakDays": "{count} araw",
+      "dailyFlowStreak": "Araw-araw na Daloy na Streak",
+      "status": "Katayuan",
       "rank": {
         "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerSubtitle": "Pagbuo ng iyong pundasyon ng wika",
+        "hunterTitle": "Mangangaso ng Salita",
+        "hunterSubtitle": "Pagpapalawak ng bokabularyo nang may pare-pareho",
+        "voyagerTitle": "Manlalakbay ng Wika",
+        "voyagerSubtitle": "Pag-navigate sa mga advanced na landas sa pag-aaral",
+        "masterTitle": "Master ng Wika",
+        "masterSubtitle": "Nangunguna nang may pambihirang katatasan"
       }
     },
     "activity": {
       "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "subtitle": "Mga pagdaragdag at aktibidad sa pagsusuri sa nakalipas na 7 araw",
+      "week": "Linggo",
       "days": {
-        "mon": "MON",
+        "mon": "LUNES",
         "tue": "TUE",
         "wed": "WED",
         "thu": "THU",
-        "fri": "FRI",
+        "fri": "BIY",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "ARAW"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Handa nang magsimula?",
+      "subtitle": "Panatilihin ang ritmo ng iyong pagsusuri na may nakatutok na 5 minutong session.",
+      "button": "Simulan ang 5-min na Practice"
     },
     "feed": {
       "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "empty": "Wala pang aktibidad sa dashboard.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" ay idinagdag",
+        "addedSubtitle": "Bagong sinusubaybayang salita",
+        "reviewedTitle": "\"{term}\" ay nasuri",
+        "reviewedSubtitle": "Salitang kasama sa pinakabagong daloy ng pagsusuri",
+        "masteredTitle": "\"{term}\" ay pinagkadalubhasaan",
+        "masteredSubtitle": "Ang katayuan sa pag-aaral ay advanced sa mastered"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Ngayong araw",
+        "yesterday": "Kahapon",
+        "daysAgo": "{count} araw ang nakalipas"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "salita"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Hindi ma-load ang data ng dashboard."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Mga Setting at Pagsasama",
+    "subtitle": "I-configure ang iyong mga kagustuhan sa neural pathway, pamahalaan ang mga subscription sa pagsingil, at i-synchronize ang ecosystem ng iyong browser.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
+      "title": "Impormasyon ng Account",
+      "subtitle": "Pamahalaan ang iyong mga kredensyal at seguridad",
       "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
+      "security": "Seguridad",
+      "securityDescription": "Humiling ng link sa pag-reset sa pamamagitan ng email upang i-update ang iyong password.",
+      "resetPasswordAriaLabel": "I-reset ang password",
       "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "displayNamePlaceholder": "Ang iyong pangalan o palayaw",
+      "displayNameHelp": "Kung iiwanang walang laman, ang bahagi bago ang @ sa iyong email ang gagamitin.",
+      "targetLanguageLabel": "Default na target na wika",
+      "targetLanguageHelp": "Ang napiling teksto sa extension ay susuriin sa wikang ito.",
+      "saveButton": "I-save ang lahat ng mga setting",
+      "savingButton": "Nagse-save...",
+      "resetPasswordButton": "I-reset ang password",
+      "deleteAccountButton": "Tanggalin ang Account",
+      "saveSuccess": "Nai-save.",
+      "saveFailed": "Hindi makapag-save.",
+      "networkError": "Error sa network."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
+      "title": "Pag-sync ng Extension",
+      "active": "Aktibo",
       "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "description": "Ang iyong extension ng browser ay kasalukuyang nagsi-synchronize ng neural na konteksto at mga mapa ng bokabularyo sa real-time sa lahat ng device.",
+      "resyncButton": "Muling i-sync ang Ecosystem"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Pagsingil at Premium",
+      "subtitle": "Pamahalaan ang iyong subscription at mga invoice",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Susunod na Petsa ng Pagsingil",
+      "updatePaymentMethod": "I-update ang Paraan ng Pagbabayad",
+      "billingHistoryLabel": "Kasaysayan ng Pagsingil",
+      "downloadInvoiceAriaLabel": "I-download ang invoice {date}"
     },
     "footer": {
       "systemOperational": "System Operational v.2.4.0",
@@ -111,28 +111,28 @@
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Ang Cognitive Flow",
     "nav": {
       "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "library": "Aking Library",
+      "training": "Pagsasanay",
+      "community": "Komunidad",
+      "settings": "Mga setting"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
+    "searchPlaceholder": "Maghanap ng mga insight o bokabularyo...",
+    "searchAriaLabel": "Maghanap ng mga insight o bokabularyo",
+    "notificationsAriaLabel": "Mga abiso",
+    "sessionLabel": "Sesyon",
     "displayNameLabel": "Display name: {name}",
     "logoutButton": "Log out",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Mag-sign out?",
+      "description": "Isasara ang iyong session. Sigurado ka bang gusto mong magpatuloy?",
+      "cancel": "Kanselahin",
+      "confirm": "Oo, mag-sign out",
+      "confirmLoading": "Nagsa-sign out..."
     }
   },
   "common": {

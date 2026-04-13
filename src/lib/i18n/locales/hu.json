@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Kognitív mag",
+    "preparing": "Az irányítópult előkészítése...",
+    "welcomeBack": "Üdv újra, {name}.",
+    "defaultUserName": "Felhasználó",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
+      "volume": "kötet",
+      "volumeDescription": "Összes követett szó",
+      "mastery": "Mesterség",
+      "masteryDescription": "Elsajátította a szószámlálást",
+      "consistency": "Következetesség",
+      "streakDays": "{count} nap",
       "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "status": "Állapot",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "beginnerTitle": "Friss Tanuló",
+        "beginnerSubtitle": "Nyelvi alapok építése",
+        "hunterTitle": "Szóvadász",
+        "hunterSubtitle": "Szókincs bővítése következetességgel",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Haladó tanulási utak navigálása",
+        "masterTitle": "Nyelvmester",
+        "masterSubtitle": "Kivételes folyékonysággal vezet"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitív tevékenység",
+      "subtitle": "Hozzáadások és felülvizsgálati tevékenység az elmúlt 7 napban",
+      "week": "hét",
       "days": {
         "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
+        "tue": "KED",
+        "wed": "SZED",
+        "thu": "Cs",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "NAP"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Készen áll a kezdésre?",
+      "subtitle": "Tartsa meg az áttekintés ritmusát egy koncentrált 5 perces munkamenettel.",
+      "button": "Kezdje az 5 perces gyakorlatot"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neurális táplálás",
+      "empty": "Még nincs irányítópult-tevékenység.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" hozzáadva",
+        "addedSubtitle": "Új nyomon követett szó",
+        "reviewedTitle": "A(z) \"{term}\" felülvizsgálatra került",
+        "reviewedSubtitle": "A Word szerepel a legújabb felülvizsgálati folyamatban",
+        "masteredTitle": "A(z) „{term}” elsajátítása megtörtént",
+        "masteredSubtitle": "A tanulási állapot továbbfejlesztve elsajátítottra"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Ma",
+        "yesterday": "tegnap",
+        "daysAgo": "{count} napja"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Szó"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Az irányítópult adatait nem sikerült betölteni."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Beállítások és integrációk",
+    "subtitle": "Konfigurálja a neurális útvonal beállításait, kezelje a számlázási előfizetéseket, és szinkronizálja a böngésző ökoszisztémáját.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Fiókinformációk",
+      "subtitle": "Kezelje hitelesítő adatait és biztonságát",
+      "email": "E-mail",
+      "security": "Biztonság",
+      "securityDescription": "Kérjen visszaállítási linket e-mailben jelszava frissítéséhez.",
+      "resetPasswordAriaLabel": "Jelszó visszaállítása",
+      "displayNameLabel": "Megjelenítési név",
+      "displayNamePlaceholder": "Az Ön neve vagy beceneve",
+      "displayNameHelp": "Ha üresen hagyja, az e-mailben a @ előtti rész kerül felhasználásra.",
+      "targetLanguageLabel": "Alapértelmezett célnyelv",
+      "targetLanguageHelp": "A bővítmény kiválasztott szövegét a rendszer ezen a nyelven elemzi.",
+      "saveButton": "Mentse el az összes beállítást",
+      "savingButton": "Mentés...",
+      "resetPasswordButton": "Jelszó visszaállítása",
+      "deleteAccountButton": "Fiók törlése lehetőségre",
+      "saveSuccess": "Mentve.",
+      "saveFailed": "Nem sikerült menteni.",
+      "networkError": "Hálózati hiba."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Kiterjesztés szinkronizálása",
+      "active": "Aktív",
+      "extensionId": "Bővítmény azonosítója",
+      "description": "Böngészőbővítménye jelenleg minden eszközön valós időben szinkronizálja a neurális kontextus- és szókincstérképeket.",
+      "resyncButton": "Ökoszisztéma újraszinkronizálása"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Számlázás és prémium",
+      "subtitle": "Kezelje előfizetéseit és számláit",
+      "plan": "Pro terv",
+      "nextBillingDateLabel": "Következő számlázási dátum",
+      "updatePaymentMethod": "Fizetési mód frissítése",
+      "billingHistoryLabel": "Számlázási előzmények",
+      "downloadInvoiceAriaLabel": "Számla letöltése: {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Rendszer működési v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "A Kognitív Flow",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Irányítópult",
+      "library": "Saját könyvtár",
+      "training": "Képzés",
+      "community": "közösség",
+      "settings": "Beállítások elemre"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Keresés a statisztikákban vagy a szókincsben...",
+    "searchAriaLabel": "Keresés betekintések vagy szókincs",
+    "notificationsAriaLabel": "Értesítések",
+    "sessionLabel": "Munkamenet",
+    "displayNameLabel": "Megjelenítési név: {name}",
+    "logoutButton": "Jelentkezzen ki",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Kijelentkezik?",
+      "description": "Az ülés zárva lesz. Biztosan folytatja?",
+      "cancel": "Mégsem",
+      "confirm": "Igen, jelentkezzen ki",
+      "confirmLoading": "Kijelentkezés..."
     }
   },
   "common": {

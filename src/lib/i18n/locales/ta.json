@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "அறிவாற்றல் கோர்",
+    "preparing": "உங்கள் டாஷ்போர்டை தயார்படுத்துகிறது...",
+    "welcomeBack": "மீண்டும் வரவேற்கிறோம், {name}.",
+    "defaultUserName": "பயனர்",
+    "systemLive": "ச��ஸ்டம் லைவ்",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "தொகுதி",
+      "volumeDescription": "கண்காணிக்கப்பட்ட மொத்த வார்த்தைகள்",
+      "mastery": "தேர்ச்சி",
+      "masteryDescription": "தேர்ச்சி பெற்ற வார்த்தை எண்ணிக்கை",
+      "consistency": "நிலைத்தன்மை",
+      "streakDays": "{count} நாட்கள்",
+      "dailyFlowStreak": "தினசரி ஓட்டம் ஸ்ட்ரீக்",
+      "status": "நிலை",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "புதிதாக கற்றவர்",
+        "beginnerSubtitle": "உங்கள் மொழி அடித்தளத்தை உருவாக்குதல்",
+        "hunterTitle": "வார்த்தை வேட்டைக்காரன்",
+        "hunterSubtitle": "சொற்களஞ்சியத்தை நிலைத்தன்மையுடன் விரிவுபடுத்துதல்",
+        "voyagerTitle": "மொழி வாயேஜர்",
+        "voyagerSubtitle": "மேம்பட்ட கற்றல் பாதைகளை வழிநடத்துதல்",
+        "masterTitle": "மொழி மாஸ்டர்",
+        "masterSubtitle": "விதிவிலக்கான சரளத்துடன் முன்னணியில் உள்ளது"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "அறிவாற்றல் செயல்பாடு",
+      "subtitle": "கடந்த 7 நாட்களில் சேர்த்தல் & மதிப்பாய்வு செயல்பாடு",
+      "week": "வாரம்",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
+        "mon": "திங்கள்",
+        "tue": "செவ்வாய்",
+        "wed": "பு",
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "சூரியன்"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "தொடங்கத் தயாரா?",
+      "subtitle": "கவனம் செலுத்திய 5 நிமிட அமர்வில் உங்கள் மதிப்பாய்வு தாளத்தை வைத்திருங்கள்.",
+      "button": "5 நிமிட பயிற்சியைத் தொடங்குங்���ள்"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "நரம்பியல் ஊட்டம்",
+      "empty": "இதுவரை டாஷ்போர்டு செயல்பாடு இல்லை.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" சேர்க்கப்பட்டது",
+        "addedSubtitle": "கண்காணிக்கப்பட்ட புதிய சொல்",
+        "reviewedTitle": "\"{term}\" மதிப்பாய்வு செய்யப்பட்டது",
+        "reviewedSubtitle": "சமீபத்திய மதிப்பாய்வு ஓட்டத்தில் வார்த்தை சேர்க்கப்பட்டுள்ளது",
+        "masteredTitle": "\"{term}\" தேர்ச்சி பெற்றது",
+        "masteredSubtitle": "கற்றல் நிலை தேர்ச்சிக்கு முன்னேறியது"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "இன்று",
+        "yesterday": "நேற்று",
+        "daysAgo": "{count} நாட்களுக்கு முன்பு"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "வார்த்தை"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "டாஷ்போர்டு தரவை ஏற்ற முடியவில்லை."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "அமைப்புகள் & ஒருங்கிணைப்புகள்",
+    "subtitle": "உங்கள் நரம்பியல் பாதை விருப்பத்தேர்வுகளை உள்ளமைக்கவும், பில்லிங் சந்தாக்களை நிர்வகிக்கவும் மற்றும் உங்கள் உலாவி சுற்றுச்சூழல் அமைப்பை ஒத்திசைக்கவும்.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "கணக்கு தகவல்",
+      "subtitle": "உங்கள் நற்சான்றிதழ்கள் மற்றும் பாதுகாப்பை நிர்வகிக்கவும்",
+      "email": "மின்னஞ்சல்",
+      "security": "பாதுகாப்பு",
+      "securityDescription": "உங்கள் கடவுச்சொல்லைப் புதுப்பிக்க மின்னஞ்சல் வழியாக மீட்டமைக்கும் இணைப்பைக் கோரவும்.",
+      "resetPasswordAriaLabel": "கடவுச்சொல்லை மீட்டமைக்கவும்",
+      "displayNameLabel": "காட்சி பெயர்",
+      "displayNamePlaceholder": "உங்கள் பெயர் அல்லது புனைப்பெயர்",
+      "displayNameHelp": "காலியாக விட்டால், உங்கள் மின்னஞ்சலில் @க்கு முன் உள்ள பகுதி பயன்படுத்தப்படும்.",
+      "targetLanguageLabel": "இயல்புநிலை இலக்கு மொழி",
+      "targetLanguageHelp": "நீட்டிப்பில் தேர்ந்தெடுக்கப்பட்ட உரை இந்த மொழியில் பகுப்பாய்வு செய்யப்படும்.",
+      "saveButton": "அனைத்து அமைப்புகளையும் சேமிக்கவும்",
+      "savingButton": "சேமிக்கிறது...",
+      "resetPasswordButton": "கடவுச்சொல்லை மீட்டமைக்கவும்",
+      "deleteAccountButton": "கணக்கை நீக்கு",
+      "saveSuccess": "சேமிக்கப்பட்டது.",
+      "saveFailed": "சேமிக்க முடியவில்லை.",
+      "networkError": "நெட்வொர்க் பிழை."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "நீட்டிப்பு ஒத்திசைவு",
+      "active": "செயலில்",
+      "extensionId": "நீட்டிப்பு ஐடி",
+      "description": "உங்கள் உலாவி நீட்டிப்பு தற்போது அனைத்து சாதனங்களிலும் நிகழ்நேரத்தில் நரம்பியல் சூழல் மற்றும் சொல்லகராதி வரைபடங்களை ஒத்திசைக்கிறது.",
+      "resyncButton": "சுற்றுச்சூழல் அமைப்பை மீண்டும் ஒத்திசைக்கவும்"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "பில்லிங் & பிரீமியம்",
+      "subtitle": "உங்கள் சந்தா மற்றும் இன்வாய்ஸ்களை நிர்வகிக்கவும்",
+      "plan": "ப்ரோ திட்டம்",
+      "nextBillingDateLabel": "அடுத்த பில்லிங் தேதி",
+      "updatePaymentMethod": "கட்ட�� முறையைப் புதுப்பிக்கவும்",
+      "billingHistoryLabel": "பில்லிங் வரலாறு",
+      "downloadInvoiceAriaLabel": "விலைப்பட்டியல் பதிவிறக்கம் {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "சிஸ்டம் ஆப்பரேஷனல் v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "அறிவாற்றல் ஓட்டம்",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "டாஷ்போர்டு",
+      "library": "எனது நூலகம்",
+      "training": "பயிற்சி",
+      "community": "சமூகம்",
+      "settings": "அமைப்புகள்"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "நுண்ணறிவு அல்லது சொற்களஞ்சியத்தைத் தேடுங்கள்...",
+    "searchAriaLabel": "நுண்ணறிவு அல்லது சொற்களஞ்சியத்தைத் தேடுங்கள்",
+    "notificationsAriaLabel": "அறிவிப்புகள்",
+    "sessionLabel": "அமர்வு",
+    "displayNameLabel": "காட்சி பெயர்: {name}",
+    "logoutButton": "வெளியேறு",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "வெளியேறவா?",
+      "description": "உங்கள் அமர்வு மூடப்படும். நீங்கள் நிச்சயமாக தொடர விரும்புகிறீர்களா?",
+      "cancel": "ரத்து செய்",
+      "confirm": "ஆம், வெளியேறு",
+      "confirmLoading": "வெளியேறுகிறது..."
     }
   },
   "common": {

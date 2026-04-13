@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Qalba Konjittiva",
+    "preparing": "Qed tipprepara d-dashboard tiegħek...",
+    "welcomeBack": "Merħba lura, {isem}.",
+    "defaultUserName": "Utent",
+    "systemLive": "Sistema Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "volume": "Volum",
+      "volumeDescription": "Total kliem tracked",
+      "mastery": "Padrunanza",
+      "masteryDescription": "Għadd ta' kliem mhaddma",
+      "consistency": "Konsistenza",
+      "streakDays": "{għadd} jiem",
+      "dailyFlowStreak": "Streak tal-Fluss ta 'Kuljum",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Student Frisk",
+        "beginnerSubtitle": "Tibni l-pedament tal-lingwa tiegħek",
+        "hunterTitle": "Kaċċatur tal-Kelma",
+        "hunterSubtitle": "Tespandi l-vokabularju b'konsistenza",
+        "voyagerTitle": "Lingwa Voyager",
+        "voyagerSubtitle": "Navigazzjoni ta' mogħdijiet ta' tagħlim avvanzat",
+        "masterTitle": "Master tal-Lingwa",
+        "masterSubtitle": "Tmexxi bi ħeffa eċċezzjonali"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Attività Konjittiva",
+      "subtitle": "Żidiet u attività ta' reviżjoni fl-aħħar 7 ijiem",
+      "week": "Ġimgħa",
       "days": {
         "mon": "MON",
-        "tue": "TUE",
+        "tue": "TUT",
         "wed": "WED",
-        "thu": "THU",
+        "thu": "IL-ĦM",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "XEMM"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Lest biex tibda?",
+      "subtitle": "Żomm ir-ritmu tar-reviżjoni tiegħek b'sessjoni ffukata ta' 5 minuti.",
+      "button": "Ibda 5-min Prattika"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Għalf newrali",
+      "empty": "S'issa l-ebda attività tad-dashboard.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" ġie miżjud",
+        "addedSubtitle": "Kelma ġdida tracked",
+        "reviewedTitle": "\"{term}\" ġie rivedut",
+        "reviewedSubtitle": "Kelma inkluża fl-aħħar fluss ta 'reviżjoni",
+        "masteredTitle": "\"{term}\" ġiet mhaddma",
+        "masteredSubtitle": "Status tat-tagħlim avvanzat għal mhaddma"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Illum",
+        "yesterday": "Ilbieraħ",
+        "daysAgo": "{count} jiem ilu"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Kelma"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Id-dejta tad-dashboard ma setgħetx titgħabba."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Settings u Integrazzjonijiet",
+    "subtitle": "Ikkonfigura l-preferenzi tal-mogħdija newrali tiegħek, immaniġġja l-abbonamenti tal-kontijiet, u sinkronizza l-ekosistema tal-browser tiegħek.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
+      "title": "Informazzjoni dwar il-Kont",
+      "subtitle": "Immaniġġja l-kredenzjali u s-sigurtà tiegħek",
       "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "security": "Sigurtà",
+      "securityDescription": "Itlob link mill-ġdid permezz tal-email biex taġġorna l-password tiegħek.",
+      "resetPasswordAriaLabel": "Irrisettja l-password",
+      "displayNameLabel": "Isem tal-wiri",
+      "displayNamePlaceholder": "Ismek jew laqam",
+      "displayNameHelp": "Jekk titħalla vojta, tintuża l-parti qabel @ fl-email tiegħek.",
+      "targetLanguageLabel": "Lingwa fil-mira default",
+      "targetLanguageHelp": "It-test magħżul fl-estensjoni se jiġi analizzat f'din il-lingwa.",
+      "saveButton": "Issejvja s-settings kollha",
+      "savingButton": "Iffrankar...",
+      "resetPasswordButton": "Irrisettja l-password",
+      "deleteAccountButton": "Ħassar Kont",
+      "saveSuccess": "Salvat.",
+      "saveFailed": "Ma setgħetx issalva.",
+      "networkError": "Żball tan-netwerk."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Sinkronizzazzjoni tal-estensjoni",
+      "active": "Attiva",
+      "extensionId": "ID tal-estensjoni",
+      "description": "L-estensjoni tal-browser tiegħek bħalissa qed tissinkronizza l-kuntest newrali u l-mapep tal-vokabularju f'ħin reali fuq it-tagħmir kollu.",
+      "resyncButton": "Issinkronizza mill-ġdid l-Ekosistema"
     },
     "billing": {
       "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "subtitle": "Immaniġġja l-abbonament u l-fatturi tiegħek",
+      "plan": "Pjan Pro",
+      "nextBillingDateLabel": "Id-Data ta' Billing Li jmiss",
+      "updatePaymentMethod": "Aġġorna l-Metodu tal-Ħlas",
+      "billingHistoryLabel": "Storja tal-kontijiet",
+      "downloadInvoiceAriaLabel": "Niżżel il-fattura {data}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistema Operazzjonali v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Il-Fluss Konjittiv",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
+      "dashboard": "Daxxbord",
+      "library": "Il-Librerija Tiegħi",
+      "training": "Taħriġ",
+      "community": "Komunità",
       "settings": "Settings"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
+    "searchPlaceholder": "Fittex għarfien jew vokabularju...",
+    "searchAriaLabel": "Fittex għarfien jew vokabularju",
+    "notificationsAriaLabel": "Notifiki",
+    "sessionLabel": "Sessjoni",
+    "displayNameLabel": "Isem tal-wiri: {isem}",
     "logoutButton": "Log out",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Iffirma?",
+      "description": "Is-sessjoni tiegħek ser tkun magħluqa. Żgur li trid tkompli?",
+      "cancel": "Ikkanċella",
+      "confirm": "Iva, iffirma",
+      "confirmLoading": "Iffirma..."
     }
   },
   "common": {

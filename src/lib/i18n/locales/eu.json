@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Nukleo kognitiboa",
+    "preparing": "Zure aginte-panela prestatzen...",
+    "welcomeBack": "Ongi etorri berriro, {name}.",
+    "defaultUserName": "Erabiltzailea",
+    "systemLive": "Sistema Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Bolumena",
+      "volumeDescription": "Jarraitutako hitzak guztira",
+      "mastery": "Maisutasuna",
+      "masteryDescription": "Hitzen zenbaketa menperatua",
+      "consistency": "Koherentzia",
+      "streakDays": "{count} egun",
+      "dailyFlowStreak": "Eguneko fluxua",
+      "status": "Egoera",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "beginnerTitle": "Ikasle Freskoa",
+        "beginnerSubtitle": "Zure hizkuntza oinarria eraikitzea",
+        "hunterTitle": "Hitz ehiztaria",
+        "hunterSubtitle": "Hiztegia koherentziaz zabaltzea",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Ikaskuntza-bide aurreratuak nabigatzea",
+        "masterTitle": "Hizkuntza Maisua",
+        "masterSubtitle": "Aparteko jariotasunez liderra"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Jarduera Kognitiboa",
+      "subtitle": "Azken 7 egunetako gehiketak eta berrikuspen-jarduerak",
+      "week": "Astea",
       "days": {
         "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "tue": "MAR",
+        "wed": "AZA",
+        "thu": "OG",
+        "fri": "OST",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "EGUZKIA"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Hasteko prest?",
+      "subtitle": "Mantendu zure berrikuspen-erritmoa 5 minutuko saio bideratu batekin.",
+      "button": "Hasi 5 minutuko praktika"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Elikadura neuronal",
+      "empty": "Oraindik ez dago aginte-paneleko jarduerarik.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" gehitu da",
+        "addedSubtitle": "Jarraitutako hitz berria",
+        "reviewedTitle": "\"{term}\" berrikusi da",
+        "reviewedSubtitle": "Azken berrikuspen fluxuan sartutako hitza",
+        "masteredTitle": "\"{term}\" menperatu zen",
+        "masteredSubtitle": "Ikasketa-egoera aurreratua menderatu arte"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Gaur",
+        "yesterday": "Atzo",
+        "daysAgo": "Duela {count} egun"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Hitza"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Ezin izan dira kargatu paneleko datuak."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Ezarpenak eta Integrazioak",
+    "subtitle": "Konfiguratu zure bide neuronalaren hobespenak, kudeatu fakturazio-harpidetzak eta sinkronizatu zure arakatzailearen ekosistema.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Kontuaren informazioa",
+      "subtitle": "Kudeatu zure kredentzialak eta segurtasuna",
+      "email": "Posta elektronikoa",
+      "security": "Segurtasuna",
+      "securityDescription": "Eskatu berrezartzeko esteka posta elektroniko bidez zure pasahitza eguneratzeko.",
+      "resetPasswordAriaLabel": "Berrezarri pasahitza",
+      "displayNameLabel": "Bistaratzeko izena",
+      "displayNamePlaceholder": "Zure izena edo ezizena",
+      "displayNameHelp": "Hutsik geratzen bada, zure posta elektronikoko @ aurreko zatia erabiliko da.",
+      "targetLanguageLabel": "Helburu-hizkuntza lehenetsia",
+      "targetLanguageHelp": "Luzapenean hautatutako testua hizkuntza honetan aztertuko da.",
+      "saveButton": "Gorde ezarpen guztiak",
+      "savingButton": "Gordetzen...",
+      "resetPasswordButton": "Berrezarri pasahitza",
+      "deleteAccountButton": "Ezabatu kontua",
+      "saveSuccess": "Gorde.",
+      "saveFailed": "Ezin izan da gorde.",
+      "networkError": "Sareko errorea."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Luzapen-sinkronizazioa",
+      "active": "Aktiboa",
+      "extensionId": "Luzapenaren IDa",
+      "description": "Zure arakatzailearen luzapena testuinguru neuronalak eta hiztegi mapak denbora errealean sinkronizatzen ari da gailu guztietan.",
+      "resyncButton": "Berriro sinkronizatu ekosistema"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Fakturazioa eta Premium",
+      "subtitle": "Kudeatu harpidetza eta fakturak",
+      "plan": "Pro Plana",
+      "nextBillingDateLabel": "Hurrengo fakturazio-data",
+      "updatePaymentMethod": "Eguneratu Ordainketa-metodoa",
+      "billingHistoryLabel": "Fakturazio Historia",
+      "downloadInvoiceAriaLabel": "Deskargatu faktura {data}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistema Operatiboa v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Fluxu Kognitiboa",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Aginte-panela",
+      "library": "Nire Liburutegia",
+      "training": "Prestakuntza",
+      "community": "Komunitatea",
+      "settings": "Ezarpenak"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Bilatu informazio edo hiztegia...",
+    "searchAriaLabel": "Bilatu informazio edo hiztegia",
+    "notificationsAriaLabel": "Jakinarazpenak",
+    "sessionLabel": "Saioa",
+    "displayNameLabel": "Bistaratzeko izena: {izena}",
+    "logoutButton": "Amaitu saioa",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Saioa amaitu?",
+      "description": "Zure saioa itxita egongo da. Ziur jarraitu nahi duzula?",
+      "cancel": "Utzi",
+      "confirm": "Bai, amaitu saioa",
+      "confirmLoading": "Saioa amaitzen..."
     }
   },
   "common": {

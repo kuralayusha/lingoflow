@@ -1,38 +1,38 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Croílár Cognaíoch",
+    "preparing": "Ag ullmhú do dheais...",
+    "welcomeBack": "Fáilte ar ais, {name}.",
+    "defaultUserName": "Úsáideoir\n_K4__\nCóras Beo\n__K5__\nToirt\n__K6__\nFocail rianaithe iomlána\n__K7__\nMáistreacht\n__K8__\nLíon focal máistreacht\n__K9__\nComhsheasmhacht\n__K10__\n{comhaireamh} lá\n__K11__\nSruth Sreafa Laethúil\n__K12__\nStádas\n__K13__\nFoghlaimeoir Úr\n__K14__\nTógáil do bhunús teanga\n__K15__\nFocal Hunter\n__K16__\nStór focal a leathnú go comhsheasmhach\n__K17__\nVoyager Teanga\n__K18__\nAg nascleanúint ardchosáin foghlama\n__K19__\nMáistir Teanga",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Toirt",
+      "volumeDescription": "Focail rianaithe iomlána",
+      "mastery": "Máistreacht",
+      "masteryDescription": "Líon focal máistreacht",
+      "consistency": "Comhsheasmhacht",
+      "streakDays": "{comhaireamh} lá",
+      "dailyFlowStreak": "Sruth Sreafa Laethúil",
+      "status": "Stádas",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Foghlaimeoir Úr",
+        "beginnerSubtitle": "Tógáil do bhunús teanga",
+        "hunterTitle": "Focal Hunter",
+        "hunterSubtitle": "Stór focal a leathnú go comhsheasmhach",
+        "voyagerTitle": "Voyager Teanga",
+        "voyagerSubtitle": "Ag nascleanúint ardchosáin foghlama",
+        "masterTitle": "Máistir Teanga",
+        "masterSubtitle": "Ceannaireacht le líofacht eisceachtúil"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Gníomhaíocht Chognaíoch",
+      "subtitle": "Gníomhaíocht bhreiseáin & athbhreithnithe le 7 lá anuas",
+      "week": "Seachtain\n_K4__\nMON\n__K5__\nTUE\n__K6__\nCÉADAOIN\n__K7__\nTHU\n__K8__\nFRI\n__K9__\nSAT\n__K10__\nSUN\n__K11__\nRéidh le tosú?\n__K12__\nCoinnigh do rithim athbhreithnithe le seisiún fócasaithe 5 nóiméad.\n__K13__\nTosaigh Cleachtadh 5-min\n__K14__\nBeatha Neural\n__K15__\nNíl aon ghníomhaíocht ar an deais go fóill.\n__K16__\nCuireadh \"{ term}\" leis\n__K17__\nFocal nua rianaithe\n__K18__\nAthbhreithníodh \"{ term}\".\n__K19__\nFocal san áireamh sa sreabhadh athbhreithnithe is déanaí",
       "days": {
         "mon": "MON",
         "tue": "TUE",
-        "wed": "WED",
+        "wed": "CÉADAOIN",
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
@@ -40,99 +40,99 @@
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Réidh le tosú?",
+      "subtitle": "Coinnigh do rithim athbhreithnithe le seisiún fócasaithe 5 nóiméad.",
+      "button": "Tosaigh Cleachtadh 5-min"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Beatha Neural",
+      "empty": "Níl aon ghníomhaíocht ar an deais go fóill.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "Cuireadh \"{ term}\" leis",
+        "addedSubtitle": "Focal nua rianaithe",
+        "reviewedTitle": "Athbhreithníodh \"{ term}\".",
+        "reviewedSubtitle": "Focal san áireamh sa sreabhadh athbhreithnithe is déanaí",
+        "masteredTitle": "Rinneadh máistreacht ar \"{ term}\".",
+        "masteredSubtitle": "Stádas foghlama chun cinn go máistreacht"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
+        "today": "Inniu",
+        "yesterday": "Inné\n_K4__\n{comhaireamh} lá ó shin\n__K5__\nFocal\n__K6__\nNíorbh fhéidir sonraí an deais a lódáil.\n__K7__\nSocruithe & Comhtháthaithe\n__K8__\nCumraigh do shainroghanna néarchonair, bainistigh síntiúis bhilleála, agus sioncrónaigh éiceachóras do bhrabhsálaí.\n__K9__\nEolas Cuntais\n__K10__\nBainistigh do dhintiúir agus slándáil\n__K11__\nRíomhphost\n__K12__\nSlándáil\n__K13__\nIarr nasc athshocraithe trí ríomhphost chun do phasfhocal a nuashonrú.\n__K14__\nAthshocraigh pasfhocal\n__K15__\nAinm taispeána\n__K16__\nD'ainm nó do leasainm\n__K17__\nMá fhágtar folamh é, úsáidfear an chuid roimh @ i do ríomhphost.\n__K18__\nAn sprioctheanga réamhshocraithe\n__K19__\nDéanfar anailís ar théacs roghnaithe san iarmhír sa teanga seo.",
         "daysAgo": "{count} days ago"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Focal"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Níorbh fhéidir sonraí an deais a lódáil."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Socruithe & Comhtháthaithe",
+    "subtitle": "Cumraigh do shainroghanna néarchonair, bainistigh síntiúis bhilleála, agus sioncrónaigh éiceachóras do bhrabhsálaí.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
+      "title": "Eolas Cuntais",
+      "subtitle": "Bainistigh do dhintiúir agus slándáil",
+      "email": "Ríomhphost",
+      "security": "Slándáil",
+      "securityDescription": "Iarr nasc athshocraithe trí ríomhphost chun do phasfhocal a nuashonrú.",
+      "resetPasswordAriaLabel": "Athshocraigh pasfhocal",
+      "displayNameLabel": "Ainm taispeána",
+      "displayNamePlaceholder": "D'ainm nó do leasainm",
+      "displayNameHelp": "Má fhágtar folamh é, úsáidfear an chuid roimh @ i do ríomhphost.",
+      "targetLanguageLabel": "An sprioctheanga réamhshocraithe",
+      "targetLanguageHelp": "Déanfar anailís ar théacs roghnaithe san iarmhír sa teanga seo.",
+      "saveButton": "Sábháil gach socrú",
+      "savingButton": "Ag sábháil...",
+      "resetPasswordButton": "Athshocraigh pasfhocal",
+      "deleteAccountButton": "Scrios Cuntas\n_K4__\nShábháil.\n__K5__\nNíorbh fhéidir a shábháil.\n__K6__\nEarráid líonra.\n__K7__\nSioncronú Síneadh\n__K8__\nGníomhach\n__K9__\nAitheantas sínte\n__K10__\nTá síneadh do bhrabhsálaí ag sioncronú léarscáileanna néaracha comhth��acs agus stór focal i bhfíor-am ar gach gléas faoi láthair.\n__K11__\nAthshioncronú Éiceachóras\n__K12__\nBilleála & Préimh\n__K13__\nBainistigh do shíntiús agus sonraisc\n__K14__\nPlean Pro\n__K15__\nAn Chéad Dáta Billeála Eile\n__K16__\nNuashonraigh Modh Íocaíochta\n__K17__\nStair Bhilleála\n__K18__\nÍoslódáil an sonrasc {dáta}\n__K19__\nOibríocht an Chórais v.2.4.0",
       "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "saveFailed": "Níorbh fhéidir a shábháil.",
+      "networkError": "Earráid líonra."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Sioncronú Síneadh",
+      "active": "Gníomhach",
+      "extensionId": "Aitheantas sínte",
+      "description": "Tá síneadh do bhrabhsálaí ag sioncronú léarscáileanna néaracha comhth��acs agus stór focal i bhfíor-am ar gach gléas faoi láthair.",
+      "resyncButton": "Athshioncronú Éiceachóras"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Billeála & Préimh",
+      "subtitle": "Bainistigh do shíntiús agus sonraisc",
+      "plan": "Plean Pro",
+      "nextBillingDateLabel": "An Chéad Dáta Billeála Eile",
+      "updatePaymentMethod": "Nuashonraigh Modh Íocaíochta",
+      "billingHistoryLabel": "Stair Bhilleála",
+      "downloadInvoiceAriaLabel": "Íoslódáil an sonrasc {dáta}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Oibríocht an Chórais v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "An Sreabhadh Cognaíoch",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
+      "dashboard": "Deais",
+      "library": "Mo Leabharlann\n_K4__\nTraenáil\n__K5__\nPobal\n__K6__\nSocruithe\n__K7__\nCuardaigh léargais nó stór focal...\n__K8__\nCuardaigh léargais nó stór focal\n__K9__\nFógraí\n__K10__\nSeisiún\n__K11__\nAinm taispeána: {name}\n__K12__\nLogáil amach\n__K13__\nSínigh amach?\n__K14__\nDúnfar do sheisiún. An bhfuil tú cinnte gur mhaith leat leanúint ar aghaidh?\n__K15__\nCealaigh\n__K16__\nSea, sínigh amach\n__K17__\nAg síniú amach...\n__K18__\n—",
       "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "community": "Pobal",
+      "settings": "Socruithe"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Cuardaigh léargais nó stór focal...",
+    "searchAriaLabel": "Cuardaigh léargais nó stór focal",
+    "notificationsAriaLabel": "Fógraí",
+    "sessionLabel": "Seisiún",
+    "displayNameLabel": "Ainm taispeána: {name}",
+    "logoutButton": "Logáil amach",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Sínigh amach?",
+      "description": "Dúnfar do sheisiún. An bhfuil tú cinnte gur mhaith leat leanúint ar aghaidh?",
+      "cancel": "Cealaigh",
+      "confirm": "Sea, sínigh amach",
+      "confirmLoading": "Ag síniú amach..."
     }
   },
   "common": {

@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
+    "title": "কগনিটিভ কোর",
+    "preparing": "আপনার ড্যাশবোর্ড প্রস্তুত করা হচ্ছে...",
+    "welcomeBack": "আবার স্বাগতম, {name}।\n__কে৩__\nব্যবহারকারী\n__K4__\nসিস্টেম লাইভ\n__K5__\nআয়তন\n__K6__\nমোট ট্র্যাক করা শব্দ\n__K7__\nআয়ত্ত\n__K8__\nআয়ত্ত শব্দ গণনা\n__K9__\nধারাবাহিকতা\n__K10__\n{count} দিন\n__K11__\nডেইলি ফ্লো স্ট্রীক\n__K12__\nস্ট্যাটাস\n__K13__\nফ্রেশ লার্নার\n__K14__\nআপনার ভাষা ভিত্তি নির্মাণ\n__K15__\nশব্দ শিকারী\n__K16__\nধারাবাহিকতার সাথে শব্দভান্ডার প্রসারিত করা\n__K17__\nভাষা ভয়েজার\n__K18__\nউন্নত শেখার পাথ নেভিগেট\n__K19__\nভাষা ওস্তাদ",
     "defaultUserName": "User",
-    "systemLive": "System Live",
+    "systemLive": "সিস্টেম লাইভ",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "আয়তন",
+      "volumeDescription": "মোট ট্র্যাক করা শব্দ",
+      "mastery": "আয়ত্ত",
+      "masteryDescription": "আয়ত্ত শব্দ গণনা",
+      "consistency": "ধারাবাহিকতা",
+      "streakDays": "{count} দিন",
+      "dailyFlowStreak": "ডেইলি ফ্লো স্ট্রীক",
+      "status": "স্ট্যাটাস",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "ফ্রেশ লার্নার",
+        "beginnerSubtitle": "আপনার ভাষা ভিত্তি নির্মাণ",
+        "hunterTitle": "শব্দ শিকারী",
+        "hunterSubtitle": "ধারাবাহিকতার সাথে শব্দভান্ডার প্রসারিত করা",
+        "voyagerTitle": "ভাষা ভয়েজার",
+        "voyagerSubtitle": "উন্নত শেখার পাথ নেভিগেট",
+        "masterTitle": "ভাষা ওস্তাদ",
+        "masterSubtitle": "ব্যতিক্রমী সাবলীলতার সাথে নেতৃত্ব দিচ্ছেন"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
+      "title": "জ্ঞানীয় কার্যকলাপ",
+      "subtitle": "গত 7 দিনে সংযোজন ও পর্যালোচনা কার্যকলাপ\n__কে৩__\nসপ্তাহ\n__K4__\nসোম\n__K5__\nমঙ্গল\n__K6__\nWED\n__K7__\nTHU\n__K8__\nFRI\n__K9__\nSAT\n__K10__\nসূর্য\n__K11__\nশুরু করতে প্রস্তুত?\n__K12__\nএকটি ফোকাস 5-মিনিট সেশন সঙ্গে আপনার পর্যালোচনা ছন্দ রাখুন.\n__K13__\n5 মিনিটের অ���ুশীলন শুরু করুন\n__K14__\nনিউরাল ফিড\n__K15__\nএখনো কোনো ড্যাশবোর্ড কার্যকলাপ নেই।\n__K16__\n\"{term}\" যোগ করা হয়েছে\n__K17__\nনতুন ট্র্যাক করা শব্দ\n__K18__\n\"{term}\" পর্যালোচনা করা হয়েছে\n__K19__\nশব্দ সর্বশেষ পর্যালোচনা প্রবাহ অন্তর্ভুক্ত",
       "week": "Week",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
+        "mon": "সোম",
+        "tue": "মঙ্গল",
         "wed": "WED",
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "সূর্য"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "শুরু করতে প্রস্তুত?",
+      "subtitle": "একটি ফোকাস 5-মিনিট সেশন সঙ্গে আপনার পর্যালোচনা ছন্দ রাখুন.",
+      "button": "5 মিনিটের অ���ুশীলন শুরু করুন"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "নিউরাল ফিড",
+      "empty": "এখনো কোনো ড্যাশবোর্ড কার্যকলাপ নেই।",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" যোগ করা হয়েছে",
+        "addedSubtitle": "নতুন ট্র্যাক করা শব্দ",
+        "reviewedTitle": "\"{term}\" পর্যালোচনা করা হয়েছে",
+        "reviewedSubtitle": "শব্দ সর্বশেষ পর্যালোচনা প্রবাহ অন্তর্ভুক্ত",
+        "masteredTitle": "\"{term}\" আয়ত্ত করা হয়েছে",
+        "masteredSubtitle": "শিখন অবস্থা আয়ত্ত উন্নত"
       },
       "time": {
-        "today": "Today",
+        "today": "আজ\n__কে৩__\nগতকাল\n__K4__\n{count} দিন আগ���\n__K5__\nশব্দ\n__K6__\nড্যাশবোর্ড ডেটা লোড করা যায়নি।\n__K7__\nসেটিংস এবং ইন্টিগ্রেশন\n__K8__\nআপনার নিউরাল পাথওয়ে পছন্দগুলি কনফিগার করুন, বিলিং সদস্যতা��ুলি পরিচালনা করুন এবং আপনার ব্রাউজার ইকোসিস্টেম সিঙ্ক্রোনাইজ করুন৷\n__K9__\nঅ্যাকাউন্ট তথ্য\n__K10__\nআপনার শংসাপত্র এবং নিরাপত্তা পরিচালনা করুন\n__K11__\nইমেইল\n__K12__\nনিরাপত্তা\n__K13__\nআপনার পাসওয়ার্ড আপডেট করতে ইমেলের মাধ্যমে একটি রিসেট লিঙ্কের অনুরোধ করুন।\n__K14__\nপাসওয়ার্ড রিসেট করুন\n__K15__\nপ্রদর্শনের নাম\n__K16__\nআপনার নাম বা ডাকনাম\n__K17__\nযদি খালি রাখা হয়, তাহলে আপনার ইমেইলে @ এর আগের অংশটি ব্যবহার করা হবে।\n__K18__\nডিফল্ট টার্গেট ভাষা\n__K19__\nএক্সটেনশনে নির্বাচিত পাঠ্য এই ভাষায় বিশ্লেষণ কর�� হবে।",
         "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "daysAgo": "{count} দিন আগ���"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "শব্দ"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "ড্যাশবোর্ড ডেটা লোড করা যায়নি।"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "সেটিংস এবং ইন্টিগ্রেশন",
+    "subtitle": "আপনার নিউরাল পাথওয়ে পছন্দগুলি কনফিগার করুন, বিলিং সদস্যতা��ুলি পরিচালনা করুন এবং আপনার ব্রাউজার ইকোসিস্টেম সিঙ্ক্রোনাইজ করুন৷",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
+      "title": "অ্যাকাউন্ট তথ্য",
+      "subtitle": "আপনার শংসাপত্র এবং নিরাপত্তা পরিচালনা করুন",
+      "email": "ইমেইল",
+      "security": "নিরাপত্তা",
+      "securityDescription": "আপনার পাসওয়ার্ড আপডেট করতে ইমেলের মাধ্যমে একটি রিসেট লিঙ্কের অনুরোধ করুন।",
+      "resetPasswordAriaLabel": "পাসওয়ার্ড রিসেট করুন",
+      "displayNameLabel": "প্রদর্শনের নাম",
+      "displayNamePlaceholder": "আপনার নাম বা ডাকনাম",
+      "displayNameHelp": "যদি খালি রাখা হয়, তাহলে আপনার ইমেইলে @ এর আগের অংশটি ব্যবহার করা হবে।",
+      "targetLanguageLabel": "ডিফল্ট টার্গেট ভাষা",
+      "targetLanguageHelp": "এক্সটেনশনে নির্বাচিত পাঠ্য এই ভাষায় বিশ্লেষণ কর�� হবে।",
+      "saveButton": "সমস্ত সেটিংস সংরক্ষণ করুন",
+      "savingButton": "সংরক্ষণ করা হচ্ছে...",
+      "resetPasswordButton": "পাসওয়ার্ড রিসেট করুন\n__কে৩__\nঅ্যাকাউন্ট মুছুন\n__K4__\nসংরক্ষিত\n__K5__\nবাঁচাতে পারেনি।\n__K6__\nনেটওয়ার্ক ত্রুটি।\n__K7__\nএক্সটেনশন সিঙ্ক\n__K8__\nসক্রিয়\n__K9__\nএক্সটেনশন আইডি\n__K10__\nআপনার ব্রাউজার এক্সটেনশন বর্তমানে সমস্ত ডিভাইস জুড়ে রিয়েল-টাইমে নিউরাল প্রসঙ্গ এবং শব্দভান্ডার মানচিত্র সিঙ্ক্রোনাইজ করছে।\n__K11__\nইকোসিস্টেম পুনরায় সিঙ্ক করুন\n__K12__\nবিলিং এবং প্রিমিয়াম\n__K13__\nআপনার সদস্যতা এবং চালান পরিচালনা করুন\n__K14__\nপ্রো প্ল্যান\n__K15__\nপরবর্তী বিলিং তারিখ\n__K16__\nপেমেন্ট পদ্ধতি আপডেট করুন\n__K17__\nবিলিং ইতিহাস\n__K18__\nচালান ডাউনলোড করুন {date}\n__K19__\nসিস্টেম অপারেশনাল v.2.4.0",
       "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "saveSuccess": "সংরক্ষিত",
+      "saveFailed": "বাঁচাতে পারেনি।",
+      "networkError": "নেটওয়ার্ক ত্রুটি।"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "এক্সটেনশন সিঙ্ক",
+      "active": "সক্রিয়",
+      "extensionId": "এক্সটেনশন আইডি",
+      "description": "আপনার ব্রাউজার এক্সটেনশন বর্তমানে সমস্ত ডিভাইস জুড়ে রিয়েল-টাইমে নিউরাল প্রসঙ্গ এবং শব্দভান্ডার মানচিত্র সিঙ্ক্রোনাইজ করছে।",
+      "resyncButton": "ইকোসিস্টেম পুনরায় সিঙ্ক করুন"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "বিলিং এবং প্রিমিয়াম",
+      "subtitle": "আপনার সদস্যতা এবং চালান পরিচালনা করুন",
+      "plan": "প্রো প্ল্যান",
+      "nextBillingDateLabel": "পরবর্তী বিলিং তারিখ",
+      "updatePaymentMethod": "পেমেন্ট পদ্ধতি আপডেট করুন",
+      "billingHistoryLabel": "বিলিং ইতিহাস",
+      "downloadInvoiceAriaLabel": "চালান ডাউনলোড করুন {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "সিস্টেম অপারেশনাল v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "জ্ঞানীয় প্রবাহ",
     "nav": {
-      "dashboard": "Dashboard",
+      "dashboard": "ড্যাশবোর্ড\n__কে৩__\nআমার লাইব্রেরি\n__K4__\nপ্রশিক্ষণ\n__K5__\nসম্প্রদায়\n__K6__\nসেটিংস\n__K7__\nঅন্তর্দৃষ্টি বা শব্দভান্ডার অনুসন্ধান করুন...\n__K8__\nঅনুসন্ধান অন্তর্দৃষ্টি বা শব্দভান্ডার\n__K9__\nবিজ্ঞপ্তি\n__K10__\nঅধিবেশন\n__K11__\nপ্রদর্শনের নাম: {name}\n__K12__\nলগ আউট করুন\n__K13__\nসাইন আ��ট করবেন?\n__K14__\nআপনার অধিবেশন বন্ধ করা হবে. আপনি কি চালিয়ে যেতে চান?\n__K15__\nবাতিল করুন\n__K16__\nহ্যাঁ, সাইন আউট করুন\n__K17__\nসাইন আউট হচ্ছে...\n__K18__\n-",
       "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "training": "প্রশিক্ষণ",
+      "community": "সম্প্রদায়",
+      "settings": "সেটিংস"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "অন্তর্দৃষ্টি বা শব্দভান্ডার অনুসন্ধান করুন...",
+    "searchAriaLabel": "অনুসন্ধান অন্তর্দৃষ্টি বা শব্দভান্ডার",
+    "notificationsAriaLabel": "বিজ্ঞপ্তি",
+    "sessionLabel": "অধিবেশন",
+    "displayNameLabel": "প্রদর্শনের নাম: {name}",
+    "logoutButton": "লগ আউট করুন",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "সাইন আ��ট করবেন?",
+      "description": "আপনার অধিবেশন বন্ধ করা হবে. আপনি কি চালিয়ে যেতে চান?",
+      "cancel": "বাতিল করুন",
+      "confirm": "হ্যাঁ, সাইন আউট করুন",
+      "confirmLoading": "সাইন আউট হচ্ছে..."
     }
   },
   "common": {

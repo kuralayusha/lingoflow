@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "የግንዛቤ ማዕከል",
+    "preparing": "ዳሽቦርድዎን እያዘጋጀን ነው...",
+    "welcomeBack": "እንኳን ደህና መጡ, {name}.",
+    "defaultUserName": "ተጠቃሚ",
+    "systemLive": "ስርዓቱ በስራ ላይ ነው",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "መጠን",
+      "volumeDescription": "ጠቅላላ የተከታተሉ ቃላት",
+      "mastery": "ብቃት",
+      "masteryDescription": "የተገባ ቃላት ብዛት",
+      "consistency": "ቋሚነት",
+      "streakDays": "{count} ቀናት",
+      "dailyFlowStreak": "የዕለት ተዕለት መማር ተከታታይ",
+      "status": "ሁኔታ",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "አዲስ ተማሪ",
+        "beginnerSubtitle": "የቋንቋ መሠረትዎን በመገንባት ላይ",
+        "hunterTitle": "የቃላት አዳኝ",
+        "hunterSubtitle": "ቃላትን በቋሚነት እያስፋፋ ነው",
+        "voyagerTitle": "የቋንቋ ጉዞ ተጓዥ",
+        "voyagerSubtitle": "ወደ ከፍተኛ የመማር መንገዶች እየተገፋ ነው",
+        "masterTitle": "የቋንቋ ባለሙያ",
+        "masterSubtitle": "በልዩ የንግግር ችሎታ መሪ ነው"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "የግንዛቤ እንቅስቃሴ",
+      "subtitle": "ባለፉት 7 ቀናት ውስጥ የመጨመር እና የመደገም እንቅስቃሴ",
+      "week": "ሳምንት",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "ሰኞ",
+        "tue": "ማክ",
+        "wed": "ረቡ",
+        "thu": "ሐሙ",
+        "fri": "ዓር",
+        "sat": "ቅዳ",
+        "sun": "እሑድ"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "ለመጀመር ዝግጁ ነዎት?",
+      "subtitle": "5 ደቂቃ ትኩረት ያለው ልምምድ በማድረግ የመደገም ሪትሙን ያቆዩ።",
+      "button": "5-ደቂቃ ልምምድ ጀምር"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "ነርቭ ፊድ",
+      "empty": "እስካሁን የዳሽቦርድ እንቅስቃሴ የለም።",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" ተጨምሯል",
+        "addedSubtitle": "አዲስ የተከታተለ ቃል",
+        "reviewedTitle": "\"{term}\" ተደግሟል",
+        "reviewedSubtitle": "ቃሉ በመጨረሻ የመደገም ፍሰት ውስጥ ተካቷል",
+        "masteredTitle": "\"{term}\" ተገብቷል",
+        "masteredSubtitle": "የመማር ሁኔታ mastered ላይ ተደርሷል"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "ዛሬ",
+        "yesterday": "ትናንት",
+        "daysAgo": "{count} ቀናት በፊት"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "ቃል"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "የዳሽቦርድ ውሂብ መጫን አልተቻለም።"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "ቅንብሮች እና ውህዶች",
+    "subtitle": "የነርቭ መንገድ ምርጫዎችዎን ያዋቅሩ፣ የክፍያ ምዝገባዎችን ያስተዳድሩ እና የአሳሽ ኢኮስስተሙን ያስተካክሉ።",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "የመለያ መረጃ",
+      "subtitle": "ማረጋገጫዎችን እና ደህንነትን ያስተዳድሩ",
+      "email": "ኢሜይል",
+      "security": "ደህንነት",
+      "securityDescription": "የይለፍ ቃልዎን ለማዘመን በኢሜይል የመቀየሪያ አገናኝ ይጠይቁ።",
+      "resetPasswordAriaLabel": "የይለፍ ቃል እንደገና አቀናብር",
+      "displayNameLabel": "የሚታይ ስም",
+      "displayNamePlaceholder": "ስምዎ ወይም ቅጽል ስምዎ",
+      "displayNameHelp": "ባዶ ከተወው፣ በኢሜይልዎ ውስጥ ከ @ በፊት ያለው ክፍል ይጠቀማል።",
+      "targetLanguageLabel": "ነባሪ የመዳረሻ ቋንቋ",
+      "targetLanguageHelp": "በቅጥያው ውስጥ የተመረጠ ጽሑፍ በዚህ ቋንቋ ይተነተናል።",
+      "saveButton": "ሁሉንም ቅንብሮች አስቀምጥ",
+      "savingButton": "በማስቀመጥ ላይ...",
+      "resetPasswordButton": "የይለፍ ቃል እንደገና አቀናብር",
+      "deleteAccountButton": "መለያ ሰርዝ",
+      "saveSuccess": "ተቀምጧል።",
+      "saveFailed": "ማስቀመጥ አልተቻለም።",
+      "networkError": "የኔትወርክ ስህተት።"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "የቅጥያ ማስማማት",
+      "active": "ንቁ",
+      "extensionId": "የቅጥያ መለያ",
+      "description": "የእርስዎ የአሳሽ ቅጥያ በሁሉም መሣሪያዎች ላይ የነርቭ አውድ እና የቃላት ካርታዎችን በእውነተኛ ጊዜ እያስማማ ነው።",
+      "resyncButton": "ኢኮስስተምን እንደገና አስማማ"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "ክፍያ እና ፕሪሚየም",
+      "subtitle": "የምዝገባዎን እና ደረሰኞችን ያስተዳድሩ",
+      "plan": "Pro እቅድ",
+      "nextBillingDateLabel": "የሚቀጥለው የክፍያ ቀን",
+      "updatePaymentMethod": "የክፍያ ዘዴ አዘምን",
+      "billingHistoryLabel": "የክፍያ ታሪክ",
+      "downloadInvoiceAriaLabel": "ደረሰኝ {date} አውርድ"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "ስርዓት በተግባር ላይ v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "የግንዛቤ ፍሰት",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "ዳሽቦርድ",
+      "library": "ቤተ-መጽሐፍቴ",
+      "training": "ስልጠና",
+      "community": "ማህበረሰብ",
+      "settings": "ቅንብሮች"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "እውቀት ወይም ቃላት ፈልግ...",
+    "searchAriaLabel": "እውቀት ወይም ቃላት ፈልግ",
+    "notificationsAriaLabel": "ማሳወቂያዎች",
+    "sessionLabel": "ክፍለ-ጊዜ",
+    "displayNameLabel": "የሚታይ ስም: {name}",
+    "logoutButton": "ውጣ",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "ለመውጣት እርግጠኛ ነዎት?",
+      "description": "የእርስዎ ክፍለ-ጊዜ ይዘጋል። ለመቀጠል እርግጠኛ ነዎት?",
+      "cancel": "ሰርዝ",
+      "confirm": "አዎ፣ ውጣ",
+      "confirmLoading": "በመውጣት ላይ..."
     }
   },
   "common": {

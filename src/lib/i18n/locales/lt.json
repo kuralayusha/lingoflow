@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Kognityvinė šerdis",
+    "preparing": "Ruošiamas jūsų prietaisų skydelis...",
+    "welcomeBack": "Sveiki sugrįžę, {name}.",
+    "defaultUserName": "Vartotojas",
+    "systemLive": "Sistema gyvai",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
+      "volume": "Apimtis",
+      "volumeDescription": "Iš viso stebimi žodžiai",
+      "mastery": "Meistriškumas",
+      "masteryDescription": "Įvaldęs žodžių skaičių",
+      "consistency": "Nuoseklumas",
+      "streakDays": "{count} dienų",
       "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "status": "Būsena",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Šviežias besimokantis",
+        "beginnerSubtitle": "Kurkite savo kalbos pagrindą",
+        "hunterTitle": "Žodžių medžiotojas",
+        "hunterSubtitle": "Nuosekliai plečiamas žodynas",
+        "voyagerTitle": "Kalbos keliautojas",
+        "voyagerSubtitle": "Naršymas išplėstiniais mokymosi keliais",
+        "masterTitle": "Kalbos meistras",
+        "masterSubtitle": "Pirmaujantis su išskirtiniu sklandumu"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognityvinė veikla",
+      "subtitle": "Papildymai ir peržiūrų veikla per pastarąsias 7 dienas",
+      "week": "Savaitė",
       "days": {
         "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
+        "tue": "TU",
+        "wed": "TREČ",
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "SAULE"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Pasiruošę pradėti?",
+      "subtitle": "Išlaikykite peržiūros ritmą sutelkę 5 minučių sesiją.",
+      "button": "Pradėkite 5 minučių treniruotę"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Nervų tiekimas",
+      "empty": "Dar jokios informacijos suvestinės veiklos.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "„{term}“ buvo pridėtas",
+        "addedSubtitle": "Naujas sekamas žodis",
+        "reviewedTitle": "„{term}“ buvo peržiūrėtas",
+        "reviewedSubtitle": "Word įtrauktas į naujausią peržiūros eigą",
+        "masteredTitle": "„{term}“ buvo įvaldytas",
+        "masteredSubtitle": "Mokymosi būsena perkelta į įsisavinta"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Šiandien",
+        "yesterday": "vakar",
+        "daysAgo": "prieš {count} dienas"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Žodis"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Nepavyko įkelti informacijos suvestinės duomenų."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Nustatymai ir integracijos",
+    "subtitle": "Konfigūruokite savo neuroninio kelio nuostatas, tvarkykite atsiskaitymo prenumeratas ir sinchronizuokite naršyklės ekosistemą.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Sąskaitos informacija",
+      "subtitle": "Tvarkykite savo kredencialus ir saugumą",
+      "email": "El. paštas",
+      "security": "Saugumas",
+      "securityDescription": "Norėdami atnaujinti slaptažodį, el. paštu paprašykite atkūrimo nuorodos.",
+      "resetPasswordAriaLabel": "Iš naujo nustatyti slaptažodį",
+      "displayNameLabel": "Rodomas vardas",
+      "displayNamePlaceholder": "Jūsų vardas arba slapyvardis",
+      "displayNameHelp": "Jei paliksite tuščią, bus naudojama jūsų el. pašto dalis prieš @.",
+      "targetLanguageLabel": "Numatytoji tikslinė kalba",
+      "targetLanguageHelp": "Pasirinktas tekstas plėtinyje bus analizuojamas šia kalba.",
+      "saveButton": "Išsaugokite visus nustatymus",
+      "savingButton": "Išsaugoma...",
+      "resetPasswordButton": "Iš naujo nustatyti slaptažodį",
+      "deleteAccountButton": "Ištrinti paskyrą",
+      "saveSuccess": "Išsaugota.",
+      "saveFailed": "Nepavyko išsaugoti.",
+      "networkError": "Tinklo klaida."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Plėtinio sinchronizavimas",
+      "active": "Aktyvus",
+      "extensionId": "Plėtinio ID",
+      "description": "Jūsų naršyklės plėtinys šiuo metu sinchronizuoja neuroninio konteksto ir žodyno žemėlapius realiuoju laiku visuose įrenginiuose.",
+      "resyncButton": "Iš naujo sinchronizuoti ekosistemą"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Atsiskaitymas ir „Premium“.",
+      "subtitle": "Tvarkykite savo prenumeratą ir sąskaitas faktūras",
+      "plan": "Pro planas",
+      "nextBillingDateLabel": "Kita atsiskaitymo data",
+      "updatePaymentMethod": "Atnaujinkite mokėjimo būdą",
+      "billingHistoryLabel": "Atsiskaitymo istorija",
+      "downloadInvoiceAriaLabel": "Atsisiųsti sąskaitą faktūrą {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
-      "copyright": "LingoFlow AI © 2026"
+      "systemOperational": "Sistemos veikimo v.2.4.0",
+      "copyright": "„LingoFlow AI“ © 2026 m"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognityvinis srautas",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Prietaisų skydelis",
+      "library": "Mano biblioteka",
+      "training": "Treniruotės",
+      "community": "bendruomenė",
+      "settings": "Nustatymai"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Ieškokite įžvalgų ar žodyno...",
+    "searchAriaLabel": "Ieškokite įžvalgų ar žodyno",
+    "notificationsAriaLabel": "Pranešimai",
+    "sessionLabel": "Sesija",
+    "displayNameLabel": "Rodomas vardas: {name}",
+    "logoutButton": "Atsijungti",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Atsijungti?",
+      "description": "Jūsų sesija bus uždaryta. Ar tikrai norite tęsti?",
+      "cancel": "Atšaukti",
+      "confirm": "Taip, atsijunkite",
+      "confirmLoading": "Atsijungiama..."
     }
   },
   "common": {

@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Cốt lõi nhận thức",
+    "preparing": "Đang chuẩn bị trang tổng quan của bạn...",
+    "welcomeBack": "Chào mừng trở lại, {name}.",
+    "defaultUserName": "người dùng",
+    "systemLive": "Hệ thống trực tiếp",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "khối lượng",
+      "volumeDescription": "Tổng số từ được theo dõi",
+      "mastery": "Làm chủ",
+      "masteryDescription": "Đếm từ thành thạo",
+      "consistency": "tính nhất quán",
+      "streakDays": "{đếm} ngày",
+      "dailyFlowStreak": "Chuỗi dòng chảy hàng ngày",
+      "status": "Trạng thái",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Người mới học",
+        "beginnerSubtitle": "Xây dựng nền tảng ngôn ngữ của bạn",
+        "hunterTitle": "Thợ săn từ",
+        "hunterSubtitle": "Mở rộng vốn từ vựng một cách nhất quán",
+        "voyagerTitle": "Du hành ngôn ngữ",
+        "voyagerSubtitle": "Điều hướng các lộ trình học tập nâng cao",
+        "masterTitle": "Bậc thầy ngôn ngữ",
+        "masterSubtitle": "Dẫn đầu với sự trôi chảy đặc biệt"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Hoạt động nhận thức",
+      "subtitle": "Hoạt động bổ sung và đánh giá trong 7 ngày qua",
+      "week": "Tuần",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
+        "mon": "Thứ Hai",
+        "tue": "THỨ 3",
+        "wed": "Thứ Tư",
         "thu": "THU",
-        "fri": "FRI",
+        "fri": "THỨ SÁU",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "CN"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Sẵn sàng để bắt đầu?",
+      "subtitle": "Giữ nhịp độ ôn tập của bạn bằng một buổi học tập trung kéo dài 5 phút.",
+      "button": "Bắt đầu thực hành 5 phút"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Nguồn cấp dữ liệu thần kinh",
+      "empty": "Chưa có hoạt động bảng điều khiển nào.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" đã được thêm",
+        "addedSubtitle": "Từ được theo dõi mới",
+        "reviewedTitle": "\"{term}\" đã được xem xét",
+        "reviewedSubtitle": "Từ được đưa vào luồng đánh giá mới nhất",
+        "masteredTitle": "\"{term}\" đã thành thạo",
+        "masteredSubtitle": "Trạng thái học tập nâng cao thành thành thạo"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "hôm nay",
+        "yesterday": "Hôm qua",
+        "daysAgo": "{count} ngày trước"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "từ"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Không thể tải dữ liệu bảng điều khiển."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Cài đặt & Tích hợp",
+    "subtitle": "Định cấu hình tùy chọn đường dẫn thần kinh của bạn, quản lý đăng ký thanh toán và đồng bộ hóa hệ sinh thái trình duyệt của bạn.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
+      "title": "Thông tin tài khoản",
+      "subtitle": "Quản lý thông tin đăng nhập và bảo mật của bạn",
       "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "security": "Bảo mật",
+      "securityDescription": "Yêu cầu liên kết đặt lại qua email để cập nhật mật khẩu của bạn.",
+      "resetPasswordAriaLabel": "Đặt lại mật khẩu",
+      "displayNameLabel": "Tên hiển thị",
+      "displayNamePlaceholder": "Tên hoặc biệt hiệu của bạn",
+      "displayNameHelp": "Nếu để trống, phần trước @ trong email của bạn sẽ được sử dụng.",
+      "targetLanguageLabel": "Ngôn ngữ đích mặc định",
+      "targetLanguageHelp": "Văn bản đã chọn trong tiện ích mở rộng sẽ được phân tích bằng ngôn ngữ này.",
+      "saveButton": "Lưu tất cả cài đặt",
+      "savingButton": "Đang lưu...",
+      "resetPasswordButton": "Đặt lại mật khẩu",
+      "deleteAccountButton": "Xóa tài khoản",
+      "saveSuccess": "Đã lưu.",
+      "saveFailed": "Không thể lưu.",
+      "networkError": "Lỗi mạng."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Đồng bộ hóa tiện ích mở rộng",
+      "active": "Đang hoạt động",
+      "extensionId": "ID tiện ích mở rộng",
+      "description": "Tiện ích mở rộng trình duyệt của bạn hiện đang đồng bộ hóa bối cảnh thần kinh và bản đồ từ vựng trong thời gian thực trên tất cả các thiết bị.",
+      "resyncButton": "Đồng bộ lại hệ sinh thái"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Thanh toán & Phí bảo hiểm",
+      "subtitle": "Quản lý đăng ký và hóa đơn của bạn",
+      "plan": "Gói chuyên nghiệp",
+      "nextBillingDateLabel": "Ngày thanh toán tiếp theo",
+      "updatePaymentMethod": "Cập nhật phương thức thanh toán",
+      "billingHistoryLabel": "Lịch sử thanh toán",
+      "downloadInvoiceAriaLabel": "Tải xuống hóa đơn {ngày}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Hệ thống vận hành v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Dòng nhận thức",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Trang tổng quan",
+      "library": "Thư viện của tôi",
+      "training": "đào tạo",
+      "community": "cộng đồng",
+      "settings": "Cài đặt"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Tìm kiếm thông tin chi tiết hoặc từ vựng...",
+    "searchAriaLabel": "Tìm kiếm thông tin chi tiết hoặc từ vựng",
+    "notificationsAriaLabel": "Thông báo",
+    "sessionLabel": "Phiên",
+    "displayNameLabel": "Tên hiển thị: {name}",
+    "logoutButton": "Đăng xuất",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Đăng xuất?",
+      "description": "Phiên của bạn sẽ bị đóng. Bạn có chắc chắn muốn tiếp tục không?",
+      "cancel": "Hủy bỏ",
+      "confirm": "Có, đăng xuất",
+      "confirmLoading": "Đang đăng xuất..."
     }
   },
   "common": {

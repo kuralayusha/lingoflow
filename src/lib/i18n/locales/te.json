@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "కాగ్నిటివ్ కోర్",
+    "preparing": "మీ డ్యాష్‌బోర్డ్‌ను సిద్ధం చేస్తోంది...",
+    "welcomeBack": "తిరిగి స్వాగతం, {name}.",
+    "defaultUserName": "వినియోగదారు",
+    "systemLive": "��ిస్టమ్ లైవ్",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "వాల్యూమ్",
+      "volumeDescription": "మొత్తం ట్రాక్ చేయబడిన పదాలు",
+      "mastery": "పాండిత్యం",
+      "masteryDescription": "పదాల గణనపై పట్టు సాధించారు",
+      "consistency": "స్థిరత్వం",
+      "streakDays": "{count} రోజులు",
+      "dailyFlowStreak": "డైలీ ఫ్లో స్ట్రీక్",
+      "status": "స్థితి",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "ఫ్రెష్ లెర్నర్",
+        "beginnerSubtitle": "మీ భాషా పునాదిని నిర్మించడం",
+        "hunterTitle": "పద వేటగాడు",
+        "hunterSubtitle": "స్థిరత్వంతో పదజాలం విస్తరించడం",
+        "voyagerTitle": "భాషా వాయేజర్",
+        "voyagerSubtitle": "అధునాతన అభ్యాస మార్గాలను నావిగేట్ చేయడం",
+        "masterTitle": "భాషా మాస్టారు",
+        "masterSubtitle": "అసాధారణమైన పటిమతో ముందుండి"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "కాగ్నిటివ్ యాక్టివిటీ",
+      "subtitle": "గత 7 రోజులలో చేర్పులు & సమీక్ష కార్యాచరణ",
+      "week": "వారం",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
+        "mon": "సోమ",
+        "tue": "మంగళ",
+        "wed": "బుధవారం",
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "సూర్యుడు"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "ప్రారంభించడానికి సిద్ధంగా ఉన్నారా?",
+      "subtitle": "ఫోకస్డ్ 5 నిమిషాల సెషన్‌తో మీ రివ్యూ లయను కొనసాగించండి.",
+      "button": "5 నిమిషాల ప్రాక్టీస్ ప్రారంభించండి"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "న్యూరల్ ఫీడ్",
+      "empty": "ఇంకా డాష్‌బోర్డ్ కార్యాచరణ లేదు.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" జోడించబడింది",
+        "addedSubtitle": "కొత్త ట్రాక్ చేయబడిన పదం",
+        "reviewedTitle": "\"{term}\" సమీక్షించబడింది",
+        "reviewedSubtitle": "తాజా సమీక్ష విధానంలో పదం చేర్చబడింది",
+        "masteredTitle": "\"{term}\" ప్రావీణ్యం పొందింది",
+        "masteredSubtitle": "నేర్చుకునే స్థితి మాస్టరింగ్‌కు చేరుకుంది"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "ఈరోజు",
+        "yesterday": "నిన్న",
+        "daysAgo": "{count} రో���ుల క్రితం"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "మాట"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "డాష్‌బోర్డ్ డేటాను లోడ్ చేయడం సాధ్యపడలేదు."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "సెట్టింగ్‌లు & ఇంటిగ్రేషన్‌లు",
+    "subtitle": "మీ న్యూరల్ పాత్‌వే ప్రాధాన్యతలను కాన్ఫిగర్ చేయండి, బిల్లింగ్ సబ్‌స్క్రిప్షన్‌లను నిర్వహించండి మరియు మీ బ్రౌజర్ ఎకోసిస్టమ్‌ను సింక్రొనైజ్ చేయండి.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "ఖాతా సమాచారం",
+      "subtitle": "మీ ఆధారాలు మరియు భద్రతను నిర్వహించండి",
+      "email": "ఇమెయిల్",
+      "security": "భద్రత",
+      "securityDescription": "మీ పాస్‌వర్డ్‌ను అప్‌డేట్ చేయడానికి ఇమెయిల్ ద్వారా రీసెట్ లింక్‌ను అభ్యర్థించండి.",
+      "resetPasswordAriaLabel": "పాస్వర్డ్ను రీసెట్ చేయండి",
+      "displayNameLabel": "ప్రదర్శన పేరు",
+      "displayNamePlaceholder": "మీ పేరు లేదా మారుపేరు",
+      "displayNameHelp": "ఖాళీగా ఉంచినట్లయితే, మీ ఇమెయిల్‌లో @ ముందు భాగం ఉపయోగించబడుతుంది.",
+      "targetLanguageLabel": "డిఫాల్ట్ లక్ష్య భాష",
+      "targetLanguageHelp": "పొడిగింపులో ఎంచుకున్న వచనం ఈ భాషలో విశ్లేషించబడుత��ంది.",
+      "saveButton": "అన్ని సెట్టింగ్‌లను సేవ్ చేయండి",
+      "savingButton": "సేవ్ చేస్తోంది...",
+      "resetPasswordButton": "పాస్వర్డ్ను రీసెట్ చేయండి",
+      "deleteAccountButton": "ఖాతాను తొలగించండి",
+      "saveSuccess": "సేవ్ చేయబడింది.",
+      "saveFailed": "సేవ్ చేయడం సాధ్యపడలేదు.",
+      "networkError": "నెట్‌వర్క్ లోపం."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "పొడిగింపు సమకాలీకరణ",
+      "active": "చురుకుగా",
+      "extensionId": "పొడిగింపు ID",
+      "description": "మీ బ్రౌజర్ పొడిగింపు ప్రస్తుతం అన్ని పరికరాల్లో నిజ సమయంలో నాడీ సందర్భం మరియు పదజాలం మ్యాప్‌లను సమకాలీకరిస్తోంది.",
+      "resyncButton": "పర్యావరణ వ్యవస్థను మళ్లీ సమకాలీకరించండి"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "బిల్లింగ్ & ప్రీమియం",
+      "subtitle": "మీ సభ్యత్వం మరియు ఇన్‌వాయిస్‌లను నిర్వహించండి",
+      "plan": "ప్రో ప్లాన్",
+      "nextBillingDateLabel": "తదుపరి బిల్లింగ్ తేదీ",
+      "updatePaymentMethod": "చెల్లింపు పద్ధతిని నవీకరించండి",
+      "billingHistoryLabel": "బిల్లింగ్ చరిత్ర",
+      "downloadInvoiceAriaLabel": "ఇన్‌వాయిస్ డౌన్‌లోడ్ {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
-      "copyright": "LingoFlow AI © 2026"
+      "systemOperational": "సిస్టమ్ ఆపరేషనల్ v.2.4.0",
+      "copyright": "లింగోఫ్లో AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "ది కాగ్నిటివ్ ఫ్లో",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "డాష్‌బోర్డ్",
+      "library": "నా లైబ్రరీ",
+      "training": "శిక్షణ",
+      "community": "సంఘం",
+      "settings": "సెట్టింగ్‌లు"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "అంతర్దృష్టులు లేదా పదజాలాన్ని శోధించండి...",
+    "searchAriaLabel": "అంతర్దృష్టులు లేదా పదజాలం కోసం శోధించండి",
+    "notificationsAriaLabel": "నోటిఫికేషన్‌లు",
+    "sessionLabel": "సెషన్",
+    "displayNameLabel": "ప్రదర్శన పేరు: {name}",
+    "logoutButton": "లాగ్ అవుట్ చేయండి",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "సైన్ అవుట్ చేయాలా?",
+      "description": "మీ సెషన్ మూసివేయబడుతుంది. మీరు ఖచ్చితంగా కొనసాగించాలనుకుంటున్నారా?",
+      "cancel": "రద్దు చేయి",
+      "confirm": "అవును, సైన్ అవుట్ చేయండి",
+      "confirmLoading": "సైన్ అవుట్ చేస్తోంద��..."
     }
   },
   "common": {

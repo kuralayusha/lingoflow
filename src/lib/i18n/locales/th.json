@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "แกนความรู้ความเข้าใจ",
+    "preparing": "กำลังเตรียมแดชบอร์ดของคุณ...",
+    "welcomeBack": "ยินดีต้อนรับกลับมานะ {name}",
+    "defaultUserName": "ผู้ใช้",
+    "systemLive": "ระบบถ่ายทอดสด",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "ปริมาณ",
+      "volumeDescription": "คำที่ติดตามทั้งหมด",
+      "mastery": "ความเชี่ยวชาญ",
+      "masteryDescription": "การนับคำที่เชี่ยวชาญ",
+      "consistency": "ความสม่ำเสมอ",
+      "streakDays": "{count} วัน",
+      "dailyFlowStreak": "กระแสรายวัน",
+      "status": "สถานะ",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "เรียนสด",
+        "beginnerSubtitle": "สร้างรากฐานภาษาของคุณ",
+        "hunterTitle": "นักล่าคำ",
+        "hunterSubtitle": "ขยายคำศัพท์ด้วยความสม่ำเสมอ",
+        "voyagerTitle": "ภาษาโวเอเจอร์",
+        "voyagerSubtitle": "การนำทางเส้นทางการเรียนรู้ขั้นสูง",
+        "masterTitle": "ปริญญาโทภาษา",
+        "masterSubtitle": "เป็นผู้นำด้วยความคล่องแคล่วเป็นพิเศษ"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "กิจกรรมทางปัญญา",
+      "subtitle": "กิจกรรมเพิ่มเติมและรีวิวในช่วง 7 วันที่ผ่านมา",
+      "week": "สัปดาห์",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "จันทร์",
+        "tue": "อ",
+        "wed": "พ",
+        "thu": "พฤ",
+        "fri": "ศุกร์",
+        "sat": "วันเสาร์",
+        "sun": "อาทิตย์"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "พร้อมที่จะเริ่มหรือยัง?",
+      "subtitle": "รักษาจังหวะการทบทวนของคุณโดยเน้นเซสชันเป็นเวลา 5 นาที",
+      "button": "เริ่มฝึก 5 นาที"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "ฟีดประสาท",
+      "empty": "ยังไม่มีกิจกรรมแดชบอร์ด",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "เพิ่ม \"{term}\" แล้ว",
+        "addedSubtitle": "คำที่ติดตามใหม่",
+        "reviewedTitle": "\"{term}\" ได้รับการตรวจสอบแล้ว",
+        "reviewedSubtitle": "คำที่รวมอยู่ในขั้นตอนการตรวจสอบล่าสุด",
+        "masteredTitle": "\"{term}\" เชี่ยวชาญแล้ว",
+        "masteredSubtitle": "สถานะการเรียนรู้ขั้นสูงถึงเชี่ยวชาญ"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "วันนี้",
+        "yesterday": "เมื่อวาน",
+        "daysAgo": "{count} วันที่ผ่านมา"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "คำพูด"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "ไม่สามารถโหลดข้อมูลแดชบอร์ดได้"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "การตั้งค่าและการบูรณาการ",
+    "subtitle": "กำหนดการตั้งค่าเส้นทางประสาทของคุณ จัดการการสมัครเรียกเก็บเงิน และซิงโครไนซ์ระบบนิเวศของเบราว์เซอร์ของคุณ",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "ข้อมูลบัญชี",
+      "subtitle": "จัดการข้อมูลรับรองและความปลอดภัยของคุณ",
+      "email": "อีเมล",
+      "security": "ความปลอดภัย",
+      "securityDescription": "ขอลิงก์รีเซ็ตทางอีเมลเพื่ออัปเดตรหัสผ่านของคุณ",
+      "resetPasswordAriaLabel": "รีเซ็ตรหัสผ่าน",
+      "displayNameLabel": "ชื่อที่แสดง",
+      "displayNamePlaceholder": "ชื่อหรือชื่อเล่นของคุณ",
+      "displayNameHelp": "หากเว้นว่างไว้ ระบบจะใช้ส่วนที่นำหน้า @ ในอีเมลของคุณ",
+      "targetLanguageLabel": "ภาษาเป้าหมายเริ่มต้น",
+      "targetLanguageHelp": "ข้อความที่เลือกในส่วนขยายจะถูกวิเคราะห์ในภาษานี้",
+      "saveButton": "บันทึกการตั้งค่าทั้งหมด",
+      "savingButton": "กำลังบันทึก...",
+      "resetPasswordButton": "รีเซ็ตรหัสผ่าน",
+      "deleteAccountButton": "ลบบัญชี",
+      "saveSuccess": "บันทึกแล้ว",
+      "saveFailed": "ไม่สามารถบั��ทึกได้",
+      "networkError": "ข้อผิดพลาดของเครือข่าย"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "การซิงค์ส่วนขยาย",
+      "active": "ใช้งานอยู่",
+      "extensionId": "รหัสส่วนขยาย",
+      "description": "ขณะนี้ส่วนขยายเบราว์เซอร์ของคุณกำลังซิงโครไนซ์บริบทประสาทและแผนที่คำศัพท์แบบเรียลไทม์ในทุกอุปกรณ์",
+      "resyncButton": "ซิงค์ระบบนิเวศอีกครั้ง"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "การเรียกเก็บเงินและพรีเมียม",
+      "subtitle": "จัดการการสมัครสมาชิกและใบแจ้งหนี้ของคุณ",
+      "plan": "แผนโปร",
+      "nextBillingDateLabel": "วันที่เรียกเก็บเงินครั้งถัดไป",
+      "updatePaymentMethod": "อัพเดตวิธีการชำระเงิน",
+      "billingHistoryLabel": "ประวัติการเรียกเก็บเงิน",
+      "downloadInvoiceAriaLabel": "ดาวน์โหลดใบแจ้งหนี้ {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "ระบบปฏิบัติการ v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "กระแสแห่งความรู้ความเข้าใจ",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "แดชบอร์ด",
+      "library": "ห้องสมุดของฉัน",
+      "training": "การฝึกอบรม",
+      "community": "ชุมชน",
+      "settings": "การตั้งค่า"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "ค้นหาข้อมูลเชิงลึกหรือคำศัพท์...",
+    "searchAriaLabel": "ค้นหาข้อมูลเชิงลึกหรือคำศัพท์",
+    "notificationsAriaLabel": "การแจ้งเตือน",
+    "sessionLabel": "เซสชัน",
+    "displayNameLabel": "ชื่อที่แสดง: {ชื่อ}",
+    "logoutButton": "ออกจากระบบ",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "ออกจากระบบ?",
+      "description": "เซสชั่นของคุณจะถูกปิด คุณแน่ใจหรือไม่ว่าต้องการดำเนินการต่อ?",
+      "cancel": "��กเลิก",
+      "confirm": "ใช่ ออกจากระบบ",
+      "confirmLoading": "กำลังออกจากระบบ..."
     }
   },
   "common": {

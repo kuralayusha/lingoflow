@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Núcleo Cognitivo",
+    "preparing": "Preparando o teu panel...",
+    "welcomeBack": "Benvido de novo, {name}.",
+    "defaultUserName": "Usuario",
+    "systemLive": "Sistema en directo",
     "metrics": {
       "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volumeDescription": "Total de palabras rastrexadas",
+      "mastery": "Mestría",
+      "masteryDescription": "Conta de palabras dominada",
+      "consistency": "Consistencia",
+      "streakDays": "{count} días",
+      "dailyFlowStreak": "Racha de fluxo diario",
+      "status": "Estado",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Aprendiz Fresco",
+        "beginnerSubtitle": "Construír a súa base lingüística",
+        "hunterTitle": "Cazador de palabras",
+        "hunterSubtitle": "Ampliación do vocabulario con coherencia",
+        "voyagerTitle": "Lingua viaxeira",
+        "voyagerSubtitle": "Navegando por camiños de aprendizaxe avanzados",
+        "masterTitle": "Mestre de Idiomas",
+        "masterSubtitle": "Liderar cunha fluidez excepcional"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Actividade Cognitiva",
+      "subtitle": "Engadidos e actividade de revisión nos últimos 7 días",
+      "week": "Semana",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "LUN",
+        "tue": "MAR",
+        "wed": "MÉR",
+        "thu": "XO",
+        "fri": "VEN",
+        "sat": "SÁB",
+        "sun": "SOL"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Listo para comezar?",
+      "subtitle": "Mantén o teu ritmo de revisión cunha sesión concentrada de 5 minutos.",
+      "button": "Comeza a práctica de 5 min"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Alimentación Neural",
+      "empty": "Aínda non hai actividade no panel.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "Engadiuse \"{term}\".",
+        "addedSubtitle": "Nova palabra rastrexada",
+        "reviewedTitle": "Revisouse \"{term}\".",
+        "reviewedSubtitle": "Palabra incluída no último fluxo de revisión",
+        "masteredTitle": "Dominouse \"{term}\".",
+        "masteredSubtitle": "Estado de aprendizaxe avanzado a dominado"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Hoxe",
+        "yesterday": "Onte",
+        "daysAgo": "hai {count} días"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Palabra"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Non se puideron cargar os datos do panel."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Configuración e integracións",
+    "subtitle": "Configura as túas preferencias de vías neuronais, xestiona as subscricións de facturación e sincroniza o teu ecosistema de navegador.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Información da conta",
+      "subtitle": "Xestiona as túas credenciais e a túa seguridade",
+      "email": "Correo electrónico",
+      "security": "Seguridade",
+      "securityDescription": "Solicita unha ligazón de restablecemento por correo electrónico para actualizar o teu contrasinal.",
+      "resetPasswordAriaLabel": "Restablecer o contrasinal",
+      "displayNameLabel": "Nome para mostrar",
+      "displayNamePlaceholder": "O teu nome ou alcume",
+      "displayNameHelp": "Se o deixas baleiro, utilizarase a parte antes de @ no teu correo electrónico.",
+      "targetLanguageLabel": "Idioma de destino predeterminado",
+      "targetLanguageHelp": "O texto seleccionado na extensión analizarase neste idioma.",
+      "saveButton": "Garda toda a configuración",
+      "savingButton": "Gardando...",
+      "resetPasswordButton": "Restablecer o contrasinal",
+      "deleteAccountButton": "Eliminar conta",
+      "saveSuccess": "Gardado.",
+      "saveFailed": "Non se puido gardar.",
+      "networkError": "Erro de rede."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Sincronización de extensións",
+      "active": "Activo",
+      "extensionId": "ID de extensión",
+      "description": "A extensión do teu navegador está sincronizando o contexto neuronal e os mapas de vocabulario en tempo real en todos os dispositivos.",
+      "resyncButton": "Resincronizar o ecosistema"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Facturación e Premium",
+      "subtitle": "Xestiona a túa subscrición e as facturas",
+      "plan": "Plan Pro",
+      "nextBillingDateLabel": "Próxima data de facturación",
+      "updatePaymentMethod": "Actualizar o método de pago",
+      "billingHistoryLabel": "Historial de facturación",
+      "downloadInvoiceAriaLabel": "Descargar factura {data}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistema operativo v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "O fluxo cognitivo",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Panel de control",
+      "library": "A miña biblioteca",
+      "training": "Formación",
+      "community": "Comunidade",
+      "settings": "Configuración"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Busca información ou vocabulario...",
+    "searchAriaLabel": "Busca ideas ou vocabulario",
+    "notificationsAriaLabel": "Notificacións",
+    "sessionLabel": "Sesión",
+    "displayNameLabel": "Nome para mostrar: {nome}",
+    "logoutButton": "Pechar sesión",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Pechar sesión?",
+      "description": "A túa sesión estará pechada. Estás seguro de que queres continuar?",
+      "cancel": "Cancelar",
+      "confirm": "Si, pecha sesión",
+      "confirmLoading": "Pechando sesión..."
     }
   },
   "common": {

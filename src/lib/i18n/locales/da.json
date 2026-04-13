@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Kognitiv kerne",
+    "preparing": "Forbereder dit dashboard...",
+    "welcomeBack": "Velkommen tilbage, {name}.",
+    "defaultUserName": "Bruger",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "volume": "Volumen",
+      "volumeDescription": "I alt sporede ord",
+      "mastery": "Mestring",
+      "masteryDescription": "Mestrer ordtælling",
+      "consistency": "Konsistens",
+      "streakDays": "{count} dage",
+      "dailyFlowStreak": "Daglig Flow Streak",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Frisk Lærer",
+        "beginnerSubtitle": "Opbygning af dit sprogfundament",
+        "hunterTitle": "Ordjæger",
+        "hunterSubtitle": "Udvidelse af ordforråd med konsistens",
+        "voyagerTitle": "Sprog Voyager",
+        "voyagerSubtitle": "Navigering af avancerede læringsveje",
+        "masterTitle": "Sprogmester",
+        "masterSubtitle": "Førende med enestående flydende"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitiv aktivitet",
+      "subtitle": "Tilføjelser og anmeldelsesaktivitet inden for de sidste 7 dage",
+      "week": "uge",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
+        "mon": "MAN",
+        "tue": "TIR",
+        "wed": "ON",
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "SOL"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Klar til at starte?",
+      "subtitle": "Hold din anmeldelsesrytme med en fokuseret 5-minutters session.",
+      "button": "Start 5-min øvelse"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neuralt foder",
+      "empty": "Ingen dashboard-aktivitet endnu.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" blev tilføjet",
+        "addedSubtitle": "Nyt sporet ord",
+        "reviewedTitle": "\"{term}\" blev gennemgået",
+        "reviewedSubtitle": "Ord inkluderet i det seneste anmeldelsesflow",
+        "masteredTitle": "\"{term}\" blev mestret",
+        "masteredSubtitle": "Læringsstatus avanceret til mestret"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "I dag",
+        "yesterday": "I går",
+        "daysAgo": "for {count} dage siden"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Ord"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Dashboarddata kunne ikke indlæses."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Indstillinger og integrationer",
+    "subtitle": "Konfigurer dine neurale vejpræferencer, administrer faktureringsabonnementer og synkroniser dit browser-økosystem.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Kontooplysninger",
+      "subtitle": "Administrer dine legitimationsoplysninger og sikkerhed",
+      "email": "E-mail",
+      "security": "Sikkerhed",
+      "securityDescription": "Anmod om et nulstillingslink via e-mail for at opdatere din adgangskode.",
+      "resetPasswordAriaLabel": "Nulstil adgangskode",
+      "displayNameLabel": "Vist navn",
+      "displayNamePlaceholder": "Dit navn eller kaldenavn",
+      "displayNameHelp": "Hvis den efterlades tom, vil delen før @ i din e-mail blive brugt.",
+      "targetLanguageLabel": "Standard målsprog",
+      "targetLanguageHelp": "Den valgte tekst i udvidelsen vil blive analyseret på dette sprog.",
+      "saveButton": "Gem alle indstillinger",
+      "savingButton": "Gemmer...",
+      "resetPasswordButton": "Nulstil adgangskode",
+      "deleteAccountButton": "Slet konto",
+      "saveSuccess": "Gemt.",
+      "saveFailed": "Kunne ikke gemme.",
+      "networkError": "Netværksfejl."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Udvidelsessynkronisering",
+      "active": "Aktiv",
+      "extensionId": "Udvidelses-id",
+      "description": "Din browserudvidelse synkroniserer i øjeblikket neurale kontekst- og ordforrådskort i realtid på tværs af alle enheder.",
+      "resyncButton": "Synkroniser økosystemet igen"
     },
     "billing": {
       "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "subtitle": "Administrer dit abonnement og dine fakturaer",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Næste faktureringsdato",
+      "updatePaymentMethod": "Opdater betalingsmetode",
+      "billingHistoryLabel": "Faktureringshistorik",
+      "downloadInvoiceAriaLabel": "Download faktura {dato}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "System operationelt v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Det kognitive flow",
     "nav": {
       "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "library": "Mit bibliotek",
+      "training": "Træning",
+      "community": "Fællesskab",
+      "settings": "Indstillinger"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
+    "searchPlaceholder": "Søg efter indsigt eller ordforråd...",
+    "searchAriaLabel": "Søg efter indsigt eller ordforråd",
+    "notificationsAriaLabel": "Meddelelser",
     "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "displayNameLabel": "Vist navn: {navn}",
+    "logoutButton": "Log ud",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Log ud?",
+      "description": "Din session vil blive lukket. Er du sikker på, at du vil fortsætte?",
+      "cancel": "Annuller",
+      "confirm": "Ja, log ud",
+      "confirmLoading": "Logger ud..."
     }
   },
   "common": {

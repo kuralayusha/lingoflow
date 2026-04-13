@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Kognitīvais kodols",
+    "preparing": "Notiek informācijas paneļa sagatavošana...",
+    "welcomeBack": "Laipni lūdzam atpakaļ, {name}.",
+    "defaultUserName": "Lietotājs",
+    "systemLive": "Sistēmas tiešraide",
     "metrics": {
-      "volume": "Volume",
+      "volume": "Skaļums",
       "volumeDescription": "Total tracked words",
       "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
+      "masteryDescription": "Apgūts vārdu skaits",
+      "consistency": "Konsekvence",
       "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "dailyFlowStreak": "Ikdienas plūsmas svītra",
+      "status": "Statuss",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
+        "beginnerTitle": "Svaigs audzēknis",
+        "beginnerSubtitle": "Veidojiet savu valodas pamatu",
         "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "hunterSubtitle": "Vārdu krājuma paplašināšana ar konsekvenci",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
+        "voyagerSubtitle": "Navigācija progresīvos mācību ceļos",
         "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "masterSubtitle": "Vadošais ar izcilu plūdumu"
       }
     },
     "activity": {
       "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
+      "subtitle": "Papildinājumi un pārskatīšanas darbības pēdējo 7 dienu laikā",
       "week": "Week",
       "days": {
         "mon": "MON",
         "tue": "TUE",
         "wed": "WED",
         "thu": "THU",
-        "fri": "FRI",
+        "fri": "PKT",
         "sat": "SAT",
         "sun": "SUN"
       }
     },
     "practice": {
       "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "subtitle": "Saglabājiet pārskatīšanas ritmu ar mērķtiecīgu 5 minūšu sesiju.",
+      "button": "Sāciet 5 minūšu treniņu"
     },
     "feed": {
       "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "empty": "Informācijas panelī vēl nav veiktas darbības.",
       "entry": {
         "addedTitle": "\"{term}\" was added",
         "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "reviewedTitle": "\"{term}\" tika pārskatīts",
+        "reviewedSubtitle": "Word iekļauts jaunākajā pārskatīšanas plūsmā",
+        "masteredTitle": "\"{term}\" tika apgūts",
+        "masteredSubtitle": "Mācību statuss ir paaugstināts uz apgūtu"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Šodien",
+        "yesterday": "vakar",
+        "daysAgo": "pirms {count} dienām"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Vārds"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Informācijas paneļa datus nevarēja ielādēt."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Iestatījumi un integrācijas",
+    "subtitle": "Konfigurējiet savas neironu ceļa preferences, pārvaldiet norēķinu abonementus un sinhronizējiet pārlūkprogrammas ekosistēmu.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Konta informācija",
+      "subtitle": "Pārvaldiet savus akreditācijas datus un drošību",
+      "email": "E-pasts",
+      "security": "Drošība",
+      "securityDescription": "Lai atjauninātu savu paroli, pa e-pastu pieprasiet atiestatīšanas saiti.",
+      "resetPasswordAriaLabel": "Atiestatīt paroli",
+      "displayNameLabel": "Parādāmais vārds",
+      "displayNamePlaceholder": "Jūsu vārds vai segvārds",
+      "displayNameHelp": "Ja atstājat tukšu, tiks izmantota daļa pirms @ jūsu e-pastā.",
+      "targetLanguageLabel": "Noklusējuma mērķa valoda",
+      "targetLanguageHelp": "Paplašinājuma atlasītais teksts tiks analizēts šajā valodā.",
+      "saveButton": "Saglabājiet visus iestatījumus",
+      "savingButton": "Notiek saglabāšana...",
+      "resetPasswordButton": "Atiestatīt paroli",
+      "deleteAccountButton": "Dzēst kontu",
+      "saveSuccess": "Saglabāts.",
+      "saveFailed": "Nevarēja saglabāt.",
+      "networkError": "Tīkla kļūda."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Paplašinājuma sinhronizācija",
+      "active": "Aktīvs",
+      "extensionId": "Paplašinājuma ID",
+      "description": "Jūsu pārlūkprogrammas paplašinājums pašlaik visās ierīcēs reāllaikā sinhronizē neironu konteksta un vārdu krājuma kartes.",
+      "resyncButton": "Atkārtoti sinhronizēt ekosistēmu"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Norēķini un Premium",
+      "subtitle": "Pārvaldiet savu abonementu un rēķinus",
+      "plan": "Pro plāns",
+      "nextBillingDateLabel": "Nākamais norēķinu datums",
+      "updatePaymentMethod": "Atjauniniet maksājuma veidu",
+      "billingHistoryLabel": "Norēķinu vēsture",
+      "downloadInvoiceAriaLabel": "Lejupielādēt rēķinu {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistēmas darbības v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognitīvā plūsma",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Informācijas panelis",
+      "library": "Mana bibliotēka",
+      "training": "Apmācība",
+      "community": "kopiena",
+      "settings": "Iestatījumi"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Meklēt ieskatus vai vārdu krājumu...",
+    "searchAriaLabel": "Meklējiet ieskatus vai vārdu krājumu",
+    "notificationsAriaLabel": "Paziņojumi",
+    "sessionLabel": "Sesija",
+    "displayNameLabel": "Parādāmais vārds: {name}",
+    "logoutButton": "Atteikties",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Izrakstīties?",
+      "description": "Jūsu sesija tiks slēgta. Vai tiešām vēlaties turpināt?",
+      "cancel": "Atcelt",
+      "confirm": "Jā, izrakstieties",
+      "confirmLoading": "Notiek izrakstīšanās..."
     }
   },
   "common": {

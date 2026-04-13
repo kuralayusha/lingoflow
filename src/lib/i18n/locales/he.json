@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "ליבה קוגניטיבית",
+    "preparing": "מכין את לוח המחוונים שלך...",
+    "welcomeBack": "ברוך שובך, {name}.",
+    "defaultUserName": "משתמש",
+    "systemLive": "מערכת חי",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "נפח",
+      "volumeDescription": "סה\"כ מילים במעקב",
+      "mastery": "שליטה",
+      "masteryDescription": "שולט בספירת מילים",
+      "consistency": "עקביות",
+      "streakDays": "{count} ימים",
+      "dailyFlowStreak": "רצף זרימה יומי",
+      "status": "סטטוס",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "לומד טרי",
+        "beginnerSubtitle": "בניית בסיס השפה שלך",
+        "hunterTitle": "צייד מילים",
+        "hunterSubtitle": "הרחבת אוצר המילים בעקביות",
+        "voyagerTitle": "וויאג'ר שפה",
+        "voyagerSubtitle": "ניווט בנתיבי למידה מתקדמים",
+        "masterTitle": "אמן שפה",
+        "masterSubtitle": "מוביל בשטף יוצא דופן"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "פעילות קוגניטיבית",
+      "subtitle": "פעילות תוספות וביקורת בשבעת הימים האחרונים",
+      "week": "שבוע",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "יום שני",
+        "tue": "יום שלישי",
+        "wed": "רביעי",
+        "thu": "ה'",
+        "fri": "יום שישי",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "שמש"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "מוכנים להתחיל?",
+      "subtitle": "שמור על קצב הביקורת שלך עם מפגש ממוקד של 5 דקות.",
+      "button": "התחל תרגול של 5 דקות"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "הזנה עצבית",
+      "empty": "עדיין אין פעילות בלוח המחוונים.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" נוסף",
+        "addedSubtitle": "מילה חדשה במעקב",
+        "reviewedTitle": "\"{term}\" נבדק",
+        "reviewedSubtitle": "המילה נכללת בזרימת הביקורת האחרונה",
+        "masteredTitle": "\"{term}\" השתלט",
+        "masteredSubtitle": "סטטוס למידה מתקדם למאסטר"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "היום",
+        "yesterday": "אתמול",
+        "daysAgo": "לפני {count} ימים"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "מילה"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "לא ניתן היה לטעון את נתוני לוח המחוונים."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "הגדרות ואינטגרציות",
+    "subtitle": "הגדר את העדפות המסלול העצבי שלך, נהל מנויי חיוב וסנכרן את המערכת האקולוגית של הדפדפן שלך.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "פרטי חשבון",
+      "subtitle": "נהל את האישורים והאבטחה שלך",
+      "email": "דוא\"ל",
+      "security": "אבטחה",
+      "securityDescription": "בקש קישור לאיפוס באמצעות דואר אלקטרוני כדי לעדכן את הסיסמה שלך.",
+      "resetPasswordAriaLabel": "אפס את הסיסמה",
+      "displayNameLabel": "שם תצוגה",
+      "displayNamePlaceholder": "השם או הכינוי שלך",
+      "displayNameHelp": "אם יישאר ריק, החלק של��ני @ באימייל שלך ישמש.",
+      "targetLanguageLabel": "שפת יעד ברירת מחדל",
+      "targetLanguageHelp": "טקסט נבחר בתוסף ינותח בשפה זו.",
+      "saveButton": "שמור את כל ההגדרות",
+      "savingButton": "שומר...",
+      "resetPasswordButton": "אפס את הסיסמה",
+      "deleteAccountButton": "מחק חשבון",
+      "saveSuccess": "נשמר.",
+      "saveFailed": "לא ניתן היה לשמור.",
+      "networkError": "שגיאת רשת."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "סנכרון הרחבה",
+      "active": "פעיל",
+      "extensionId": "מזהה הרחבה",
+      "description": "תוסף הדפדפן שלך מסנכרן כרגע הקשר עצבי ומפות אוצר מילים בזמן אמת בכל המכשירים.",
+      "resyncButton": "סנכרון מחדש של המערכת האקולוגית"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "חיוב ופרימיום",
+      "subtitle": "נהל את המנוי והחשבוניות שלך",
+      "plan": "תוכנית פרו",
+      "nextBillingDateLabel": "תאריך החיוב הבא",
+      "updatePaymentMethod": "עדכון אמצעי תשלום",
+      "billingHistoryLabel": "היסטוריית חיובים",
+      "downloadInvoiceAriaLabel": "הורד חשבונית {תאריך}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "מערכת תפעולית v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "הזרימה הקוגניטיבית",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "לוח מחוונים",
+      "library": "הספרייה שלי",
+      "training": "אימון",
+      "community": "קהילה",
+      "settings": "הגדרות"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "חפש תובנות או אוצר מילים...",
+    "searchAriaLabel": "חיפוש תובנות או אוצר מילים",
+    "notificationsAriaLabel": "התראות",
+    "sessionLabel": "מושב",
+    "displayNameLabel": "שם תצוגה: {name}",
+    "logoutButton": "התנתק",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "לצאת?",
+      "description": "הפגישה שלך תהיה סגורה. האם אתה בטוח שאתה רוצה להמשיך?",
+      "cancel": "בטל",
+      "confirm": "כן, צא",
+      "confirmLoading": "יוצא..."
     }
   },
   "common": {

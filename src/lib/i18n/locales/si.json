@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "සංජානන හරය",
+    "preparing": "ඔබේ උපකරණ පුවරුව සූදානම් කරමින්...",
+    "welcomeBack": "නැවත සාදරයෙන් පිළිගනිමු, {name}.",
+    "defaultUserName": "පරිශීලක",
+    "systemLive": "පද්ධතිය ස��ීවී",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "පරිමාව",
+      "volumeDescription": "නිරීක්ෂණය කළ මුළු වචන",
+      "mastery": "ප්‍රවීණත්වය",
+      "masteryDescription": "ප්‍රගුණ කළ වචන ගණන",
+      "consistency": "අනුකූලතාව",
+      "streakDays": "දින {ගණන්}",
+      "dailyFlowStreak": "ඩේලි ෆ්ලෝ ස්ට්රීක්",
+      "status": "තත්ත්වය",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "නැවුම් ඉගෙන ගන්නෙක්",
+        "beginnerSubtitle": "ඔබේ භාෂා පදනම ගොඩනැගීම",
+        "hunterTitle": "වචන දඩයක්කාරයා",
+        "hunterSubtitle": "අනුකූලතාවයෙන් වචන මාලාව පුළුල් කිරීම",
+        "voyagerTitle": "භාෂා වොයේජර්",
+        "voyagerSubtitle": "උසස�� ඉගෙනුම් මාර්ග සැරිසැරීම",
+        "masterTitle": "භාෂා මාස්ටර්",
+        "masterSubtitle": "සුවිශේෂී චතුර ලෙස පෙරමුණ ගැනීම"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "සංජානන ක්රියාකාරිත්වය",
+      "subtitle": "පසුගිය දින 7 තුළ එකතු කිරීම් සහ සමාලෝචන ක්‍රියාකාරකම්",
+      "week": "සතිය",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
+        "mon": "සඳුදා",
+        "tue": "අඟහරු",
+        "wed": "බදාදා",
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "හිරු"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "ආරම්භ කිරීමට සූදානම්ද?",
+      "subtitle": "නාභිගත විනාඩි 5 සැසියක් සමඟ ඔබේ සමාලෝචන රිද්මය තබා ගන්න.",
+      "button": "මිනිත්තු 5 අභ්‍යාසය ආරම්භ කරන්න"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "ස්නායු පෝෂණය",
+      "empty": "තවම උපකරණ පුවරු ක්‍රියාකාරකම් නොමැත.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" එකතු කරන ලදී",
+        "addedSubtitle": "නව නිරීක්ෂණය කළ වචනය",
+        "reviewedTitle": "\"{term}\" සමාලෝචනය කරන ලදී",
+        "reviewedSubtitle": "නවතම සමාලෝචන ප්‍රවාහයේ වචනය ඇතුළත් වේ",
+        "masteredTitle": "\"{term}\" ප්‍රගුණ විය",
+        "masteredSubtitle": "ඉගෙනීමේ තත්ත්වය ප්‍රගුණ කිරීමට උසස්"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "අද",
+        "yesterday": "ඊයේ",
+        "daysAgo": "දින {count} කට පෙර"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "වචනය"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "උපකරණ පුවරු දත්ත පූරණය කළ නොහැකි විය."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "සැකසීම් සහ ඒකාබද්ධ කිරීම්",
+    "subtitle": "ඔබගේ ස්නායු මාර්ග මනාප වින්‍යාස කරන්න, බිල්පත් දායකත්ව කළමනාකරණය කරන්න, සහ ඔබගේ බ්‍���වුසර පරිසර පද්ධතිය සමමුහුර්ත කරන්න.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "ගිණුම් තොරතුරු",
+      "subtitle": "ඔබගේ අක්තපත්‍ර සහ ආරක්ෂාව කළමනාකරණය කරන්න",
+      "email": "ඊමේල් කරන්න",
+      "security": "ආරක්ෂාව",
+      "securityDescription": "ඔබගේ මුරපදය යාවත්කාලීන කිරීමට ඊමේල් හරහා යළි පිහිටුවීමේ සබැඳියක් ඉල්ලන්න.",
+      "resetPasswordAriaLabel": "මුරපදය යළි පිහිටුවන්න",
+      "displayNameLabel": "සංදර්ශක නම",
+      "displayNamePlaceholder": "ඔබගේ නම හෝ අන්��ර්ථ නාමය",
+      "displayNameHelp": "හිස්ව තැබුවහොත්, ඔබගේ විද්‍යුත් තැපෑලෙහි @ පෙර කොටස භාවිතා වේ.",
+      "targetLanguageLabel": "පෙරනිමි ඉලක්ක භාෂාව",
+      "targetLanguageHelp": "දිගුවේ තෝරාගත් පෙළ මෙම භාෂාවෙන් විශ්ලේෂණය කෙරේ.",
+      "saveButton": "සියලු සැකසුම් සුරකින්න",
+      "savingButton": "සුරකිමින්...",
+      "resetPasswordButton": "මුරපදය යළි පිහිටුවන්න",
+      "deleteAccountButton": "ගිණුම මකන්න",
+      "saveSuccess": "සුරකින ලදී.",
+      "saveFailed": "සුරැකීමට නොහැකි විය.",
+      "networkError": "ජාල දෝෂයකි."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "දිගු සමමුහුර්තකරණය",
+      "active": "ක්රියාකාරී",
+      "extensionId": "දි���ු ID",
+      "description": "ඔබගේ බ්‍රවුසර දිගුව දැනට සියලුම උපාංග හරහා තත්‍ය කාලීනව ස්නායු සන්දර්භය සහ වචන මාලා සිතියම් සමමුහුර්ත කරයි.",
+      "resyncButton": "පරිසර පද්ධතිය නැවත සමමුහුර්ත කරන්න"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "බිල්පත් සහ වාරික",
+      "subtitle": "ඔබගේ දායකත්වය සහ ඉන්වොයිසි කළමනාකරණය කරන්න",
+      "plan": "Pro සැලැස්ම",
+      "nextBillingDateLabel": "ඊළඟ බිල්පත් දිනය",
+      "updatePaymentMethod": "ගෙවීම් ක්‍රමය යාවත්කාලීන කරන්න",
+      "billingHistoryLabel": "බිල්පත් ඉතිහාසය",
+      "downloadInvoiceAriaLabel": "ඉන්වොයිසිය බාගන්න {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "පද්ධති මෙහෙයුම් v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "සංජානන ප්රවාහය",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "උපකරණ පුවරුව",
+      "library": "මගේ පුස්තකාලය",
+      "training": "පුහුණු කිරීම",
+      "community": "ප්රජාව",
+      "settings": "සැකසීම්"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "ඇතුළාන්ත හෝ වචන මාලාව සොයන්න...",
+    "searchAriaLabel": "තීක්ෂ්ණ බුද්ධිය හෝ වචන මාලාව සොයන්න",
+    "notificationsAriaLabel": "දැනුම්දීම්",
+    "sessionLabel": "සැසිය",
+    "displayNameLabel": "සංදර්ශක නම: {name}",
+    "logoutButton": "ලොග් අවුට් වෙන්න",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "වරනය වන්නද?",
+      "description": "ඔබේ සැසිය වසා දමනු ඇත. ඔබට දිගටම කරගෙන යාමට අවශ්‍ය බව විශ්වාසද?",
+      "cancel": "අවලංගු කරන්න",
+      "confirm": "ඔව්, වරනය වන්න",
+      "confirmLoading": "වරනය වෙමින්..."
     }
   },
   "common": {

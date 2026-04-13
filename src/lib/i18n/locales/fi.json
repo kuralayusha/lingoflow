@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Kognitiivinen ydin",
+    "preparing": "Valmistellaan kojelautaa...",
+    "welcomeBack": "Tervetuloa takaisin, {name}.",
+    "defaultUserName": "Käyttäjä",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Äänenvoimakkuus",
+      "volumeDescription": "Seuratut sanat yhteensä",
+      "mastery": "Mestaruus",
+      "masteryDescription": "Hallittu sanamäärä",
+      "consistency": "Johdonmukaisuus",
+      "streakDays": "{count} päivää",
+      "dailyFlowStreak": "Päivittäinen Flow Streak",
+      "status": "Tila",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "beginnerTitle": "Tuore Oppija",
+        "beginnerSubtitle": "Kielen perustan rakentaminen",
+        "hunterTitle": "Sananmetsästäjä",
+        "hunterSubtitle": "Sanavaraston laajentaminen johdonmukaisesti",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Edistyneiden oppimispolkujen navigointi",
+        "masterTitle": "Kielten mestari",
+        "masterSubtitle": "Johtava poikkeuksellisella sujuvuudella"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitiivinen toiminta",
+      "subtitle": "Lisäykset ja arvostelutoiminta viimeisen 7 päivän aikana",
+      "week": "Viikko",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "MA",
+        "tue": "TI",
+        "wed": "KE",
+        "thu": "TO",
+        "fri": "PE",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "AURINKO"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Oletko valmis aloittamaan?",
+      "subtitle": "Säilytä arvostelurytmi keskittyneellä 5 minuutin istunnolla.",
+      "button": "Aloita 5 minuutin harjoitus"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neuraalinen syöttö",
+      "empty": "Ei vielä hallintapaneelitoimintaa.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" lisättiin",
+        "addedSubtitle": "Uusi seurattu sana",
+        "reviewedTitle": "\"{term}\" tarkistettiin",
+        "reviewedSubtitle": "Word sisältyy viimeisimpään tarkistusvirtaan",
+        "masteredTitle": "\"{term}\" on masteroitu",
+        "masteredSubtitle": "Oppimistila siirretty masteroituun"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Tänään",
+        "yesterday": "eilen",
+        "daysAgo": "{count} päivää sitten"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "sana"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Hallintapaneelin tietoja ei voitu ladata."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Asetukset ja integraatiot",
+    "subtitle": "Määritä hermopolkuasetuksesi, hallitse laskutustilauksia ja synkronoi selaimesi ekosysteemi.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Tilitiedot",
+      "subtitle": "Hallinnoi tunnistetietojasi ja turvallisuuttasi",
+      "email": "Sähköposti",
+      "security": "Turvallisuus",
+      "securityDescription": "Pyydä palautuslinkkiä sähköpostitse salasanan päivittämistä varten.",
+      "resetPasswordAriaLabel": "Palauta salasana",
+      "displayNameLabel": "Näyttönimi",
+      "displayNamePlaceholder": "Nimesi tai lempinimesi",
+      "displayNameHelp": "Jos jätetään tyhjäksi, käytetään sähköpostin @-merkkiä edeltävää osaa.",
+      "targetLanguageLabel": "Oletuskohdekieli",
+      "targetLanguageHelp": "Laajennuksen valittu teksti analysoidaan tällä kielellä.",
+      "saveButton": "Tallenna kaikki asetukset",
+      "savingButton": "Tallennetaan...",
+      "resetPasswordButton": "Palauta salasana",
+      "deleteAccountButton": "Poista tili",
+      "saveSuccess": "Tallennettu.",
+      "saveFailed": "Ei voitu tallentaa.",
+      "networkError": "Verkkovirhe."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Laajennuksen synkronointi",
+      "active": "Aktiivinen",
+      "extensionId": "Laajennuksen tunnus",
+      "description": "Selainlaajennuksesi synkronoi tällä hetkellä hermokonteksti- ja sanastokarttoja reaaliajassa kaikilla laitteilla.",
+      "resyncButton": "Synkronoi ekosysteemi uudelleen"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Laskutus ja Premium",
+      "subtitle": "Hallinnoi tilauksiasi ja laskujasi",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Seuraava laskutuspäivä",
+      "updatePaymentMethod": "Päivitä maksutapa",
+      "billingHistoryLabel": "Laskutushistoria",
+      "downloadInvoiceAriaLabel": "Lataa lasku {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Järjestelmän toiminta v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognitiivinen virtaus",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Kojelauta",
+      "library": "Oma kirjasto",
+      "training": "Koulutus",
+      "community": "yhteisössä",
+      "settings": "Asetukset"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Hae oivalluksia tai sanastoa...",
+    "searchAriaLabel": "Hae oivalluksia tai sanastoa",
+    "notificationsAriaLabel": "Ilmoitukset",
+    "sessionLabel": "istunto",
+    "displayNameLabel": "Näyttönimi: {name}",
+    "logoutButton": "Kirjaudu ulos",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Kirjaudu ulos?",
+      "description": "Istuntosi suljetaan. Haluatko varmasti jatkaa?",
+      "cancel": "Peruuta",
+      "confirm": "Kyllä, kirjaudu ulos",
+      "confirmLoading": "Kirjaudutaan ulos..."
     }
   },
   "common": {

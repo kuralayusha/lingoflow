@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
+    "title": "Kognitiivne tuum",
+    "preparing": "Juhtpaneeli ettevalmistamine...",
+    "welcomeBack": "Tere tulemast tagasi, {name}.",
+    "defaultUserName": "Kasutaja",
     "systemLive": "System Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
+      "volume": "Helitugevus",
+      "volumeDescription": "Jälgitud sõnu kokku",
+      "mastery": "Meisterlikkus",
+      "masteryDescription": "Omandatud sõnade arv",
+      "consistency": "Järjepidevus",
+      "streakDays": "{count} päeva",
       "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "status": "Olek",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Värske õppija",
+        "beginnerSubtitle": "Keele aluse loomine",
+        "hunterTitle": "Sõnakütt",
+        "hunterSubtitle": "Sõnavara laiendamine järjepidevalt",
+        "voyagerTitle": "Keelereisija",
+        "voyagerSubtitle": "Täiustatud õppeteedel navigeerimine",
+        "masterTitle": "Keelemeister",
+        "masterSubtitle": "Juhtiv erakordse ladususega"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitiivne tegevus",
+      "subtitle": "Täiendused ja arvustused viimase 7 päeva jooksul",
+      "week": "Nädal",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
+        "mon": "ESM",
+        "tue": "TEE",
+        "wed": "KOLM",
         "thu": "THU",
-        "fri": "FRI",
+        "fri": "REE",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "PÄIKE"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Kas olete alustamiseks valmis?",
+      "subtitle": "Säilitage oma ülevaatuse rütmi keskendunud 5-minutilise seansi abil.",
+      "button": "Alustage 5-minutilist treeningut"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neuraalne sööt",
+      "empty": "Juhtpaneelil pole veel tegevust.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" lisati",
+        "addedSubtitle": "Uus jälgitav sõna",
+        "reviewedTitle": "\"{term}\" vaadati üle",
+        "reviewedSubtitle": "Word on kaasatud viimasesse arvustusvoogu",
+        "masteredTitle": "\"{term}\" on masterdatud",
+        "masteredSubtitle": "Õppimise olek tõsteti valdatud tasemele"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Täna",
+        "yesterday": "eile",
+        "daysAgo": "{count} päeva tagasi"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Sõna"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Armatuurlaua andmeid ei saanud laadida."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Seaded ja integratsioonid",
+    "subtitle": "Seadistage oma närviraja eelistused, hallake arveldustellimusi ja sünkroonige oma brauseri ökosüsteemi.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Konto teave",
+      "subtitle": "Hallake oma mandaate ja turvalisust",
+      "email": "Meil",
+      "security": "Turvalisus",
+      "securityDescription": "Parooli värskendamiseks taotlege e-posti teel lähtestamislinki.",
+      "resetPasswordAriaLabel": "Lähtestage parool",
+      "displayNameLabel": "Kuvatav nimi",
+      "displayNamePlaceholder": "Teie nimi või hüüdnimi",
+      "displayNameHelp": "Kui jätate tühjaks, kasutatakse teie e-kirjas olevat osa enne @.",
+      "targetLanguageLabel": "Vaikimisi sihtkeel",
+      "targetLanguageHelp": "Laiendis valitud teksti analüüsitakse selles keeles.",
+      "saveButton": "Salvestage kõik seaded",
+      "savingButton": "Salvestamine...",
+      "resetPasswordButton": "Lähtestage parool",
+      "deleteAccountButton": "Kustuta konto",
+      "saveSuccess": "Salvestatud.",
+      "saveFailed": "Ei saanud salvestada.",
+      "networkError": "Võrgu viga."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Laienduse sünkroonimine",
+      "active": "Aktiivne",
+      "extensionId": "Laienduse ID",
+      "description": "Teie brauseri laiendus sünkroonib praegu kõigis seadmetes reaalajas närvikonteksti ja sõnavarakaarte.",
+      "resyncButton": "Sünkrooni ökosüsteem uuesti"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Arveldamine ja lisatasu",
+      "subtitle": "Hallake oma tellimusi ja arveid",
+      "plan": "Pro plaan",
+      "nextBillingDateLabel": "Järgmine arvelduskuupäev",
+      "updatePaymentMethod": "Värskendage makseviisi",
+      "billingHistoryLabel": "Arvelduse ajalugu",
+      "downloadInvoiceAriaLabel": "Laadi alla arve {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Süsteemi töökorras v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognitiivne voog",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Armatuurlaud",
+      "library": "Minu raamatukogu",
+      "training": "Koolitus",
+      "community": "kogukond",
+      "settings": "Seaded"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Otsige statistikat või sõnavara...",
+    "searchAriaLabel": "Otsige statistikat või sõnavara",
+    "notificationsAriaLabel": "Märguanded",
+    "sessionLabel": "Seanss",
+    "displayNameLabel": "Kuvatav nimi: {name}",
+    "logoutButton": "Logi välja",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Logi välja?",
+      "description": "Teie seanss suletakse. Kas soovite kindlasti jätkata?",
+      "cancel": "Tühista",
+      "confirm": "Jah, logi välja",
+      "confirmLoading": "Väljalogimine..."
     }
   },
   "common": {

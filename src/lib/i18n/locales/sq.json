@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Bërthama njohëse",
+    "preparing": "Po përgatit panelin tënd...",
+    "welcomeBack": "Mirë se erdhe, {name}.",
+    "defaultUserName": "Përdoruesi",
+    "systemLive": "Sistemi Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Vëllimi",
+      "volumeDescription": "Gjithsej fjalët e gjurmuara",
+      "mastery": "Mjeshtëri",
+      "masteryDescription": "Numërimi i zotëruar i fjalëve",
+      "consistency": "Konsistenca",
+      "streakDays": "{count} ditë",
+      "dailyFlowStreak": "Rrjedha e Rrjedhës Ditore",
+      "status": "Statusi",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Nxënës i ri",
+        "beginnerSubtitle": "Ndërtimi i bazës suaj gjuhësore",
+        "hunterTitle": "Gjuetar fjalësh",
+        "hunterSubtitle": "Zgjerimi i fjalorit me qëndrueshmëri",
+        "voyagerTitle": "Voyager gjuhësor",
+        "voyagerSubtitle": "Lundrimi i shtigjeve të avancuara të të mësuarit",
+        "masterTitle": "Master i gjuhës",
+        "masterSubtitle": "Udhëheqës me rrjedhshmëri të jashtëzakonshme"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Aktiviteti njohës",
+      "subtitle": "Shtesat dhe rishikimi i aktivitetit në 7 ditët e fundit",
+      "week": "javë",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
+        "mon": "E HËN",
+        "tue": "E MARTË",
+        "wed": "E MËRKESË",
+        "thu": "E ENJ",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "DIELL"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Gati për të filluar?",
+      "subtitle": "Mbani ritmin tuaj të rishikimit me një seancë të fokusuar 5-minutëshe.",
+      "button": "Filloni praktikën 5-minutëshe"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Ushqimi nervor",
+      "empty": "Nuk ka ende aktivitet në panelin e kontrollit.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" u shtua",
+        "addedSubtitle": "Fjalë e re e gjurmuar",
+        "reviewedTitle": "\"{term}\" u rishikua",
+        "reviewedSubtitle": "Fjala e përfshirë në rrjedhën më të fundit të rishikimit",
+        "masteredTitle": "\"{term}\" u zotërua",
+        "masteredSubtitle": "Statusi i të mësuarit është avancuar në të zotëruar"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Sot",
+        "yesterday": "Dje",
+        "daysAgo": "{count} ditë më parë"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "fjalë"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Të dhënat e panelit të kontrollit nuk mund të ngarkoheshin."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Cilësimet & Integrimet",
+    "subtitle": "Konfiguroni preferencat tuaja të rrugës nervore, menaxhoni abonimet e faturimit dhe sinkronizoni ekosistemin e shfletuesit tuaj.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
+      "title": "Informacioni i Llogarisë",
+      "subtitle": "Menaxhoni kredencialet dhe sigurinë tuaj",
       "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "security": "Siguria",
+      "securityDescription": "Kërkoni një lidhje rivendosjeje me email për të përditësuar fjalëkalimin tuaj.",
+      "resetPasswordAriaLabel": "Rivendos fjalëkalimin",
+      "displayNameLabel": "Emri i shfaqur",
+      "displayNamePlaceholder": "Emri ose pseudonimi juaj",
+      "displayNameHelp": "Nëse lihet bosh, do të përdoret pjesa para @ në emailin tuaj.",
+      "targetLanguageLabel": "Gjuha e paracaktuar e synuar",
+      "targetLanguageHelp": "Teksti i zgjedhur në shtesë do të analizohet në këtë gjuhë.",
+      "saveButton": "Ruani të gjitha cilësimet",
+      "savingButton": "Po ruan...",
+      "resetPasswordButton": "Rivendos fjalëkalimin",
+      "deleteAccountButton": "Fshi llogarinë",
+      "saveSuccess": "U ruajt.",
+      "saveFailed": "Nuk u ruajt dot.",
+      "networkError": "Gabim rrjeti."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Sinkronizimi i Zgjerimit",
+      "active": "Aktiv",
+      "extensionId": "ID shtesë",
+      "description": "Zgjatja e shfletuesit tuaj aktualisht po sinkronizon kontekstin nervor dhe hartat e fjalorit në kohë reale në të gjitha pajisjet.",
+      "resyncButton": "Risinkronizoni ekosistemin"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Faturimi dhe Premium",
+      "subtitle": "Menaxhoni abonimin dhe faturat tuaja",
+      "plan": "Plani Pro",
+      "nextBillingDateLabel": "Data e ardhshme e faturimit",
+      "updatePaymentMethod": "Përditëso mënyrën e pagesës",
+      "billingHistoryLabel": "Historia e Faturimit",
+      "downloadInvoiceAriaLabel": "Shkarko faturën {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistemi Operativ v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Rrjedha njohëse",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Paneli",
+      "library": "Biblioteka ime",
+      "training": "Trajnimi",
+      "community": "Komuniteti",
+      "settings": "Cilësimet"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Kërko informacione ose fjalor...",
+    "searchAriaLabel": "Kërkoni njohuri ose fjalor",
+    "notificationsAriaLabel": "Njoftimet",
+    "sessionLabel": "Sesioni",
+    "displayNameLabel": "Emri i shfaqur: {name}",
+    "logoutButton": "Dilni",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Dilni?",
+      "description": "Seanca juaj do të mbyllet. Je i sigurt që dëshiron të vazhdosh?",
+      "cancel": "Anulo",
+      "confirm": "Po, dil",
+      "confirmLoading": "Po del..."
     }
   },
   "common": {

@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Nucleul Cognitiv",
+    "preparing": "Se pregătește tabloul de bord...",
+    "welcomeBack": "Bine ai revenit, {name}.",
+    "defaultUserName": "Utilizator",
+    "systemLive": "Sistem Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Volumul",
+      "volumeDescription": "Numărul total de cuvinte urmărite",
+      "mastery": "Măiestrie",
+      "masteryDescription": "Stăpânește numărul de cuvinte",
+      "consistency": "Consecvență",
+      "streakDays": "{count} zile",
+      "dailyFlowStreak": "Flux zilnic",
+      "status": "Stare",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Proaspăt învățat",
+        "beginnerSubtitle": "Construiește-ți fundația lingvistică",
+        "hunterTitle": "Vânător de cuvinte",
+        "hunterSubtitle": "Extinderea vocabularului cu consecvență",
+        "voyagerTitle": "Limba Voyager",
+        "voyagerSubtitle": "Navigarea pe căi avansate de învățare",
+        "masterTitle": "Maestru de limbă",
+        "masterSubtitle": "Conduce cu o fluență excepțională"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Activitate cognitivă",
+      "subtitle": "Adăugări și activitate de recenzii în ultimele 7 zile",
+      "week": "Săptămâna",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "LUN",
+        "tue": "MAR",
+        "wed": "MI",
+        "thu": "JO",
+        "fri": "VIN",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "SARE"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Sunteți gata să începeți?",
+      "subtitle": "Păstrează-ți ritmul de revizuire cu o sesiune concentrată de 5 minute.",
+      "button": "Începeți antrenamentul de 5 minute"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Furaj neuronal",
+      "empty": "Încă nu există activitate în tabloul de bord.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "„{term}” a fost adăugat",
+        "addedSubtitle": "Cuvânt nou urmărit",
+        "reviewedTitle": "„{term}” a fost examinat",
+        "reviewedSubtitle": "Cuvânt inclus în ultimul flux de recenzii",
+        "masteredTitle": "„{term}” a fost stăpânit",
+        "masteredSubtitle": "Starea de învățare a avansat la stăpânit"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Astăzi",
+        "yesterday": "Ieri",
+        "daysAgo": "acum {count} zile"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Cuvânt"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Datele tabloului de bord nu au putut fi încărcate."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Setări și integrări",
+    "subtitle": "Configurați preferințele pentru calea neuronală, gestionați abonamentele de facturare și sincronizați ecosistemul browserului.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Informații despre cont",
+      "subtitle": "Gestionați-vă acreditările și securitatea",
+      "email": "E-mail",
+      "security": "Securitate",
+      "securityDescription": "Solicitați un link de resetare prin e-mail pentru a vă actualiza parola.",
+      "resetPasswordAriaLabel": "Resetează parola",
+      "displayNameLabel": "Nume afișat",
+      "displayNamePlaceholder": "Numele sau porecla ta",
+      "displayNameHelp": "Dacă este lăsat necompletat, partea dinaintea @ din e-mailul dvs. va fi folosită.",
+      "targetLanguageLabel": "Limba țintă implicită",
+      "targetLanguageHelp": "Textul selectat din extensie va fi analizat în această limbă.",
+      "saveButton": "Salvați toate setările",
+      "savingButton": "Se salvează...",
+      "resetPasswordButton": "Resetează parola",
+      "deleteAccountButton": "Șterge contul",
+      "saveSuccess": "Salvat.",
+      "saveFailed": "Nu s-a putut salva.",
+      "networkError": "Eroare de rețea."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Sincronizare extensie",
+      "active": "Activ",
+      "extensionId": "ID extensie",
+      "description": "Extensia dvs. de browser sincronizează în prezent contextul neuronal și hărțile de vocabular în timp real pe toate dispozitivele.",
+      "resyncButton": "Re-sincronizează ecosistemul"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Facturare și Premium",
+      "subtitle": "Gestionați-vă abonamentul și facturile",
+      "plan": "Plan Pro",
+      "nextBillingDateLabel": "Următoarea dată de facturare",
+      "updatePaymentMethod": "Actualizați metoda de plată",
+      "billingHistoryLabel": "Istoricul facturării",
+      "downloadInvoiceAriaLabel": "Descărcați factura {data}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistem operațional v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Fluxul Cognitiv",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Tabloul de bord",
+      "library": "Biblioteca mea",
+      "training": "Antrenamentul",
+      "community": "comunitate",
+      "settings": "Setări"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Căutați statistici sau vocabular...",
+    "searchAriaLabel": "Căutați informații sau vocabular",
+    "notificationsAriaLabel": "Notificări",
+    "sessionLabel": "Sesiune",
+    "displayNameLabel": "Nume afișat: {name}",
+    "logoutButton": "Deconectați-vă",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Deconectați-vă?",
+      "description": "Sesiunea dvs. va fi închisă. Ești sigur că vrei să continui?",
+      "cancel": "Anulează",
+      "confirm": "Da, deconectați-vă",
+      "confirmLoading": "Se deconectează..."
     }
   },
   "common": {

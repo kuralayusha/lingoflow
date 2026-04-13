@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Когнитивно јадро",
+    "preparing": "Се подготвува вашата контролна табла...",
+    "welcomeBack": "Добре дојдовте назад, {name}.",
+    "defaultUserName": "Корисник",
+    "systemLive": "Систем во живо",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Волумен",
+      "volumeDescription": "Вкупно следени зборови",
+      "mastery": "Мајсторство",
+      "masteryDescription": "Усовршено броење зборови",
+      "consistency": "Конзистентност",
+      "streakDays": "{count} дена",
+      "dailyFlowStreak": "Дневен проток редеа",
+      "status": "Статус",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Свеж ученик",
+        "beginnerSubtitle": "Градење на вашата јазична основа",
+        "hunterTitle": "Ловец на зборови",
+        "hunterSubtitle": "Проширување на вокабуларот со конзистентност",
+        "voyagerTitle": "Јазичен Војаџер",
+        "voyagerSubtitle": "Навигација напредни патеки за учење",
+        "masterTitle": "Јазик мајстор",
+        "masterSubtitle": "Водечки со исклучителна флуентност"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Когнитивна активност",
+      "subtitle": "Активности за дополнувања и прегледи во последните 7 дена",
+      "week": "Недела",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
-        "sat": "SAT",
-        "sun": "SUN"
+        "mon": "ПОН",
+        "tue": "ВТОР",
+        "wed": "СРЕ",
+        "thu": "ЧЕТ",
+        "fri": "ПЕТ",
+        "sat": "САБ",
+        "sun": "СОНЦЕ"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Подготвени да започнете?",
+      "subtitle": "Одржувајте го ритамот на прегледување со фокусирана сесија од 5 минути.",
+      "button": "Започнете со вежбање од 5 минути"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Неврална храна",
+      "empty": "Сè уште нема активност на контролната табла.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "Додадено е „{term}“.",
+        "addedSubtitle": "Нов следен збор",
+        "reviewedTitle": "„{term}“ беше прегледан",
+        "reviewedSubtitle": "Зборот вклучен во најновиот тек на прегледи",
+        "masteredTitle": "„{term}“ беше совладан",
+        "masteredSubtitle": "Статусот на учење напреден до совластен"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Денес",
+        "yesterday": "Вчера",
+        "daysAgo": "пред {count} дена"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "збор"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Податоците од контролната табла не може да се вчитаат."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Поставки и интеграции",
+    "subtitle": "Конфигурирајте ги вашите поставки за нервните патишта, управувајте со претплатите за наплата и синхронизирајте го екосистемот на прелистувачот.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Информации за сметката",
+      "subtitle": "Управувајте со вашите ингеренции и безбедност",
+      "email": "Е-пошта",
+      "security": "Безбедност",
+      "securityDescription": "Побарајте врска за ресетирање преку е-пошта за да ја ажурирате лозинката.",
+      "resetPasswordAriaLabel": "Ресетирајте ја лозинката",
+      "displayNameLabel": "Прикажано име",
+      "displayNamePlaceholder": "Вашето име или прекар",
+      "displayNameHelp": "Ако остане празен, ќе се користи делот пред @ во вашата е-пошта.",
+      "targetLanguageLabel": "Стандарден целен јазик",
+      "targetLanguageHelp": "Избраниот текст во наставката ќе се анализира на овој јазик.",
+      "saveButton": "Зачувајте ги сите поставки",
+      "savingButton": "Се зачувува...",
+      "resetPasswordButton": "Ресетирајте ја лозинката",
+      "deleteAccountButton": "Избриши сметка",
+      "saveSuccess": "Зачувано.",
+      "saveFailed": "Не можеше да се зачува.",
+      "networkError": "Мрежна грешка."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Синхронизација на наставката",
+      "active": "Активен",
+      "extensionId": "ID на наставката",
+      "description": "Вашата екстензија на прелистувачот моментално ги синхронизира мапите на нервниот контекст и вокабуларот во реално време на сите уреди.",
+      "resyncButton": "Повторно синхронизирајте го екосистемот"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Наплата и премиум",
+      "subtitle": "Управувајте со вашата претплата и фактурите",
+      "plan": "Про план",
+      "nextBillingDateLabel": "Следен датум на наплата",
+      "updatePaymentMethod": "Ажурирајте го начинот на плаќање",
+      "billingHistoryLabel": "Историја на наплата",
+      "downloadInvoiceAriaLabel": "Преземи фактура {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Оперативен систем v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Когнитивниот тек",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Контролна табла",
+      "library": "Мојата библиотека",
+      "training": "Обука",
+      "community": "Заедница",
+      "settings": "Поставки"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Пребарајте увиди или вокабулар...",
+    "searchAriaLabel": "Пребарајте увиди или речник",
+    "notificationsAriaLabel": "Известувања",
+    "sessionLabel": "Сесија",
+    "displayNameLabel": "Прикажано име: {име}",
+    "logoutButton": "Одјави се",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Одјавување?",
+      "description": "Вашата сесија ќе биде затворена. Дали сте сигурни дека сакате да продолжите?",
+      "cancel": "Откажи",
+      "confirm": "Да, одјави се",
+      "confirmLoading": "Се одјавува..."
     }
   },
   "common": {

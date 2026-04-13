@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Teras Kognitif",
+    "preparing": "Menyediakan papan pemuka anda...",
+    "welcomeBack": "Selamat kembali, {name}.",
+    "defaultUserName": "pengguna",
+    "systemLive": "Sistem Langsung",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "volume": "Kelantangan",
+      "volumeDescription": "Jumlah perkataan yang dijejaki",
+      "mastery": "Penguasaan",
+      "masteryDescription": "Menguasai bilangan perkataan",
+      "consistency": "Konsisten",
+      "streakDays": "{count} hari",
+      "dailyFlowStreak": "Rentetan Aliran Harian",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Pelajar Baru",
+        "beginnerSubtitle": "Membina asas bahasa anda",
+        "hunterTitle": "Pemburu Kata",
+        "hunterSubtitle": "Memperluas perbendaharaan kata dengan konsisten",
+        "voyagerTitle": "Pengembara Bahasa",
+        "voyagerSubtitle": "Menavigasi laluan pembelajaran lanjutan",
+        "masterTitle": "Guru Bahasa",
+        "masterSubtitle": "Memimpin dengan kefasihan yang luar biasa"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Aktiviti Kognitif",
+      "subtitle": "Aktiviti penambahan & semakan dalam tempoh 7 hari yang lalu",
+      "week": "Minggu",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "ISNIN",
+        "tue": "SELASA",
+        "wed": "RABU",
+        "thu": "KHAM",
+        "fri": "JUMAAT",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "MATAHARI"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Bersedia untuk memulakan?",
+      "subtitle": "Kekalkan rentak ulasan anda dengan sesi 5 minit berfokus.",
+      "button": "Mulakan Latihan 5 minit"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Suapan Neural",
+      "empty": "Tiada aktiviti papan pemuka lagi.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" telah ditambahkan",
+        "addedSubtitle": "Perkataan baru dijejaki",
+        "reviewedTitle": "\"{term}\" telah disemak",
+        "reviewedSubtitle": "Perkataan termasuk dalam aliran ulasan terkini",
+        "masteredTitle": "\"{term}\" telah dikuasai",
+        "masteredSubtitle": "Status pembelajaran maju kepada menguasai"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Hari ini",
+        "yesterday": "Semalam",
+        "daysAgo": "{count} hari yang lalu"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Firman"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Data papan pemuka tidak dapat dimuatkan."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Tetapan & Integrasi",
+    "subtitle": "Konfigurasikan pilihan laluan saraf anda, uruskan langganan pengebilan dan segerakkan ekosistem penyemak imbas anda.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Maklumat Akaun",
+      "subtitle": "Urus kelayakan dan keselamatan anda",
+      "email": "E-mel",
+      "security": "Keselamatan",
+      "securityDescription": "Minta pautan tetapan semula melalui e-mel untuk mengemas kini kata laluan anda.",
+      "resetPasswordAriaLabel": "Tetapkan semula kata laluan",
+      "displayNameLabel": "Nama paparan",
+      "displayNamePlaceholder": "Nama atau nama panggilan anda",
+      "displayNameHelp": "Jika dibiarkan kosong, bahagian sebelum @ dalam e-mel anda akan digunakan.",
+      "targetLanguageLabel": "Bahasa sasaran lalai",
+      "targetLanguageHelp": "Teks yang dipilih dalam sambungan akan dianalisis dalam bahasa ini.",
+      "saveButton": "Simpan semua tetapan",
+      "savingButton": "Menyimpan...",
+      "resetPasswordButton": "Tetapkan semula kata laluan",
+      "deleteAccountButton": "Padam Akaun",
+      "saveSuccess": "Disimpan.",
+      "saveFailed": "Tidak dapat menyimpan.",
+      "networkError": "Ralat rangkaian."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Penyegerakan Sambungan",
+      "active": "Aktif",
+      "extensionId": "ID Sambungan",
+      "description": "Sambungan penyemak imbas anda sedang menyegerakkan konteks neural dan peta perbendaharaan kata dalam masa nyata merentas semua peranti.",
+      "resyncButton": "Segerakkan semula Ekosistem"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Pengebilan & Premium",
+      "subtitle": "Urus langganan dan invois anda",
+      "plan": "Pelan Pro",
+      "nextBillingDateLabel": "Tarikh Pengebilan Seterusnya",
+      "updatePaymentMethod": "Kemas kini Kaedah Pembayaran",
+      "billingHistoryLabel": "Sejarah Pengebilan",
+      "downloadInvoiceAriaLabel": "Muat turun invois {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Operasi Sistem v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Aliran Kognitif",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Papan pemuka",
+      "library": "Perpustakaan Saya",
+      "training": "Latihan",
+      "community": "Komuniti",
+      "settings": "tetapan"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Cari cerapan atau perbendaharaan kata...",
+    "searchAriaLabel": "Cari cerapan atau perbendaharaan kata",
+    "notificationsAriaLabel": "Pemberitahuan",
+    "sessionLabel": "Sesi",
+    "displayNameLabel": "Nama paparan: {name}",
+    "logoutButton": "Log keluar",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Log keluar?",
+      "description": "Sesi anda akan ditutup. Adakah anda pasti mahu meneruskan?",
+      "cancel": "Batal",
+      "confirm": "Ya, log keluar",
+      "confirmLoading": "Melog keluar..."
     }
   },
   "common": {

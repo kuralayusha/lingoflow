@@ -1,109 +1,109 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Kognitívne jadro",
+    "preparing": "Prístrojová doska sa pripravuje...",
+    "welcomeBack": "Vitajte späť, {name}.",
+    "defaultUserName": "Používateľ",
+    "systemLive": "Systém Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Objem",
+      "volumeDescription": "Celkový počet sledovaných slov",
+      "mastery": "Majstrovstvo",
+      "masteryDescription": "Zvládnuté počítanie slov",
+      "consistency": "Dôslednosť",
+      "streakDays": "{count} dní",
+      "dailyFlowStreak": "Denný prietokový pruh",
+      "status": "Stav",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Čerstvý študent",
+        "beginnerSubtitle": "Budujte svoj jazykový základ",
+        "hunterTitle": "Lovec slov",
+        "hunterSubtitle": "Dôsledné rozširovanie slovnej zásoby",
+        "voyagerTitle": "Jazykový Voyager",
+        "voyagerSubtitle": "Navigácia po pokročilých vzdelávacích cestách",
+        "masterTitle": "Majster jazyka",
+        "masterSubtitle": "Vedenie s výnimočnou plynulosťou"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitívna aktivita",
+      "subtitle": "Prírastky a aktivita recenzií za posledných 7 dní",
+      "week": "týždeň",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "PO",
+        "tue": "UTOROK",
+        "wed": "ST",
+        "thu": "ŠT",
+        "fri": "PI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "SLNKO"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Ste pripravení začať?",
+      "subtitle": "Udržujte rytmus kontroly pomocou sústredenej 5-minútovej relácie.",
+      "button": "Začnite 5-minútové cvičenie"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neurónové krmivo",
+      "empty": "Zatiaľ žiadna aktivita na informačnom paneli.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "Bol pridaný výraz „{term}“.",
+        "addedSubtitle": "Nové sledované slovo",
+        "reviewedTitle": "\"{term}\" bol skontrolovaný",
+        "reviewedSubtitle": "Slovo zahrnuté v najnovšom toku recenzií",
+        "masteredTitle": "\"{term}\" bol zvládnutý",
+        "masteredSubtitle": "Stav učenia pokročilý až zvládnutý"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Dnes",
+        "yesterday": "včera",
+        "daysAgo": "pred {count} dňami"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Slovo"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Údaje informačného panela sa nepodarilo načítať."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Nastavenia a integrácie",
+    "subtitle": "Nakonfigurujte svoje preferencie neurálnej cesty, spravujte fakturačné odbery a synchronizujte ekosystém prehliadača.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
+      "title": "Informácie o účte",
+      "subtitle": "Spravujte svoje poverenia a zabezpečenie",
       "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "security": "Bezpečnosť",
+      "securityDescription": "Požiadajte o odkaz na obnovenie prostredníctvom e-mailu, aby ste aktualizovali svoje heslo.",
+      "resetPasswordAriaLabel": "Obnoviť heslo",
+      "displayNameLabel": "Zobrazovaný názov",
+      "displayNamePlaceholder": "Vaše meno alebo prezývka",
+      "displayNameHelp": "Ak ponecháte prázdne, použije sa časť pred @ vo vašom e-maile.",
+      "targetLanguageLabel": "Predvolený cieľový jazyk",
+      "targetLanguageHelp": "Vybraný text v rozšírení bude analyzovaný v tomto jazyku.",
+      "saveButton": "Uložte všetky nastavenia",
+      "savingButton": "Ukladá sa...",
+      "resetPasswordButton": "Obnoviť heslo",
+      "deleteAccountButton": "Odstrániť účet",
+      "saveSuccess": "Uložené.",
+      "saveFailed": "Nepodarilo sa uložiť.",
+      "networkError": "Chyba siete."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Synchronizácia rozšírenia",
+      "active": "Aktívne",
+      "extensionId": "ID rozšírenia",
+      "description": "Vaše rozšírenie prehliadača momentálne synchronizuje neurónový kontext a mapy slovnej zásoby v reálnom čase na všetkých zariadeniach.",
+      "resyncButton": "Znova synchronizujte ekosystém"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Fakturácia a Premium",
+      "subtitle": "Spravujte svoje predplatné a faktúry",
+      "plan": "Pro plán",
+      "nextBillingDateLabel": "Ďalší dátum fakturácie",
+      "updatePaymentMethod": "Aktualizujte spôsob platby",
+      "billingHistoryLabel": "História fakturácie",
+      "downloadInvoiceAriaLabel": "Stiahnuť faktúru {date}"
     },
     "footer": {
       "systemOperational": "System Operational v.2.4.0",
@@ -111,28 +111,28 @@
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognitívny tok",
     "nav": {
       "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "library": "Moja knižnica",
+      "training": "Školenie",
+      "community": "Spoločenstva",
+      "settings": "Nastavenia"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Hľadať štatistiky alebo slovnú zásobu...",
+    "searchAriaLabel": "Hľadajte štatistiky alebo slovnú zásobu",
+    "notificationsAriaLabel": "Upozornenia",
+    "sessionLabel": "Relácia",
+    "displayNameLabel": "Zobrazovaný názov: {name}",
+    "logoutButton": "Odhláste sa",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Odhlásiť sa?",
+      "description": "Vaša relácia bude uzavretá. Naozaj chcete pokračovať?",
+      "cancel": "Zrušiť",
+      "confirm": "Áno, odhlás sa",
+      "confirmLoading": "Prebieha odhlasovanie..."
     }
   },
   "common": {

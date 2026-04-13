@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Kognitiv yadro",
+    "preparing": "Boshqaruv paneli tayyorlanmoqda...",
+    "welcomeBack": "Xush kelibsiz, {name}.",
+    "defaultUserName": "Foydalanuvchi",
+    "systemLive": "Tizim Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "volume": "Ovoz balandligi",
+      "volumeDescription": "Jami kuzatilgan so'zlar",
+      "mastery": "Ustalik",
+      "masteryDescription": "O'zlashtirilgan so'zlarni hisoblash",
+      "consistency": "Muvofiqlik",
+      "streakDays": "{count} kun",
+      "dailyFlowStreak": "Kundalik oqim chizig'i",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
+        "beginnerTitle": "Yangi o'quvchi",
+        "beginnerSubtitle": "Til asosingizni yaratish",
         "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
+        "hunterSubtitle": "So'z boyligini izchillik bilan kengaytirish",
         "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "voyagerSubtitle": "Ilg'or o'rganish yo'llarini navigatsiya qilish",
+        "masterTitle": "Til ustasi",
+        "masterSubtitle": "Ajoyib ravonlik bilan etakchi"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Kognitiv faoliyat",
+      "subtitle": "Oxirgi 7 kundagi qoʻshimchalar va koʻrib chiqish faoliyati",
+      "week": "Hafta",
       "days": {
         "mon": "MON",
         "tue": "TUE",
         "wed": "WED",
-        "thu": "THU",
+        "thu": "SHU",
         "fri": "FRI",
         "sat": "SAT",
         "sun": "SUN"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Boshlashga tayyormisiz?",
+      "subtitle": "5 daqiqalik seans bilan ko'rib chiqish ritmini saqlang.",
+      "button": "5 daqiqalik mashqni boshlang"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neyron ta'minoti",
+      "empty": "Hali asboblar panelida harakat yo‘q.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "“{term}” qo‘shildi",
+        "addedSubtitle": "Yangi kuzatilgan so'z",
+        "reviewedTitle": "“{term}” ko‘rib chiqildi",
+        "reviewedSubtitle": "Word so'nggi ko'rib chiqish oqimiga kiritilgan",
+        "masteredTitle": "“{term}” oʻzlashtirildi",
+        "masteredSubtitle": "O'rganish holati o'zlashtirildi"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Bugun",
+        "yesterday": "Kecha",
+        "daysAgo": "{count} kun oldin"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "So'z"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Boshqaruv paneli maʼlumotlarini yuklab boʻlmadi."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Sozlamalar va integratsiya",
+    "subtitle": "Neyron yo'l afzalliklarini sozlang, hisob-kitob obunalarini boshqaring va brauzer ekotizimini sinxronlashtiring.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Hisob ma'lumotlari",
+      "subtitle": "Hisob ma'lumotlari va xavfsizligingizni boshqaring",
+      "email": "Elektron pochta",
+      "security": "Xavfsizlik",
+      "securityDescription": "Parolingizni yangilash uchun elektron pochta orqali qayta tiklash havolasini so'rang.",
+      "resetPasswordAriaLabel": "Parolni tiklash",
+      "displayNameLabel": "Ko'rsatilgan nom",
+      "displayNamePlaceholder": "Ismingiz yoki taxallusingiz",
+      "displayNameHelp": "Bo'sh qoldirilgan bo'lsa, elektron pochtangizdagi @ dan oldingi qism ishlatiladi.",
+      "targetLanguageLabel": "Standart maqsadli til",
+      "targetLanguageHelp": "Kengaytmadagi tanlangan matn shu tilda tahlil qilinadi.",
+      "saveButton": "Barcha sozlamalarni saqlang",
+      "savingButton": "Saqlanmoqda...",
+      "resetPasswordButton": "Parolni tiklash",
+      "deleteAccountButton": "Hisobni o'chirish",
+      "saveSuccess": "Saqlangan.",
+      "saveFailed": "Saqlab boʻlmadi.",
+      "networkError": "Tarmoq xatosi."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Kengaytmani sinxronlash",
+      "active": "Faol",
+      "extensionId": "Kengaytma identifikatori",
+      "description": "Brauzeringiz kengaytmasi hozirda barcha qurilmalarda neyron kontekst va lug‘at xaritalarini real vaqtda sinxronlashtirmoqda.",
+      "resyncButton": "Ekotizimni qayta sinxronlash"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Hisob-kitob va Premium",
+      "subtitle": "Obuna va hisob-fakturalaringizni boshqaring",
+      "plan": "Pro rejasi",
+      "nextBillingDateLabel": "Keyingi hisob-kitob sanasi",
+      "updatePaymentMethod": "To'lov usulini yangilang",
+      "billingHistoryLabel": "Hisob-kitoblar tarixi",
+      "downloadInvoiceAriaLabel": "Hisob-fakturani yuklab olish {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Tizim operatsion v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Kognitiv oqim",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Boshqaruv paneli",
+      "library": "Mening kutubxonam",
+      "training": "Trening",
+      "community": "Jamiyat",
+      "settings": "Sozlamalar"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Fikrlar yoki lug'atni qidiring...",
+    "searchAriaLabel": "Insights yoki lug'atni qidiring",
+    "notificationsAriaLabel": "Bildirishnomalar",
+    "sessionLabel": "Sessiya",
+    "displayNameLabel": "Ko'rsatilgan ism: {name}",
+    "logoutButton": "Chiqish",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Chiqish kerakmi?",
+      "description": "Seansingiz yopiladi. Davom etishni xohlaysizmi?",
+      "cancel": "Bekor qilish",
+      "confirm": "Ha, tizimdan chiqing",
+      "confirmLoading": "Chiqish..."
     }
   },
   "common": {

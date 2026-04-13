@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Nwayo kognitif",
+    "preparing": "Prepare tablodbò ou a...",
+    "welcomeBack": "Byenvini tounen, {name}.",
+    "defaultUserName": "Itilizatè",
+    "systemLive": "Sistèm Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Volim",
+      "volumeDescription": "Total mo swiv",
+      "mastery": "Metriz",
+      "masteryDescription": "Konte mo metrize",
+      "consistency": "Konsistans",
+      "streakDays": "{konte} jou",
+      "dailyFlowStreak": "Chak jou Flow Streak",
+      "status": "Estati",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Aprann Fre",
+        "beginnerSubtitle": "Bati fondasyon lang ou",
+        "hunterTitle": "Mo chasè",
+        "hunterSubtitle": "Agrandi vokabilè ak konsistans",
+        "voyagerTitle": "Lang Voyager",
+        "voyagerSubtitle": "Navige chemen aprantisaj avanse",
+        "masterTitle": "Mèt Lang",
+        "masterSubtitle": "Dirijan ak fasilite eksepsyonèl"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Aktivite kognitif",
+      "subtitle": "Ajoute ak revizyon aktivite nan 7 dènye jou yo",
+      "week": "Semèn",
       "days": {
         "mon": "MON",
         "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
+        "wed": "MÈK",
+        "thu": "JE",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "SOLÈY"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Pare pou kòmanse?",
+      "subtitle": "Kenbe ritm revizyon ou ak yon sesyon konsantre 5 minit.",
+      "button": "Kòmanse 5-min pratik"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Manje neral",
+      "empty": "Pa gen aktivite tablodbò ankò.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" te ajoute",
+        "addedSubtitle": "Nouvo mo swiv",
+        "reviewedTitle": "\"{term}\" te revize",
+        "reviewedSubtitle": "Pawòl enkli nan dènye koule revizyon an",
+        "masteredTitle": "\"{term}\" te metrize",
+        "masteredSubtitle": "Estati aprantisaj avanse pou metrize"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Jodi a",
+        "yesterday": "Yè",
+        "daysAgo": "{count} jou de sa"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Pawòl"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Done tablodbò yo pa t 'kapab chaje."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Anviwònman & Entegrasyon",
+    "subtitle": "Konfigure preferans wout neral ou yo, jere abònman bòdwo, epi senkronize ekosistèm navigatè w la.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Enfòmasyon sou Kont",
+      "subtitle": "Jere kalifikasyon ou ak sekirite",
+      "email": "Imèl",
+      "security": "Sekirite",
+      "securityDescription": "Mande yon lyen reset pa imel pou mete ajou modpas ou.",
+      "resetPasswordAriaLabel": "Reyajiste modpas",
+      "displayNameLabel": "Ekspozisyon non",
+      "displayNamePlaceholder": "Non ou oswa tinon",
+      "displayNameHelp": "Si yo rete vid, yo pral itilize pati anvan @ nan imel ou a.",
+      "targetLanguageLabel": "Lang sib default",
+      "targetLanguageHelp": "Tèks chwazi nan ekstansyon an pral analize nan lang sa a.",
+      "saveButton": "Sove tout paramèt yo",
+      "savingButton": "Ekonomize...",
+      "resetPasswordButton": "Reyajiste modpas",
+      "deleteAccountButton": "Efase kont",
+      "saveSuccess": "Sove.",
+      "saveFailed": "Pa t 'kapab sove.",
+      "networkError": "Erè rezo a."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Ekstansyon senkronize",
+      "active": "Aktif",
+      "extensionId": "ID ekstansyon",
+      "description": "Ekstansyon navigatè w la kounye a senkronize kontèks neral ak kat vokabilè an tan reyèl atravè tout aparèy.",
+      "resyncButton": "Re-sync Ekosistèm"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Faktirasyon & Premium",
+      "subtitle": "Jere abònman ou ak fakti",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Pwochen dat bòdwo",
+      "updatePaymentMethod": "Mete ajou Metòd Peman",
+      "billingHistoryLabel": "Istwa bòdwo",
+      "downloadInvoiceAriaLabel": "Telechaje fakti {dat}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Sistèm operasyon v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Koule kognitif la",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Dachboard",
+      "library": "Bibliyotèk mwen an",
+      "training": "Fòmasyon",
+      "community": "Kominote",
+      "settings": "Anviwònman"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Chèche enfòmasyon oswa vokabilè...",
+    "searchAriaLabel": "Chèche enfòmasyon oswa vokabilè",
+    "notificationsAriaLabel": "Notifikasyon",
+    "sessionLabel": "Sesyon",
+    "displayNameLabel": "Ekspozisyon non: {name}",
+    "logoutButton": "Dekonekte",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Siyen soti?",
+      "description": "Sesyon w ap fèmen. Èske w sèten ou vle kontinye?",
+      "cancel": "Anile",
+      "confirm": "Wi, dekonekte",
+      "confirmLoading": "Siyen soti..."
     }
   },
   "common": {

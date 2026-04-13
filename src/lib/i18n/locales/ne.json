@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "संज्ञानात्मक कोर",
+    "preparing": "तपाईंको ड्यासबोर्ड तयार गर्दै...",
+    "welcomeBack": "फेरि स्वागत छ, {name}।",
+    "defaultUserName": "प्रयोगकर्ता",
+    "systemLive": "प्रणाली लाइभ",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "भोल्युम",
+      "volumeDescription": "कुल ट्र्याक गरिएका शब्दहरू",
+      "mastery": "निपुणता",
+      "masteryDescription": "निपुण शब्द गणना",
+      "consistency": "एकरूपता",
+      "streakDays": "{count} दिन",
+      "dailyFlowStreak": "दैनिक प्रवाह स्ट्रीक",
+      "status": "स्थिति",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "ताजा शिक्षार्थी",
+        "beginnerSubtitle": "आफ्नो भाषा आधार निर्माण",
+        "hunterTitle": "शब्द शिकारी",
+        "hunterSubtitle": "स्थिरता संग शब्दावली विस्तार",
+        "voyagerTitle": "भाषा Voyager",
+        "voyagerSubtitle": "उन्नत सिकाइ मार्गहरू नेभिगेट गर्दै",
+        "masterTitle": "भाषा मास्टर",
+        "masterSubtitle": "असाधारण प्रवाह संग नेतृत्व"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "संज्ञानात्मक गतिविधि",
+      "subtitle": "पछिल्लो 7 दिनमा थप र समीक्षा गतिविधि",
+      "week": "हप्ता",
       "days": {
         "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
+        "tue": "मङ्गल",
+        "wed": "बुध",
+        "thu": "थु",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "सूर्य"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "सुरु गर्न तयार हुनुहुन्छ?",
+      "subtitle": "ध्यान केन्द्रित 5-मिनेट सत्र संग आफ्नो समीक्षा ताल राख्नुहोस्।",
+      "button": "५ मिनेट अभ्यास सुरु गर्नुहोस्"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "न्यूरल फीड",
+      "empty": "अहिलेसम्म कुनै ड्यासबोर्ड गतिविधि छैन।",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" थपियो",
+        "addedSubtitle": "नयाँ ट्र्याक गरिएको शब्द",
+        "reviewedTitle": "\"{term}\" को समीक्षा गरियो",
+        "reviewedSubtitle": "नवीनतम समीक्षा प्रवाहमा शब्द समावेश",
+        "masteredTitle": "\"{term}\" मा मास्टर गरिएको थियो",
+        "masteredSubtitle": "सिक्ने स्थिति मास्टर गर्न उन्नत"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "आज",
+        "yesterday": "हिजो",
+        "daysAgo": "{count} दिन अघि"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "शब्द"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "ड्यासबोर्ड डेटा लोड गर्न सकिएन।"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "सेटिङ र एकीकरण",
+    "subtitle": "तपाईंको तंत्रिका मार्ग प्राथमिकताहरू कन्फिगर गर्नुहोस्, बिल��ङ सदस्यताहरू प्रबन्ध गर्नुहोस्, र तपाईंको ब्राउजर इकोसिस्टम सिङ्क्रोनाइज गर्नुहोस्।",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "खाता जानकारी",
+      "subtitle": "आफ्नो प्रमाण र सुरक्षा प्रबन्ध गर्नुहोस्",
+      "email": "इमेल",
+      "security": "सुरक्षा",
+      "securityDescription": "आफ्नो पासवर्ड अपडेट गर्न इमेल मार्फत रिसेट लिङ्क अनुरोध गर्नुहोस्।",
+      "resetPasswordAriaLabel": "पासवर्ड रिसेट गर्नुहोस्",
+      "displayNameLabel": "नाम प्रदर्शन गर्नुहोस्",
+      "displayNamePlaceholder": "तपाईंको नाम वा उपनाम",
+      "displayNameHelp": "यदि खाली छोडियो भने, तपाईंको इमेलमा @ अघिको भाग प्रयोग गरिनेछ।",
+      "targetLanguageLabel": "पूर्वनिर्धारित लक्ष्य भाषा",
+      "targetLanguageHelp": "विस्तारमा चयन गरिएको पाठ यस भाषामा विश्लेषण गरिनेछ।",
+      "saveButton": "सबै सेटिङहरू बचत गर्नुहोस्",
+      "savingButton": "बचत गर्दै...",
+      "resetPasswordButton": "पासवर्ड रिसेट गर्नुहोस्",
+      "deleteAccountButton": "खाता मेटाउनुहोस्",
+      "saveSuccess": "सुरक्षित गरियो।",
+      "saveFailed": "बचाउन सकिएन।",
+      "networkError": "नेटवर्क त्रुटि।"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "विस्तार सिंक",
+      "active": "सक्रिय",
+      "extensionId": "विस्तार आईडी",
+      "description": "तपाईंको ब्राउजर विस्तारले हाल सबै यन्त्रहरूमा वास्तविक-समयमा तंत्रिका सन्दर्भ र शब्दावली नक्साहरू सिङ्क्रोनाइज गर्दैछ।",
+      "resyncButton": "इकोसिस्टम पुन: सिंक गर्नुहोस्"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "बिलिङ र प्रिमियम",
+      "subtitle": "आफ्नो सदस्यता र इनभ्वाइसहरू प्रबन्ध गर्नुहोस्",
+      "plan": "प्रो योजना",
+      "nextBillingDateLabel": "अर्को बिलिङ मिति",
+      "updatePaymentMethod": "भुक्तानी विधि अ���डेट गर्नुहोस्",
+      "billingHistoryLabel": "बिलिङ इतिहास",
+      "downloadInvoiceAriaLabel": "इनभ्वाइस डाउनलोड गर्नुहोस् {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "प्रणाली परिचालन v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "संज्ञानात्मक प्रवाह",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "ड्यासबोर्ड",
+      "library": "मेरो पुस्तकालय",
+      "training": "तालिम",
+      "community": "समुदाय",
+      "settings": "सेटिङहरू"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "अन्तर्दृष्टि वा शब्दावली खोज्नुहोस्...",
+    "searchAriaLabel": "अन्तर्दृष्टि वा शब्दावली खोज्नुहोस्",
+    "notificationsAriaLabel": "सूचनाहरू",
+    "sessionLabel": "सत्र",
+    "displayNameLabel": "प्रदर्शन नाम: {name}",
+    "logoutButton": "लग आउट गर्नुहोस्",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "साइन आउट गर्ने हो?",
+      "description": "तपाईंको सत्र बन्द हुनेछ। के तपाइँ जारी राख्न निश्चित हुनुहुन्छ?",
+      "cancel": "रद्द गर्नुहोस्",
+      "confirm": "हो, साइन आउट गर्नुहोस्",
+      "confirmLoading": "साइन आउट गर्दै..."
     }
   },
   "common": {

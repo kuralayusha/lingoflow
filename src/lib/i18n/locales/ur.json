@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "علمی کور",
+    "preparing": "آپ کا ڈیش بورڈ تیار ہو رہا ہے...",
+    "welcomeBack": "دوبارہ خوش آمدید، {name}۔",
+    "defaultUserName": "صارف",
+    "systemLive": "سسٹم لائیو",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "حجم",
+      "volumeDescription": "کل ٹریک کردہ الفاظ",
+      "mastery": "مہارت",
+      "masteryDescription": "مہارت یافتہ الفاظ کی گنتی",
+      "consistency": "مستقل مز��جی",
+      "streakDays": "{count} دن",
+      "dailyFlowStreak": "ڈیلی فلو اسٹریک",
+      "status": "حیثیت",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "تازہ سیکھنے والا",
+        "beginnerSubtitle": "اپنی زبان کی بنیاد بنانا",
+        "hunterTitle": "لفظ ہنٹر",
+        "hunterSubtitle": "مستقل مزاجی کے ساتھ ذخیرہ الفاظ کو بڑھانا",
+        "voyagerTitle": "زبان وائجر",
+        "voyagerSubtitle": "جدید سیکھنے کے راستوں پر تشریف لے جانا",
+        "masterTitle": "لینگویج ماسٹر",
+        "masterSubtitle": "غیر معمولی روانی کے ساتھ قیادت"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "علمی سرگرمی",
+      "subtitle": "اضافے اور پچھلے 7 دنوں میں سرگرمی کا جائزہ لیں۔",
+      "week": "ہفتہ",
       "days": {
         "mon": "MON",
-        "tue": "TUE",
+        "tue": "منگل",
         "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "thu": "ٹی ایچ یو",
+        "fri": "ایف آر آئی",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "سورج"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "شروع کرنے کے لیے تیار ہیں؟",
+      "subtitle": "توجہ مرکوز 5 منٹ کے سیشن کے ساتھ اپنے جائزے کی تال کو برقرار رکھیں۔",
+      "button": "5 منٹ کی مشق شروع کریں۔"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "نیورل فیڈ",
+      "empty": "ابھی تک کوئی ڈیش بورڈ سرگرمی نہیں ہے۔",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" کو شامل کیا گیا۔",
+        "addedSubtitle": "نیا ٹریک شدہ لفظ",
+        "reviewedTitle": "\"{term}\" کا جائزہ لیا گیا۔",
+        "reviewedSubtitle": "تازہ ترین جائزہ کے بہاؤ میں لفظ شامل ہے۔",
+        "masteredTitle": "\"{term}\" میں مہارت حاصل کی گئی۔",
+        "masteredSubtitle": "سیکھنے کی حیثیت میں مہارت حاصل کی گئی ہے۔"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "آج",
+        "yesterday": "کل",
+        "daysAgo": "{count} دن پہلے"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "کلام"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "ڈیش بورڈ ڈیٹا لوڈ نہیں ہو سکا۔"
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "ترتیبات اور انضمام",
+    "subtitle": "اپنے نیورل پاتھ وے کی ترجیحات کو ترتیب دیں، بلنگ سبسکرپشنز کا نظم کریں، اور اپنے براؤزر ایکو سسٹم کو سنکرونائز کریں۔",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "اکاؤنٹ کی معلومات",
+      "subtitle": "اپنی اسناد اور سیکیورٹی کا نظم کریں۔",
+      "email": "ای میل",
+      "security": "سیکورٹی",
+      "securityDescription": "اپنا پاس ورڈ اپ ڈیٹ کرنے کے لیے ای میل کے ذریعے ری سیٹ لنک کی درخواست کریں۔",
+      "resetPasswordAriaLabel": "پاس ورڈ دوبارہ ترتیب دیں۔",
+      "displayNameLabel": "ڈسپلے کا نام",
+      "displayNamePlaceholder": "آپ کا نام یا عرفیت",
+      "displayNameHelp": "اگر خالی چھوڑ دیا جائے تو، آپ کے ای میل میں @ سے پہلے کا حصہ استعمال کیا جائے گا۔",
+      "targetLanguageLabel": "پہلے سے طے شدہ ہدف کی زبان",
+      "targetLanguageHelp": "ایکسٹینشن میں منتخب متن کا تجزیہ اس زبان میں کیا جائے گا۔",
+      "saveButton": "تمام ترتیبات کو محفوظ کریں۔",
+      "savingButton": "محفوظ کر رہا ہے...",
+      "resetPasswordButton": "پاس ورڈ دوبارہ ترتیب دیں۔",
+      "deleteAccountButton": "اکاؤنٹ حذف کریں۔",
+      "saveSuccess": "محفوظ کیا گیا۔",
+      "saveFailed": "بچا نہیں سکا۔",
+      "networkError": "نیٹ ورک کی خرابی۔"
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "ایکسٹینشن سنک",
+      "active": "فعال",
+      "extensionId": "ایکسٹینشن ID",
+      "description": "آپ کے براؤزر کی توسیع فی الحال تمام آلات پر عصبی سیاق و سباق اور الفاظ کے نقشوں کو حقیقی وقت میں ہم آہنگ کر رہی ہے۔",
+      "resyncButton": "ایکو سسٹم کو دوبارہ ہم آہنگ کریں۔"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "بلنگ اور پریمیم",
+      "subtitle": "اپنی رکنیت اور رسیدوں کا نظم کریں۔",
+      "plan": "پرو پلان",
+      "nextBillingDateLabel": "اگلی بلنگ کی تاریخ",
+      "updatePaymentMethod": "ادائیگی کا طریقہ اپ ڈیٹ کریں۔",
+      "billingHistoryLabel": "بلنگ کی تاریخ",
+      "downloadInvoiceAriaLabel": "انوائس ڈاؤن لوڈ کریں {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "سسٹم آپریشنل v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "علمی بہاؤ",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "ڈیش بورڈ",
+      "library": "میری لائبریری",
+      "training": "تربیت",
+      "community": "برادری",
+      "settings": "ترتیبات"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "بصیرت یا ذخیرہ الفاظ تلاش کریں...",
+    "searchAriaLabel": "بصیرت یا الفاظ کی تلاش کریں۔",
+    "notificationsAriaLabel": "اطلاعا��",
+    "sessionLabel": "سیشن",
+    "displayNameLabel": "ڈسپلے کا نام: {name}",
+    "logoutButton": "لاگ آؤٹ کریں۔",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "سائن آؤٹ کریں؟",
+      "description": "آپ کا سیشن بند ہو جائے گا۔ کیا آپ واقعی جاری رکھنا چاہتے ہیں؟",
+      "cancel": "منسوخ کریں۔",
+      "confirm": "ہاں، سائن آؤٹ کریں۔",
+      "confirmLoading": "سائن آؤٹ ہو رہا ہے..."
     }
   },
   "common": {

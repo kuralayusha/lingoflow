@@ -1,138 +1,138 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Kognitiewe kern",
+    "preparing": "Berei tans jou kontroleskerm voor...",
+    "welcomeBack": "Welkom terug, {name}.",
+    "defaultUserName": "Gebruiker",
+    "systemLive": "Stelsel regstreeks",
     "metrics": {
       "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
+      "volumeDescription": "Totale nagespoorde woorde",
+      "mastery": "Bemeestering",
+      "masteryDescription": "Bemeester woordetelling",
+      "consistency": "Konsekwentheid",
+      "streakDays": "{count} dae",
+      "dailyFlowStreak": "Daaglikse vloeistreep",
       "status": "Status",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Fris Leerder",
+        "beginnerSubtitle": "Bou jou taalgrondslag",
+        "hunterTitle": "Woordjagter",
+        "hunterSubtitle": "Brei woordeskat met konsekwentheid uit",
+        "voyagerTitle": "Taalreisiger",
+        "voyagerSubtitle": "Navigeer gevorderde leerpaaie",
+        "masterTitle": "Taalmeester",
+        "masterSubtitle": "Leiding met uitsonderlike vlotheid"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
+      "title": "Kognitiewe aktiwiteit",
+      "subtitle": "Byvoegings en hersieningsaktiwiteit in die afgelope 7 dae",
       "week": "Week",
       "days": {
-        "mon": "MON",
-        "tue": "TUE",
-        "wed": "WED",
-        "thu": "THU",
-        "fri": "FRI",
+        "mon": "MAAN",
+        "tue": "DINS",
+        "wed": "WO",
+        "thu": "DHU",
+        "fri": "VRY",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "SON"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Gereed om te begin?",
+      "subtitle": "Hou jou resensie-ritme met 'n gefokusde sessie van 5 minute.",
+      "button": "Begin 5 minute oefening"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Neurale voeding",
+      "empty": "Nog geen kontroleskermaktiwiteit nie.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" is bygevoeg",
+        "addedSubtitle": "Nuwe nagespoorde woord",
+        "reviewedTitle": "\"{term}\" is hersien",
+        "reviewedSubtitle": "Woord ingesluit in die jongste resensievloei",
+        "masteredTitle": "\"{term}\" is bemeester",
+        "masteredSubtitle": "Leerstatus gevorderd tot bemeester"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Vandag",
+        "yesterday": "Gister",
+        "daysAgo": "{count} dae gelede"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Woord"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Dashboard-data kon nie gelaai word nie."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Instellings en integrasies",
+    "subtitle": "Stel jou neurale pad-voorkeure op, bestuur fakturering-intekeninge en sinchroniseer jou blaaier-ekosisteem.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Rekeninginligting",
+      "subtitle": "Bestuur jou geloofsbriewe en sekuriteit",
+      "email": "E-pos",
+      "security": "Sekuriteit",
+      "securityDescription": "Versoek 'n herstelskakel via e-pos om jou wagwoord op te dateer.",
+      "resetPasswordAriaLabel": "Stel wagwoord terug",
+      "displayNameLabel": "Vertoon naam",
+      "displayNamePlaceholder": "Jou naam of bynaam",
+      "displayNameHelp": "As dit leeg gelaat word, sal die deel voor @ in jou e-pos gebruik word.",
+      "targetLanguageLabel": "Verstek doeltaal",
+      "targetLanguageHelp": "Geselekteerde teks in die uitbreiding sal in hierdie taal ontleed word.",
+      "saveButton": "Stoor alle instellings",
+      "savingButton": "Stoor tans …",
+      "resetPasswordButton": "Stel wagwoord terug",
+      "deleteAccountButton": "Vee rekening uit",
+      "saveSuccess": "Gestoor.",
+      "saveFailed": "Kon nie stoor nie.",
+      "networkError": "Netwerkfout."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Uitbreidingssinkronisering",
+      "active": "Aktief",
+      "extensionId": "Uitbreiding ID",
+      "description": "Jou blaaieruitbreiding sinchroniseer tans neurale konteks en woordeskatkaarte intyds oor alle toestelle.",
+      "resyncButton": "Hersinkroniseer ekosisteem"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
+      "title": "Fakturering en Premium",
+      "subtitle": "Bestuur jou intekening en fakture",
       "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "nextBillingDateLabel": "Volgende faktuurdatum",
+      "updatePaymentMethod": "Dateer betaalmetode op",
+      "billingHistoryLabel": "Faktureringsgeskiedenis",
+      "downloadInvoiceAriaLabel": "Laai faktuur af {datum}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
-      "copyright": "LingoFlow AI © 2026"
+      "systemOperational": "Stelsel Operasionele v.2.4.0",
+      "copyright": "LingoFlow KI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Die kognitiewe vloei",
     "nav": {
       "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "library": "My Biblioteek",
+      "training": "Opleiding",
+      "community": "Gemeenskap",
+      "settings": "Instellings"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Soek insigte of woordeskat...",
+    "searchAriaLabel": "Soek insigte of woordeskat",
+    "notificationsAriaLabel": "Kennisgewings",
+    "sessionLabel": "Sessie",
+    "displayNameLabel": "Vertoon naam: {name}",
+    "logoutButton": "Teken uit",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Meld af?",
+      "description": "Jou sessie sal gesluit wees. Is jy seker jy wil voortgaan?",
+      "cancel": "Kanselleer",
+      "confirm": "Ja, teken uit",
+      "confirmLoading": "Meld tans af …"
     }
   },
   "common": {

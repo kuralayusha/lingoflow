@@ -1,34 +1,34 @@
 {
   "dashboard": {
-    "title": "Cognitive Core",
-    "preparing": "Preparing your dashboard...",
-    "welcomeBack": "Welcome back, {name}.",
-    "defaultUserName": "User",
-    "systemLive": "System Live",
+    "title": "Kiini cha Utambuzi",
+    "preparing": "Inatayarisha dashibodi yako...",
+    "welcomeBack": "Karibu tena, {name}.",
+    "defaultUserName": "Mtumiaji",
+    "systemLive": "Mfumo Live",
     "metrics": {
-      "volume": "Volume",
-      "volumeDescription": "Total tracked words",
-      "mastery": "Mastery",
-      "masteryDescription": "Mastered word count",
-      "consistency": "Consistency",
-      "streakDays": "{count} days",
-      "dailyFlowStreak": "Daily Flow Streak",
-      "status": "Status",
+      "volume": "Kiasi",
+      "volumeDescription": "Jumla ya maneno yaliyofuatiliwa",
+      "mastery": "Umahiri",
+      "masteryDescription": "Idadi ya maneno yenye ujuzi",
+      "consistency": "Uthabiti",
+      "streakDays": "siku {count}",
+      "dailyFlowStreak": "Mfululizo wa Mtiririko wa Kila Siku",
+      "status": "Hali",
       "rank": {
-        "beginnerTitle": "Fresh Learner",
-        "beginnerSubtitle": "Building your language foundation",
-        "hunterTitle": "Word Hunter",
-        "hunterSubtitle": "Expanding vocabulary with consistency",
-        "voyagerTitle": "Language Voyager",
-        "voyagerSubtitle": "Navigating advanced learning paths",
-        "masterTitle": "Language Master",
-        "masterSubtitle": "Leading with exceptional fluency"
+        "beginnerTitle": "Mwanafunzi Mpya",
+        "beginnerSubtitle": "Kujenga msingi wa lugha yako",
+        "hunterTitle": "Neno Hunter",
+        "hunterSubtitle": "Kupanua msamiati kwa uthabiti",
+        "voyagerTitle": "Msafiri wa Lugha",
+        "voyagerSubtitle": "Kuelekeza njia za juu za kujifunza",
+        "masterTitle": "Mwalimu wa Lugha",
+        "masterSubtitle": "Kuongoza kwa ufasaha wa kipekee"
       }
     },
     "activity": {
-      "title": "Cognitive Activity",
-      "subtitle": "Additions & review activity in the last 7 days",
-      "week": "Week",
+      "title": "Shughuli ya Utambuzi",
+      "subtitle": "Shughuli za nyongeza na ukaguzi katika siku 7 zilizopita",
+      "week": "Wiki",
       "days": {
         "mon": "MON",
         "tue": "TUE",
@@ -36,103 +36,103 @@
         "thu": "THU",
         "fri": "FRI",
         "sat": "SAT",
-        "sun": "SUN"
+        "sun": "JUA"
       }
     },
     "practice": {
-      "title": "Ready to start?",
-      "subtitle": "Keep your review rhythm with a focused 5-minute session.",
-      "button": "Start 5-min Practice"
+      "title": "Je, uko tayari kuanza?",
+      "subtitle": "Weka mdundo wako wa ukaguzi kwa kipindi cha dakika 5 kilicholenga.",
+      "button": "Anza Mazoezi ya Dakika 5"
     },
     "feed": {
-      "title": "Neural Feed",
-      "empty": "No dashboard activity yet.",
+      "title": "Mlisho wa Neural",
+      "empty": "Bado hakuna shughuli ya dashibodi.",
       "entry": {
-        "addedTitle": "\"{term}\" was added",
-        "addedSubtitle": "New tracked word",
-        "reviewedTitle": "\"{term}\" was reviewed",
-        "reviewedSubtitle": "Word included in the latest review flow",
-        "masteredTitle": "\"{term}\" was mastered",
-        "masteredSubtitle": "Learning status advanced to mastered"
+        "addedTitle": "\"{term}\" iliongezwa",
+        "addedSubtitle": "Neno jipya linalofuatiliwa",
+        "reviewedTitle": "\"{term}\" ilikaguliwa",
+        "reviewedSubtitle": "Neno lililojumuishwa katika mtiririko wa ukaguzi wa hivi punde",
+        "masteredTitle": "\"{term}\" ilibobea",
+        "masteredSubtitle": "Hali ya kujifunza imeboreshwa hadi kuimarika"
       },
       "time": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "daysAgo": "{count} days ago"
+        "today": "Leo",
+        "yesterday": "Jana",
+        "daysAgo": "siku {count} zilizopita"
       },
-      "fallbackTerm": "Word"
+      "fallbackTerm": "Neno"
     },
     "errors": {
-      "loadFailed": "Dashboard data could not be loaded."
+      "loadFailed": "Data ya dashibodi haikuweza kupakiwa."
     }
   },
   "settings": {
-    "title": "Settings & Integrations",
-    "subtitle": "Configure your neural pathway preferences, manage billing subscriptions, and synchronize your browser ecosystem.",
+    "title": "Mipangilio na Viunganishi",
+    "subtitle": "Sanidi mapendeleo yako ya njia ya neva, dhibiti usajili wa bili, na usawazishe mfumo ikolojia wa kivinjari chako.",
     "account": {
-      "title": "Account Information",
-      "subtitle": "Manage your credentials and security",
-      "email": "Email",
-      "security": "Security",
-      "securityDescription": "Request a reset link via email to update your password.",
-      "resetPasswordAriaLabel": "Reset password",
-      "displayNameLabel": "Display name",
-      "displayNamePlaceholder": "Your name or nickname",
-      "displayNameHelp": "If left empty, the part before @ in your email will be used.",
-      "targetLanguageLabel": "Default target language",
-      "targetLanguageHelp": "Selected text in the extension will be analyzed in this language.",
-      "saveButton": "Save all settings",
-      "savingButton": "Saving...",
-      "resetPasswordButton": "Reset password",
-      "deleteAccountButton": "Delete Account",
-      "saveSuccess": "Saved.",
-      "saveFailed": "Could not save.",
-      "networkError": "Network error."
+      "title": "Taarifa za Akaunti",
+      "subtitle": "Dhibiti kitambulisho chako na usalama",
+      "email": "Barua pepe",
+      "security": "Usalama",
+      "securityDescription": "Omba kiungo cha kuweka upya kupitia barua pepe ili kusasisha nenosiri lako.",
+      "resetPasswordAriaLabel": "Weka upya nenosiri",
+      "displayNameLabel": "Jina la kuonyesha",
+      "displayNamePlaceholder": "Jina lako au lakabu",
+      "displayNameHelp": "Ikiachwa tupu, sehemu iliyo kabla ya @ katika barua pepe yako itatumika.",
+      "targetLanguageLabel": "Lugha lengwa chaguomsingi",
+      "targetLanguageHelp": "Maandishi yaliyochaguliwa katika kiendelezi yatachanganuliwa katika lugha hii.",
+      "saveButton": "Hifadhi mipangilio yote",
+      "savingButton": "Inahifadhi...",
+      "resetPasswordButton": "Weka upya nenosiri",
+      "deleteAccountButton": "Futa Akaunti",
+      "saveSuccess": "Imehifadhiwa.",
+      "saveFailed": "Haikuweza kuhifadhi.",
+      "networkError": "Hitilafu ya mtandao."
     },
     "extension": {
-      "title": "Extension Sync",
-      "active": "Active",
-      "extensionId": "Extension ID",
-      "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "title": "Usawazishaji wa Kiendelezi",
+      "active": "Inayotumika",
+      "extensionId": "Kitambulisho cha Kiendelezi",
+      "description": "Kiendelezi cha kivinjari chako kwa sasa kinasawazisha muktadha wa neural na ramani za msamiati katika muda halisi kwenye vifaa vyote.",
+      "resyncButton": "Sawazisha upya mfumo ikolojia"
     },
     "billing": {
-      "title": "Billing & Premium",
-      "subtitle": "Manage your subscription and invoices",
-      "plan": "Pro Plan",
-      "nextBillingDateLabel": "Next Billing Date",
-      "updatePaymentMethod": "Update Payment Method",
-      "billingHistoryLabel": "Billing History",
-      "downloadInvoiceAriaLabel": "Download invoice {date}"
+      "title": "Bili na Premium",
+      "subtitle": "Dhibiti usajili wako na ankara",
+      "plan": "Mpango wa Pro",
+      "nextBillingDateLabel": "Tarehe Inayofuata ya Malipo",
+      "updatePaymentMethod": "Sasisha Mbinu ya Kulipa",
+      "billingHistoryLabel": "Historia ya Malipo",
+      "downloadInvoiceAriaLabel": "Pakua ankara {date}"
     },
     "footer": {
-      "systemOperational": "System Operational v.2.4.0",
+      "systemOperational": "Uendeshaji wa Mfumo v.2.4.0",
       "copyright": "LingoFlow AI © 2026"
     }
   },
   "appSidebar": {
-    "tagline": "The Cognitive Flow",
+    "tagline": "Mtiririko wa Utambuzi",
     "nav": {
-      "dashboard": "Dashboard",
-      "library": "My Library",
-      "training": "Training",
-      "community": "Community",
-      "settings": "Settings"
+      "dashboard": "Dashibodi",
+      "library": "Maktaba Yangu",
+      "training": "Mafunzo",
+      "community": "Jumuiya",
+      "settings": "Mipangilio"
     }
   },
   "appTopBar": {
-    "searchPlaceholder": "Search insights or vocabulary...",
-    "searchAriaLabel": "Search insights or vocabulary",
-    "notificationsAriaLabel": "Notifications",
-    "sessionLabel": "Session",
-    "displayNameLabel": "Display name: {name}",
-    "logoutButton": "Log out",
+    "searchPlaceholder": "Tafuta maarifa au msamiati...",
+    "searchAriaLabel": "Tafuta maarifa au msamiati",
+    "notificationsAriaLabel": "Arifa",
+    "sessionLabel": "Kikao",
+    "displayNameLabel": "Onyesha jina: {name}",
+    "logoutButton": "Toka nje",
     "logoutDialog": {
-      "title": "Sign out?",
-      "description": "Your session will be closed. Are you sure you want to continue?",
-      "cancel": "Cancel",
-      "confirm": "Yes, sign out",
-      "confirmLoading": "Signing out..."
+      "title": "Ondoka?",
+      "description": "Kipindi chako kitafungwa. Je, una uhakika ungependa kuendelea?",
+      "cancel": "Ghairi",
+      "confirm": "Ndiyo, ondoka",
+      "confirmLoading": "Unaondoka..."
     }
   },
   "common": {
