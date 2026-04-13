@@ -27,7 +27,7 @@
     },
     "activity": {
       "title": "Bilişsel Aktivite",
-      "subtitle": "Son 7 gündeki ekleme ve tekrar aktivitesi",
+      "subtitle": "Son 7 günde kitaplığa eklenen kelimeler",
       "week": "Hafta",
       "days": {
         "mon": "PZT",
@@ -136,17 +136,215 @@
     }
   },
   "libraryPage": {
-    "subtitle": "{count} kelime — çalışma listen."
+    "subtitle": "{count} kelime — çalışma listen.",
+    "ellipsis": "…",
+    "lastPracticedWithDate": "Son çalışma: {date}",
+    "lastPracticedNone": "Son çalışma: —",
+    "errors": {
+      "listLoadFailed": "Liste yüklenemedi.",
+      "updateFailed": "Güncellenemedi.",
+      "generic": "Bir hata oluştu."
+    },
+    "loading": "Yükleniyor…",
+    "loadingMore": "Devamı yükleniyor…",
+    "empty": {
+      "title": "Kütüphanen henüz boş",
+      "description": "Chrome uzantısından kelime seçip analiz ettiğinde, takip edilen kelimeler burada listelenir."
+    },
+    "filters": {
+      "language": "Dil:",
+      "status": "Durum:",
+      "sort": "Sırala:",
+      "allLanguages": "Tümü",
+      "statusAll": "Tümü",
+      "statusLearning": "Öğreniyor",
+      "statusMastered": "Ustalaştı",
+      "sortNewest": "Önce yeniler",
+      "sortOldest": "Önce eskiler"
+    },
+    "viewMode": {
+      "toggleAria": "Görünüm modu",
+      "gridAria": "Izgara görünümü",
+      "listAria": "Liste görünümü"
+    },
+    "listHeaders": {
+      "word": "Kelime",
+      "mastery": "Ustalık",
+      "lastPracticed": "Son çalışma"
+    },
+    "wordListAria": "Kelime listesi",
+    "batch": {
+      "toolbarAria": "Toplu işlemler",
+      "selected": "seçili",
+      "markMastered": "Ustalaştı olarak işaretle",
+      "markLearning": "Öğreniyor olarak işaretle"
+    },
+    "aria": {
+      "openDetail": "{term} — detayı aç",
+      "selectCheckbox": "Seç: {term}"
+    }
   },
   "trainingPage": {
     "title": "Akış oturumu",
-    "subtitle": "Kaynağı seçin; flashcard ile pratik yapın."
+    "subtitle": "Kaynağı seçin; flashcard ile pratik yapın.",
+    "modal": {
+      "closeAria": "Kapat",
+      "title": "Kartın ön yüzü hangi dilde olsun?",
+      "subtitle": "Arka yüz, profilinizdeki öğrenilen dile göre gösterilir (ör. İngilizce → Türkçe).",
+      "sourceLangLabel": "Kaynak dil",
+      "startButton": "Etkinliğe başla"
+    },
+    "sections": {
+      "source": "Kaynak",
+      "mode": "Mod"
+    },
+    "sourceLibrary": {
+      "title": "Kütüphanem",
+      "description": "Henüz ustalaşmadığınız kayıtlı kelimeler."
+    },
+    "sourceGlobal": {
+      "title": "Global",
+      "description": "Veritabanındaki kelime analizlerinden rastgele havuz.",
+      "badgeRandom": "Rastgele"
+    },
+    "modes": {
+      "flashcard": {
+        "title": "Flashcard",
+        "description": "Ön yüz / arka yüz ile tekrar."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "soon": "Yakında"
+      },
+      "writing": {
+        "title": "Yazma",
+        "soon": "Yakında"
+      }
+    },
+    "startSession": "Oturumu başlat"
   },
   "communityPage": {
     "title": "Topluluk",
-    "subtitle": "Trend olan kelimeler, liderlik tabloları ve seçilmiş paketler."
+    "subtitle": "Trend olan kelimeler, liderlik tabloları ve seçilmiş paketler.",
+    "wordOfDay": {
+      "badge": "Günün AI seçimi",
+      "word": "Ephemeral",
+      "ipa": "/əˈfem(ə)rəl/",
+      "definitionLead": "Çok kısa süren; geçici. Gün batımının güzelliği ",
+      "definitionEmphasis": "ephemeral",
+      "definitionTail": " idi; göründüğü kadar hızlı kayboldu.",
+      "playSoundAria": "Sesi çal",
+      "addToLibrary": "Kütüphaneye ekle",
+      "seeUsageGraph": "Kullanım grafiğini gör",
+      "imageAlt": "Ethereal ışıkla sakin göl üzerinde yumuşak sabah sisleri"
+    },
+    "leaderboard": {
+      "title": "Öne çıkan öğrenciler",
+      "viewFull": "Tüm sıralamayı gör",
+      "masteryLine": "Ustalık: {words}"
+    },
+    "leaders": {
+      "leader1MasteryWords": "2,4 bin kelime",
+      "leader2MasteryWords": "2,1 bin kelime",
+      "leader3MasteryWords": "1,9 bin kelime"
+    },
+    "trending": {
+      "title": "Dünya genelinde trend",
+      "subtitle": "Son 24 saatte en çok aranan terimler",
+      "prevAria": "Önceki",
+      "nextAria": "Sonraki",
+      "cardLabel": "#{rank} TREND",
+      "searchCount1": "12,4 bin arama",
+      "searchCount2": "9,1 bin arama",
+      "searchCount3": "8,2 bin arama",
+      "searchCount4": "7,5 bin arama",
+      "searchCount5": "6,8 bin arama",
+      "searchCount6": "5,2 bin arama"
+    },
+    "packs": {
+      "sectionTitle": "Seçilmiş akış paketleri",
+      "exploreAll": "Tüm paketleri keşfet",
+      "interviewEnglish": {
+        "title": "Mülakat İngilizcesi",
+        "words": "120 KELİME",
+        "desc": "Üst düzey mülakatlar için kurumsal terminolojide ustalaşın."
+      },
+      "germanA1": {
+        "title": "Almanca A1 temel fiiller",
+        "words": "85 KELİME",
+        "desc": "Günlük Almanca konuşması için temel fiiller."
+      },
+      "tech": {
+        "title": "Teknoloji terminolojisi",
+        "words": "240 KELİME",
+        "desc": "Yapay zekadan Blockchain'e, geleceğin dilinde ustalaşın."
+      }
+    },
+    "engine": {
+      "label": "LingoFlow motoru:",
+      "status": "OPTİMAL"
+    }
+  },
+  "training": {
+    "flashcard": {
+      "errors": {
+        "invalidSource": "Geçersiz kaynak. Training sayfasından tekrar başlayın.",
+        "missingCardLang": "Kart dili eksik.",
+        "poolLoadFailed": "Havuz yüklenemedi.",
+        "noCards": "Bu ayarlarla gösterilecek kart yok.",
+        "networkError": "Ağ hatası.",
+        "sessionCompleteFailed": "Oturum tamamlanamadı.",
+        "answerSaveFailed": "Cevap kaydedilemedi."
+      },
+      "loading": {
+        "preparing": "Kartlar hazırlanıyor…"
+      },
+      "backToTraining": "Training’e dön",
+      "sessionComplete": {
+        "title": "Oturum tamamlandı",
+        "subtitle": "+1 puan hesabına eklendi. İyi çalışmalar!"
+      },
+      "buttons": {
+        "trainingHome": "Training ana sayfa",
+        "newPool": "Yeni havuz"
+      },
+      "nav": {
+        "back": "Geri"
+      },
+      "poolSource": {
+        "library": "Kütüphane",
+        "global": "Global"
+      },
+      "card": {
+        "frontLabel": "Ön yüz",
+        "backLabel": "Arka yüz",
+        "tapToFlip": "Çevirmek için dokunun",
+        "tapToFlipFront": "Öne dönmek için dokunun"
+      },
+      "answers": {
+        "unknown": "Bilmiyorum",
+        "known": "Biliyorum"
+      }
+    }
+  },
+  "profile": {
+    "errors": {
+      "loadFailed": "Profil yüklenemedi.",
+      "network": "Ağ hatası."
+    },
+    "defaultDisplayName": "Kullanıcı"
+  },
+  "libraryEntrySheet": {
+    "errors": {
+      "loadFailed": "Analiz yüklenemedi.",
+      "network": "Ağ hatası."
+    },
+    "closePanelAria": "Paneli kapat",
+    "closeButtonAria": "Kapat",
+    "noData": "Veri yok."
   },
   "common": {
-    "dash": "—"
+    "dash": "—",
+    "loading": "Yükleniyor…"
   }
 }

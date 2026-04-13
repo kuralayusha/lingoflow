@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/providers/I18nProvider";
 import { readCachedLocale } from "@/lib/i18n/cache";
 import {
   createContext,
@@ -19,6 +20,8 @@ export type ProfileState = {
   /** Profildeki görünen ad (tek alan) */
   name: string;
   targetLanguage: string;
+  /** IANA; streak / günlük grafik için takvim günü */
+  timeZone: string;
 };
 
 const initial: ProfileState = {
@@ -29,6 +32,7 @@ const initial: ProfileState = {
   rankPoint: 0,
   name: "",
   targetLanguage: "en",
+  timeZone: "UTC",
 };
 
 const ProfileContext = createContext<{
@@ -38,6 +42,7 @@ const ProfileContext = createContext<{
 } | null>(null);
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [profile, setProfile] = useState<ProfileState>(() => {
     const cached = readCachedLocale();
     return cached ? { ...initial, targetLanguage: cached } : initial;
@@ -58,13 +63,14 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         email?: string;
         name?: string;
         rankPoint?: number;
+        timezone?: string;
       };
       if (!r.ok || !d.ok) {
         setProfile({
           ...initial,
           loading: false,
           error:
-            typeof d.error === "string" ? d.error : "Profil yüklenemedi.",
+            typeof d.error === "string" ? d.error : t("profile.errors.loadFailed"),
         });
         return;
       }
@@ -73,11 +79,16 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           ...initial,
           loading: false,
           targetLanguage: d.targetLanguage ?? "en",
+          timeZone: "UTC",
         });
         return;
       }
       const name = typeof d.name === "string" ? d.name : "";
-      const display = name.trim() || "Kullanıcı";
+      const display = name.trim() || t("profile.defaultDisplayName");
+      const timeZone =
+        typeof d.timezone === "string" && d.timezone.trim() !== ""
+          ? d.timezone.trim()
+          : "UTC";
       setProfile({
         loading: false,
         error: null,
@@ -86,19 +97,42 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         rankPoint: typeof d.rankPoint === "number" ? d.rankPoint : 0,
         name,
         targetLanguage: d.targetLanguage ?? "en",
+        timeZone,
       });
     } catch {
       setProfile({
         ...initial,
         loading: false,
-        error: "Ağ hatası.",
+        error: t("profile.errors.network"),
       });
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void Promise.resolve().then(() => refresh());
   }, [refresh]);
+
+  /** Tarayıcı IANA dilimi ile sunucu profili eşitlensin (gece yarısı takvim günü). */
+  useEffect(() => {
+    if (profile.loading || profile.error || !profile.email) return;
+    let clientTz: string;
+    try {
+      clientTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      return;
+    }
+    if (!clientTz || clientTz === profile.timeZone) return;
+    void fetch("/api/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ timezone: clientTz }),
+    }).then((res) => {
+      if (res.ok) {
+        setProfile((p) => ({ ...p, timeZone: clientTz }));
+      }
+    });
+  }, [profile.loading, profile.error, profile.email, profile.timeZone]);
 
   return (
     <ProfileContext.Provider value={{ profile, refresh, setTargetLanguageLocal }}>

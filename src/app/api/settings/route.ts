@@ -13,6 +13,7 @@ import {
   isRecoverableTranslateTableError,
   upsertTranslateProfileRow,
 } from "@/lib/settings-service";
+import { isValidIanaTimeZone } from "@/lib/user-calendar";
 import { createServerClient } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
@@ -79,6 +80,7 @@ export async function GET(request: Request) {
                 targetLanguage: resolved,
                 email: user.email ?? "",
                 name: "",
+                timezone: "UTC",
                 rankPoint: 0,
                 extensionUi,
                 profileSyncFailed: true,
@@ -107,6 +109,7 @@ export async function GET(request: Request) {
                   targetLanguage: resolved,
                   email: user.email ?? "",
                   name: "",
+                  timezone: "UTC",
                   rankPoint: 0,
                   extensionUi,
                   profileSyncFailed: true,
@@ -131,6 +134,7 @@ export async function GET(request: Request) {
                   targetLanguage: resolved,
                   email: user.email ?? "",
                   name: "",
+                  timezone: "UTC",
                   rankPoint: 0,
                   extensionUi,
                   profileSyncFailed: true,
@@ -174,6 +178,7 @@ export async function GET(request: Request) {
               targetLanguage: resolved,
               email: profile.email,
               name: profile.name,
+              timezone: profile.timezone ?? "UTC",
               rankPoint,
               extensionUi,
             },
@@ -219,21 +224,30 @@ export async function GET(request: Request) {
 }
 
 function readPatchBody(body: unknown): {
-  preferred_language: string;
-  name: string;
+  preferred_language?: string;
+  name?: string;
+  timezone?: string;
 } | null {
   if (typeof body !== "object" || body === null) return null;
   const o = body as Record<string, unknown>;
+  const out: {
+    preferred_language?: string;
+    name?: string;
+    timezone?: string;
+  } = {};
   const langRaw =
-    (typeof o.preferred_language === "string" && o.preferred_language) ||
-    (typeof o.targetLanguage === "string" && o.targetLanguage) ||
-    null;
-  if (langRaw === null) return null;
-  const nameRaw = typeof o.name === "string" ? o.name : "";
-  return {
-    preferred_language: langRaw.trim(),
-    name: nameRaw.trim().slice(0, NAME_MAX),
-  };
+    (typeof o.preferred_language === "string" && o.preferred_language.trim()) ||
+    (typeof o.targetLanguage === "string" && o.targetLanguage.trim()) ||
+    "";
+  if (langRaw) out.preferred_language = langRaw;
+  if (typeof o.name === "string") {
+    out.name = o.name.trim().slice(0, NAME_MAX);
+  }
+  if (typeof o.timezone === "string" && o.timezone.trim() !== "") {
+    out.timezone = o.timezone.trim();
+  }
+  if (Object.keys(out).length === 0) return null;
+  return out;
 }
 
 export async function PATCH(request: Request) {
@@ -259,18 +273,28 @@ export async function PATCH(request: Request) {
       {
         ok: false,
         error:
-          "Gövde preferred_language (veya targetLanguage) alanını içermelidir; name isteğe bağlıdır.",
+          "Gövde en az bir alan içermelidir: preferred_language, name veya timezone.",
       },
       { status: 400, headers: getCorsHeaders(request) },
     );
   }
 
-  if (!isAllowedLanguage(parsed.preferred_language)) {
+  if (
+    parsed.preferred_language !== undefined &&
+    !isAllowedLanguage(parsed.preferred_language)
+  ) {
     log.warn("settings_patch_invalid_language", {
       targetLanguagePreview: parsed.preferred_language.slice(0, 16),
     });
     return NextResponse.json(
       { ok: false, error: "Geçersiz dil kodu." },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  if (parsed.timezone !== undefined && !isValidIanaTimeZone(parsed.timezone)) {
+    return NextResponse.json(
+      { ok: false, error: "Geçersiz saat dilimi (IANA gerekli, örn. Europe/Berlin)." },
       { status: 400, headers: getCorsHeaders(request) },
     );
   }
@@ -304,20 +328,58 @@ export async function PATCH(request: Request) {
   }
 
   const email = user.email ?? "";
-  const nameStored =
-    parsed.name.trim() !== "" ? parsed.name : defaultNameFromEmail(email);
+
+  let profileRow = (await fetchTranslateProfileRow(supabase, user.id)).data;
+  if (!profileRow) {
+    const ensured = await ensureTranslateProfileForUser(supabase, user);
+    if (ensured.error) {
+      log.error("settings_patch_ensure_profile_fail", ensured.error);
+      return NextResponse.json(
+        { ok: false, error: "Profil oluşturulamadı." },
+        { status: 500, headers: getCorsHeaders(request) },
+      );
+    }
+    profileRow = (await fetchTranslateProfileRow(supabase, user.id)).data;
+  }
+  if (!profileRow) {
+    return NextResponse.json(
+      { ok: false, error: "Profil bulunamadı." },
+      { status: 500, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const preferred_language =
+    parsed.preferred_language ?? profileRow.preferred_language ?? "en";
+
+  let nameStored: string;
+  if (parsed.name !== undefined) {
+    nameStored =
+      parsed.name.trim() !== ""
+        ? parsed.name.trim().slice(0, NAME_MAX)
+        : defaultNameFromEmail(email);
+  } else {
+    nameStored =
+      profileRow.name.trim() !== "" ? profileRow.name : defaultNameFromEmail(email);
+  }
+
+  let timezone = profileRow.timezone ?? "UTC";
+  if (parsed.timezone !== undefined) {
+    timezone = parsed.timezone;
+  }
 
   try {
     const { error } = await upsertTranslateProfileRow(supabase, {
       id: user.id,
       email,
-      preferred_language: parsed.preferred_language,
+      preferred_language,
       name: nameStored,
+      timezone,
     });
     if (error) throw error;
 
     log.info("settings_patch_ok", {
-      targetLanguage: parsed.preferred_language,
+      targetLanguage: preferred_language,
+      timezone,
       ms: Math.round(performance.now() - started),
     });
     return NextResponse.json({ ok: true }, { headers: getCorsHeaders(request) });

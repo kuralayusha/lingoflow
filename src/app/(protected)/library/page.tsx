@@ -31,13 +31,6 @@ function masteryVariant(m: number): BarVariant {
   return m < 40 ? "error" : "success";
 }
 
-function formatLastPracticed(iso: string | null): string {
-  if (!iso) return "Son çalışma: —";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Son çalışma: —";
-  return `Son çalışma: ${new Intl.DateTimeFormat("tr", { dateStyle: "medium" }).format(d)}`;
-}
-
 function MasteryTrack({ mastery, variant }: { mastery: number; variant: BarVariant }) {
   return (
     <div className="bg-surface-container-highest h-1 w-full overflow-hidden rounded-full">
@@ -49,11 +42,19 @@ function MasteryTrack({ mastery, variant }: { mastery: number; variant: BarVaria
   );
 }
 
-function MasteryBar({ mastery, variant }: { mastery: number; variant: BarVariant }) {
+function MasteryBar({
+  mastery,
+  variant,
+  masteryLabel,
+}: {
+  mastery: number;
+  variant: BarVariant;
+  masteryLabel: string;
+}) {
   return (
     <div>
       <div className="text-on-surface-variant mb-1 flex justify-between text-[10px] font-bold tracking-widest uppercase">
-        <span>Mastery</span>
+        <span>{masteryLabel}</span>
         <span>{Math.round(mastery)}%</span>
       </div>
       <MasteryTrack mastery={mastery} variant={variant} />
@@ -117,6 +118,17 @@ export default function LibraryPage() {
     [sourceLang, statusFilter, sort],
   );
 
+  const formatLastPracticed = useCallback(
+    (iso: string | null) => {
+      if (!iso) return t("libraryPage.lastPracticedNone");
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return t("libraryPage.lastPracticedNone");
+      const dateStr = new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(d);
+      return t("libraryPage.lastPracticedWithDate", { date: dateStr });
+    },
+    [locale, t],
+  );
+
   const fetchPage = useCallback(
     async (cursor: string | null, append: boolean) => {
       const params = new URLSearchParams();
@@ -131,7 +143,7 @@ export default function LibraryPage() {
       });
       const json = (await res.json()) as EntriesResponse;
       if (!res.ok || !json.ok || !json.data) {
-        throw new Error(json.error ?? "Liste yüklenemedi.");
+        throw new Error(json.error ?? t("libraryPage.errors.listLoadFailed"));
       }
       const d = json.data;
       if (append) {
@@ -148,7 +160,7 @@ export default function LibraryPage() {
       setHasMore(d.hasMore);
       setNextCursor(d.nextCursor);
     },
-    [sourceLang, statusFilter, sort],
+    [sourceLang, statusFilter, sort, t],
   );
 
   useEffect(() => {
@@ -162,7 +174,7 @@ export default function LibraryPage() {
         await fetchPage(null, false);
       } catch (e) {
         if (!cancelled) {
-          setListError(e instanceof Error ? e.message : "Hata");
+          setListError(e instanceof Error ? e.message : t("libraryPage.errors.generic"));
           setItems([]);
         }
       } finally {
@@ -172,7 +184,7 @@ export default function LibraryPage() {
     return () => {
       cancelled = true;
     };
-  }, [filterKey, fetchPage]);
+  }, [filterKey, fetchPage, t]);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || loadingMore || !nextCursor || loading) return;
@@ -181,11 +193,11 @@ export default function LibraryPage() {
     try {
       await fetchPage(nextCursor, true);
     } catch (e) {
-      setListError(e instanceof Error ? e.message : "Hata");
+      setListError(e instanceof Error ? e.message : t("libraryPage.errors.generic"));
     } finally {
       setLoadingMore(false);
     }
-  }, [fetchPage, hasMore, nextCursor, loadingMore, loading]);
+  }, [fetchPage, hasMore, nextCursor, loadingMore, loading, t]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -247,13 +259,13 @@ export default function LibraryPage() {
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
-        throw new Error(json.error ?? "Güncellenemedi.");
+        throw new Error(json.error ?? t("libraryPage.errors.updateFailed"));
       }
       setSelectedIds(new Set());
       lastAnchorIndexRef.current = null;
       await fetchPage(null, false);
     } catch (e) {
-      setListError(e instanceof Error ? e.message : "Hata");
+      setListError(e instanceof Error ? e.message : t("libraryPage.errors.generic"));
     } finally {
       setBatchBusy(false);
     }
@@ -264,8 +276,8 @@ export default function LibraryPage() {
       value: l.code,
       label: `${l.label} (${l.code})`,
     }));
-    return [{ value: "all", label: "All" }, ...rest];
-  }, [availableLangs]);
+    return [{ value: "all", label: dictionary.libraryPage.filters.allLanguages }, ...rest];
+  }, [availableLangs, dictionary.libraryPage.filters.allLanguages]);
 
   const emptyLibrary = !loading && totalCount === 0;
 
@@ -281,7 +293,7 @@ export default function LibraryPage() {
         title={dictionary.appSidebar.nav.library}
         description={
           loading && !items.length
-            ? "…"
+            ? t("libraryPage.ellipsis")
             : t("libraryPage.subtitle", {
                 count: new Intl.NumberFormat(locale).format(totalCount),
               })
@@ -291,7 +303,7 @@ export default function LibraryPage() {
             <div
               className="bg-surface-container-low flex rounded-lg p-1"
               role="group"
-              aria-label="View mode"
+              aria-label={dictionary.libraryPage.viewMode.toggleAria}
             >
               <button
                 type="button"
@@ -302,7 +314,7 @@ export default function LibraryPage() {
                     : "text-on-surface-variant hover:text-primary"
                 }`}
                 aria-pressed={view === "grid"}
-                aria-label="Grid view"
+                aria-label={dictionary.libraryPage.viewMode.gridAria}
               >
                 <LayoutGrid className="h-5 w-5" strokeWidth={2} aria-hidden />
               </button>
@@ -315,7 +327,7 @@ export default function LibraryPage() {
                     : "text-on-surface-variant hover:text-primary"
                 }`}
                 aria-pressed={view === "list"}
-                aria-label="List view"
+                aria-label={dictionary.libraryPage.viewMode.listAria}
               >
                 <List className="h-5 w-5" strokeWidth={2} aria-hidden />
               </button>
@@ -326,7 +338,7 @@ export default function LibraryPage() {
 
       <div className="glass-panel border-outline-variant/10 mb-8 flex flex-wrap items-center gap-4 rounded-xl border p-4">
         <label className="bg-surface-container-highest/30 text-on-surface font-label flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm">
-          <span className="opacity-60">Language:</span>
+          <span className="opacity-60">{dictionary.libraryPage.filters.language}</span>
           <select
             className="bg-transparent font-bold outline-none"
             value={sourceLang}
@@ -341,7 +353,7 @@ export default function LibraryPage() {
         </label>
 
         <label className="bg-surface-container-highest/30 text-on-surface font-label flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm">
-          <span className="opacity-60">Status:</span>
+          <span className="opacity-60">{dictionary.libraryPage.filters.status}</span>
           <select
             className="bg-transparent font-bold outline-none"
             value={statusFilter}
@@ -349,21 +361,21 @@ export default function LibraryPage() {
               setStatusFilter(e.target.value as "all" | "learning" | "mastered")
             }
           >
-            <option value="all">All</option>
-            <option value="learning">Learning</option>
-            <option value="mastered">Mastered</option>
+            <option value="all">{dictionary.libraryPage.filters.statusAll}</option>
+            <option value="learning">{dictionary.libraryPage.filters.statusLearning}</option>
+            <option value="mastered">{dictionary.libraryPage.filters.statusMastered}</option>
           </select>
         </label>
 
         <label className="bg-surface-container-highest/30 text-on-surface font-label flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm">
-          <span className="opacity-60">Sort:</span>
+          <span className="opacity-60">{dictionary.libraryPage.filters.sort}</span>
           <select
             className="bg-transparent font-bold outline-none"
             value={sort}
             onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
           >
-            <option value="newest">Recent first</option>
-            <option value="oldest">Oldest first</option>
+            <option value="newest">{dictionary.libraryPage.filters.sortNewest}</option>
+            <option value="oldest">{dictionary.libraryPage.filters.sortOldest}</option>
           </select>
         </label>
 
@@ -389,7 +401,7 @@ export default function LibraryPage() {
       {loading && !items.length ? (
         <div className="text-on-surface-variant flex items-center gap-2 py-16">
           <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
-          <span>Yükleniyor…</span>
+          <span>{t("libraryPage.loading")}</span>
         </div>
       ) : emptyLibrary ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
@@ -403,11 +415,10 @@ export default function LibraryPage() {
             />
           </div>
           <h3 className="font-headline text-on-surface mb-2 text-2xl font-black">
-            Kütüphanen henüz boş
+            {dictionary.libraryPage.empty.title}
           </h3>
           <p className="text-on-surface-variant mb-8 max-w-sm leading-relaxed">
-            Chrome uzantısından kelime seçip analiz ettiğinde, takip edilen kelimeler burada
-            listelenir.
+            {dictionary.libraryPage.empty.description}
           </p>
         </div>
       ) : view === "grid" ? (
@@ -421,18 +432,24 @@ export default function LibraryPage() {
                   type="button"
                   onClick={() => setSheetTrackedId(entry.id)}
                   className="hover:bg-surface-bright group-hover:-translate-y-1 relative w-full transform overflow-hidden rounded-xl bg-surface-container-low p-6 pr-12 text-left transition-all duration-300"
-                  aria-label={`${entry.term} — detayı aç`}
+                  aria-label={t("libraryPage.aria.openDetail", {
+                    term: entry.term || dictionary.common.dash,
+                  })}
                 >
                   <div className="mb-4">
                     <h3 className="text-on-surface mb-1 text-2xl font-black tracking-tight">
-                      {entry.term || "—"}
+                      {entry.term || dictionary.common.dash}
                     </h3>
                     <p className="text-secondary font-medium italic">
-                      {entry.gloss || "—"}
+                      {entry.gloss || dictionary.common.dash}
                     </p>
                   </div>
                   <div className="space-y-4">
-                    <MasteryBar mastery={entry.masteryScore} variant={bar} />
+                    <MasteryBar
+                      mastery={entry.masteryScore}
+                      variant={bar}
+                      masteryLabel={dictionary.libraryPage.listHeaders.mastery}
+                    />
                     <div className="text-on-surface-variant flex items-center gap-2 text-xs">
                       <Calendar className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
                       <span>{formatLastPracticed(entry.lastReviewedAt)}</span>
@@ -449,7 +466,9 @@ export default function LibraryPage() {
                     checked={checked}
                     onInputClick={(e) => handleCheckboxClick(e, index)}
                     onCheckedChange={(n) => handleCheckboxChange(entry.id, index, n)}
-                    ariaLabel={`Seç: ${entry.term}`}
+                    ariaLabel={t("libraryPage.aria.selectCheckbox", {
+                      term: entry.term || dictionary.common.dash,
+                    })}
                   />
                 </div>
               </div>
@@ -462,12 +481,12 @@ export default function LibraryPage() {
             className="border-outline-variant/15 text-on-surface-variant font-label hidden grid-cols-[minmax(0,1.2fr)_minmax(10rem,14rem)_minmax(8rem,1fr)] gap-4 border-b px-4 py-2 pr-14 text-[10px] font-bold tracking-widest uppercase md:grid"
             role="row"
           >
-            <span>Word</span>
-            <span>Mastery</span>
-            <span className="min-w-0">Last practiced</span>
+            <span>{dictionary.libraryPage.listHeaders.word}</span>
+            <span>{dictionary.libraryPage.listHeaders.mastery}</span>
+            <span className="min-w-0">{dictionary.libraryPage.listHeaders.lastPracticed}</span>
           </div>
 
-          <ul className="flex flex-col gap-2" aria-label="Word list">
+          <ul className="flex flex-col gap-2" aria-label={dictionary.libraryPage.wordListAria}>
             {items.map((entry, index) => {
               const bar = masteryVariant(entry.masteryScore);
               const checked = selectedIds.has(entry.id);
@@ -478,7 +497,9 @@ export default function LibraryPage() {
                       type="button"
                       onClick={() => setSheetTrackedId(entry.id)}
                       className="border-outline-variant/10 hover:bg-surface-bright hover:border-outline-variant/25 relative w-full overflow-hidden rounded-xl border bg-surface-container-low px-4 py-3 pr-14 text-left shadow-sm transition-colors md:py-3.5"
-                      aria-label={`${entry.term} — detayı aç`}
+                      aria-label={t("libraryPage.aria.openDetail", {
+                        term: entry.term || dictionary.common.dash,
+                      })}
                     >
                       <div className="relative z-[1] grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(10rem,14rem)_minmax(8rem,1fr)] md:items-center md:gap-4 md:pr-4">
                         <div className="min-w-0">
@@ -486,13 +507,13 @@ export default function LibraryPage() {
                             {entry.term}
                           </h3>
                           <p className="text-secondary mt-0.5 text-sm font-medium italic">
-                            {entry.gloss || "—"}
+                            {entry.gloss || dictionary.common.dash}
                           </p>
                         </div>
 
                         <div className="md:pt-0">
                           <p className="text-on-surface-variant font-label mb-1 text-[10px] font-bold tracking-widest uppercase md:hidden">
-                            Mastery
+                            {dictionary.libraryPage.listHeaders.mastery}
                           </p>
                           <MasteryBarCompact mastery={entry.masteryScore} variant={bar} />
                         </div>
@@ -520,7 +541,9 @@ export default function LibraryPage() {
                         onCheckedChange={(n) =>
                           handleCheckboxChange(entry.id, index, n)
                         }
-                        ariaLabel={`Seç: ${entry.term}`}
+                        ariaLabel={t("libraryPage.aria.selectCheckbox", {
+                          term: entry.term || dictionary.common.dash,
+                        })}
                       />
                     </div>
                   </div>
@@ -537,7 +560,7 @@ export default function LibraryPage() {
       {loadingMore ? (
         <div className="text-on-surface-variant flex justify-center gap-2 py-4 text-sm">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-          Devamı yükleniyor…
+          {t("libraryPage.loadingMore")}
         </div>
       ) : null}
 
@@ -546,12 +569,12 @@ export default function LibraryPage() {
           <div
             className="text-on-primary bg-primary pointer-events-auto flex flex-wrap items-center justify-center gap-4 rounded-full px-6 py-4 shadow-2xl shadow-black/50 sm:gap-6 sm:px-8"
             role="toolbar"
-            aria-label="Toplu işlemler"
+            aria-label={dictionary.libraryPage.batch.toolbarAria}
           >
             <div className="border-on-primary/20 flex items-center gap-2 border-r border-dashed pr-4 sm:gap-3 sm:pr-6">
               <span className="text-lg font-black">{selectedIds.size}</span>
               <span className="font-label text-xs font-bold tracking-widest uppercase">
-                seçili
+                {dictionary.libraryPage.batch.selected}
               </span>
             </div>
             <button
@@ -561,7 +584,7 @@ export default function LibraryPage() {
               className="hover:scale-105 flex items-center gap-2 rounded-full px-2 py-1 text-sm font-bold transition-transform disabled:opacity-60"
             >
               <BadgeCheck className="h-5 w-5" strokeWidth={2} aria-hidden />
-              Mark as mastered
+              {dictionary.libraryPage.batch.markMastered}
             </button>
             <button
               type="button"
@@ -570,7 +593,7 @@ export default function LibraryPage() {
               className="hover:scale-105 flex items-center gap-2 rounded-full px-2 py-1 text-sm font-bold transition-transform disabled:opacity-60"
             >
               <FolderOpen className="h-5 w-5" strokeWidth={2} aria-hidden />
-              Mark as learning
+              {dictionary.libraryPage.batch.markLearning}
             </button>
           </div>
         </div>

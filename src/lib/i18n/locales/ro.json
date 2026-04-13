@@ -27,7 +27,7 @@
     },
     "activity": {
       "title": "Activitate cognitivă",
-      "subtitle": "Adăugări și activitate de recenzii în ultimele 7 zile",
+      "subtitle": "Cuvinte adăugate la biblioteca ta în ultimele 7 zile",
       "week": "Săptămâna",
       "days": {
         "mon": "LUN",
@@ -136,17 +136,215 @@
     }
   },
   "libraryPage": {
-    "subtitle": "{count} cuvinte — lista ta de practică."
+    "subtitle": "{count} cuvinte — lista ta de practică.",
+    "ellipsis": "…",
+    "lastPracticedWithDate": "Last practiced: {date}",
+    "lastPracticedNone": "Last practiced: —",
+    "errors": {
+      "listLoadFailed": "Could not load list.",
+      "updateFailed": "Could not update.",
+      "generic": "Something went wrong."
+    },
+    "loading": "Loading…",
+    "loadingMore": "Loading more…",
+    "empty": {
+      "title": "Your library is empty",
+      "description": "When you select words in the Chrome extension and analyze them, tracked words will appear here."
+    },
+    "filters": {
+      "language": "Language:",
+      "status": "Status:",
+      "sort": "Sort:",
+      "allLanguages": "All",
+      "statusAll": "All",
+      "statusLearning": "Learning",
+      "statusMastered": "Mastered",
+      "sortNewest": "Recent first",
+      "sortOldest": "Oldest first"
+    },
+    "viewMode": {
+      "toggleAria": "View mode",
+      "gridAria": "Grid view",
+      "listAria": "List view"
+    },
+    "listHeaders": {
+      "word": "Word",
+      "mastery": "Mastery",
+      "lastPracticed": "Last practiced"
+    },
+    "wordListAria": "Word list",
+    "batch": {
+      "toolbarAria": "Batch actions",
+      "selected": "selected",
+      "markMastered": "Mark as mastered",
+      "markLearning": "Mark as learning"
+    },
+    "aria": {
+      "openDetail": "{term} — open details",
+      "selectCheckbox": "Select: {term}"
+    }
   },
   "trainingPage": {
     "title": "Sesiune flow",
-    "subtitle": "Alege o sursă și exersează cu flashcard-uri."
+    "subtitle": "Alege o sursă și exersează cu flashcard-uri.",
+    "modal": {
+      "closeAria": "Close",
+      "title": "Which language should the front of the card use?",
+      "subtitle": "The back is shown in your profile target language (e.g. English → Turkish).",
+      "sourceLangLabel": "Source language",
+      "startButton": "Start session"
+    },
+    "sections": {
+      "source": "Source",
+      "mode": "Mode"
+    },
+    "sourceLibrary": {
+      "title": "My library",
+      "description": "Tracked words you haven’t mastered yet."
+    },
+    "sourceGlobal": {
+      "title": "Global",
+      "description": "Random pool from word analyses in the database.",
+      "badgeRandom": "Random"
+    },
+    "modes": {
+      "flashcard": {
+        "title": "Flashcard",
+        "description": "Review with front and back."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "soon": "Coming soon"
+      },
+      "writing": {
+        "title": "Writing",
+        "soon": "Coming soon"
+      }
+    },
+    "startSession": "Start session"
   },
   "communityPage": {
     "title": "Comunitate",
-    "subtitle": "Cuvinte în tendință, clasamente și pachete selectate."
+    "subtitle": "Cuvinte în tendință, clasamente și pachete selectate.",
+    "wordOfDay": {
+      "badge": "Daily AI Pick",
+      "word": "Ephemeral",
+      "ipa": "/əˈfem(ə)rəl/",
+      "definitionLead": "Lasting for a very short time; fleeting. The beauty of the sunset was ",
+      "definitionEmphasis": "ephemeral",
+      "definitionTail": ", vanishing as quickly as it appeared.",
+      "playSoundAria": "Play pronunciation",
+      "addToLibrary": "Add to Library",
+      "seeUsageGraph": "See Usage Graph",
+      "imageAlt": "Soft morning mist over a calm lake with ethereal light"
+    },
+    "leaderboard": {
+      "title": "Top Learners",
+      "viewFull": "View Full Rankings",
+      "masteryLine": "Mastery: {words}"
+    },
+    "leaders": {
+      "leader1MasteryWords": "2.4k words",
+      "leader2MasteryWords": "2.1k words",
+      "leader3MasteryWords": "1.9k words"
+    },
+    "trending": {
+      "title": "Trending Globally",
+      "subtitle": "Most searched terms in the last 24 hours",
+      "prevAria": "Previous",
+      "nextAria": "Next",
+      "cardLabel": "#{rank} TRENDING",
+      "searchCount1": "12.4k searches",
+      "searchCount2": "9.1k searches",
+      "searchCount3": "8.2k searches",
+      "searchCount4": "7.5k searches",
+      "searchCount5": "6.8k searches",
+      "searchCount6": "5.2k searches"
+    },
+    "packs": {
+      "sectionTitle": "Curated Flow Packs",
+      "exploreAll": "Explore All Packs",
+      "interviewEnglish": {
+        "title": "Interview English",
+        "words": "120 WORDS",
+        "desc": "Master corporate terminology for top-tier interviews."
+      },
+      "germanA1": {
+        "title": "German A1 Core Verbs",
+        "words": "85 WORDS",
+        "desc": "Essential verbs for daily German conversation."
+      },
+      "tech": {
+        "title": "Tech Terminology",
+        "words": "240 WORDS",
+        "desc": "From AI to Blockchain, master the language of the future."
+      }
+    },
+    "engine": {
+      "label": "LingoFlow Engine:",
+      "status": "OPTIMAL"
+    }
   },
   "common": {
-    "dash": "—"
+    "dash": "—",
+    "loading": "Loading…"
+  },
+  "training": {
+    "flashcard": {
+      "errors": {
+        "invalidSource": "Invalid source. Start again from Training.",
+        "missingCardLang": "Card language is missing.",
+        "poolLoadFailed": "Could not load pool.",
+        "noCards": "No cards to show with these settings.",
+        "networkError": "Network error.",
+        "sessionCompleteFailed": "Could not complete session.",
+        "answerSaveFailed": "Could not save answer."
+      },
+      "loading": {
+        "preparing": "Preparing cards…"
+      },
+      "backToTraining": "Back to Training",
+      "sessionComplete": {
+        "title": "Session complete",
+        "subtitle": "+1 point added to your account. Great work!"
+      },
+      "buttons": {
+        "trainingHome": "Training home",
+        "newPool": "New pool"
+      },
+      "nav": {
+        "back": "Back"
+      },
+      "poolSource": {
+        "library": "Library",
+        "global": "Global"
+      },
+      "card": {
+        "frontLabel": "Front",
+        "backLabel": "Back",
+        "tapToFlip": "Tap to flip",
+        "tapToFlipFront": "Tap to flip to front"
+      },
+      "answers": {
+        "unknown": "Don't know",
+        "known": "Know"
+      }
+    }
+  },
+  "profile": {
+    "errors": {
+      "loadFailed": "Could not load profile.",
+      "network": "Network error."
+    },
+    "defaultDisplayName": "User"
+  },
+  "libraryEntrySheet": {
+    "errors": {
+      "loadFailed": "Could not load analysis.",
+      "network": "Network error."
+    },
+    "closePanelAria": "Close panel",
+    "closeButtonAria": "Close",
+    "noData": "No data."
   }
 }

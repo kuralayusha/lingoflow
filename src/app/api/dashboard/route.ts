@@ -4,6 +4,13 @@ import {
   fetchTranslateProfileStatsWithEnsure,
   isRecoverableTranslateTableError,
 } from "@/lib/settings-service";
+import {
+  calculateConsecutiveDayStreakFromCalendarDates,
+  getCalendarDatesEndingToday,
+  getCalendarTodayIso,
+  instantToCalendarDate,
+  isValidIanaTimeZone,
+} from "@/lib/user-calendar";
 import { createServerClient } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
@@ -22,55 +29,28 @@ type WordAnalysisRow = {
   term: string;
 };
 
-function toIsoDateUTC(value: string): string {
-  return new Date(value).toISOString().slice(0, 10);
-}
-
-function calculateStreakDays(rows: TrackedWordRow[]): number {
+function calculateStreakDays(rows: TrackedWordRow[], timeZone: string): number {
   const activeDays = new Set<string>();
   for (const row of rows) {
-    activeDays.add(toIsoDateUTC(row.created_at));
-    if (row.last_reviewed_at) activeDays.add(toIsoDateUTC(row.last_reviewed_at));
+    activeDays.add(instantToCalendarDate(row.created_at, timeZone));
+    if (row.last_reviewed_at) {
+      activeDays.add(instantToCalendarDate(row.last_reviewed_at, timeZone));
+    }
   }
-
-  const base = new Date();
-  let streak = 0;
-  for (let i = 0; i < 365; i += 1) {
-    const day = new Date(
-      Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() - i),
-    );
-    const key = day.toISOString().slice(0, 10);
-    if (!activeDays.has(key)) break;
-    streak += 1;
-  }
-  return streak;
+  return calculateConsecutiveDayStreakFromCalendarDates(activeDays, timeZone);
 }
 
-function calculateLast7DaysActivity(rows: TrackedWordRow[]) {
-  const today = new Date();
-  const dayKeys: string[] = [];
-
-  for (let i = 6; i >= 0; i -= 1) {
-    const d = new Date(
-      Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i),
-    );
-    dayKeys.push(d.toISOString().slice(0, 10));
-  }
+/** Last 7 days: per-day count of words added to the library (tracked row created_at only). */
+function calculateLast7DaysLibraryAdditions(rows: TrackedWordRow[], timeZone: string) {
+  const dayKeys = getCalendarDatesEndingToday(timeZone, 7);
 
   const counts = new Map<string, number>();
   for (const key of dayKeys) counts.set(key, 0);
 
   for (const row of rows) {
-    const created = toIsoDateUTC(row.created_at);
+    const created = instantToCalendarDate(row.created_at, timeZone);
     if (counts.has(created)) {
       counts.set(created, (counts.get(created) ?? 0) + 1);
-    }
-
-    if (row.last_reviewed_at) {
-      const reviewed = toIsoDateUTC(row.last_reviewed_at);
-      if (counts.has(reviewed)) {
-        counts.set(reviewed, (counts.get(reviewed) ?? 0) + 1);
-      }
     }
   }
 
@@ -86,6 +66,7 @@ export async function GET(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const log = createRequestLogger(requestId);
   const started = performance.now();
+  const headerTz = request.headers.get("x-user-timezone")?.trim() ?? "";
 
   let supabase: Awaited<ReturnType<typeof createServerClient>>;
   try {
@@ -148,6 +129,14 @@ export async function GET(request: Request) {
   }
 
   const trackedRows = (trackedRowsData ?? []) as TrackedWordRow[];
+  const timeZone =
+    headerTz && isValidIanaTimeZone(headerTz)
+      ? headerTz
+      : profileData?.timezone && isValidIanaTimeZone(profileData.timezone)
+        ? profileData.timezone
+        : "UTC";
+  const calendarToday = getCalendarTodayIso(timeZone);
+
   const trackedWordIds = [...new Set(trackedRows.map((row) => row.word_analysis_id))];
 
   let termsById = new Map<string, string>();
@@ -192,12 +181,15 @@ export async function GET(request: Request) {
           );
   }
 
-  const streakDays = calculateStreakDays(trackedRows);
-  const weeklyActivity = calculateLast7DaysActivity(trackedRows);
+  const streakDays = calculateStreakDays(trackedRows, timeZone);
+  const weeklyActivity = calculateLast7DaysLibraryAdditions(trackedRows, timeZone);
 
   const recent = trackedRows.slice(0, 5).map((row) => {
     const term = termsById.get(row.word_analysis_id) ?? "";
-    const rowDay = toIsoDateUTC(row.last_reviewed_at ?? row.created_at);
+    const rowDay = instantToCalendarDate(
+      row.last_reviewed_at ?? row.created_at,
+      timeZone,
+    );
     return {
       id: row.id,
       type:
@@ -225,6 +217,7 @@ export async function GET(request: Request) {
         profileData?.name?.trim() ||
         user.email?.split("@")[0]?.trim() ||
         "Kullanıcı",
+      calendarToday,
       metrics: {
         volume: volumeMetric,
         masteredWords,

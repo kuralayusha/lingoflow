@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import type { MouseEvent } from "react";
 
 type Props = {
@@ -31,18 +32,11 @@ export function LibraryWordCheckbox({
         onChange={(e) => onCheckedChange(e.target.checked)}
         aria-label={ariaLabel}
       />
-      <svg
+      <Check
         className={`pointer-events-none h-3.5 w-3.5 text-secondary transition-opacity ${checked ? "opacity-100" : "opacity-0"}`}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeWidth={3}
         aria-hidden
-      >
-        <path d="M20 6L9 17l-5-5" />
-      </svg>
+      />
     </label>
   );
 }

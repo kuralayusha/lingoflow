@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/providers/I18nProvider";
 import { cn } from "@/lib/cn";
 import type {
   FlashcardCardPayload,
@@ -25,6 +26,7 @@ type PoolResponse = {
 };
 
 export function FlashcardSessionView() {
+  const { t, dictionary } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
   const source = searchParams.get("source") as PoolSource | null;
@@ -49,12 +51,12 @@ export function FlashcardSessionView() {
 
   const loadPool = useCallback(async () => {
     if (source !== "library" && source !== "global") {
-      setLoadError("Geçersiz kaynak. Training sayfasından tekrar başlayın.");
+      setLoadError(t("training.flashcard.errors.invalidSource"));
       setLoading(false);
       return;
     }
     if (!cardLang) {
-      setLoadError("Kart dili eksik.");
+      setLoadError(t("training.flashcard.errors.missingCardLang"));
       setLoading(false);
       return;
     }
@@ -73,7 +75,7 @@ export function FlashcardSessionView() {
       });
       const j = (await r.json()) as PoolResponse;
       if (!r.ok || !j.ok || !j.data) {
-        setLoadError(j.error ?? "Havuz yüklenemedi.");
+        setLoadError(j.error ?? t("training.flashcard.errors.poolLoadFailed"));
         setLoading(false);
         return;
       }
@@ -85,14 +87,14 @@ export function FlashcardSessionView() {
         targetLang: j.data.targetLang,
       });
       if (j.data.cards.length === 0) {
-        setLoadError("Bu ayarlarla gösterilecek kart yok.");
+        setLoadError(t("training.flashcard.errors.noCards"));
       }
     } catch {
-      setLoadError("Ağ hatası.");
+      setLoadError(t("training.flashcard.errors.networkError"));
     } finally {
       setLoading(false);
     }
-  }, [source, cardLang]);
+  }, [source, cardLang, t]);
 
   useEffect(() => {
     void loadPool();
@@ -128,7 +130,7 @@ export function FlashcardSessionView() {
         error?: string;
       };
       if (!r.ok || !j.ok || !j.data) {
-        setCompleteError(j.error ?? "Cevap kaydedilemedi.");
+        setCompleteError(j.error ?? t("training.flashcard.errors.answerSaveFailed"));
         setSubmitting(false);
         return;
       }
@@ -157,7 +159,7 @@ export function FlashcardSessionView() {
         });
         const cj = (await cr.json()) as { ok?: boolean; error?: string };
         if (!cr.ok || !cj.ok) {
-          setCompleteError(cj.error ?? "Oturum tamamlanamadı.");
+          setCompleteError(cj.error ?? t("training.flashcard.errors.sessionCompleteFailed"));
           setSubmitting(false);
           return;
         }
@@ -166,7 +168,7 @@ export function FlashcardSessionView() {
         setIndex((i) => i + 1);
       }
     } catch {
-      setCompleteError("Ağ hatası.");
+      setCompleteError(t("training.flashcard.errors.networkError"));
     } finally {
       setSubmitting(false);
     }
@@ -176,7 +178,7 @@ export function FlashcardSessionView() {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-on-surface-variant">
         <Loader2 className="h-10 w-10 animate-spin text-tertiary" aria-hidden />
-        <p>Kartlar hazırlanıyor…</p>
+        <p>{t("training.flashcard.loading.preparing")}</p>
       </div>
     );
   }
@@ -190,7 +192,7 @@ export function FlashcardSessionView() {
           className="text-secondary inline-flex items-center gap-2 font-medium hover:underline"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
-          Training’e dön
+          {t("training.flashcard.backToTraining")}
         </Link>
       </div>
     );
@@ -200,10 +202,10 @@ export function FlashcardSessionView() {
     return (
       <div className="max-w-lg space-y-6 text-center">
         <h1 className="font-headline text-on-surface text-4xl font-black tracking-tight">
-          Oturum tamamlandı
+          {dictionary.training.flashcard.sessionComplete.title}
         </h1>
         <p className="text-on-surface-variant text-base leading-relaxed">
-          +1 puan hesabına eklendi. İyi çalışmalar!
+          {dictionary.training.flashcard.sessionComplete.subtitle}
         </p>
         {completeError ? (
           <p className="text-error text-sm">{completeError}</p>
@@ -214,7 +216,7 @@ export function FlashcardSessionView() {
             onClick={() => router.push("/training")}
             className="bg-secondary text-on-secondary font-label rounded-xl px-6 py-3 font-semibold"
           >
-            Training ana sayfa
+            {dictionary.training.flashcard.buttons.trainingHome}
           </button>
           <button
             type="button"
@@ -227,7 +229,7 @@ export function FlashcardSessionView() {
             }}
             className="border-outline-variant text-on-surface font-label rounded-xl border px-6 py-3 font-semibold"
           >
-            Yeni havuz
+            {dictionary.training.flashcard.buttons.newPool}
           </button>
         </div>
       </div>
@@ -250,14 +252,17 @@ export function FlashcardSessionView() {
           className="text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 text-sm"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
-          Geri
+          {dictionary.training.flashcard.nav.back}
         </Link>
         <p className="text-on-surface-variant font-label text-sm">
           {index + 1} / {cards.length}
           {poolMeta ? (
             <span className="text-on-surface-variant/70 ml-2">
-              ({poolMeta.poolSource === "library" ? "Kütüphane" : "Global"} ·{" "}
-              {langLabel})
+              (
+              {poolMeta.poolSource === "library"
+                ? dictionary.training.flashcard.poolSource.library
+                : dictionary.training.flashcard.poolSource.global}{" "}
+              · {langLabel})
             </span>
           ) : null}
         </p>
@@ -280,17 +285,19 @@ export function FlashcardSessionView() {
         {!flipped ? (
           <div className="space-y-3">
             <p className="text-on-surface-variant font-label text-xs uppercase tracking-wide">
-              Ön yüz
+              {dictionary.training.flashcard.card.frontLabel}
             </p>
             <p className="text-on-background font-headline text-2xl font-bold leading-snug">
               {current.frontText}
             </p>
-            <p className="text-on-surface-variant text-sm">Çevirmek için dokunun</p>
+            <p className="text-on-surface-variant text-sm">
+              {dictionary.training.flashcard.card.tapToFlip}
+            </p>
           </div>
         ) : (
           <div className="space-y-4">
             <p className="text-on-surface-variant font-label text-xs uppercase tracking-wide">
-              Arka yüz
+              {dictionary.training.flashcard.card.backLabel}
             </p>
             {current.back.translation ? (
               <p className="text-secondary font-headline text-xl font-semibold">
@@ -310,7 +317,9 @@ export function FlashcardSessionView() {
                 {current.back.sourcePronunciation}
               </p>
             ) : null}
-            <p className="text-on-surface-variant text-sm">Öne dönmek için dokunun</p>
+            <p className="text-on-surface-variant text-sm">
+              {dictionary.training.flashcard.card.tapToFlipFront}
+            </p>
           </div>
         )}
       </button>
@@ -322,7 +331,11 @@ export function FlashcardSessionView() {
           onClick={() => void submitAnswer("unknown")}
           className="border-error/40 text-error font-headline rounded-xl border-2 py-4 font-bold transition-opacity disabled:opacity-50"
         >
-          {submitting ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Bilmiyorum"}
+          {submitting ? (
+            <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+          ) : (
+            dictionary.training.flashcard.answers.unknown
+          )}
         </button>
         <button
           type="button"
@@ -330,7 +343,11 @@ export function FlashcardSessionView() {
           onClick={() => void submitAnswer("known")}
           className="from-tertiary to-[#2dd462] text-on-tertiary font-headline rounded-xl bg-gradient-to-r py-4 font-bold shadow-lg transition-opacity disabled:opacity-50"
         >
-          {submitting ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Biliyorum"}
+          {submitting ? (
+            <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+          ) : (
+            dictionary.training.flashcard.answers.known
+          )}
         </button>
       </div>
 

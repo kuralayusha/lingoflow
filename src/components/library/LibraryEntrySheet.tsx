@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/providers/I18nProvider";
 import { DEFAULT_EXTENSION_UI } from "@/lib/extension-ui";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 import { X } from "lucide-react";
@@ -138,6 +139,7 @@ function renderSentenceOrMultiple(r: LearnerAnalysisJson) {
 }
 
 export function LibraryEntrySheet({ open, trackedEntryId, onClose }: Props) {
+  const { t, dictionary } = useI18n();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<LearnerAnalysisJson | null>(null);
@@ -156,16 +158,16 @@ export function LibraryEntrySheet({ open, trackedEntryId, onClose }: Props) {
         data?: { analysis: LearnerAnalysisJson };
       };
       if (!res.ok || !json.ok || !json.data?.analysis) {
-        setError(json.error ?? "Could not load analysis.");
+        setError(json.error ?? t("libraryEntrySheet.errors.loadFailed"));
         return;
       }
       setAnalysis(json.data.analysis);
     } catch {
-      setError("Network error.");
+      setError(t("libraryEntrySheet.errors.network"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!open || !trackedEntryId) {
@@ -209,7 +211,7 @@ export function LibraryEntrySheet({ open, trackedEntryId, onClose }: Props) {
       <button
         type="button"
         className="absolute inset-0 bg-[#060e20]/70 backdrop-blur-sm transition-opacity"
-        aria-label="Paneli kapat"
+        aria-label={dictionary.libraryEntrySheet.closePanelAria}
         onClick={onClose}
       />
       <aside
@@ -234,7 +236,7 @@ export function LibraryEntrySheet({ open, trackedEntryId, onClose }: Props) {
             type="button"
             onClick={onClose}
             className="text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface shrink-0 rounded-xl p-2 transition-colors"
-            aria-label="Kapat"
+            aria-label={dictionary.libraryEntrySheet.closeButtonAria}
           >
             <X className="h-5 w-5" strokeWidth={2} />
           </button>
@@ -260,7 +262,7 @@ export function LibraryEntrySheet({ open, trackedEntryId, onClose }: Props) {
               </div>
             </>
           ) : (
-            <p className="text-on-surface-variant text-sm">No data.</p>
+            <p className="text-on-surface-variant text-sm">{t("libraryEntrySheet.noData")}</p>
           )}
         </div>
       </aside>

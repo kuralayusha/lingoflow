@@ -1,15 +1,10 @@
 import { FlashcardSessionView } from "@/components/app/FlashcardSessionView";
+import { I18nLoadingFallback } from "@/components/app/I18nLoadingFallback";
 import { Suspense } from "react";
 
 export default function FlashcardSessionPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="text-on-surface-variant flex min-h-[40vh] items-center justify-center">
-          Yükleniyor…
-        </div>
-      }
-    >
+    <Suspense fallback={<I18nLoadingFallback />}>
       <FlashcardSessionView />
     </Suspense>
   );

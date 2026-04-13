@@ -2,8 +2,10 @@
 
 import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
 import { useI18n } from "@/components/providers/I18nProvider";
+import { useAnimatedInteger } from "@/hooks/use-animated-integer";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Award,
   BookOpen,
   CheckCircle2,
   Flame,
@@ -15,6 +17,8 @@ import {
 
 type DashboardData = {
   welcomeName: string;
+  /** Sunucunun kullandığı takvim günü (profil saat diliminde), YYYY-MM-DD */
+  calendarToday: string;
   metrics: {
     volume: number;
     masteredWords: number;
@@ -45,6 +49,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [barsEntranceReady, setBarsEntranceReady] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -53,13 +58,23 @@ export default function DashboardPage() {
       setLoading(true);
       setError(null);
       try {
+        const tz =
+          typeof Intl !== "undefined" &&
+          typeof Intl.DateTimeFormat === "function"
+            ? Intl.DateTimeFormat().resolvedOptions().timeZone
+            : "";
         const response = await fetch("/api/dashboard", {
           credentials: "include",
           signal: controller.signal,
+          headers: tz
+            ? { "X-User-Timezone": tz }
+            : undefined,
         });
         const payload = (await response.json()) as DashboardResponse;
         if (!response.ok || !payload.ok) {
-          setError(payload.ok ? t("dashboard.errors.loadFailed") : payload.error);
+          setError(
+            payload.ok ? t("dashboard.errors.loadFailed") : payload.error,
+          );
           return;
         }
         setDashboard(payload.data);
@@ -76,6 +91,24 @@ export default function DashboardPage() {
     return () => controller.abort();
   }, [t]);
 
+  useEffect(() => {
+    if (loading || !dashboard) {
+      setBarsEntranceReady(false);
+      return;
+    }
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      setBarsEntranceReady(true);
+      return;
+    }
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setBarsEntranceReady(true));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [loading, dashboard]);
+
   const activityBars = useMemo(() => {
     const dayLabelMap: Record<number, string> = {
       0: dictionary.dashboard.activity.days.sun,
@@ -86,30 +119,33 @@ export default function DashboardPage() {
       5: dictionary.dashboard.activity.days.fri,
       6: dictionary.dashboard.activity.days.sat,
     };
-    const base = dashboard?.weeklyActivity.length ? dashboard.weeklyActivity : [];
+    const base = dashboard?.weeklyActivity.length
+      ? dashboard.weeklyActivity
+      : [];
     const max = Math.max(...base.map((item) => item.value), 1);
     return base.map((item) => {
       const day = new Date(`${item.isoDate}T00:00:00Z`).getUTCDay();
       const scaled = Math.round((item.value / max) * 100);
+      const heightPercent = Math.max(12, scaled);
       return {
         label: dayLabelMap[day] ?? "",
         value: item.value,
-        height: `${Math.max(12, scaled)}%`,
+        height: `${heightPercent}%`,
       };
     });
   }, [dashboard?.weeklyActivity, dictionary.dashboard.activity.days]);
 
-  const highlightedBarIndex = useMemo(() => {
-    const values = activityBars.map((item) => item.value);
-    const max = Math.max(...values, 0);
-    if (max <= 0) return -1;
-    return values.indexOf(max);
-  }, [activityBars]);
-
-  const masteryPercentage = dashboard?.metrics.averageMastery ?? 0;
-  const masteryCircle = Math.max(0, Math.min(100, masteryPercentage));
-  const circleLength = 176;
-  const circleOffset = circleLength * (1 - masteryCircle / 100);
+  const animatedVolume = useAnimatedInteger(dashboard?.metrics.volume ?? 0, {
+    disabled: loading,
+  });
+  const animatedMastered = useAnimatedInteger(
+    dashboard?.metrics.masteredWords ?? 0,
+    { disabled: loading },
+  );
+  const animatedStreak = useAnimatedInteger(
+    dashboard?.metrics.streakDays ?? 0,
+    { disabled: loading },
+  );
 
   const rank = useMemo(() => {
     const points = dashboard?.metrics.rankPoint ?? 0;
@@ -138,10 +174,11 @@ export default function DashboardPage() {
   }, [dashboard?.metrics.rankPoint, dictionary.dashboard.metrics.rank]);
 
   function formatRelativeDay(isoDate: string): string {
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso =
+      dashboard?.calendarToday ?? new Date().toISOString().slice(0, 10);
     if (isoDate === todayIso) return dictionary.dashboard.feed.time.today;
-    const today = new Date(`${todayIso}T00:00:00Z`);
-    const target = new Date(`${isoDate}T00:00:00Z`);
+    const today = new Date(`${todayIso}T12:00:00Z`);
+    const target = new Date(`${isoDate}T12:00:00Z`);
     const diffMs = today.getTime() - target.getTime();
     const diffDays = Math.max(1, Math.round(diffMs / 86_400_000));
     if (diffDays === 1) return dictionary.dashboard.feed.time.yesterday;
@@ -176,7 +213,9 @@ export default function DashboardPage() {
           loading
             ? dictionary.dashboard.preparing
             : t("dashboard.welcomeBack", {
-                name: dashboard?.welcomeName ?? dictionary.dashboard.defaultUserName,
+                name:
+                  dashboard?.welcomeName ??
+                  dictionary.dashboard.defaultUserName,
               })
         }
         actions={
@@ -200,7 +239,7 @@ export default function DashboardPage() {
           <div className="flex h-full flex-col justify-between">
             <div className="flex items-start justify-between">
               <BookOpen
-                className="text-primary/40 h-7 w-7"
+                className="text-on-primary-container h-7 w-7"
                 aria-hidden
                 strokeWidth={2}
               />
@@ -210,7 +249,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-4">
               <p className="font-headline text-on-surface text-3xl font-black">
-                {formatNumber(dashboard?.metrics.volume ?? 0, locale)}
+                {formatNumber(animatedVolume, locale)}
               </p>
               <p className="text-on-surface-variant mt-1 text-xs">
                 {dictionary.dashboard.metrics.volumeDescription}
@@ -219,43 +258,25 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="glass-panel-shimmer shimmer-card group flex items-center justify-between rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
-          <div>
-            <p className="text-tertiary/60 mb-1 text-[10px] font-bold tracking-widest uppercase">
-              {dictionary.dashboard.metrics.mastery}
-            </p>
-            <p className="font-headline text-tertiary text-3xl font-black">
-              {formatNumber(dashboard?.metrics.masteredWords ?? 0, locale)}
-            </p>
-            <p className="text-on-surface-variant mt-1 text-xs">
-              {dictionary.dashboard.metrics.masteryDescription}
-            </p>
-          </div>
-          <div className="relative h-16 w-16">
-            <svg className="h-full w-full -rotate-90 transform" viewBox="0 0 64 64">
-              <circle
-                className="text-surface-container-highest"
-                cx="32"
-                cy="32"
-                r="28"
-                fill="transparent"
-                stroke="currentColor"
-                strokeWidth="4"
+        <div className="glass-panel-shimmer shimmer-card group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
+          <div className="flex h-full flex-col justify-between">
+            <div className="flex items-start justify-between">
+              <Award
+                className="text-on-tertiary-container h-7 w-7"
+                aria-hidden
+                strokeWidth={2}
               />
-              <circle
-                className="text-tertiary"
-                cx="32"
-                cy="32"
-                r="28"
-                fill="transparent"
-                stroke="currentColor"
-                strokeDasharray={String(circleLength)}
-                strokeDashoffset={String(circleOffset)}
-                strokeWidth="4"
-              />
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-[10px] font-bold">{masteryCircle}%</span>
+              <span className="text-tertiary/60 text-[10px] font-bold tracking-widest uppercase">
+                {dictionary.dashboard.metrics.mastery}
+              </span>
+            </div>
+            <div className="mt-4">
+              <p className="font-headline text-on-surface text-3xl font-black">
+                {formatNumber(animatedMastered, locale)}
+              </p>
+              <p className="text-on-surface-variant mt-1 text-xs">
+                {dictionary.dashboard.metrics.masteryDescription}
+              </p>
             </div>
           </div>
         </div>
@@ -273,7 +294,7 @@ export default function DashboardPage() {
           </div>
           <p className="font-headline text-on-surface text-3xl font-black">
             {t("dashboard.metrics.streakDays", {
-              count: dashboard?.metrics.streakDays ?? 0,
+              count: animatedStreak,
             })}
           </p>
           <p className="text-on-surface-variant mt-1 text-xs">
@@ -329,19 +350,34 @@ export default function DashboardPage() {
               <div className="border-on-surface w-full border-t" />
             </div>
             {activityBars.map((bar, index) => {
-              const isHighlight = index === highlightedBarIndex;
+              const isHighlight = bar.value > 0;
+              const staggerMs = index * 80;
+              const barTransition =
+                "height 680ms cubic-bezier(0.34, 1.28, 0.64, 1)";
               return (
                 <div
                   key={`${bar.label}-${index}`}
-                  className="flex h-full min-h-0 flex-1 flex-col items-center justify-end gap-4"
+                  className="group/bar flex h-full min-h-0 flex-1 flex-col items-center justify-end gap-4"
                 >
-                  <div
-                    className={`relative w-12 rounded-t-lg group ${isHighlight ? "bg-tertiary/40" : "bg-surface-container-highest"}`}
-                    style={{ height: bar.height }}
-                  >
+                  <div className="relative flex min-h-0 w-12 flex-1 flex-col justify-end">
                     <div
-                      className={`absolute inset-0 rounded-t-lg transition-opacity ${isHighlight ? "bg-tertiary opacity-40 group-hover:opacity-100" : "bg-primary/20 opacity-0 group-hover:opacity-100"}`}
-                    />
+                      className={`relative w-full overflow-visible rounded-t-lg ${isHighlight ? "bg-tertiary/40" : "bg-surface-container-highest"}`}
+                      style={{
+                        height: barsEntranceReady ? bar.height : "0%",
+                        transition: barTransition,
+                        transitionDelay: `${staggerMs}ms`,
+                      }}
+                    >
+                      <span
+                        className="bg-surface-container-highest text-on-surface pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 rounded-md px-2 py-0.5 text-[11px] font-bold whitespace-nowrap opacity-0 shadow-md transition-opacity duration-150 group-hover/bar:opacity-100"
+                        aria-hidden
+                      >
+                        {formatNumber(bar.value, locale)}
+                      </span>
+                      <div
+                        className={`absolute inset-0 rounded-t-lg transition-opacity ${isHighlight ? "bg-tertiary opacity-40 group-hover/bar:opacity-100" : "bg-primary/20 opacity-0 group-hover/bar:opacity-100"}`}
+                      />
+                    </div>
                   </div>
                   <span
                     className={`text-[10px] font-bold ${isHighlight ? "text-tertiary" : "text-on-surface-variant"}`}
@@ -416,7 +452,11 @@ export default function DashboardPage() {
                             strokeWidth={2}
                           />
                         ) : isReviewed ? (
-                          <Search className="h-5 w-5" aria-hidden strokeWidth={2} />
+                          <Search
+                            className="h-5 w-5"
+                            aria-hidden
+                            strokeWidth={2}
+                          />
                         ) : (
                           <PlusCircle
                             className="h-5 w-5"

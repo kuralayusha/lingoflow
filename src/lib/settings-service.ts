@@ -55,6 +55,8 @@ export type TranslateProfileRow = {
   email: string;
   preferred_language: string;
   name: string;
+  /** IANA (örn. Europe/Berlin); takvim günü — streak / grafik. */
+  timezone: string;
 };
 
 /** translate_profile_stats: kullanıcı başına tek satır (rank, takip sayısı, mastery toplamı). */
@@ -103,14 +105,18 @@ export async function fetchTranslateProfileRow(
 ): Promise<{ data: TranslateProfileRow | null; error: Error | null }> {
   const { data, error } = await supabase
     .from("translate_profiles")
-    .select("id, email, preferred_language, name")
+    .select("id, email, preferred_language, name, timezone")
     .eq("id", userId)
     .maybeSingle();
 
   if (error) {
     return { data: null, error: new Error(error.message) };
   }
-  return { data: data as TranslateProfileRow | null, error: null };
+  const row = data as (Omit<TranslateProfileRow, "timezone"> & { timezone?: string }) | null;
+  if (row && row.timezone === undefined) {
+    (row as TranslateProfileRow).timezone = "UTC";
+  }
+  return { data: row as TranslateProfileRow | null, error: null };
 }
 
 export async function fetchTranslateProfileStatsRow(
@@ -147,6 +153,7 @@ export async function upsertTranslateProfileRow(
     email: string;
     preferred_language: string;
     name: string;
+    timezone?: string;
   },
 ): Promise<{ error: Error | null }> {
   const { error } = await supabase.from("translate_profiles").upsert(
@@ -155,6 +162,7 @@ export async function upsertTranslateProfileRow(
       email: row.email,
       preferred_language: row.preferred_language,
       name: row.name,
+      timezone: row.timezone ?? "UTC",
     },
     { onConflict: "id" },
   );
@@ -180,6 +188,7 @@ export async function ensureTranslateProfileForUser(
     email,
     preferred_language: "en",
     name,
+    timezone: "UTC",
   });
   if (up.error) return { created: false, error: up.error };
 

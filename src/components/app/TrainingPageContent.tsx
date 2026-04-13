@@ -24,7 +24,7 @@ const LIBRARY_STACK_IMG_2 =
 type PoolSource = "library" | "global";
 
 export function TrainingPageContent() {
-  const { t } = useI18n();
+  const { t, dictionary } = useI18n();
   const router = useRouter();
   const [source, setSource] = useState<PoolSource>("library");
   const [modalOpen, setModalOpen] = useState(false);
@@ -53,7 +53,7 @@ export function TrainingPageContent() {
               type="button"
               onClick={() => setModalOpen(false)}
               className="text-on-surface-variant hover:text-on-background absolute right-4 top-4 rounded-lg p-1"
-              aria-label="Kapat"
+              aria-label={dictionary.trainingPage.modal.closeAria}
             >
               <X className="h-5 w-5" />
             </button>
@@ -61,14 +61,13 @@ export function TrainingPageContent() {
               id="training-lang-title"
               className="font-headline text-on-background mb-2 pr-10 text-xl font-bold"
             >
-              Kartın ön yüzü hangi dilde olsun?
+              {dictionary.trainingPage.modal.title}
             </h2>
             <p className="text-on-surface-variant mb-4 text-sm">
-              Arka yüz, profilinizdeki öğrenilen dile göre gösterilir (ör. İngilizce →
-              Türkçe).
+              {dictionary.trainingPage.modal.subtitle}
             </p>
             <label htmlFor="card-lang" className="sr-only">
-              Kaynak dil
+              {dictionary.trainingPage.modal.sourceLangLabel}
             </label>
             <select
               id="card-lang"
@@ -87,7 +86,7 @@ export function TrainingPageContent() {
               onClick={startSession}
               className="from-tertiary to-[#2dd462] text-on-tertiary font-headline w-full rounded-xl bg-gradient-to-r py-4 font-bold shadow-lg"
             >
-              Etkinliğe başla
+              {dictionary.trainingPage.modal.startButton}
             </button>
           </div>
         </div>
@@ -103,7 +102,7 @@ export function TrainingPageContent() {
         <div className="mb-6 flex items-center gap-2">
           <Layers className="text-tertiary h-6 w-6" aria-hidden />
           <h2 className="font-headline text-on-surface text-xl font-bold tracking-tight">
-            Kaynak
+            {dictionary.trainingPage.sections.source}
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-5">
@@ -128,10 +127,10 @@ export function TrainingPageContent() {
                   <Library className="text-secondary h-8 w-8" strokeWidth={2} />
                 </div>
                 <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold">
-                  Kütüphanem
+                  {dictionary.trainingPage.sourceLibrary.title}
                 </h3>
                 <p className="text-on-surface-variant">
-                  Henüz ustalaşmadığınız kayıtlı kelimeler.
+                  {dictionary.trainingPage.sourceLibrary.description}
                 </p>
                 <div className="mt-auto flex items-center gap-4 pt-8">
                   <div className="flex -space-x-2">
@@ -178,16 +177,16 @@ export function TrainingPageContent() {
                   <Globe className="text-primary h-8 w-8" strokeWidth={2} />
                 </div>
                 <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold">
-                  Global
+                  {dictionary.trainingPage.sourceGlobal.title}
                 </h3>
                 <p className="text-on-surface-variant">
-                  Veritabanındaki kelime analizlerinden rastgele havuz.
+                  {dictionary.trainingPage.sourceGlobal.description}
                 </p>
                 <div className="mt-auto pt-8">
                   <div className="border-tertiary/10 bg-tertiary-container/30 inline-flex items-center gap-2 rounded-full border px-3 py-1">
                     <span className="bg-tertiary h-2 w-2 rounded-full" />
                     <span className="text-on-tertiary-container font-label text-xs">
-                      Rastgele
+                      {dictionary.trainingPage.sourceGlobal.badgeRandom}
                     </span>
                   </div>
                 </div>
@@ -201,7 +200,7 @@ export function TrainingPageContent() {
         <div className="mb-6 flex items-center gap-2">
           <GraduationCap className="text-secondary h-6 w-6" aria-hidden />
           <h2 className="font-headline text-on-surface text-xl font-bold tracking-tight">
-            Mod
+            {dictionary.trainingPage.sections.mode}
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -216,19 +215,23 @@ export function TrainingPageContent() {
               <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
             </div>
             <h4 className="font-headline text-on-surface mb-1 font-bold">
-              Flashcard
+              {dictionary.trainingPage.modes.flashcard.title}
             </h4>
             <p className="text-on-surface-variant text-sm leading-relaxed">
-              Ön yüz / arka yüz ile tekrar.
+              {dictionary.trainingPage.modes.flashcard.description}
             </p>
           </div>
           <div className="border-outline-variant/20 text-on-surface-variant/50 rounded-xl border bg-surface-container-low p-6 opacity-60">
-            <h4 className="font-headline mb-1 text-base font-bold">Quiz</h4>
-            <p className="text-sm">Yakında</p>
+            <h4 className="font-headline mb-1 text-base font-bold">
+              {dictionary.trainingPage.modes.quiz.title}
+            </h4>
+            <p className="text-sm">{dictionary.trainingPage.modes.quiz.soon}</p>
           </div>
           <div className="border-outline-variant/20 text-on-surface-variant/50 rounded-xl border bg-surface-container-low p-6 opacity-60">
-            <h4 className="font-headline mb-1 text-base font-bold">Yazma</h4>
-            <p className="text-sm">Yakında</p>
+            <h4 className="font-headline mb-1 text-base font-bold">
+              {dictionary.trainingPage.modes.writing.title}
+            </h4>
+            <p className="text-sm">{dictionary.trainingPage.modes.writing.soon}</p>
           </div>
         </div>
       </section>
@@ -240,7 +243,7 @@ export function TrainingPageContent() {
           className="from-tertiary to-[#2dd462] text-on-tertiary font-headline group relative w-full rounded-xl bg-gradient-to-r px-12 py-5 text-lg font-black shadow-[0_0_40px_rgba(74,225,118,0.2)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_60px_rgba(74,225,118,0.4)] active:scale-[0.97] md:w-auto"
         >
           <span className="flex items-center justify-center gap-3">
-            Oturumu başlat
+            {dictionary.trainingPage.startSession}
             <ChevronRight
               className="h-5 w-5 transition-transform group-hover:translate-x-1"
               aria-hidden

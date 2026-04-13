@@ -17,15 +17,15 @@ export default async function ProtectedLayout({
   const initialLocale = resolveUiLocale(cookieRaw ?? null);
 
   return (
-    <ProfileProvider>
-      <I18nProvider initialLocale={initialLocale}>
+    <I18nProvider initialLocale={initialLocale}>
+      <ProfileProvider>
         <ProfileI18nBridge />
         <div className="bg-background text-on-background min-h-screen">
           <AppSidebar />
           <AppTopBar />
           <main className="ml-64 min-h-screen px-10 pt-24 pb-12">{children}</main>
         </div>
-      </I18nProvider>
-    </ProfileProvider>
+      </ProfileProvider>
+    </I18nProvider>
   );
 }
