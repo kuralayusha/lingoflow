@@ -6,13 +6,45 @@ import {
   type LearnerAnalysisJson,
 } from "@/lib/learner-analysis";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
-import { getTargetLanguage } from "@/lib/settings-service";
+import { fetchTranslateProfileRow, getTargetLanguage } from "@/lib/settings-service";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { createServerClient } from "@/lib/supabase/server";
+import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
+import { ensureUserTracksWordAnalysis } from "@/lib/user-tracked-words";
+import {
+  detectSourceLangIso6391,
+  getMaxVersion,
+  getWordAnalysisV0Row,
+  hasWordAnalysisV0,
+  insertWordAnalysisRow,
+  isLikelySingleWordForCache,
+  normalizeSourceLangCode,
+  normalizeTerm,
+  resolveSourceLangForStorage,
+} from "@/lib/word-analysis-store";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 const MAX_TEXT_LEN = 2000;
 
 export type { LearnerAnalysisJson };
+
+async function trackUserWordV0Row(
+  log: ReturnType<typeof createRequestLogger>,
+  admin: SupabaseClient,
+  userId: string,
+  term: string,
+  sourceLangKey: string,
+  targetLang: string,
+): Promise<void> {
+  const v0 = await getWordAnalysisV0Row(admin, term, sourceLangKey, targetLang);
+  if (!v0 || v0.meaningJson.inputType !== "word") return;
+  const r = await ensureUserTracksWordAnalysis(admin, userId, v0.id, v0.sourceLang);
+  if (!r.ok) {
+    log.warn("translate_track_word_insert_fail", { message: r.message });
+  }
+}
 
 export async function OPTIONS(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
@@ -28,6 +60,7 @@ function buildLearnerPrompt(targetLanguage: string, selectedText: string): strin
     `The JSON field "targetLanguage" MUST be exactly "${targetLanguage}" (same code as here).`,
     "",
     "Also set:",
+    "- \"sourceLanguage\": the detected SOURCE language as ISO 639-1 (two lowercase letters: en, de, tr, fr, es, …). Must match the actual language of the selection.",
     "- \"sourceLanguageName\": the detected SOURCE language written as native speakers usually write that language's name (endonym or standard form: e.g. English, Türkçe, español, Deutsch, 日本語).",
     `- \"targetLanguageName\": the learner language's name as native speakers write it for code "${targetLanguage}" (e.g. tr → Türkçe, en → English, de → Deutsch, fr → français).`,
     "",
@@ -122,6 +155,12 @@ export async function POST(request: Request) {
       ? (body as { text: string }).text.trim()
       : null;
 
+  const refresh =
+    typeof body === "object" &&
+    body !== null &&
+    "refresh" in body &&
+    (body as { refresh: unknown }).refresh === true;
+
   if (!text) {
     log.warn("translate_missing_text");
     return NextResponse.json(
@@ -143,10 +182,45 @@ export async function POST(request: Request) {
     textPreview: text.slice(0, 80),
   });
 
+  let supabase: Awaited<ReturnType<typeof createServerClient>> | null = null;
+  try {
+    supabase = await createServerClient();
+  } catch (e) {
+    if (!isSupabaseEnvError(e)) throw e;
+  }
+
+  if (!supabase) {
+    log.warn("translate_no_supabase");
+    return NextResponse.json(
+      { ok: false, error: "Authentication is not configured." },
+      { status: 503, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    log.warn("translate_unauthenticated");
+    return NextResponse.json(
+      { ok: false, error: "Please sign in to use translation." },
+      { status: 401, headers: getCorsHeaders(request) },
+    );
+  }
+
   let targetLanguage: string;
   try {
-    const fromDb = await getTargetLanguage();
-    targetLanguage = fromDb ?? "en";
+    let resolved: string | null = null;
+    const { data: profile, error: profileErr } =
+      await fetchTranslateProfileRow(supabase, user.id);
+    if (!profileErr && profile?.preferred_language) {
+      resolved = profile.preferred_language;
+    }
+    if (!resolved) {
+      resolved = await getTargetLanguage();
+    }
+    targetLanguage = resolved ?? "en";
     log.info("translate_target_language", { targetLanguage });
   } catch (e) {
     log.error("translate_settings_read_fail", e);
@@ -154,6 +228,43 @@ export async function POST(request: Request) {
       { ok: false, error: "Could not read language setting." },
       { status: 500, headers: getCorsHeaders(request) },
     );
+  }
+
+  const admin = getAdminClient();
+
+  if (!refresh && isLikelySingleWordForCache(text) && admin) {
+    const term = normalizeTerm(text);
+    const detected = detectSourceLangIso6391(text);
+    if (detected) {
+      const cachedRow = await getWordAnalysisV0Row(
+        admin,
+        term,
+        detected,
+        targetLanguage,
+      );
+      if (cachedRow) {
+        log.info("translate_cache_hit", {
+          term,
+          sourceLang: detected,
+          targetLanguage,
+        });
+        if (cachedRow.meaningJson.inputType === "word") {
+          const tr = await ensureUserTracksWordAnalysis(
+            admin,
+            user.id,
+            cachedRow.id,
+            cachedRow.sourceLang,
+          );
+          if (!tr.ok) {
+            log.warn("translate_track_word_insert_fail", { message: tr.message });
+          }
+        }
+        return NextResponse.json(
+          { ok: true, data: cachedRow.meaningJson, fromCache: true },
+          { headers: getCorsHeaders(request) },
+        );
+      }
+    }
   }
 
   try {
@@ -202,6 +313,7 @@ export async function POST(request: Request) {
       ms: Math.round(performance.now() - started),
       inputType: payload.inputType,
       targetLanguage: payload.targetLanguage,
+      sourceLanguage: payload.sourceLanguage,
       sourceLanguageName: payload.sourceLanguageName.slice(0, 40),
       targetLanguageName: payload.targetLanguageName.slice(0, 40),
       lens: {
@@ -218,8 +330,77 @@ export async function POST(request: Request) {
       },
     });
 
+    if (payload.inputType === "word" && admin) {
+      const term = normalizeTerm(payload.original);
+      const sl = resolveSourceLangForStorage(
+        payload.original,
+        payload.sourceLanguage,
+      );
+      const tl = normalizeSourceLangCode(targetLanguage);
+      const modelSl = normalizeSourceLangCode(payload.sourceLanguage);
+      const detected = detectSourceLangIso6391(payload.original);
+      if (detected && detected !== modelSl) {
+        log.warn("translate_source_lang_detect_mismatch", {
+          detected,
+          model: modelSl,
+        });
+      }
+
+      if (refresh) {
+        const v0Exists = await hasWordAnalysisV0(admin, term, sl, tl);
+        if (v0Exists) {
+          const maxV = await getMaxVersion(admin, term, sl, tl);
+          const nextV = maxV + 1;
+          const ins = await insertWordAnalysisRow(admin, {
+            term,
+            sourceLang: sl,
+            targetLang: tl,
+            meaningJson: payload,
+            version: nextV,
+            isPremium: true,
+          });
+          if (!ins.ok) {
+            log.error("translate_word_analysis_insert_fail", ins.error);
+          }
+        } else {
+          const ins = await insertWordAnalysisRow(admin, {
+            term,
+            sourceLang: sl,
+            targetLang: tl,
+            meaningJson: payload,
+            version: 0,
+            isPremium: false,
+          });
+          if (!ins.ok) {
+            log.error("translate_word_analysis_insert_fail", ins.error);
+          }
+        }
+      } else {
+        const ins = await insertWordAnalysisRow(admin, {
+          term,
+          sourceLang: sl,
+          targetLang: tl,
+          meaningJson: payload,
+          version: 0,
+          isPremium: false,
+        });
+        if (!ins.ok) {
+          log.error("translate_word_analysis_insert_fail", ins.error);
+        }
+      }
+
+      await trackUserWordV0Row(
+        log,
+        admin,
+        user.id,
+        term,
+        sl,
+        tl,
+      );
+    }
+
     return NextResponse.json(
-      { ok: true, data: payload },
+      { ok: true, data: payload, fromCache: false },
       { headers: getCorsHeaders(request) },
     );
   } catch (e) {

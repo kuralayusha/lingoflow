@@ -1,7 +1,6 @@
 "use client";
 
 import { mapAuthError } from "@/lib/auth-errors";
-import { createBrowserClient } from "@/lib/supabase/browser";
 import { GitBranch, Globe, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,16 +19,18 @@ export function LoginForm() {
     setError(null);
     setLoading(true);
     try {
-      const supabase = createBrowserClient();
-      const { error: signErr } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-      if (signErr) {
-        setError(mapAuthError(signErr.message));
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? mapAuthError("invalid login credentials"));
         return;
       }
-      router.replace("/");
+      router.replace("/dashboard");
       router.refresh();
     } catch (err) {
       setError(

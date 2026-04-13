@@ -1,8 +1,6 @@
 "use client";
 
 import { mapAuthError } from "@/lib/auth-errors";
-import { getAppUrl } from "@/lib/app-url";
-import { createBrowserClient } from "@/lib/supabase/browser";
 import { ArrowLeft, Shield } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -18,15 +16,15 @@ export function ForgotPasswordForm() {
     setError(null);
     setLoading(true);
     try {
-      const supabase = createBrowserClient();
-      const appUrl = getAppUrl();
-      const redirectTo = appUrl ? `${appUrl}/update-password` : undefined;
-      const { error: err } = await supabase.auth.resetPasswordForEmail(
-        email.trim(),
-        redirectTo ? { redirectTo } : undefined,
-      );
-      if (err) {
-        setError(mapAuthError(err.message));
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? mapAuthError("İstek başarısız."));
         return;
       }
       setSent(true);

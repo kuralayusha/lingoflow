@@ -1,0 +1,165 @@
+import { franc } from "franc";
+import { iso6393To1 } from "iso-639-3/iso6393-to-1";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
+
+const TERM_MAX_LEN = 128;
+
+/** Trim, NFKC, lowercase (ASCII); kelime anahtarı için. */
+export function normalizeTerm(raw: string): string {
+  return raw.normalize("NFKC").trim().toLowerCase();
+}
+
+/** Önbellek okuması için: tek token, makul uzunluk. */
+export function isLikelySingleWordForCache(text: string): boolean {
+  const t = text.normalize("NFKC").trim();
+  if (t.length === 0 || t.length > TERM_MAX_LEN) return false;
+  if (/\s/.test(t)) return false;
+  return true;
+}
+
+/** franc (ISO 639-3) → ISO 639-1; yoksa null. */
+export function detectSourceLangIso6391(text: string): string | null {
+  const three = franc(text, { minLength: 1 });
+  if (three === "und") return null;
+  const one = iso6393To1[three];
+  if (!one || one.length < 2) return null;
+  return one.toLowerCase().slice(0, 2);
+}
+
+export function normalizeSourceLangCode(iso: string): string {
+  const s = iso.trim().toLowerCase();
+  if (s.length <= 2) return s.slice(0, 2);
+  const head = s.split("-")[0]?.trim() ?? s;
+  return head.slice(0, 2);
+}
+
+/** DB source_lang sütunu: önce franc, yoksa model ISO (önbellek anahtarı uyumu). */
+export function resolveSourceLangForStorage(
+  original: string,
+  modelSourceLanguage: string,
+): string {
+  return (
+    detectSourceLangIso6391(original) ??
+    normalizeSourceLangCode(modelSourceLanguage)
+  );
+}
+
+export type WordAnalysisV0Row = {
+  id: string;
+  sourceLang: string;
+  meaningJson: LearnerAnalysisJson;
+};
+
+export async function getWordAnalysisV0Row(
+  admin: SupabaseClient,
+  term: string,
+  sourceLang: string,
+  targetLang: string,
+): Promise<WordAnalysisV0Row | null> {
+  const sl = normalizeSourceLangCode(sourceLang);
+  const tl = normalizeSourceLangCode(targetLang);
+  const { data, error } = await admin
+    .from("translate_word_analyses")
+    .select("id, source_lang, meaning_json")
+    .eq("term", term)
+    .eq("source_lang", sl)
+    .eq("target_lang", tl)
+    .eq("version", 0)
+    .maybeSingle();
+
+  if (error || !data?.id || !data.meaning_json) return null;
+  const j = data.meaning_json as unknown;
+  if (typeof j !== "object" || j === null) return null;
+  return {
+    id: data.id as string,
+    sourceLang: String(data.source_lang ?? sl),
+    meaningJson: j as LearnerAnalysisJson,
+  };
+}
+
+export async function fetchCachedWordAnalysisV0(
+  admin: SupabaseClient,
+  term: string,
+  sourceLang: string,
+  targetLang: string,
+): Promise<LearnerAnalysisJson | null> {
+  const row = await getWordAnalysisV0Row(admin, term, sourceLang, targetLang);
+  return row?.meaningJson ?? null;
+}
+
+export async function hasWordAnalysisV0(
+  admin: SupabaseClient,
+  term: string,
+  sourceLang: string,
+  targetLang: string,
+): Promise<boolean> {
+  const sl = normalizeSourceLangCode(sourceLang);
+  const tl = normalizeSourceLangCode(targetLang);
+  const { count, error } = await admin
+    .from("translate_word_analyses")
+    .select("*", { count: "exact", head: true })
+    .eq("term", term)
+    .eq("source_lang", sl)
+    .eq("target_lang", tl)
+    .eq("version", 0);
+
+  if (error) return false;
+  return (count ?? 0) > 0;
+}
+
+export async function getMaxVersion(
+  admin: SupabaseClient,
+  term: string,
+  sourceLang: string,
+  targetLang: string,
+): Promise<number> {
+  const sl = normalizeSourceLangCode(sourceLang);
+  const tl = normalizeSourceLangCode(targetLang);
+  const { data, error } = await admin
+    .from("translate_word_analyses")
+    .select("version")
+    .eq("term", term)
+    .eq("source_lang", sl)
+    .eq("target_lang", tl)
+    .order("version", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || data?.version === undefined || data.version === null) {
+    return -1;
+  }
+  return data.version;
+}
+
+export async function insertWordAnalysisRow(
+  admin: SupabaseClient,
+  row: {
+    term: string;
+    sourceLang: string;
+    targetLang: string;
+    meaningJson: LearnerAnalysisJson;
+    version: number;
+    isPremium: boolean;
+  },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const sl = normalizeSourceLangCode(row.sourceLang);
+  const tl = normalizeSourceLangCode(row.targetLang);
+  const { error } = await admin.from("translate_word_analyses").insert({
+    term: row.term,
+    source_lang: sl,
+    target_lang: tl,
+    meaning_json: row.meaningJson as unknown as Record<string, unknown>,
+    version: row.version,
+    is_premium_analysis: row.isPremium,
+  });
+
+  if (error) {
+    if (error.code === "23505") {
+      return { ok: true };
+    }
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}

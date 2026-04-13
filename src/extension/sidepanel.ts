@@ -8,6 +8,7 @@ type LearnerAnalysisJson = {
   inputType: "word" | "sentence" | "multiple";
   original: string;
   targetLanguage: string;
+  sourceLanguage: string;
   sourceLanguageName: string;
   targetLanguageName: string;
   analysis: {
@@ -32,8 +33,9 @@ type LearnerAnalysisJson = {
 
 type TranslateUi =
   | { status: "idle" }
+  | { status: "logged_out" }
   | { status: "loading"; sourceText: string }
-  | { status: "done"; result: LearnerAnalysisJson }
+  | { status: "done"; result: LearnerAnalysisJson; fromCache?: boolean }
   | { status: "error"; message: string };
 
 const BD_SEG_MOD = 6;
@@ -90,18 +92,27 @@ async function getLabelsForRender(
       : PANEL_DEFAULT_ORIGIN;
 
   try {
-    const res = await fetch(`${origin}/api/settings`);
+    const res = await fetch(`${origin}/api/settings`, {
+      credentials: "include",
+    });
     const j = (await res.json()) as {
       ok?: boolean;
+      authenticated?: boolean;
       targetLanguage?: string;
       extensionUi?: unknown;
     };
-    if (j.ok && j.extensionUi) {
-      await chrome.storage.local.set({
-        extensionUi: j.extensionUi,
-        extensionUiLang: j.targetLanguage ?? "en",
-      });
-      return mergeExtensionUi(j.extensionUi);
+    if (j.ok) {
+      const patch: Record<string, unknown> = {
+        extensionAuthenticated: j.authenticated === true,
+      };
+      if (j.extensionUi && typeof j.extensionUi === "object") {
+        patch.extensionUi = j.extensionUi;
+        patch.extensionUiLang = j.targetLanguage ?? "en";
+      }
+      await chrome.storage.local.set(patch);
+      if (j.extensionUi && typeof j.extensionUi === "object") {
+        return mergeExtensionUi(j.extensionUi);
+      }
     }
   } catch {
     /* use defaults */
@@ -324,9 +335,23 @@ function examplesBlock(
     </section>`;
 }
 
-function renderDone(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
+function renderDone(
+  r: LearnerAnalysisJson,
+  ui: ExtensionUiLabels,
+  fromCache: boolean,
+): string {
   const a = r.analysis;
   const badgeLabel = `${r.sourceLanguageName} → ${r.targetLanguageName}`;
+
+  const refreshBtn = fromCache
+    ? `<button type="button" class="refresh-analyze-btn" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}">${escapeHtml(ui.refreshAnalyze)}</button>`
+    : "";
+
+  const titleRow = `
+    <div class="page-title-row">
+      <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
+      ${refreshBtn}
+    </div>`;
 
   const selection = `
       <section class="content-block">
@@ -363,7 +388,7 @@ function renderDone(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
         : "";
 
     return `
-    <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
+    ${titleRow}
     <div class="card card-scroll">
       <span class="badge" title="${escapeAttr(ui.badgeTitle)}">${escapeHtml(badgeLabel)}</span>
       ${selection}
@@ -379,7 +404,7 @@ function renderDone(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
         : "";
 
     return `
-    <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
+    ${titleRow}
     <div class="card card-scroll">
       <span class="badge" title="${escapeAttr(ui.badgeTitle)}">${escapeHtml(badgeLabel)}</span>
       ${selection}
@@ -403,7 +428,7 @@ function renderDone(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
       : "";
 
   return `
-    <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
+    ${titleRow}
     <div class="card card-scroll">
       <span class="badge" title="${escapeAttr(ui.badgeTitle)}">${escapeHtml(badgeLabel)}</span>
       ${selection}
@@ -414,12 +439,35 @@ function renderDone(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
     </div>`;
 }
 
+function wireRefreshAnalyzeButton(scope: HTMLElement, original: string): void {
+  const btn = scope.querySelector("#refresh-analyze-btn");
+  if (!(btn instanceof HTMLButtonElement)) return;
+  btn.addEventListener("click", () => {
+    void chrome.runtime.sendMessage({
+      type: "TRANSLATE",
+      text: original,
+      refresh: true,
+    });
+  });
+}
+
 function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
   document.title = ui.pageTitle;
 
   if (bdTipEl) {
     bdTipEl.hidden = true;
     bdActiveSeg = null;
+  }
+
+  if (state?.status === "logged_out") {
+    root.innerHTML = `
+      <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
+      <div class="card">
+        <div class="card-inner">
+          <p class="muted center">${escapeHtml(ui.idleLoggedOutHint)}</p>
+        </div>
+      </div>`;
+    return;
   }
 
   if (!state || state.status === "idle") {
@@ -460,12 +508,22 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
     return;
   }
 
-  root.innerHTML = renderDone(state.result, ui);
+  root.innerHTML = renderDone(
+    state.result,
+    ui,
+    state.fromCache === true,
+  );
   wireBreakdownSpans(root);
+  wireRefreshAnalyzeButton(root, state.result.original);
 }
 
 function render(state: TranslateUi | undefined): void {
-  void getLabelsForRender(state).then((ui) => {
+  void getLabelsForRender(state).then(async (ui) => {
+    const auth = await chrome.storage.local.get(["extensionAuthenticated"]);
+    if (auth.extensionAuthenticated !== true) {
+      paint({ status: "logged_out" }, ui);
+      return;
+    }
     paint(state, ui);
   });
 }
@@ -476,8 +534,12 @@ void chrome.storage.local.get("translateUi").then((data) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !changes.translateUi) return;
-  render(changes.translateUi.newValue as TranslateUi | undefined);
+  if (area !== "local") return;
+  if (changes.translateUi || changes.extensionAuthenticated) {
+    void chrome.storage.local.get("translateUi").then((data) => {
+      render(data.translateUi as TranslateUi | undefined);
+    });
+  }
 });
 
 export {};

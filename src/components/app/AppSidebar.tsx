@@ -11,9 +11,6 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const PROFILE_IMG =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuClO8-SVI50kPy7IE88GiMOvSHz2-48oAumE-TGhdbymUquean0mVPg0tp_LO2ngvGFwJbHTSDA6e4KI0iraU58OakaUc7UnO-7-yEu01iq5fH-jjEliyL405AktauJpZyfkYVCP1xeO3vK8bprFexTig3emQeeQoOq7UNrVNX9j2WPUjBLIurNnI2Okgd9j6uAX-zOzziOsoIrnGcc_mCx6HD7rHTBREqWEjY-W7zPXgJx5x_-mJcbfUm2cHt9GJsvNYQEHaPXAfTk";
-
 const navItems: (
   | {
       href:
@@ -83,28 +80,6 @@ export function AppSidebar() {
           );
         })}
       </nav>
-      <div className="mt-auto">
-        <button
-          type="button"
-          className="text-on-primary w-full rounded-xl bg-gradient-to-br from-primary to-primary-container py-4 text-sm font-bold shadow-lg shadow-primary/10 transition-transform active:scale-95"
-        >
-          Start Flow Session
-        </button>
-        <div className="mt-6 flex items-center gap-3 px-2">
-          <div className="border-secondary/20 bg-surface-container-high h-10 w-10 overflow-hidden rounded-full border-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              alt="User Profile"
-              className="h-full w-full object-cover"
-              src={PROFILE_IMG}
-            />
-          </div>
-          <div>
-            <p className="text-on-surface text-sm font-bold">Alex Rivera</p>
-            <p className="text-on-surface-variant text-xs">Pro Learner</p>
-          </div>
-        </div>
-      </div>
     </aside>
   );
 }

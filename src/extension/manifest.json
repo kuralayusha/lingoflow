@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Translate",
-  "version": "1.0.0",
+  "name": "LingoFlow Translate",
+  "version": "1.0.3",
   "description": "Analyzes selected text for language learners: meaning, grammar, examples, and more.",
   "minimum_chrome_version": "114",
   "permissions": ["storage", "sidePanel", "activeTab", "tabs"],
@@ -15,7 +15,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Learning panel"
+    "default_title": "LingoFlow — öğrenme paneli"
   },
   "side_panel": {
     "default_path": "sidepanel.html"

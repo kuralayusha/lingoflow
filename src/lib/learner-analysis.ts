@@ -21,6 +21,8 @@ export type LearnerAnalysisJson = {
   original: string;
   /** ISO code from server settings; must match */
   targetLanguage: string;
+  /** Detected source language ISO 639-1 (e.g. en, de, tr) */
+  sourceLanguage: string;
   /** Detected source language name as commonly written by native speakers (e.g. English, Türkçe, Deutsch) */
   sourceLanguageName: string;
   /** Learner language name as native speakers write it (must match targetLanguage code, e.g. Türkçe for tr) */
@@ -171,6 +173,11 @@ export function buildLearnerAnalysisResponseSchema(): Schema {
         type: SchemaType.STRING,
         description: "ISO code; must match server value",
       },
+      sourceLanguage: {
+        type: SchemaType.STRING,
+        description:
+          "Detected SOURCE language as ISO 639-1 lowercase (e.g. en, de, tr, fr). Must match the actual language of the selection.",
+      },
       sourceLanguageName: {
         type: SchemaType.STRING,
         nullable: true,
@@ -200,6 +207,7 @@ export function buildLearnerAnalysisResponseSchema(): Schema {
       "inputType",
       "original",
       "targetLanguage",
+      "sourceLanguage",
       "sourceLanguageName",
       "targetLanguageName",
       "analysis",
@@ -259,11 +267,12 @@ export function normalizeLearnerAnalysisPayload(input: unknown): unknown {
 
   out.original = toStr(o.original);
   out.targetLanguage = toStr(o.targetLanguage);
+  out.sourceLanguage = toStr(o.sourceLanguage).trim().toLowerCase();
   out.sourceLanguageName = toStr(o.sourceLanguageName).trim();
   out.targetLanguageName = toStr(o.targetLanguageName).trim();
   out.translation = toStr(o.translation);
 
-  let analysisIn = o.analysis;
+  const analysisIn = o.analysis;
   const a: Record<string, unknown> =
     typeof analysisIn === "object" && analysisIn !== null
       ? { ...(analysisIn as Record<string, unknown>) }
@@ -345,6 +354,12 @@ export function isLearnerAnalysisJson(
   }
   if (typeof o.original !== "string") return false;
   if (typeof o.targetLanguage !== "string") return false;
+  if (
+    typeof o.sourceLanguage !== "string" ||
+    o.sourceLanguage.trim().length < 2
+  ) {
+    return false;
+  }
   if (
     typeof o.sourceLanguageName !== "string" ||
     o.sourceLanguageName.trim().length === 0

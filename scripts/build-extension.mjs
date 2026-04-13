@@ -1,5 +1,5 @@
 import * as esbuild from "esbuild";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +25,10 @@ await esbuild.build({
   format: "iife",
   platform: "browser",
   target: "chrome114",
+  /** DevTools → Sources → content.js ilk satırda sürümü doğrula (Analyze metni bu dosyada yok) */
+  banner: {
+    js: `// LINGOFLOW_CONTENT_ICON_V2\n`,
+  },
 });
 
 await esbuild.build({

@@ -1,45 +1,118 @@
-const CHIP_ID = "translate-ext-chip";
+const DEFAULT_API_ORIGIN = "http://localhost:3000";
+
+const CHIP_ID = "lingoflow-ext-chip";
+const LEGACY_CHIP_ID = "translate-ext-chip";
+/** Eski uzantı sürümlerinin bıraktığı #translate-ext-chip-style ile çakışmayı önler */
+const CHIP_STYLE_ID = "translate-ext-chip-style-v2";
 
 function removeChip(): void {
-  const el = document.getElementById(CHIP_ID);
-  if (el) el.remove();
+  document.getElementById(CHIP_ID)?.remove();
+  document.getElementById(LEGACY_CHIP_ID)?.remove();
+}
+
+async function getApiOrigin(): Promise<string> {
+  const { apiOrigin } = await chrome.storage.local.get("apiOrigin");
+  if (typeof apiOrigin === "string" && apiOrigin.length > 0) {
+    return apiOrigin.replace(/\/$/, "");
+  }
+  return DEFAULT_API_ORIGIN;
+}
+
+/** Aynı sekmede app açıkken çerezlerle oturumu storage’a yazar (service worker CORS/cookie sorunu için). */
+async function syncExtensionAuthFromPage(): Promise<void> {
+  const origin = await getApiOrigin();
+  if (window.location.origin !== origin) return;
+  try {
+    const res = await fetch(`${origin}/api/settings`, { credentials: "include" });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      authenticated?: boolean;
+      targetLanguage?: string;
+      extensionUi?: Record<string, string>;
+    };
+    if (data.ok) {
+      const patch: Record<string, unknown> = {
+        extensionAuthenticated: data.authenticated === true,
+      };
+      if (data.extensionUi && typeof data.extensionUi === "object") {
+        patch.extensionUi = data.extensionUi;
+        patch.extensionUiLang = data.targetLanguage ?? "en";
+      }
+      await chrome.storage.local.set(patch);
+    }
+  } catch {
+    /* ağ */
+  }
+}
+
+/** Lucide "languages" — çeviri için kompakt ikon (24×24 viewBox) */
+const CHIP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-5"/><path d="M17 12h4"/><path d="M19 10v4"/></svg>`;
+
+function chipPosition(rect: DOMRect): { left: number; top: number } {
+  const gap = 8;
+  const btn = 36;
+  const maxL = window.innerWidth - btn - gap;
+  const maxT = window.innerHeight - btn - gap;
+
+  let left = rect.right + gap;
+  let top = rect.bottom + gap;
+
+  if (left > maxL) {
+    left = rect.right - btn - gap;
+  }
+  if (left < gap) {
+    left = gap;
+  }
+
+  if (top > maxT) {
+    top = rect.top - btn - gap;
+  }
+  if (top < gap) {
+    top = gap;
+  }
+
+  return { left, top };
 }
 
 function showChip(rect: DOMRect, text: string): void {
   removeChip();
 
+  const { left, top } = chipPosition(rect);
+
   const wrap = document.createElement("div");
   wrap.id = CHIP_ID;
   wrap.setAttribute("role", "presentation");
+  wrap.setAttribute("data-lingoflow-chip", "icon");
+  wrap.setAttribute("data-lf-version", "2");
   wrap.style.cssText = [
     "position:fixed",
     "z-index:2147483647",
-    "left:0",
-    "top:0",
-    "transform:translate(-50%,0)",
+    `left:${left}px`,
+    `top:${top}px`,
+    "transform:translate(0,0)",
     "pointer-events:auto",
     "animation:translateExtChipIn 0.18s ease-out",
   ].join(";");
 
-  const left = rect.left + rect.width / 2;
-  const top = rect.bottom + 8;
-  wrap.style.left = `${left}px`;
-  wrap.style.top = `${top}px`;
-
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.textContent = "Analyze";
+  btn.setAttribute("aria-label", "Seçimi analiz et");
+  btn.setAttribute("title", "LingoFlow — analiz");
+  btn.innerHTML = CHIP_ICON_SVG;
   btn.style.cssText = [
     "appearance:none",
     "border:1px solid #e4e4e7",
     "border-radius:9999px",
-    "padding:10px 18px",
-    "font:600 13px/1.2 system-ui,-apple-system,sans-serif",
+    "padding:0",
+    "width:36px",
+    "height:36px",
+    "display:inline-flex",
+    "align-items:center",
+    "justify-content:center",
     "color:#fff",
-    "background:#059669",
+    "background:#dc2626",
     "box-shadow:0 1px 2px rgba(0,0,0,.08)",
     "cursor:pointer",
-    "min-height:44px",
   ].join(";");
 
   btn.addEventListener("click", (e) => {
@@ -52,10 +125,11 @@ function showChip(rect: DOMRect, text: string): void {
   wrap.appendChild(btn);
   document.documentElement.appendChild(wrap);
 
-  if (!document.getElementById("translate-ext-chip-style")) {
+  document.getElementById("translate-ext-chip-style")?.remove();
+  if (!document.getElementById(CHIP_STYLE_ID)) {
     const st = document.createElement("style");
-    st.id = "translate-ext-chip-style";
-    st.textContent = `@keyframes translateExtChipIn{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}`;
+    st.id = CHIP_STYLE_ID;
+    st.textContent = `@keyframes translateExtChipIn{from{opacity:0;transform:translate(0,4px)}to{opacity:1;transform:translate(0,0)}}`;
     document.documentElement.appendChild(st);
   }
 }
@@ -64,19 +138,29 @@ document.addEventListener(
   "mouseup",
   () => {
     window.setTimeout(() => {
-      const sel = window.getSelection();
-      const text = sel?.toString().trim() ?? "";
-      if (!text || !sel || sel.rangeCount === 0) {
-        removeChip();
-        return;
-      }
-      const range = sel.getRangeAt(0);
-      const rect = range.getBoundingClientRect();
-      if (rect.width < 1 && rect.height < 1) {
-        removeChip();
-        return;
-      }
-      showChip(rect, text);
+      void (async () => {
+        const sel = window.getSelection();
+        const text = sel?.toString().trim() ?? "";
+        if (!text || !sel || sel.rangeCount === 0) {
+          removeChip();
+          return;
+        }
+        const range = sel.getRangeAt(0);
+        const rects = range.getClientRects();
+        const rect =
+          rects.length > 0 ? rects[rects.length - 1]! : range.getBoundingClientRect();
+        if (rect.width < 1 && rect.height < 1) {
+          removeChip();
+          return;
+        }
+        await syncExtensionAuthFromPage();
+        const data = await chrome.storage.local.get(["extensionAuthenticated"]);
+        if (data.extensionAuthenticated !== true) {
+          removeChip();
+          return;
+        }
+        showChip(rect, text);
+      })();
     }, 0);
   },
   true,
@@ -84,12 +168,61 @@ document.addEventListener(
 
 document.addEventListener("scroll", removeChip, true);
 
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.extensionAuthenticated) return;
+  if (changes.extensionAuthenticated.newValue !== true) {
+    removeChip();
+  }
+});
+
 chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
   if (msg?.type === "REQUEST_SELECTION") {
     const text = window.getSelection()?.toString().trim() ?? "";
     sendResponse({ text: text || null });
+    return true;
   }
-  return true;
+  if (msg?.type === "REQUEST_AUTH_SYNC") {
+    void syncExtensionAuthFromPage().then(() => {
+      void chrome.storage.local.get("extensionAuthenticated").then((d) => {
+        sendResponse({
+          ok: true,
+          authenticated: d.extensionAuthenticated === true,
+        });
+      });
+    });
+    return true;
+  }
+  if (msg?.type === "TRANSLATE_FETCH" && typeof msg.text === "string") {
+    void (async () => {
+      const origin = await getApiOrigin();
+      if (window.location.origin !== origin) {
+        sendResponse({ ok: false, error: "wrong_origin" });
+        return;
+      }
+      try {
+        const res = await fetch(`${origin}/api/translate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            text: msg.text,
+            refresh: msg.refresh === true,
+          }),
+        });
+        const json = (await res.json()) as unknown;
+        sendResponse({ ok: true, status: res.status, json });
+      } catch (e) {
+        sendResponse({
+          ok: false,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    })();
+    return true;
+  }
+  return undefined;
 });
+
+void syncExtensionAuthFromPage();
 
 export {};

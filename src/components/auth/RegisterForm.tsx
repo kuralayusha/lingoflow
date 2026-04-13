@@ -1,9 +1,7 @@
 "use client";
 
 import { mapAuthError } from "@/lib/auth-errors";
-import { getAppUrl } from "@/lib/app-url";
-import { createBrowserClient } from "@/lib/supabase/browser";
-import { CheckCircle2, Lock, Mail } from "lucide-react";
+import { Lock, Mail, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -14,30 +12,18 @@ import {
   strengthLabel,
   strengthLabelClass,
 } from "./password-strength";
-import { REGISTER_LANGUAGES } from "./register-langs";
 
 export function RegisterForm() {
   const router = useRouter();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(["de", "ja"]),
-  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
   const score = useMemo(() => passwordStrengthScore(password), [password]);
-
-  function toggleLang(code: string) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(code)) next.delete(code);
-      else next.add(code);
-      return next;
-    });
-  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,26 +35,34 @@ export function RegisterForm() {
     }
     setLoading(true);
     try {
-      const supabase = createBrowserClient();
-      const appUrl = getAppUrl();
-      const { error: signErr } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          emailRedirectTo: appUrl
-            ? `${appUrl}/auth/callback?next=/`
-            : undefined,
-          data: {
-            learning_languages: Array.from(selected),
-          },
-        },
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          name: name.trim(),
+        }),
       });
-      if (signErr) {
-        setError(mapAuthError(signErr.message));
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        session?: boolean;
+        message?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? mapAuthError("Kayıt başarısız."));
+        return;
+      }
+      if (data.session) {
+        router.replace("/dashboard");
+        router.refresh();
         return;
       }
       setInfo(
-        "Kayıt isteği alındı. E-posta doğrulaması açıksa gelen kutunuzu kontrol edin.",
+        data.message ??
+          "Kayıt isteği alındı. E-posta doğrulaması açıksa gelen kutunuzu kontrol edin.",
       );
       router.refresh();
     } catch (err) {
@@ -143,16 +137,36 @@ export function RegisterForm() {
               </p>
             ) : null}
 
-            <div className="shrink-0 space-y-3 md:space-y-4" id="step-1">
+            <div className="shrink-0 space-y-3 md:space-y-4">
               <header>
                 <h1 className="font-headline text-primary mb-0.5 text-xl font-black tracking-tight md:text-2xl xl:text-3xl">
                   Yeni Hesap Oluştur
                 </h1>
                 <p className="text-on-surface-variant text-xs font-medium md:text-sm">
-                  Adım 1 / 2: Hesap Bilgileri
+                  Hesap bilgilerinizi girin
                 </p>
               </header>
               <div className="space-y-3 md:space-y-4">
+                <div className="group">
+                  <label className="text-on-surface-variant mb-2 ml-1 block text-[10px] font-bold tracking-widest uppercase">
+                    Ad{" "}
+                    <span className="font-normal normal-case opacity-70">
+                      (isteğe bağlı — boşsa e-postanızın @ öncesi kullanılır)
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <User className="text-on-surface-variant/40 absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2" />
+                    <input
+                      className="text-on-surface placeholder:text-on-surface-variant/30 bg-surface-container-highest focus:ring-tertiary/20 w-full rounded-xl border-none py-3 pr-4 pl-12 transition-all focus:ring-2 focus:outline-none md:py-3.5"
+                      placeholder="Adınız"
+                      type="text"
+                      autoComplete="given-name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
                 <div className="group">
                   <label className="text-on-surface-variant mb-2 ml-1 block text-[10px] font-bold tracking-widest uppercase">
                     E-posta Adresi
@@ -207,48 +221,6 @@ export function RegisterForm() {
                     </span>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="min-h-0 shrink-0 space-y-3 md:space-y-4" id="step-2">
-              <header className="shrink-0">
-                <h3 className="font-headline text-primary text-base font-bold tracking-tight md:text-lg">
-                  Hangi dilleri öğrenmek istersiniz?
-                </h3>
-                <p className="text-on-surface-variant text-[11px] font-medium md:text-xs">
-                  Birden fazla seçim yapabilirsiniz.
-                </p>
-              </header>
-              <div className="grid min-h-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:gap-2">
-                {REGISTER_LANGUAGES.map((lang) => {
-                  const on = selected.has(lang.code);
-                  return (
-                    <button
-                      key={lang.code}
-                      type="button"
-                      onClick={() => toggleLang(lang.code)}
-                      className={`border-outline-variant/10 bg-surface-container-highest/50 hover:bg-surface-bright group relative flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border p-2.5 transition-all active:scale-95 sm:gap-1 sm:p-3 lg:p-2.5 ${
-                        on ? "border-tertiary/20" : ""
-                      }`}
-                    >
-                      {on ? (
-                        <div className="absolute top-1 right-1">
-                          <CheckCircle2 className="text-tertiary h-4 w-4" />
-                        </div>
-                      ) : null}
-                      <span className="text-xl sm:text-2xl">{lang.flag}</span>
-                      <span
-                        className={`text-xs font-bold ${
-                          on
-                            ? "text-primary"
-                            : "text-on-surface-variant group-hover:text-primary"
-                        }`}
-                      >
-                        {lang.label}
-                      </span>
-                    </button>
-                  );
-                })}
               </div>
 
               <div className="shrink-0 space-y-1.5 pt-1 md:pt-2">

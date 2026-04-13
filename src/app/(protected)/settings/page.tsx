@@ -1,5 +1,7 @@
 "use client";
 
+import { useProfile } from "@/components/providers/ProfileProvider";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
 import {
   ArrowRight,
@@ -10,8 +12,8 @@ import {
   RefreshCw,
   Trash2,
   User,
-  Zap,
 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 
 const EXTENSION_ID = "lingoflow-ext-v1";
@@ -23,8 +25,12 @@ const BILLING_ROWS = [
 ] as const;
 
 export default function SettingsPage() {
+  const { refresh: refreshProfile } = useProfile();
   const langId = useId();
-  const [value, setValue] = useState("en");
+  const nameId = useId();
+  const [preferredLanguage, setPreferredLanguage] = useState("en");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{
@@ -34,12 +40,22 @@ export default function SettingsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/settings")
+    fetch("/api/settings", { credentials: "include" })
       .then((r) => r.json())
-      .then((d: { ok?: boolean; targetLanguage?: string }) => {
-        if (cancelled || !d.ok || !d.targetLanguage) return;
-        setValue(d.targetLanguage);
-      })
+      .then(
+        (d: {
+          ok?: boolean;
+          authenticated?: boolean;
+          targetLanguage?: string;
+          email?: string;
+          name?: string;
+        }) => {
+          if (cancelled || !d.ok) return;
+          if (d.targetLanguage) setPreferredLanguage(d.targetLanguage);
+          if (typeof d.email === "string") setEmail(d.email);
+          if (typeof d.name === "string") setName(d.name);
+        },
+      )
       .catch(() => {})
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -49,7 +65,7 @@ export default function SettingsPage() {
     };
   }, []);
 
-  async function onSubmitLanguage(e: React.FormEvent) {
+  async function onSubmitSettings(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setMessage(null);
@@ -57,11 +73,19 @@ export default function SettingsPage() {
       const r = await fetch("/api/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetLanguage: value }),
+        credentials: "include",
+        body: JSON.stringify({
+          preferred_language: preferredLanguage,
+          name: name.trim(),
+        }),
       });
       const d = (await r.json()) as { ok?: boolean; error?: string };
-      if (d.ok) setMessage({ type: "ok", text: "Kaydedildi." });
-      else setMessage({ type: "err", text: d.error ?? "Kaydedilemedi." });
+      if (d.ok) {
+        setMessage({ type: "ok", text: "Kaydedildi." });
+        await refreshProfile();
+      } else {
+        setMessage({ type: "err", text: d.error ?? "Kaydedilemedi." });
+      }
     } catch {
       setMessage({ type: "err", text: "Ağ hatası." });
     } finally {
@@ -71,10 +95,6 @@ export default function SettingsPage() {
 
   return (
     <div className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute top-[-10%] right-[-5%] z-0 h-[500px] w-[500px] rounded-full bg-secondary/10 blur-[120px]"
-        aria-hidden
-      />
       <div
         className="pointer-events-none absolute bottom-[-10%] left-[5%] z-0 h-[400px] w-[400px] rounded-full bg-tertiary/5 blur-[100px]"
         aria-hidden
@@ -110,38 +130,129 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="border-outline-variant/5 bg-surface-container-lowest rounded-2xl border p-5 sm:p-6">
               <p className="text-on-surface-variant mb-2 text-xs font-bold tracking-widest uppercase">
-                Email Address
+                E-posta
               </p>
-              <p className="text-on-surface font-medium break-all">
-                alex.vanguard@lingoflow.app
-              </p>
+              {loading ? (
+                <Skeleton className="h-5 w-full max-w-xs" aria-hidden />
+              ) : (
+                <p className="text-on-surface font-medium break-all">
+                  {email || "—"}
+                </p>
+              )}
             </div>
             <div className="border-outline-variant/5 bg-surface-container-lowest flex items-center justify-between gap-3 rounded-2xl border p-5 sm:p-6">
               <div className="min-w-0">
                 <p className="text-on-surface-variant mb-2 text-xs font-bold tracking-widest uppercase">
-                  Security
+                  Güvenlik
                 </p>
                 <p className="text-on-surface text-sm font-medium sm:text-base">
-                  Password last changed 3mo ago
+                  Parolanızı sıfırlamak için e-posta ile bağlantı isteyin.
                 </p>
               </div>
-              <button
-                type="button"
+              <Link
+                href="/forgot-password"
                 className="text-primary hover:bg-on-surface/5 shrink-0 rounded-lg p-2 transition-colors"
-                aria-label="Edit security"
+                aria-label="Parolayı sıfırla"
               >
                 <Pencil className="h-5 w-5" strokeWidth={2} />
-              </button>
+              </Link>
             </div>
           </div>
 
-          <div className="border-outline-variant/10 flex flex-wrap gap-3 border-t pt-4 sm:gap-4">
+          <form
+            onSubmit={onSubmitSettings}
+            className="border-outline-variant/10 space-y-6 border-t pt-6"
+          >
+            <div className="space-y-2">
+              <label
+                htmlFor={nameId}
+                className="text-on-surface-variant ml-1 block text-[11px] font-bold tracking-widest uppercase"
+              >
+                Görünen ad
+              </label>
+              {loading ? (
+                <Skeleton className="h-14 w-full rounded-xl" aria-hidden />
+              ) : (
+                <input
+                  id={nameId}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  disabled={saving}
+                  autoComplete="nickname"
+                  className="text-on-surface placeholder:text-on-surface-variant/30 bg-surface-container-highest/50 focus:ring-tertiary/40 w-full rounded-xl border-none py-4 px-5 outline-none transition-all focus:ring-2"
+                  placeholder="Adınız veya takma ad"
+                />
+              )}
+              <p className="text-on-surface-variant text-xs">
+                Boş bırakırsanız e-posta adresinizin @ öncesi kullanılır.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <label
+                htmlFor={langId}
+                className="text-on-surface-variant block text-xs font-bold tracking-widest uppercase"
+              >
+                Varsayılan hedef dil
+              </label>
+              {loading ? (
+                <Skeleton className="h-14 w-full rounded-xl" aria-hidden />
+              ) : (
+                <div className="relative">
+                  <select
+                    id={langId}
+                    value={preferredLanguage}
+                    disabled={saving}
+                    onChange={(e) => setPreferredLanguage(e.target.value)}
+                    className="border-outline-variant/30 bg-surface-container-highest text-on-surface focus:border-tertiary focus:ring-tertiary/35 h-14 w-full cursor-pointer appearance-none rounded-xl border px-4 pr-12 text-base font-medium shadow-sm transition outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {LANGUAGE_OPTIONS.map((opt) => (
+                      <option key={opt.code} value={opt.code}>
+                        {opt.label} ({opt.code.toUpperCase()})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="text-on-surface-variant pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2"
+                    strokeWidth={2}
+                    aria-hidden
+                  />
+                </div>
+              )}
+              <p className="text-on-surface-variant text-xs leading-relaxed">
+                Uzantıda seçilen metin bu dile göre analiz edilir.
+              </p>
+            </div>
+
             <button
-              type="button"
-              className="bg-surface-container-high text-primary hover:bg-surface-bright rounded-xl px-5 py-3 text-sm font-bold transition-all active:scale-[0.98] sm:px-6"
+              type="submit"
+              disabled={loading || saving}
+              className="bg-secondary text-on-secondary-fixed hover:brightness-110 focus-visible:ring-secondary/50 h-12 w-full rounded-xl text-sm font-bold shadow-[0_4px_24px_rgba(210,187,255,0.2)] transition-all focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 md:w-auto md:px-10"
             >
-              Change Password
+              {saving ? "Kaydediliyor…" : "Tüm ayarları kaydet"}
             </button>
+
+            {message ? (
+              <p
+                role="status"
+                className={
+                  message.type === "ok"
+                    ? "text-tertiary text-sm font-medium"
+                    : "text-error text-sm font-medium"
+                }
+              >
+                {message.text}
+              </p>
+            ) : null}
+          </form>
+
+          <div className="border-outline-variant/10 flex flex-wrap gap-3 border-t pt-4 sm:gap-4">
+            <Link
+              href="/forgot-password"
+              className="bg-surface-container-high text-primary hover:bg-surface-bright inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold transition-all active:scale-[0.98] sm:px-6"
+            >
+              Parolayı sıfırla
+            </Link>
             <button
               type="button"
               className="text-error hover:bg-error/10 flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-all active:scale-[0.98] sm:px-6"
@@ -191,74 +302,6 @@ export default function SettingsPage() {
             <RefreshCw className="h-5 w-5" strokeWidth={2} aria-hidden />
             Re-sync Ecosystem
           </button>
-        </section>
-
-        {/* Preferences — only target language (no theme) */}
-        <section className="bg-surface-container-low flex flex-col gap-8 rounded-[2rem] p-6 sm:p-8 lg:col-span-5">
-          <div>
-            <h2 className="font-headline text-on-surface mb-1 text-xl font-bold">
-              Preferences
-            </h2>
-            <p className="text-on-surface-variant text-sm">
-              Personalize your learning environment
-            </p>
-          </div>
-
-          <form onSubmit={onSubmitLanguage} className="space-y-6">
-            <div className="space-y-3">
-              <label
-                htmlFor={langId}
-                className="text-on-surface-variant block text-xs font-bold tracking-widest uppercase"
-              >
-                Default Target Language
-              </label>
-              <div className="relative">
-                <select
-                  id={langId}
-                  value={value}
-                  disabled={loading}
-                  onChange={(e) => setValue(e.target.value)}
-                  className="border-outline-variant/30 bg-surface-container-highest text-on-surface focus:border-tertiary focus:ring-tertiary/35 h-14 w-full cursor-pointer appearance-none rounded-xl border px-4 pr-12 text-base font-medium shadow-sm transition outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {LANGUAGE_OPTIONS.map((opt) => (
-                    <option key={opt.code} value={opt.code}>
-                      {opt.label} ({opt.code.toUpperCase()})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="text-on-surface-variant pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2"
-                  strokeWidth={2}
-                  aria-hidden
-                />
-              </div>
-              <p className="text-on-surface-variant text-xs leading-relaxed">
-                Selected text in the extension is analyzed toward this language.
-                Larger tap area and clear focus for fewer mistakes.
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading || saving}
-              className="bg-secondary text-on-secondary-fixed hover:brightness-110 focus-visible:ring-secondary/50 h-12 w-full rounded-xl text-sm font-bold shadow-[0_4px_24px_rgba(210,187,255,0.2)] transition-all focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving ? "Saving…" : "Save language preference"}
-            </button>
-
-            {message ? (
-              <p
-                role="status"
-                className={
-                  message.type === "ok"
-                    ? "text-tertiary text-sm font-medium"
-                    : "text-error text-sm font-medium"
-                }
-              >
-                {message.text}
-              </p>
-            ) : null}
-          </form>
         </section>
 
         {/* Billing */}
@@ -321,6 +364,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
+          {/* Neural Tokens Usage — geçici olarak gizli
           <div className="border-outline-variant/10 from-primary-container to-surface-container-high relative mt-2 flex flex-col gap-6 overflow-hidden rounded-2xl border bg-gradient-to-r p-6 sm:flex-row sm:items-center">
             <div className="from-secondary/5 absolute top-0 right-0 bottom-0 w-32 bg-gradient-to-l to-transparent" />
             <div className="bg-tertiary/10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
@@ -365,6 +409,7 @@ export default function SettingsPage() {
               </div>
             </div>
           </div>
+          */}
         </section>
       </div>
 
