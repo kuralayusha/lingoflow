@@ -37,6 +37,13 @@ export const SUPPORTED_UI_LOCALES = [
   "sr",
   "sw",
   "am",
+  "hr",
+  "sl",
+  "sk",
+  "bs",
+  "my",
+  "km",
+  "lo",
 ] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_UI_LOCALES)[number];

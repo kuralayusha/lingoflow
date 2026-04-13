@@ -33,6 +33,13 @@ import ur from "@/lib/i18n/locales/ur.json";
 import sr from "@/lib/i18n/locales/sr.json";
 import sw from "@/lib/i18n/locales/sw.json";
 import am from "@/lib/i18n/locales/am.json";
+import hr from "@/lib/i18n/locales/hr.json";
+import sl from "@/lib/i18n/locales/sl.json";
+import sk from "@/lib/i18n/locales/sk.json";
+import bs from "@/lib/i18n/locales/bs.json";
+import my from "@/lib/i18n/locales/my.json";
+import km from "@/lib/i18n/locales/km.json";
+import lo from "@/lib/i18n/locales/lo.json";
 import type { SupportedLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 
@@ -72,5 +79,12 @@ export const dictionaries: Record<SupportedLocale, Dictionary> = {
   sr: sr as Dictionary,
   sw: sw as Dictionary,
   am: am as Dictionary,
+  hr: hr as Dictionary,
+  sl: sl as Dictionary,
+  sk: sk as Dictionary,
+  bs: bs as Dictionary,
+  my: my as Dictionary,
+  km: km as Dictionary,
+  lo: lo as Dictionary,
 };
 

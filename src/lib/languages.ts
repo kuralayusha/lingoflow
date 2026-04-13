@@ -43,8 +43,12 @@ export const LANGUAGE_OPTIONS = [
   { code: "bn", label: "Bengali" },
   { code: "ur", label: "Urdu" },
   { code: "sr", label: "Serbian" },
+  { code: "bs", label: "Bosnian" },
   { code: "sw", label: "Swahili" },
   { code: "am", label: "Amharic" },
+  { code: "my", label: "Burmese" },
+  { code: "km", label: "Khmer" },
+  { code: "lo", label: "Lao" },
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGE_OPTIONS)[number]["code"];
