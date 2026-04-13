@@ -65,6 +65,38 @@ export type TranslateProfileStatsRow = {
   rank_point: number;
 };
 
+/**
+ * rank_point translate_profile_stats’ta tutulur (migration 010+).
+ * Eski veritabanları için translate_profiles.rank_point yedek okunur.
+ */
+export async function fetchRankPointForUser(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<number> {
+  const stats = await supabase
+    .from("translate_profile_stats")
+    .select("rank_point")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (!stats.error && stats.data && typeof stats.data.rank_point === "number") {
+    return stats.data.rank_point;
+  }
+
+  const legacy = await supabase
+    .from("translate_profiles")
+    .select("rank_point")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (!legacy.error && legacy.data) {
+    const rp = (legacy.data as { rank_point?: unknown }).rank_point;
+    if (typeof rp === "number") return rp;
+  }
+
+  return 0;
+}
+
 export async function fetchTranslateProfileRow(
   supabase: SupabaseClient,
   userId: string,
