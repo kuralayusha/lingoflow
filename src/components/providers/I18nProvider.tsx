@@ -4,12 +4,19 @@ import {
   DEFAULT_UI_LOCALE,
   getLocaleDirection,
   type SupportedLocale,
-  resolveUiLocale,
 } from "@/lib/i18n/config";
 import { readCachedLocale, writeCachedLocale } from "@/lib/i18n/cache";
 import { dictionaries } from "@/lib/i18n/resources";
 import type { I18nContextValue, TranslateKey } from "@/lib/i18n/types";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
@@ -28,11 +35,17 @@ function getByPath(obj: unknown, key: string): string | undefined {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
-    return resolveUiLocale(readCachedLocale());
-  });
+  /** SSR ve hidrasyon ilk karesi aynı olmalı; localStorage yalnızca mount sonrası okunur. */
+  const [locale, setLocaleState] = useState<SupportedLocale>(DEFAULT_UI_LOCALE);
 
   const dictionary = dictionaries[locale];
+
+  useLayoutEffect(() => {
+    const cached = readCachedLocale();
+    if (cached) {
+      setLocaleState(cached);
+    }
+  }, []);
 
   useEffect(() => {
     writeCachedLocale(locale);
