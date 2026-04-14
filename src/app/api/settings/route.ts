@@ -14,7 +14,7 @@ import {
   upsertTranslateProfileRow,
 } from "@/lib/settings-service";
 import { isValidIanaTimeZone } from "@/lib/user-calendar";
-import { createServerClient } from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
@@ -44,17 +44,17 @@ export async function GET(request: Request) {
   log.info("settings_get_start", { path: "/api/settings" });
 
   try {
-    let supabase: Awaited<ReturnType<typeof createServerClient>> | null = null;
+    let auth:
+      | Awaited<ReturnType<typeof resolveRequestAuth>>
+      | null = null;
     try {
-      supabase = await createServerClient();
+      auth = await resolveRequestAuth(request);
     } catch (e) {
       if (!isSupabaseEnvError(e)) throw e;
     }
 
-    if (supabase) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+    if (auth) {
+      const { supabase, user } = auth;
 
       if (user) {
         const { data: initialProfile, error: profileErr } =
@@ -299,9 +299,9 @@ export async function PATCH(request: Request) {
     );
   }
 
-  let supabase: Awaited<ReturnType<typeof createServerClient>>;
+  let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
-    supabase = await createServerClient();
+    auth = await resolveRequestAuth(request);
   } catch (e) {
     if (isSupabaseEnvError(e)) {
       return NextResponse.json(
@@ -316,9 +316,7 @@ export async function PATCH(request: Request) {
     throw e;
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = auth;
 
   if (!user) {
     return NextResponse.json(

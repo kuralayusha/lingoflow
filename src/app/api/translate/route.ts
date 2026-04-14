@@ -9,7 +9,7 @@ import { isAllowedLanguage } from "@/lib/languages";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow, getTargetLanguage } from "@/lib/settings-service";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { createServerClient } from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { ensureUserTracksWordAnalysis } from "@/lib/user-tracked-words";
 import {
@@ -187,14 +187,16 @@ export async function POST(request: Request) {
     textPreview: text.slice(0, 80),
   });
 
-  let supabase: Awaited<ReturnType<typeof createServerClient>> | null = null;
+  let auth:
+    | Awaited<ReturnType<typeof resolveRequestAuth>>
+    | null = null;
   try {
-    supabase = await createServerClient();
+    auth = await resolveRequestAuth(request);
   } catch (e) {
     if (!isSupabaseEnvError(e)) throw e;
   }
 
-  if (!supabase) {
+  if (!auth) {
     log.warn("translate_no_supabase");
     return NextResponse.json(
       { ok: false, error: "Authentication is not configured." },
@@ -202,12 +204,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, authSource } = auth;
 
   if (!user) {
-    log.warn("translate_unauthenticated");
+    log.warn("translate_unauthenticated", {
+      authSource,
+      hasAuthorizationHeader: request.headers.has("authorization"),
+    });
     return NextResponse.json(
       { ok: false, error: "Please sign in to use translation." },
       { status: 401, headers: getCorsHeaders(request) },
