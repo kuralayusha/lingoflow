@@ -10,6 +10,11 @@ function removeChip(): void {
   document.getElementById(LEGACY_CHIP_ID)?.remove();
 }
 
+function isEventInsideChip(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest(`#${CHIP_ID}, #${LEGACY_CHIP_ID}`));
+}
+
 async function getApiOrigin(): Promise<string> {
   const { apiOrigin } = await chrome.storage.local.get("apiOrigin");
   if (typeof apiOrigin === "string" && apiOrigin.length > 0) {
@@ -159,7 +164,10 @@ function showChip(rect: DOMRect, text: string): void {
 
 document.addEventListener(
   "mouseup",
-  () => {
+  (event) => {
+    if (isEventInsideChip(event.target)) {
+      return;
+    }
     window.setTimeout(() => {
       void (async () => {
         const sel = window.getSelection();

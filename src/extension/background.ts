@@ -249,7 +249,7 @@ async function translateViaContentTab(
 
 async function runTranslate(
   text: string,
-  windowId: number,
+  context: { tabId?: number; windowId: number },
   opts?: { refresh?: boolean },
 ): Promise<void> {
   const trimmed = text.trim();
@@ -263,9 +263,18 @@ async function runTranslate(
   await chrome.storage.local.set({ translateUi: loadingState });
 
   try {
-    await chrome.sidePanel.open({ windowId });
+    if (typeof context.tabId === "number") {
+      await chrome.sidePanel.open({ tabId: context.tabId });
+    } else {
+      await chrome.sidePanel.open({ windowId: context.windowId });
+    }
   } catch (e) {
-    console.error("[translate-ext] sidePanel.open", e);
+    // Some Chrome builds are more reliable with windowId; keep a fallback path.
+    try {
+      await chrome.sidePanel.open({ windowId: context.windowId });
+    } catch (fallbackErr) {
+      console.error("[translate-ext] sidePanel.open", e, fallbackErr);
+    }
   }
 
   // Auth sync runs after the panel is already open and showing a spinner.
@@ -354,6 +363,7 @@ async function runTranslate(
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "TRANSLATE" && typeof message.text === "string") {
     void (async () => {
+      const tabId = sender.tab?.id;
       let windowId = sender.tab?.windowId;
       if (windowId === undefined) {
         const w = await chrome.windows.getCurrent();
@@ -363,9 +373,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false });
         return;
       }
-      await runTranslate(message.text, windowId, {
+      await runTranslate(
+        message.text,
+        {
+          tabId,
+          windowId,
+        },
+        {
         refresh: message.refresh === true,
-      });
+        },
+      );
       sendResponse({ ok: true });
     })();
     return true;
@@ -393,7 +410,10 @@ chrome.commands.onCommand.addListener((command) => {
         if (chrome.runtime.lastError) return;
         const text = resp?.text;
         if (text && tab.windowId !== undefined) {
-          void runTranslate(text, tab.windowId);
+          void runTranslate(text, {
+            tabId: tab.id,
+            windowId: tab.windowId,
+          });
         }
       },
     );

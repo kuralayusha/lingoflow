@@ -218,18 +218,6 @@ function wireBreakdownSpans(scope: HTMLElement): void {
   });
 }
 
-function listSection(title: string, items: string[]): string {
-  if (!items.length) return "";
-  const lis = items.map((x) => `<li>${escapeHtml(x)}</li>`).join("");
-  return `
-    <section class="content-block">
-      <h2 class="section-title">${escapeHtml(title)}</h2>
-      <div class="section-body">
-        <ul class="list">${lis}</ul>
-      </div>
-    </section>`;
-}
-
 function paragraphSection(
   title: string,
   body: string,
@@ -305,18 +293,6 @@ function breakdownSection(
     </section>`;
 }
 
-function analysisHasContent(a: LearnerAnalysisJson["analysis"]): boolean {
-  return (
-    a.meaning.trim().length > 0 ||
-    a.grammar.trim().length > 0 ||
-    a.breakdown.parts.length > 0 ||
-    a.variation.trim().length > 0 ||
-    a.synonyms.length > 0 ||
-    a.collocations.length > 0 ||
-    a.antonyms.length > 0
-  );
-}
-
 function examplesBlock(
   examples: LearnerAnalysisJson["examples"],
   ui: ExtensionUiLabels,
@@ -340,6 +316,100 @@ function examplesBlock(
     </section>`;
 }
 
+function sectionCard(
+  title: string,
+  body: string,
+  variant: "default" | "accent" = "default",
+): string {
+  const t = body.trim();
+  if (!t) return "";
+  return `
+    <section class="surface-card ${variant === "accent" ? "surface-card--accent" : ""}">
+      <h2 class="surface-card__title">${escapeHtml(title)}</h2>
+      <p class="surface-card__text">${escapeHtml(t)}</p>
+    </section>`;
+}
+
+function quickGlossMeaningCard(
+  quickGlossTitle: string,
+  quickGloss: string,
+  grammar: string,
+  meaning: string,
+): string {
+  const gloss = quickGloss.trim();
+  const grammarText = grammar.trim();
+  const desc = meaning.trim();
+  if (!gloss && !desc && !grammarText) return "";
+  const descriptionLine =
+    grammarText && desc
+      ? `${grammarText}; ${desc}`
+      : grammarText || desc;
+  return `
+    <section class="surface-card surface-card--accent">
+      ${gloss ? `<h2 class="surface-card__title">${escapeHtml(quickGlossTitle)}</h2>` : ""}
+      ${gloss ? `<p class="surface-card__text">${escapeHtml(gloss)}</p>` : ""}
+      ${descriptionLine ? `<p class="surface-card__desc">${escapeHtml(descriptionLine)}</p>` : ""}
+    </section>`;
+}
+
+function listCard(title: string, items: string[]): string {
+  if (!items.length) return "";
+  return `
+    <section class="surface-card">
+      <h2 class="surface-card__title">${escapeHtml(title)}</h2>
+      <ul class="surface-list">
+        ${items.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}
+      </ul>
+    </section>`;
+}
+
+function pairedTermsCard(
+  leftTitle: string,
+  leftItems: string[],
+  rightTitle: string,
+  rightItems: string[],
+): string {
+  if (!leftItems.length && !rightItems.length) return "";
+  const left = leftItems.length
+    ? `<ul class="surface-list">${leftItems.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+    : `<p class="surface-card__empty">—</p>`;
+  const right = rightItems.length
+    ? `<ul class="surface-list">${rightItems.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+    : `<p class="surface-card__empty">—</p>`;
+
+  return `
+    <section class="surface-card">
+      <table class="terms-grid" role="presentation" aria-hidden="true">
+        <thead>
+          <tr>
+            <th>${escapeHtml(leftTitle)}</th>
+            <th>${escapeHtml(rightTitle)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>${left}</td>
+            <td>${right}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>`;
+}
+
+function sourceCard(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
+  const pron = r.sourcePronunciation.trim();
+  return `
+    <section class="surface-card source-card">
+      <h2 class="surface-card__title">${escapeHtml(ui.sectionSelection)}</h2>
+      <p class="surface-card__text source-card__text">${escapeHtml(r.original)}</p>
+      ${
+        r.inputType === "word" && pron.length > 0
+          ? `<p class="source-card__pron">${escapeHtml(pron)}</p>`
+          : ""
+      }
+    </section>`;
+}
+
 function renderDone(
   r: LearnerAnalysisJson,
   ui: ExtensionUiLabels,
@@ -351,103 +421,51 @@ function renderDone(
   const refreshBtn = fromCache
     ? `<button type="button" class="refresh-analyze-btn" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}">${escapeHtml(ui.refreshAnalyze)}</button>`
     : "";
-
-  const titleRow = `
-    <div class="page-title-row">
-      <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
+  const metaRow = `
+    <div class="result-meta-row">
+      <span class="badge badge--lang" title="${escapeAttr(ui.badgeTitle)}"><span class="badge__icon" aria-hidden="true">✦</span>${escapeHtml(badgeLabel)}</span>
       ${refreshBtn}
     </div>`;
 
-  const pronInline = r.sourcePronunciation.trim();
-  const selectionBody =
-    r.inputType === "word" && pronInline.length > 0
-      ? `<p class="text selection-text">${escapeHtml(r.original)} <span class="selection-pron-inline">${escapeHtml(pronInline)}</span></p>`
-      : `<p class="text selection-text">${escapeHtml(r.original)}</p>`;
-
-  const selection = `
-      <section class="content-block">
-        <h2 class="section-title">${escapeHtml(ui.sectionSelection)}</h2>
-        <div class="section-body">
-          ${selectionBody}
-        </div>
-      </section>`;
-
   if (r.inputType === "multiple") {
-    const trans =
-      r.translation.trim().length > 0
-        ? `
-      <section class="content-block translation-lead-block">
-        <h2 class="section-title">${escapeHtml(ui.sectionTranslation)}</h2>
-        <div class="section-body">
-          <p class="text translation-lead">${escapeHtml(r.translation.trim())}</p>
-        </div>
-      </section>`
-        : "";
-
-    const extraAnalysis =
-      analysisHasContent(a) || r.examples.length > 0
-        ? [
-            paragraphSection(ui.sectionMeaning, a.meaning),
-            paragraphSection(ui.sectionGrammar, a.grammar),
-            breakdownSection(r.original, a.breakdown, ui),
-            paragraphSection(ui.sectionVariation, a.variation),
-            listSection(ui.sectionSynonyms, a.synonyms),
-            listSection(ui.sectionCollocations, a.collocations),
-            listSection(ui.sectionAntonyms, a.antonyms),
-            examplesBlock(r.examples, ui),
-          ].join("")
-        : "";
-
     return `
-    ${titleRow}
-    <div class="card card-scroll">
-      <span class="badge" title="${escapeAttr(ui.badgeTitle)}">${escapeHtml(badgeLabel)}</span>
-      ${selection}
-      ${trans}
-      ${extraAnalysis}
-    </div>`;
+    ${metaRow}
+    <div class="mode-grid mode-grid--multiple">
+      ${sourceCard(r, ui)}
+      ${sectionCard(ui.sectionTranslation, r.translation, "accent")}
+    </div>
+    ${sectionCard(ui.sectionMeaning, a.meaning)}
+    ${sectionCard(ui.sectionGrammar, a.grammar)}
+    ${breakdownSection(r.original, a.breakdown, ui)}
+    ${sectionCard(ui.sectionVariation, a.variation)}
+    ${pairedTermsCard(ui.sectionSynonyms, a.synonyms, ui.sectionAntonyms, a.antonyms)}
+    ${listCard(ui.sectionCollocations, a.collocations)}
+    ${examplesBlock(r.examples, ui)}`;
   }
 
   if (r.inputType === "word") {
-    const transSmall =
-      r.translation.trim().length > 0
-        ? paragraphSection(ui.quickGlossTitle, r.translation, "text muted")
-        : "";
-
     return `
-    ${titleRow}
-    <div class="card card-scroll">
-      <span class="badge" title="${escapeAttr(ui.badgeTitle)}">${escapeHtml(badgeLabel)}</span>
-      ${selection}
-      ${transSmall}
-      ${paragraphSection(ui.sectionMeaning, a.meaning)}
-      ${paragraphSection(ui.sectionGrammar, a.grammar)}
-      ${listSection(ui.sectionSynonyms, a.synonyms)}
-      ${listSection(ui.sectionAntonyms, a.antonyms)}
-      ${listSection(ui.sectionCollocations, a.collocations)}
-      ${examplesBlock(r.examples, ui)}
-    </div>`;
+    ${metaRow}
+    <div class="mode-grid mode-grid--word">
+      ${sourceCard(r, ui)}
+      ${quickGlossMeaningCard(ui.quickGlossTitle, r.translation, a.grammar, a.meaning)}
+    </div>
+    ${pairedTermsCard(ui.sectionSynonyms, a.synonyms, ui.sectionAntonyms, a.antonyms)}
+    ${listCard(ui.sectionCollocations, a.collocations)}
+    ${examplesBlock(r.examples, ui)}`;
   }
 
-  const trans =
-    r.translation.trim().length > 0
-      ? paragraphSection(
-          ui.sectionTranslation,
-          r.translation.trim(),
-          "text text-primary",
-        )
-      : "";
-
   return `
-    ${titleRow}
-    <div class="card card-scroll">
-      <span class="badge" title="${escapeAttr(ui.badgeTitle)}">${escapeHtml(badgeLabel)}</span>
-      ${selection}
-      ${trans}
-      ${breakdownSection(r.original, a.breakdown, ui)}
-      ${paragraphSection(ui.sectionVariation, a.variation)}
-      ${examplesBlock(r.examples, ui)}
-    </div>`;
+    ${metaRow}
+    <div class="mode-grid mode-grid--sentence">
+      ${sourceCard(r, ui)}
+      ${sectionCard(ui.sectionTranslation, r.translation.trim(), "accent")}
+    </div>
+    ${sectionCard(ui.sectionMeaning, a.meaning)}
+    ${sectionCard(ui.sectionGrammar, a.grammar)}
+    ${breakdownSection(r.original, a.breakdown, ui)}
+    ${paragraphSection(ui.sectionVariation, a.variation)}
+    ${examplesBlock(r.examples, ui)}`;
 }
 
 function wireRefreshAnalyzeButton(scope: HTMLElement, original: string): void {
@@ -472,8 +490,7 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
 
   if (state?.status === "logged_out") {
     root.innerHTML = `
-      <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
-      <div class="card">
+      <div class="card state-card">
         <div class="card-inner">
           <p class="muted center">${escapeHtml(ui.idleLoggedOutHint)}</p>
           <div class="center" style="margin-top:12px">
@@ -491,8 +508,7 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
 
   if (!state || state.status === "idle") {
     root.innerHTML = `
-      <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
-      <div class="card">
+      <div class="card state-card">
         <div class="card-inner">
           <p class="muted center">${escapeHtml(ui.idleHintBefore)}<strong>${escapeHtml(ui.idleHintStrong)}</strong>${escapeHtml(ui.idleHintMiddle)}<kbd class="kbd">Alt+Shift+T</kbd>${escapeHtml(ui.idleHintAfterKbd)}</p>
         </div>
@@ -502,8 +518,7 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
 
   if (state.status === "loading") {
     root.innerHTML = `
-      <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
-      <div class="card">
+      <div class="card state-card">
         <div class="card-inner">
           <h2 class="section-title">${escapeHtml(ui.sectionSelection)}</h2>
           <div class="section-body">
@@ -518,8 +533,7 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
 
   if (state.status === "error") {
     root.innerHTML = `
-      <h1 class="page-title">${escapeHtml(ui.pageTitle)}</h1>
-      <div class="card">
+      <div class="card state-card">
         <div class="card-inner">
           <p class="err">${escapeHtml(state.message)}</p>
         </div>
