@@ -61,7 +61,8 @@ function originFromUrl(raw: string | undefined): string | null {
   if (!raw) return null;
   try {
     const parsed = new URL(raw);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:")
+      return null;
     return parsed.origin;
   } catch {
     return null;
@@ -81,7 +82,9 @@ function appendCandidate(
 async function discoverApiOriginCandidates(
   currentOrigin: string,
 ): Promise<string[]> {
-  const expectedScheme = currentOrigin.startsWith("http://") ? "http://" : "https://";
+  const expectedScheme = currentOrigin.startsWith("http://")
+    ? "http://"
+    : "https://";
   const set = new Set<string>([currentOrigin]);
   const tabs = await chrome.tabs.query({});
 
@@ -196,7 +199,11 @@ async function translateViaContentTab(
   origin: string,
   trimmed: string,
   refresh?: boolean,
-): Promise<{ ok: true; data: LearnerAnalysisJson; fromCache?: boolean } | null> {
+): Promise<{
+  ok: true;
+  data: LearnerAnalysisJson;
+  fromCache?: boolean;
+} | null> {
   const tabs = await chrome.tabs.query({ url: tabUrlPatterns(origin) });
   for (const tab of tabs) {
     if (tab.id === undefined) continue;

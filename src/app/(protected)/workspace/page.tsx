@@ -11,7 +11,7 @@ import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-const MAX_TEXT_LEN = 2000;
+const MAX_TEXT_LEN = 50000;
 
 export default function WorkspacePage() {
   const { t, dictionary } = useI18n();

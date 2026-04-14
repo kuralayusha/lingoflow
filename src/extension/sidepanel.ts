@@ -70,9 +70,8 @@ async function getLabelsForRender(
   const desired =
     state?.status === "done"
       ? state.result.targetLanguage
-      : ((await chrome.storage.local.get("extensionUiLang")).extensionUiLang as
-          | string
-          | undefined) ?? "en";
+      : (((await chrome.storage.local.get("extensionUiLang"))
+          .extensionUiLang as string | undefined) ?? "en");
 
   const stored = await chrome.storage.local.get([
     "extensionUi",
@@ -164,7 +163,11 @@ function fillBdTipFromDataset(seg: HTMLElement, tip: HTMLElement): void {
   }
 }
 
-function positionBdTip(tip: HTMLElement, clientX: number, clientY: number): void {
+function positionBdTip(
+  tip: HTMLElement,
+  clientX: number,
+  clientY: number,
+): void {
   tip.style.left = "0px";
   tip.style.top = "0px";
   tip.style.visibility = "hidden";
@@ -516,11 +519,7 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
     return;
   }
 
-  root.innerHTML = renderDone(
-    state.result,
-    ui,
-    state.fromCache === true,
-  );
+  root.innerHTML = renderDone(state.result, ui, state.fromCache === true);
   wireBreakdownSpans(root);
   wireRefreshAnalyzeButton(root, state.result.original);
 }

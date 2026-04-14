@@ -22,7 +22,8 @@ async function getApiOrigin(): Promise<string> {
 async function syncExtensionAuthFromPage(): Promise<void> {
   const configuredOrigin = await getApiOrigin();
   const isHttpPage =
-    window.location.protocol === "http:" || window.location.protocol === "https:";
+    window.location.protocol === "http:" ||
+    window.location.protocol === "https:";
   const candidates: string[] = [];
 
   if (window.location.origin === configuredOrigin) {
@@ -38,7 +39,9 @@ async function syncExtensionAuthFromPage(): Promise<void> {
     if (tried.has(origin)) continue;
     tried.add(origin);
     try {
-      const res = await fetch(`${origin}/api/settings`, { credentials: "include" });
+      const res = await fetch(`${origin}/api/settings`, {
+        credentials: "include",
+      });
       const data = (await res.json()) as {
         ok?: boolean;
         authenticated?: boolean;
@@ -168,7 +171,9 @@ document.addEventListener(
         const range = sel.getRangeAt(0);
         const rects = range.getClientRects();
         const rect =
-          rects.length > 0 ? rects[rects.length - 1]! : range.getBoundingClientRect();
+          rects.length > 0
+            ? rects[rects.length - 1]!
+            : range.getBoundingClientRect();
         if (rect.width < 1 && rect.height < 1) {
           removeChip();
           return;
