@@ -119,7 +119,8 @@
       "community": "社区",
       "settings": "设置",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "搜索见解或词汇...",
@@ -134,7 +135,9 @@
       "cancel": "取消",
       "confirm": "是的，退出",
       "confirmLoading": "正在退出..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} 个词 — 你的练习清单",

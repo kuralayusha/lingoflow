@@ -119,7 +119,8 @@
       "community": "Zajednica",
       "settings": "Podešavanja",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Pretraži uvide ili vokabular...",
@@ -134,7 +135,9 @@
       "cancel": "Otkaži",
       "confirm": "Da, odjavi se",
       "confirmLoading": "Odjavljivanje..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} reči — tvoja lista za vežbu.",

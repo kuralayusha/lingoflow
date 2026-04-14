@@ -119,7 +119,8 @@
       "community": "közösség",
       "settings": "Beállítások elemre",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Keresés a statisztikákban vagy a szókincsben...",
@@ -134,7 +135,9 @@
       "cancel": "Mégsem",
       "confirm": "Igen, jelentkezzen ki",
       "confirmLoading": "Kijelentkezés..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} szó — a gyakorlólistád.",

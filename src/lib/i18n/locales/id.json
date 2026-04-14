@@ -119,7 +119,8 @@
       "community": "Komunitas",
       "settings": "Pengaturan",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Telusuri wawasan atau kosa kata...",
@@ -134,7 +135,9 @@
       "cancel": "Batalkan",
       "confirm": "Ya, keluar",
       "confirmLoading": "Keluar..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} kata — daftar latihanmu.",

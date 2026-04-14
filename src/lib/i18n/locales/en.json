@@ -112,6 +112,7 @@
   },
   "appSidebar": {
     "tagline": "The Cognitive Flow",
+    "navAriaLabel": "Main navigation",
     "nav": {
       "dashboard": "Dashboard",
       "library": "My Library",
@@ -122,6 +123,8 @@
     }
   },
   "appTopBar": {
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu",
     "searchPlaceholder": "Search insights or vocabulary...",
     "searchAriaLabel": "Search insights or vocabulary",
     "notificationsAriaLabel": "Notifications",

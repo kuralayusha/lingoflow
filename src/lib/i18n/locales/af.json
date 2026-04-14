@@ -119,7 +119,8 @@
       "community": "Gemeenskap",
       "settings": "Instellings",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Soek insigte of woordeskat...",
@@ -134,7 +135,9 @@
       "cancel": "Kanselleer",
       "confirm": "Ja, teken uit",
       "confirmLoading": "Meld tans af …"
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} woorde — jou oefenlys.",

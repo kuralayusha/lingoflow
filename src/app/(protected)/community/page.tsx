@@ -208,11 +208,11 @@ export default function CommunityPage() {
         title={t("communityPage.title")}
         description={t("communityPage.subtitle")}
       />
-      <div className="mx-auto max-w-7xl space-y-12">
-        <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="mx-auto max-w-7xl space-y-8 sm:space-y-12">
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="border-outline-variant/10 group relative overflow-hidden rounded-[2rem] border bg-surface-container-low p-1 lg:col-span-8">
             <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 via-transparent to-transparent opacity-50" />
-            <div className="relative flex flex-col items-center gap-8 p-8 md:flex-row md:p-12">
+            <div className="relative flex flex-col items-center gap-6 p-4 sm:gap-8 sm:p-8 md:flex-row md:p-12">
               <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col space-y-6 md:min-h-64">
                 <div className="bg-tertiary-container inline-flex w-fit max-w-full shrink-0 items-center gap-2 self-start rounded-full px-3 py-1">
                   <span className="bg-tertiary h-2 w-2 shrink-0 animate-pulse rounded-full" />
@@ -258,7 +258,7 @@ export default function CommunityPage() {
                       </p>
                     ) : null}
                     <div>
-                      <h2 className="font-headline text-on-surface mb-2 text-4xl font-black tracking-tight sm:text-5xl">
+                      <h2 className="font-headline text-on-surface mb-2 text-3xl font-black tracking-tight sm:text-4xl md:text-5xl">
                         {wordOfDay.term}
                       </h2>
                       <p className="text-secondary flex items-center gap-2 font-medium tracking-wide">
@@ -340,8 +340,8 @@ export default function CommunityPage() {
             </div>
           </div>
 
-          <div className="border-outline-variant/10 flex min-h-[320px] flex-col rounded-[2rem] border bg-surface-container-low p-8 lg:col-span-4">
-            <div className="mb-8 flex shrink-0 items-center justify-between">
+          <div className="border-outline-variant/10 flex min-h-[280px] flex-col rounded-[2rem] border bg-surface-container-low p-4 sm:min-h-[320px] sm:p-6 lg:col-span-4 lg:p-8">
+            <div className="mb-6 flex shrink-0 items-center justify-between sm:mb-8">
               <h3 className="font-headline text-on-surface-variant text-xl font-bold tracking-tight">
                 {dictionary.communityPage.leaderboard.title}
               </h3>
@@ -401,17 +401,17 @@ export default function CommunityPage() {
           </div>
         </section>
 
-        <section className="min-h-[280px] space-y-6">
-          <div className="flex items-end justify-between px-2">
-            <div>
-              <h3 className="font-headline text-on-surface text-2xl font-bold tracking-tight">
+        <section className="min-h-[240px] space-y-4 sm:min-h-[280px] sm:space-y-6">
+          <div className="flex flex-col gap-4 px-0 sm:flex-row sm:items-end sm:justify-between sm:px-2">
+            <div className="min-w-0">
+              <h3 className="font-headline text-on-surface text-xl font-bold tracking-tight sm:text-2xl">
                 {dictionary.communityPage.trending.title}
               </h3>
               <p className="text-on-surface-variant mt-1 text-sm leading-relaxed">
                 {dictionary.communityPage.trending.subtitle}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex shrink-0 justify-end gap-2">
               <button
                 type="button"
                 disabled={

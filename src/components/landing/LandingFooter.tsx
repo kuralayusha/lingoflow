@@ -10,7 +10,7 @@ export function LandingFooter({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-8 md:flex-row">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:px-6 md:flex-row md:px-8">
         <div className="flex flex-col items-center gap-2 md:items-start">
           <div className="font-headline text-lg font-bold text-primary">
             LingoFlow AI
@@ -19,7 +19,7 @@ export function LandingFooter({ className }: { className?: string }) {
             Developed with love in Berlin
           </p>
         </div>
-        <div className="flex gap-8 font-body text-sm">
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 font-body text-xs sm:gap-8 sm:text-sm">
           <Link
             className="text-primary/40 transition-colors hover:text-tertiary"
             href="/#features"

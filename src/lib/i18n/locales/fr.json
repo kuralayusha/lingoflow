@@ -119,7 +119,8 @@
       "community": "Communauté",
       "settings": "Paramètres",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Rechercher des insights ou du vocabulaire...",
@@ -134,7 +135,9 @@
       "cancel": "Annuler",
       "confirm": "Oui, se déconnecter",
       "confirmLoading": "Déconnexion..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} mots — ta liste d’entraînement.",

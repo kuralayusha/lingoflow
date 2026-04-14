@@ -119,7 +119,8 @@
       "community": "Κοινότητα",
       "settings": "Ρυθμίσεις",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Αναζήτηση πληροφοριών ή λεξιλογίου...",
@@ -134,7 +135,9 @@
       "cancel": "Ακύρωση",
       "confirm": "Ναι, αποσυνδεθείτε",
       "confirmLoading": "Έξοδος..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} λέξεις — η λίστα εξάσκησής σου.",

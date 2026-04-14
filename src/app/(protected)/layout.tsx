@@ -27,7 +27,9 @@ export default async function ProtectedLayout({
             <div className="bg-background text-on-background min-h-screen">
               <AppSidebar />
               <AppTopBar />
-              <main className="ml-64 min-h-screen px-10 pt-24 pb-12">{children}</main>
+              <main className="min-h-screen pb-10 pt-20 lg:ml-64 lg:pb-12 lg:pt-24 px-4 sm:px-6 lg:px-10">
+                {children}
+              </main>
             </div>
           </AppChromeProvider>
         </ProtectedPageRefreshProvider>

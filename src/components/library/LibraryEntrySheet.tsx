@@ -467,7 +467,7 @@ export function LibraryEntrySheet({
         onClick={onClose}
       />
       <aside
-        className={`relative z-[101] flex h-full w-full max-w-lg flex-col border-l border-zinc-800 bg-[#0a0a0a] transition-transform ease-out motion-reduce:transition-none sm:max-w-xl ${open || slideIn ? "pointer-events-auto" : "pointer-events-none"} ${panelClass}`}
+        className={`relative z-[101] flex h-full max-h-[100dvh] w-full min-w-0 max-w-full flex-col border-l border-zinc-800 bg-[#0a0a0a] transition-transform ease-out motion-reduce:transition-none sm:max-w-xl ${open || slideIn ? "pointer-events-auto" : "pointer-events-none"} ${panelClass}`}
         style={{
           transitionDuration: `${PANEL_TRANSITION_MS}ms`,
         }}

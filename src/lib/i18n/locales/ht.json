@@ -119,7 +119,8 @@
       "community": "Kominote",
       "settings": "Anviwònman",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Chèche enfòmasyon oswa vokabilè...",
@@ -134,7 +135,9 @@
       "cancel": "Anile",
       "confirm": "Wi, dekonekte",
       "confirmLoading": "Siyen soti..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} mo — lis pratik ou.",

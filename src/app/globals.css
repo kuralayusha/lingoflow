@@ -85,6 +85,12 @@
   --lf-radius-lg: 0.5rem;
   --lf-radius-xl: 0.75rem;
   --lf-radius-full: 9999px;
+
+  /* Fluid type (mobil → masaüstü) */
+  --lf-text-body: clamp(0.9375rem, 0.88rem + 0.25vw, 1rem);
+  --lf-text-lead: clamp(1rem, 0.92rem + 0.4vw, 1.125rem);
+  --lf-text-title: clamp(1.25rem, 1rem + 1vw, 1.875rem);
+  --lf-text-display: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
 }
 
 @theme inline {
@@ -185,6 +191,18 @@
     color: var(--lf-on-background);
     font-family: var(--font-body);
     overflow-x: hidden;
+  }
+
+  /*
+   * iOS Safari: odaklanınca otomatik zoom’u önlemek için form kontrollerinde en az 16px.
+   * Masaüstünde Tailwind text-sm vb. sınıflar bunu geçersiz kılabilir.
+   */
+  @media (max-width: 639.98px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="image"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]),
+    textarea,
+    select {
+      font-size: max(1rem, 16px) !important;
+    }
   }
 }
 

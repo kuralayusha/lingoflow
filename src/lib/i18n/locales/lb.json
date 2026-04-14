@@ -119,7 +119,8 @@
       "community": "Communautéit",
       "settings": "Astellungen",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Sichen Abléck oder Vokabulär ...",
@@ -134,7 +135,9 @@
       "cancel": "Ofbriechen",
       "confirm": "Jo, mellt Iech aus",
       "confirmLoading": "Umellen ..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} Wierder — deng Übungslëscht.",

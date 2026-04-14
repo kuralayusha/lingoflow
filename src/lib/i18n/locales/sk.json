@@ -119,7 +119,8 @@
       "community": "Spoločenstva",
       "settings": "Nastavenia",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Hľadať štatistiky alebo slovnú zásobu...",
@@ -134,7 +135,9 @@
       "cancel": "Zrušiť",
       "confirm": "Áno, odhlás sa",
       "confirmLoading": "Prebieha odhlasovanie..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} slov — tvoj tréningový zoznam.",

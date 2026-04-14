@@ -119,7 +119,8 @@
       "community": "ප්රජාව",
       "settings": "සැකසීම්",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "ඇතුළාන්ත හෝ වචන මාලාව සොයන්න...",
@@ -134,7 +135,9 @@
       "cancel": "අවලංගු කරන්න",
       "confirm": "ඔව්, වරනය වන්න",
       "confirmLoading": "වරනය වෙමින්..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} වචන — ඔබේ පුහුණු ලැයිස්තුව.",

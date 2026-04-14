@@ -119,7 +119,8 @@
       "community": "Społeczność",
       "settings": "Ustawienia",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Szukaj słownictwa lub wskazówek...",
@@ -134,7 +135,9 @@
       "cancel": "Anuluj",
       "confirm": "Tak, wyloguj",
       "confirmLoading": "Wylogowywanie..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} słów — twoja lista ćwiczeń.",

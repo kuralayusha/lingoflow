@@ -75,7 +75,7 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="relative w-full max-w-4xl">
+    <div className="relative w-full min-w-0 max-w-4xl">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden lg:rounded-xl">
         <div className="bg-secondary/5 absolute top-0 left-0 h-[min(28rem,60vh)] w-[min(28rem,90vw)] -translate-x-1/4 -translate-y-1/4 rounded-full blur-[100px]" />
         <div className="bg-tertiary/5 absolute right-0 bottom-0 h-[min(24rem,50vh)] w-[min(24rem,85vw)] translate-x-1/4 translate-y-1/4 rounded-full blur-[90px]" />

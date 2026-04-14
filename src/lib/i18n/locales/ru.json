@@ -119,7 +119,8 @@
       "community": "Сообщество",
       "settings": "Настройки",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Искать инсайты или словарь...",
@@ -134,7 +135,9 @@
       "cancel": "Отмена",
       "confirm": "Да, выйти",
       "confirmLoading": "Выход..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} слов — твой список для практики.",

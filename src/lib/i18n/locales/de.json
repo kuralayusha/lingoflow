@@ -119,7 +119,8 @@
       "community": "Community",
       "settings": "Einstellungen",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Erkenntnisse oder Vokabeln suchen...",
@@ -134,7 +135,9 @@
       "cancel": "Abbrechen",
       "confirm": "Ja, abmelden",
       "confirmLoading": "Abmeldung läuft..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} Wörter — deine Übungsliste.",

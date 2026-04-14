@@ -119,7 +119,8 @@
       "community": "समुदाय",
       "settings": "सेटिङहरू",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "अन्तर्दृष्टि वा शब्दावली खोज्नुहोस्...",
@@ -134,7 +135,9 @@
       "cancel": "रद्द गर्नुहोस्",
       "confirm": "हो, साइन आउट गर्नुहोस्",
       "confirmLoading": "साइन आउट गर्दै..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} शब्दहरू — तपाईंको अभ्यास सूची।",

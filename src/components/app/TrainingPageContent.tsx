@@ -116,14 +116,14 @@ export function TrainingPageContent() {
           >
             <div
               className={cn(
-                "border-outline-variant/20 h-full rounded-xl border bg-surface-container-high p-8 transition-all duration-300",
+                "border-outline-variant/20 h-full rounded-xl border bg-surface-container-high p-5 transition-all duration-300 sm:p-8",
                 "group-hover:bg-surface-bright group-hover:scale-[1.02] active:scale-[0.98]",
                 source === "library" &&
                   "border-secondary/40 ring-secondary/20 shadow-[0_0_32px_rgba(210,187,255,0.08)] ring-2",
               )}
             >
               <div className="flex h-full flex-col">
-                <div className="bg-secondary/10 group-hover:bg-secondary/20 mb-6 flex h-14 w-14 items-center justify-center rounded-2xl transition-colors">
+                <div className="bg-secondary/10 group-hover:bg-secondary/20 mb-4 flex h-12 w-12 items-center justify-center rounded-2xl transition-colors sm:mb-6 sm:h-14 sm:w-14">
                   <Library className="text-secondary h-8 w-8" strokeWidth={2} />
                 </div>
                 <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold">
@@ -166,14 +166,14 @@ export function TrainingPageContent() {
           >
             <div
               className={cn(
-                "border-outline-variant/20 h-full rounded-xl border bg-surface-container-high p-8 transition-all duration-300",
+                "border-outline-variant/20 h-full rounded-xl border bg-surface-container-high p-5 transition-all duration-300 sm:p-8",
                 "group-hover:bg-surface-bright group-hover:scale-[1.02] active:scale-[0.98]",
                 source === "global" &&
                   "border-secondary/40 ring-secondary/20 shadow-[0_0_32px_rgba(210,187,255,0.08)] ring-2",
               )}
             >
               <div className="flex h-full flex-col">
-                <div className="bg-primary/10 group-hover:bg-primary/20 mb-6 flex h-14 w-14 items-center justify-center rounded-2xl transition-colors">
+                <div className="bg-primary/10 group-hover:bg-primary/20 mb-4 flex h-12 w-12 items-center justify-center rounded-2xl transition-colors sm:mb-6 sm:h-14 sm:w-14">
                   <Globe className="text-primary h-8 w-8" strokeWidth={2} />
                 </div>
                 <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold">
@@ -240,7 +240,7 @@ export function TrainingPageContent() {
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="from-tertiary to-[#2dd462] text-on-tertiary font-headline group relative w-full rounded-xl bg-gradient-to-r px-12 py-5 text-lg font-black shadow-[0_0_40px_rgba(74,225,118,0.2)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_60px_rgba(74,225,118,0.4)] active:scale-[0.97] md:w-auto"
+          className="from-tertiary to-[#2dd462] text-on-tertiary font-headline group relative w-full rounded-xl bg-gradient-to-r px-6 py-4 text-base font-black shadow-[0_0_40px_rgba(74,225,118,0.2)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_60px_rgba(74,225,118,0.4)] active:scale-[0.97] sm:px-12 sm:py-5 sm:text-lg md:w-auto"
         >
           <span className="flex items-center justify-center gap-3">
             {dictionary.trainingPage.startSession}

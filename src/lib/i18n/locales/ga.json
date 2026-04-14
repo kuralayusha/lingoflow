@@ -119,7 +119,8 @@
       "community": "Pobal",
       "settings": "Socruithe",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Cuardaigh léargais nó stór focal...",
@@ -134,7 +135,9 @@
       "cancel": "Cealaigh",
       "confirm": "Sea, sínigh amach",
       "confirmLoading": "Ag síniú amach..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} focal — do liosta cleachtaidh.",

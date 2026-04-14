@@ -119,7 +119,8 @@
       "community": "সম্প্রদায়",
       "settings": "সেটিংস",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "অন্তর্দৃষ্টি বা শব্দভান্ডার অনুসন্ধান করুন...",
@@ -134,7 +135,9 @@
       "cancel": "বাতিল করুন",
       "confirm": "হ্যাঁ, সাইন আউট করুন",
       "confirmLoading": "সাইন আউট হচ্ছে..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count}টি শব্দ — আপনার অনুশীলনের তালিকা।",

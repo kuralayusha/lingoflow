@@ -119,7 +119,8 @@
       "community": "Skupnost",
       "settings": "nastavitve",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Iskanje vpogledov ali besedišča ...",
@@ -134,7 +135,9 @@
       "cancel": "Prekliči",
       "confirm": "Da, odjavi se",
       "confirmLoading": "Odjava ..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} besed — tvoj seznam za vadbo.",

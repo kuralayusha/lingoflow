@@ -119,7 +119,8 @@
       "community": "kopiena",
       "settings": "Iestatījumi",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Meklēt ieskatus vai vārdu krājumu...",
@@ -134,7 +135,9 @@
       "cancel": "Atcelt",
       "confirm": "Jā, izrakstieties",
       "confirmLoading": "Notiek izrakstīšanās..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} vārdi — tava prakses saraksts.",

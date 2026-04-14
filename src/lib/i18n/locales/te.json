@@ -119,7 +119,8 @@
       "community": "సంఘం",
       "settings": "సెట్టింగ్‌లు",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "అంతర్దృష్టులు లేదా పదజాలాన్ని శోధించండి...",
@@ -134,7 +135,9 @@
       "cancel": "రద్దు చేయి",
       "confirm": "అవును, సైన్ అవుట్ చేయండి",
       "confirmLoading": "సైన్ అవుట్ చేస్తోంద��..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} పదాలు — మీ సాధన జాబితా.",

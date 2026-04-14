@@ -160,11 +160,6 @@ export default function WorkspacePage() {
 
   return (
     <div className="relative">
-      <div
-        className="pointer-events-none absolute bottom-[-10%] left-[5%] z-0 h-[320px] w-[320px] rounded-full bg-tertiary/5 blur-[90px]"
-        aria-hidden
-      />
-
       <ProtectedPageHeader
         marginBottomClass="mb-8"
         title={W.title}
@@ -173,7 +168,7 @@ export default function WorkspacePage() {
 
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 mb-10 rounded-2xl border border-zinc-800/70 bg-zinc-950/40 p-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)] backdrop-blur-sm"
+        className="relative z-10 mb-8 rounded-2xl border border-zinc-800/70 bg-zinc-950/40 p-4 shadow-[0_1px_3px_rgba(0,0,0,0.06)] backdrop-blur-sm sm:mb-10 sm:p-6"
       >
         <label htmlFor={textareaId} className="sr-only">
           {W.textareaLabel}

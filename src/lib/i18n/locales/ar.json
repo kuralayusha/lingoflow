@@ -119,7 +119,8 @@
       "community": "المجتمع",
       "settings": "الإعدادات",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "ابحث عن الرؤى أو المفردات...",
@@ -134,7 +135,9 @@
       "cancel": "إلغاء",
       "confirm": "نعم، سجّل الخروج",
       "confirmLoading": "جارٍ تسجيل الخروج..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} كلمة — قائمة تدربك.",

@@ -119,7 +119,8 @@
       "community": "cộng đồng",
       "settings": "Cài đặt",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Tìm kiếm thông tin chi tiết hoặc từ vựng...",
@@ -134,7 +135,9 @@
       "cancel": "Hủy bỏ",
       "confirm": "Có, đăng xuất",
       "confirmLoading": "Đang đăng xuất..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} từ — danh sách luyện tập của bạn.",

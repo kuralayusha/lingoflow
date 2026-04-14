@@ -119,7 +119,8 @@
       "community": "சமூகம்",
       "settings": "அமைப்புகள்",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "நுண்ணறிவு அல்லது சொற்களஞ்சியத்தைத் தேடுங்கள்...",
@@ -134,7 +135,9 @@
       "cancel": "ரத்து செய்",
       "confirm": "ஆம், வெளியேறு",
       "confirmLoading": "வெளியேறுகிறது..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} சொற்கள் — உங்கள் பயிற்சிப் பட்டியல்.",

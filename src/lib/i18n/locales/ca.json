@@ -119,7 +119,8 @@
       "community": "Comunitat",
       "settings": "Configuració",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Cerca informació o vocabulari...",
@@ -134,7 +135,9 @@
       "cancel": "Cancel·la",
       "confirm": "Sí, tanca la sessió",
       "confirmLoading": "Tancant la sessió..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} paraules — la teva llista de pràctica.",

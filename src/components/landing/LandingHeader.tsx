@@ -2,10 +2,12 @@
 
 import { cn } from "@/lib/cn";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function LandingHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -13,6 +15,24 @@ export function LandingHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setMobileOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
 
   return (
     <nav
@@ -23,10 +43,11 @@ export function LandingHeader() {
           : "border-b border-transparent bg-transparent backdrop-blur-xl",
       )}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-8 py-4">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 md:py-4">
         <Link
           href="/"
-          className="font-headline text-xl font-bold tracking-tighter text-primary"
+          className="font-headline min-w-0 shrink text-lg font-bold tracking-tighter text-primary sm:text-xl"
+          onClick={() => setMobileOpen(false)}
         >
           LingoFlow AI
         </Link>
@@ -44,13 +65,63 @@ export function LandingHeader() {
             Fiyatlandırma
           </a>
         </div>
-        <Link
-          href="/settings"
-          className="font-headline scale-95 rounded-lg bg-primary px-6 py-2 font-semibold text-on-primary-fixed transition-transform active:scale-90"
-        >
-          Ayarlar
-        </Link>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/settings"
+            className="font-headline bg-primary text-on-primary-fixed hover:bg-primary/90 hidden scale-95 rounded-lg px-4 py-2 text-sm font-semibold transition-transform active:scale-90 md:inline-flex md:px-6"
+          >
+            Ayarlar
+          </Link>
+          <button
+            type="button"
+            className="text-primary hover:bg-primary/10 rounded-lg p-2 md:hidden"
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? "Menüyü kapat" : "Menüyü aç"}
+            onClick={() => setMobileOpen((o) => !o)}
+          >
+            {mobileOpen ? (
+              <X className="h-6 w-6" aria-hidden strokeWidth={2} />
+            ) : (
+              <Menu className="h-6 w-6" aria-hidden strokeWidth={2} />
+            )}
+          </button>
+        </div>
       </div>
+
+      {mobileOpen ? (
+        <>
+          <div
+            role="presentation"
+            className="fixed inset-0 top-16 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="border-outline-variant/15 fixed inset-x-0 top-16 z-40 flex max-h-[min(70vh,calc(100dvh-4rem))] flex-col overflow-y-auto border-b bg-[#0b1326]/98 px-4 py-4 shadow-xl backdrop-blur-xl md:hidden">
+            <div className="flex flex-col gap-1">
+              <a
+                href="#features"
+                className="hover:bg-primary/5 rounded-xl px-4 py-3 font-medium text-primary"
+                onClick={() => setMobileOpen(false)}
+              >
+                Özellikler
+              </a>
+              <a
+                href="#pricing"
+                className="hover:bg-primary/5 rounded-xl px-4 py-3 font-medium text-primary/80"
+                onClick={() => setMobileOpen(false)}
+              >
+                Fiyatlandırma
+              </a>
+              <Link
+                href="/settings"
+                className="bg-primary/15 hover:bg-primary/20 mt-2 rounded-xl px-4 py-3 text-center font-semibold text-primary"
+                onClick={() => setMobileOpen(false)}
+              >
+                Ayarlar
+              </Link>
+            </div>
+          </div>
+        </>
+      ) : null}
     </nav>
   );
 }

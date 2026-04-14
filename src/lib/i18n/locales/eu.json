@@ -119,7 +119,8 @@
       "community": "Komunitatea",
       "settings": "Ezarpenak",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Bilatu informazio edo hiztegia...",
@@ -134,7 +135,9 @@
       "cancel": "Utzi",
       "confirm": "Bai, amaitu saioa",
       "confirmLoading": "Saioa amaitzen..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} hitz — zure praktika-zerrenda.",

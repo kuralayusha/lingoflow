@@ -249,7 +249,7 @@ export function WorkspaceResultCard({ item, onRefresh }: Props) {
       : item.sourceText;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-zinc-800/70 bg-[#0a0a0a]/80 shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+    <article className="min-w-0 overflow-hidden rounded-2xl border border-zinc-800/70 bg-[#0a0a0a]/80 shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
       <div className="flex flex-wrap items-center gap-2 border-b border-zinc-800/80 px-4 py-3">
         <span
           className="inline-flex max-w-full items-center rounded-full bg-emerald-400/15 px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-emerald-400"

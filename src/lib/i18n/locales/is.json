@@ -119,7 +119,8 @@
       "community": "Samfélag",
       "settings": "Stillingar",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Leitaðu að innsýn eða orðaforða...",
@@ -134,7 +135,9 @@
       "cancel": "Hætta við",
       "confirm": "Já, skrá þig út",
       "confirmLoading": "Skráir þig út..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} orð — æfingalistinn þinn.",

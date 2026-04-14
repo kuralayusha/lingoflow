@@ -119,7 +119,8 @@
       "community": "Comunidad",
       "settings": "Configuración",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Buscar ideas o vocabulario...",
@@ -134,7 +135,9 @@
       "cancel": "Cancelar",
       "confirm": "Sí, cerrar sesión",
       "confirmLoading": "Cerrando sesión..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} palabras — tu lista de práctica.",

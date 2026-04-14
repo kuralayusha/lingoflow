@@ -119,7 +119,8 @@
       "community": "Супольнасць",
       "settings": "Налады",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Шукайце інфармацыю або слоўнікавы запас...",
@@ -134,7 +135,9 @@
       "cancel": "Адмяніць",
       "confirm": "Так, выйсці",
       "confirmLoading": "Выхад..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} слоў — твой спіс для практыкі.",

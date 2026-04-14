@@ -119,7 +119,8 @@
       "community": "yhteisössä",
       "settings": "Asetukset",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Hae oivalluksia tai sanastoa...",
@@ -134,7 +135,9 @@
       "cancel": "Peruuta",
       "confirm": "Kyllä, kirjaudu ulos",
       "confirmLoading": "Kirjaudutaan ulos..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} sanaa — harjoituslistasi.",

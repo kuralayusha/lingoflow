@@ -119,7 +119,8 @@
       "community": "Community",
       "settings": "Impostazioni",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Cerca insight o vocaboli...",
@@ -134,7 +135,9 @@
       "cancel": "Annulla",
       "confirm": "Sì, esci",
       "confirmLoading": "Uscita in corso..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} parole — la tua lista di pratica.",

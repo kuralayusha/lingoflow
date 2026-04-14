@@ -119,7 +119,8 @@
       "community": "جامعه",
       "settings": "تنظیمات",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "جستجوی بینش یا واژگان...",
@@ -134,7 +135,9 @@
       "cancel": "لغو کنید",
       "confirm": "بله، از سیستم خارج شوید",
       "confirmLoading": "خروج از سیستم..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} واژه — فهرست تمرین تو.",

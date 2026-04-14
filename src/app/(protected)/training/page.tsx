@@ -6,7 +6,7 @@ import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRef
 export default function TrainingPage() {
   const { refreshNonce } = useProtectedPageRefresh();
   return (
-    <div className="mx-auto max-w-6xl" key={refreshNonce}>
+    <div className="mx-auto min-w-0 max-w-6xl" key={refreshNonce}>
       <TrainingPageContent />
     </div>
   );

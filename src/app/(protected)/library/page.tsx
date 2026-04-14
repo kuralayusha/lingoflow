@@ -298,11 +298,6 @@ export default function LibraryPage() {
 
   return (
     <div className="relative">
-      <div
-        className="pointer-events-none fixed -bottom-48 -left-48 z-0 h-[600px] w-[600px] rounded-full bg-primary/5 blur-[150px]"
-        aria-hidden
-      />
-
       <ProtectedPageHeader
         marginBottomClass="mb-8"
         title={dictionary.appSidebar.nav.library}
@@ -314,7 +309,7 @@ export default function LibraryPage() {
               })
         }
         actions={
-          <div className="flex gap-4">
+          <div className="flex w-full justify-end sm:w-auto">
             <div
               className="bg-surface-container-low flex rounded-lg p-1"
               role="group"

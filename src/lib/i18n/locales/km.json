@@ -119,7 +119,8 @@
       "community": "សហគមន៍",
       "settings": "ការកំណត់",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "ស្វែងរកការយល់ដឹង ឬវាក្យសព្ទ...",
@@ -134,7 +135,9 @@
       "cancel": "បោះបង់",
       "confirm": "បាទ/ចាស ចេញ",
       "confirmLoading": "កំពុងចេញ..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} ពាក្យ — បញ្ជីអំណាប់របស់អ្នក។",

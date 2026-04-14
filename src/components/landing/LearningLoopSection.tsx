@@ -9,10 +9,10 @@ import {
 
 export function LearningLoopSection() {
   return (
-    <div className="relative overflow-hidden px-8 py-24">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-16 md:flex-row">
+    <div className="relative overflow-hidden px-4 py-16 sm:px-6 sm:py-20 md:px-8 md:py-24">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-12 md:flex-row md:gap-16">
         <div className="flex-1">
-          <h2 className="font-headline text-on-surface mb-8 text-4xl leading-tight font-bold md:text-5xl">
+          <h2 className="font-headline text-on-surface mb-6 text-2xl leading-tight font-bold sm:mb-8 sm:text-3xl md:text-4xl lg:text-5xl">
             Unutmaya Vaktiniz Olmayacak
           </h2>
           <div className="space-y-8">
@@ -54,8 +54,8 @@ export function LearningLoopSection() {
             </div>
           </div>
         </div>
-        <div className="relative flex flex-1 justify-center">
-          <div className="border-surface-container-low animate-float relative h-[560px] w-72 overflow-hidden rounded-[40px] border-[8px] bg-surface-container-highest shadow-2xl">
+        <div className="relative flex w-full max-w-sm flex-1 justify-center self-center md:max-w-none">
+          <div className="border-surface-container-low animate-float relative h-[min(520px,78vh)] w-full max-w-[17rem] overflow-hidden rounded-[32px] border-[6px] bg-surface-container-highest shadow-2xl sm:max-w-[18rem] sm:rounded-[40px] sm:border-[8px] md:h-[560px] md:w-72 md:max-w-none">
             <div className="bg-surface-container-lowest absolute inset-0 flex flex-col p-6">
               <div className="text-on-surface mb-12 flex items-center justify-between">
                 <Menu className="h-5 w-5" aria-hidden strokeWidth={2} />

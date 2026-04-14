@@ -119,7 +119,8 @@
       "community": "Коомчулук",
       "settings": "Орнотуулар",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Статистиканы же сөз байлыгын издеңиз...",
@@ -134,7 +135,9 @@
       "cancel": "Жокко чыгаруу",
       "confirm": "Ооба, чык",
       "confirmLoading": "Чыгууда..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} сөз — машыгуу тизмең.",

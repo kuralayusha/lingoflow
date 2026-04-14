@@ -119,7 +119,8 @@
       "community": "Заедница",
       "settings": "Поставки",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Пребарајте увиди или вокабулар...",
@@ -134,7 +135,9 @@
       "cancel": "Откажи",
       "confirm": "Да, одјави се",
       "confirmLoading": "Се одјавува..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} зборови — твојата листа за вежбање.",

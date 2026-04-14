@@ -119,7 +119,8 @@
       "community": "Uluntu",
       "settings": "Iisetingi",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Khangela ingqiqo okanye isigama...",
@@ -134,7 +135,9 @@
       "cancel": "Rhoxisa",
       "confirm": "Ewe, phuma",
       "confirmLoading": "Iyaphuma...\n_K18__\n-"
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "Amagama angu-{count} — uluhlu lwakho lokuziqhelanisa.",

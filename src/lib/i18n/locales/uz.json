@@ -119,7 +119,8 @@
       "community": "Jamiyat",
       "settings": "Sozlamalar",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Fikrlar yoki lug'atni qidiring...",
@@ -134,7 +135,9 @@
       "cancel": "Bekor qilish",
       "confirm": "Ha, tizimdan chiqing",
       "confirmLoading": "Chiqish..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} ta so‘z — mashq ro‘yxatingiz.",

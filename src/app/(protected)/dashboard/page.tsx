@@ -230,7 +230,7 @@ export default function DashboardPage() {
               })
         }
         actions={
-          <div className="border-outline-variant/10 bg-surface-container-low flex items-center gap-2 rounded-full border px-4 py-2">
+          <div className="border-outline-variant/10 bg-surface-container-low flex w-full max-w-full items-center justify-center gap-2 rounded-full border px-3 py-2 sm:w-auto sm:justify-start sm:px-4">
             <span className="bg-tertiary h-2 w-2 rounded-full" />
             <span className="text-tertiary text-xs font-bold tracking-wider uppercase">
               {dictionary.dashboard.systemLive}
@@ -246,11 +246,11 @@ export default function DashboardPage() {
       ) : null}
 
       <div
-        className={`mb-8 grid grid-cols-1 gap-6 transition-opacity duration-300 md:grid-cols-4 ${
+        className={`mb-6 grid grid-cols-1 gap-4 transition-opacity duration-300 sm:mb-8 sm:gap-6 md:grid-cols-2 lg:grid-cols-4 ${
           awaitingData ? "opacity-90" : "opacity-100"
         }`}
       >
-        <div className="glass-panel-shimmer shimmer-card group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
+        <div className="glass-panel-shimmer shimmer-card group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:scale-[1.02] sm:p-6">
           <div className="flex h-full flex-col justify-between">
             <div className="flex items-start justify-between">
               <BookOpen
@@ -282,7 +282,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="glass-panel-shimmer shimmer-card group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
+        <div className="glass-panel-shimmer shimmer-card group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:scale-[1.02] sm:p-6">
           <div className="flex h-full flex-col justify-between">
             <div className="flex items-start justify-between">
               <Award
@@ -314,7 +314,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="glass-panel-shimmer shimmer-card group rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
+        <div className="glass-panel-shimmer shimmer-card group rounded-2xl p-4 transition-all duration-300 hover:scale-[1.02] sm:p-6">
           <div className="mb-4 flex items-start justify-between">
             <Flame
               className="text-secondary h-7 w-7 fill-secondary/20"
@@ -344,7 +344,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="glass-panel-shimmer shimmer-card group rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
+        <div className="glass-panel-shimmer shimmer-card group rounded-2xl p-4 transition-all duration-300 hover:scale-[1.02] sm:p-6">
           <div className="mb-4 flex items-start justify-between">
             <Medal
               className="text-primary h-7 w-7"
@@ -379,9 +379,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-8">
-        <div className="col-span-12 overflow-hidden rounded-[1.5rem] bg-surface-container-low p-8 lg:col-span-8">
-          <div className="mb-10 flex items-center justify-between">
+      <div className="grid grid-cols-12 gap-6 lg:gap-8">
+        <div className="col-span-12 overflow-hidden rounded-[1.5rem] bg-surface-container-low p-4 sm:p-6 lg:col-span-8 lg:p-8">
+          <div className="mb-6 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="font-headline text-on-surface text-lg font-bold">
                 {dictionary.dashboard.activity.title}
@@ -390,7 +390,7 @@ export default function DashboardPage() {
                 {dictionary.dashboard.activity.subtitle}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex shrink-0 gap-2">
               <button
                 type="button"
                 className="bg-surface-container-high text-primary-fixed rounded-lg px-3 py-1.5 text-xs font-bold"
@@ -399,7 +399,7 @@ export default function DashboardPage() {
               </button>
             </div>
           </div>
-          <div className="relative flex h-64 w-full items-end justify-between px-4 pb-4">
+          <div className="relative flex h-52 w-full min-w-0 items-end justify-between px-1 pb-3 sm:h-64 sm:px-4 sm:pb-4">
             <div className="pointer-events-none absolute inset-0 flex flex-col justify-between opacity-5">
               <div className="border-on-surface w-full border-t" />
               <div className="border-on-surface w-full border-t" />
@@ -412,13 +412,13 @@ export default function DashboardPage() {
                     key={`chart-sk-${index}`}
                     className="group/bar flex h-full min-h-0 flex-1 flex-col items-center justify-end gap-4"
                   >
-                    <div className="relative flex min-h-0 w-12 flex-1 flex-col justify-end">
+                    <div className="relative flex min-h-0 w-8 flex-1 flex-col justify-end sm:w-12">
                       <div
                         className="bg-surface-container-highest/70 relative w-full animate-pulse overflow-hidden rounded-t-lg"
                         style={{ height: "12%" }}
                       />
                     </div>
-                    <Skeleton className="h-3 w-8" aria-hidden />
+                    <Skeleton className="h-3 w-6 sm:w-8" aria-hidden />
                   </div>
                 ))
               : null}
@@ -433,7 +433,7 @@ export default function DashboardPage() {
                   key={`${bar.label}-${index}`}
                   className="group/bar flex h-full min-h-0 flex-1 flex-col items-center justify-end gap-4"
                 >
-                  <div className="relative flex min-h-0 w-12 flex-1 flex-col justify-end">
+                  <div className="relative flex min-h-0 w-8 flex-1 flex-col justify-end sm:w-12">
                     <div
                       className={`relative w-full overflow-visible rounded-t-lg ${isHighlight ? "bg-tertiary/40" : "bg-surface-container-highest"}`}
                       style={{
@@ -465,10 +465,10 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="from-secondary-container group shadow-secondary/10 relative col-span-12 flex min-h-[280px] flex-col overflow-hidden rounded-[1.5rem] bg-gradient-to-br to-[#060e20] p-8 shadow-2xl lg:col-span-4">
+        <div className="from-secondary-container group shadow-secondary/10 relative col-span-12 flex min-h-[240px] flex-col overflow-hidden rounded-[1.5rem] bg-gradient-to-br to-[#060e20] p-4 shadow-2xl sm:min-h-[280px] sm:p-6 lg:col-span-4 lg:p-8">
           <div className="bg-secondary/10 absolute top-0 right-0 h-32 w-32 -translate-y-1/2 translate-x-1/2 blur-3xl" />
           <div className="relative z-10 shrink-0">
-            <h3 className="font-headline text-on-secondary-container mb-2 text-3xl leading-tight font-black">
+            <h3 className="font-headline text-on-secondary-container mb-2 text-2xl leading-tight font-black sm:text-3xl">
               {dictionary.dashboard.practice.title}
             </h3>
             <p className="font-body text-secondary/60 max-w-[200px] text-sm">
@@ -486,7 +486,7 @@ export default function DashboardPage() {
                 strokeWidth={1.5}
               />
               <Flame
-                className="text-secondary h-36 w-36 opacity-[0.14] sm:h-40 sm:w-40"
+                className="text-secondary h-28 w-28 opacity-[0.14] sm:h-36 sm:w-36 md:h-40 md:w-40"
                 strokeWidth={1.15}
               />
               <Plus
@@ -505,8 +505,8 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        <div className="col-span-12 rounded-[1.5rem] bg-surface-container-low p-8 lg:col-span-12">
-          <div className="mb-8 flex items-center justify-between">
+        <div className="col-span-12 rounded-[1.5rem] bg-surface-container-low p-4 sm:p-6 lg:col-span-12 lg:p-8">
+          <div className="mb-6 flex items-center justify-between sm:mb-8">
             <h3 className="font-headline text-on-surface text-lg font-bold">
               {dictionary.dashboard.feed.title}
             </h3>
@@ -551,9 +551,9 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={entry.id}
-                    className="bg-surface-container-highest/40 hover:bg-surface-container-highest group flex items-center justify-between rounded-2xl p-4 transition-colors"
+                    className="bg-surface-container-highest/40 hover:bg-surface-container-highest group flex flex-col gap-3 rounded-2xl p-4 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                   >
-                    <div className="flex items-center gap-4">
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-full ${iconWrapClass}`}
                       >
@@ -577,8 +577,8 @@ export default function DashboardPage() {
                           />
                         )}
                       </div>
-                      <div>
-                        <p className="text-on-surface text-sm font-bold">
+                      <div className="min-w-0">
+                        <p className="text-on-surface break-words text-sm font-bold">
                           {entryText.title}
                         </p>
                         <p className="text-on-surface-variant text-xs">
@@ -587,7 +587,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <span
-                      className={`text-on-surface-variant text-xs font-medium transition-colors ${timeColorClass}`}
+                      className={`text-on-surface-variant shrink-0 self-start text-xs font-medium transition-colors sm:self-center ${timeColorClass}`}
                     >
                       {formatRelativeDay(entry.occurredAt)}
                     </span>

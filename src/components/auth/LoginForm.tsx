@@ -42,7 +42,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="relative w-full max-w-md">
+    <div className="relative w-full min-w-0 max-w-md">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="bg-secondary/10 absolute top-1/2 left-1/2 h-[min(24rem,50vh)] w-[min(24rem,90vw)] -translate-x-1/2 -translate-y-2/3 rounded-full blur-[100px]" />
         <div className="bg-tertiary/5 absolute right-0 bottom-0 h-[min(20rem,45vh)] w-[min(20rem,80vw)] translate-x-1/4 translate-y-1/4 rounded-full blur-[90px]" />

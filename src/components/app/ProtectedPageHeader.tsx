@@ -27,16 +27,17 @@ export function ProtectedPageHeader({
       className={cn(
         "relative z-10",
         marginBottomClass,
-        hasActions && "flex flex-wrap items-end justify-between gap-4",
+        hasActions &&
+          "flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between",
         className,
       )}
     >
       <div className="min-w-0">
-        <h1 className="font-headline text-on-surface mb-2 text-4xl font-black tracking-tight">
+        <h1 className="font-headline text-on-surface mb-2 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">
           {title}
         </h1>
         {description != null && description !== "" ? (
-          <p className="font-body text-on-surface-variant max-w-2xl text-base leading-relaxed">
+          <p className="font-body text-on-surface-variant max-w-2xl text-sm leading-relaxed sm:text-base">
             {description}
           </p>
         ) : null}

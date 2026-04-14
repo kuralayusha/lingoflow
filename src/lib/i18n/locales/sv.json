@@ -119,7 +119,8 @@
       "community": "Community",
       "settings": "Inställningar",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Sök insikter eller ordförråd...",
@@ -134,7 +135,9 @@
       "cancel": "Avbryt",
       "confirm": "Ja, logga ut",
       "confirmLoading": "Loggar ut..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} ord — din träningslista.",

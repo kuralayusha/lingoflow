@@ -119,7 +119,8 @@
       "community": "ຊຸມຊົນ",
       "settings": "ການຕັ້ງຄ່າ",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "ຊອກຫາຄວາມເຂົ້າໃຈ ຫຼືຄຳສັບ...",
@@ -134,7 +135,9 @@
       "cancel": "ຍົກເລີກ",
       "confirm": "ແມ່ນແລ້ວ, ອອກຈາກລະບົບ",
       "confirmLoading": "ກຳລັງອອກຈາກລະບົບ..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} ຄຳ — ລາຍການຝຶກຂອງທ່ານ.",

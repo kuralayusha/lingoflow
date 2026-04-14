@@ -245,19 +245,21 @@ export function FlashcardSessionView() {
     poolMeta?.cardSourceLang;
 
   return (
-    <div className="mx-auto max-w-xl space-y-8">
-      <div className="flex items-center justify-between gap-4">
+    <div className="mx-auto min-w-0 max-w-xl space-y-6 px-0 sm:space-y-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <Link
           href="/training"
-          className="text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 text-sm"
+          className="text-on-surface-variant hover:text-on-surface inline-flex w-fit items-center gap-1 text-sm"
         >
-          <ChevronLeft className="h-4 w-4" aria-hidden />
+          <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
           {dictionary.training.flashcard.nav.back}
         </Link>
-        <p className="text-on-surface-variant font-label text-sm">
-          {index + 1} / {cards.length}
+        <p className="text-on-surface-variant font-label min-w-0 text-xs leading-snug sm:text-sm">
+          <span className="tabular-nums">
+            {index + 1} / {cards.length}
+          </span>
           {poolMeta ? (
-            <span className="text-on-surface-variant/70 ml-2">
+            <span className="text-on-surface-variant/70 mt-1 block sm:ml-2 sm:mt-0 sm:inline">
               (
               {poolMeta.poolSource === "library"
                 ? dictionary.training.flashcard.poolSource.library
@@ -278,8 +280,8 @@ export function FlashcardSessionView() {
         type="button"
         onClick={() => setFlipped((f) => !f)}
         className={cn(
-          "border-outline-variant/30 bg-surface-container-high w-full rounded-2xl border p-10 text-left shadow-lg transition-all",
-          "hover:border-secondary/30 min-h-[220px] focus-visible:ring-secondary/40 focus:outline-none focus-visible:ring-2",
+          "border-outline-variant/30 bg-surface-container-high w-full rounded-2xl border p-5 text-left shadow-lg transition-all sm:p-8 md:p-10",
+          "hover:border-secondary/30 min-h-[180px] focus-visible:ring-secondary/40 focus:outline-none focus-visible:ring-2 sm:min-h-[220px]",
         )}
       >
         {!flipped ? (
@@ -287,7 +289,7 @@ export function FlashcardSessionView() {
             <p className="text-on-surface-variant font-label text-xs uppercase tracking-wide">
               {dictionary.training.flashcard.card.frontLabel}
             </p>
-            <p className="text-on-background font-headline text-2xl font-bold leading-snug">
+            <p className="text-on-background font-headline text-xl font-bold leading-snug break-words sm:text-2xl">
               {current.frontText}
             </p>
             <p className="text-on-surface-variant text-sm">
@@ -324,12 +326,12 @@ export function FlashcardSessionView() {
         )}
       </button>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <button
           type="button"
           disabled={submitting}
           onClick={() => void submitAnswer("unknown")}
-          className="border-error/40 text-error font-headline rounded-xl border-2 py-4 font-bold transition-opacity disabled:opacity-50"
+          className="border-error/40 text-error font-headline min-h-[48px] rounded-xl border-2 py-3 text-sm font-bold transition-opacity disabled:opacity-50 sm:min-h-0 sm:py-4 sm:text-base"
         >
           {submitting ? (
             <Loader2 className="mx-auto h-5 w-5 animate-spin" />
@@ -341,7 +343,7 @@ export function FlashcardSessionView() {
           type="button"
           disabled={submitting}
           onClick={() => void submitAnswer("known")}
-          className="from-tertiary to-[#2dd462] text-on-tertiary font-headline rounded-xl bg-gradient-to-r py-4 font-bold shadow-lg transition-opacity disabled:opacity-50"
+          className="from-tertiary to-[#2dd462] text-on-tertiary font-headline min-h-[48px] rounded-xl bg-gradient-to-r py-3 text-sm font-bold shadow-lg transition-opacity disabled:opacity-50 sm:min-h-0 sm:py-4 sm:text-base"
         >
           {submitting ? (
             <Loader2 className="mx-auto h-5 w-5 animate-spin" />

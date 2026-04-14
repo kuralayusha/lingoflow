@@ -119,7 +119,8 @@
       "community": "Համայնք",
       "settings": "Կարգավորումներ",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Որոնեք պատկերացումներ կամ բառապաշար...",
@@ -134,7 +135,9 @@
       "cancel": "Չեղարկել",
       "confirm": "Այո, դուրս գալ",
       "confirmLoading": "Դուրս գալ..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} բառ — քո պարապման ցուցակը.",

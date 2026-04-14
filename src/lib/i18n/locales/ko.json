@@ -119,7 +119,8 @@
       "community": "커뮤니티",
       "settings": "설정",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "인사이트 또는 어휘 검색...",
@@ -134,7 +135,9 @@
       "cancel": "취소",
       "confirm": "예, 로그아웃",
       "confirmLoading": "로그아웃 중..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count}개 단어 — 연습 목록",

@@ -119,7 +119,8 @@
       "community": "コミュニティ",
       "settings": "設定",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "インサイトや語彙を検索...",
@@ -134,7 +135,9 @@
       "cancel": "キャンセル",
       "confirm": "はい、ログアウト",
       "confirmLoading": "ログアウト中..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count}語 — 練習リスト",

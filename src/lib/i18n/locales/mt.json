@@ -119,7 +119,8 @@
       "community": "Komunità",
       "settings": "Settings",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Fittex għarfien jew vokabularju...",
@@ -134,7 +135,9 @@
       "cancel": "Ikkanċella",
       "confirm": "Iva, iffirma",
       "confirmLoading": "Iffirma..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} kelma — il-lista ta’ prattika tiegħek.",

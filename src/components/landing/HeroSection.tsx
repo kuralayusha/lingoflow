@@ -6,50 +6,50 @@ const chromeHref =
 
 export function HeroSection() {
   return (
-    <div className="hero-gradient relative px-8 pb-24 pt-40">
+    <div className="hero-gradient relative px-4 pb-16 pt-32 sm:px-6 sm:pb-24 sm:pt-36 md:px-8 md:pt-40">
       <div className="mx-auto max-w-7xl text-center">
-        <div className="border-outline-variant/10 bg-surface-container-low mb-8 inline-flex items-center gap-2 rounded-full border px-4 py-1.5">
+        <div className="border-outline-variant/10 bg-surface-container-low mb-6 inline-flex max-w-[95%] items-center gap-2 rounded-full border px-3 py-1.5 sm:mb-8 sm:px-4">
           <span className="bg-tertiary h-2 w-2 rounded-full" />
           <span className="font-label text-primary text-xs uppercase tracking-widest">
             Gördüğünü Anla, Anladığını Unutma.
           </span>
         </div>
-        <h1 className="font-headline text-on-surface mb-6 text-5xl leading-[1.1] font-bold tracking-tighter md:text-7xl">
+        <h1 className="font-headline text-on-surface mb-5 text-3xl leading-[1.12] font-bold tracking-tighter sm:mb-6 sm:text-5xl md:text-6xl lg:text-7xl">
           Dil Öğrenimini{" "}
           <span className="text-secondary italic">Akışa</span> Bırakın
         </h1>
-        <p className="font-body text-on-surface-variant mx-auto mb-12 max-w-2xl text-lg leading-relaxed md:text-xl">
+        <p className="font-body text-on-surface-variant mx-auto mb-10 max-w-2xl text-base leading-relaxed sm:mb-12 sm:text-lg md:text-xl">
           Tarayıcınızda seçtiğiniz her kelime, AI ile anında hayat bulsun.
           Bağlamı anlayan, hafızayı güçlendiren yeni nesil asistanınız.
         </p>
-        <div className="flex flex-col items-center justify-center gap-4 md:flex-row">
+        <div className="flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
           <a
             href={chromeHref}
-            className="font-headline text-on-secondary-fixed shadow-[0_0_30px_rgba(210,187,255,0.2)] hover:scale-105 animate-pulse-slow rounded-xl bg-gradient-to-r from-secondary to-secondary-gradient-end px-8 py-4 font-bold transition-transform"
+            className="font-headline text-on-secondary-fixed shadow-[0_0_30px_rgba(210,187,255,0.2)] hover:scale-105 animate-pulse-slow rounded-xl bg-gradient-to-r from-secondary to-secondary-gradient-end px-6 py-3.5 text-center text-sm font-bold transition-transform sm:px-8 sm:py-4 sm:text-base"
           >
             Chrome&apos;a Ücretsiz Ekle
           </a>
           <Link
             href="/settings"
-            className="font-headline text-primary border-outline-variant/20 bg-surface-container-high hover:bg-surface-bright rounded-xl border px-8 py-4 font-bold transition-all"
+            className="font-headline text-primary border-outline-variant/20 bg-surface-container-high hover:bg-surface-bright rounded-xl border px-6 py-3.5 text-center text-sm font-bold transition-all sm:px-8 sm:py-4 sm:text-base"
           >
             Ayarları Aç
           </Link>
         </div>
 
-        <div className="relative mx-auto mt-20 max-w-5xl">
+        <div className="relative mx-auto mt-12 max-w-5xl sm:mt-20">
           <div className="border-outline-variant/20 bg-surface-container-lowest overflow-hidden rounded-2xl border shadow-2xl">
             <div className="border-outline-variant/10 bg-surface-container flex h-8 items-center gap-2 border-b px-4">
               <div className="bg-error/40 h-2.5 w-2.5 rounded-full" />
               <div className="bg-secondary/40 h-2.5 w-2.5 rounded-full" />
               <div className="bg-tertiary/40 h-2.5 w-2.5 rounded-full" />
             </div>
-            <div className="bg-surface/50 relative p-12 text-left">
+            <div className="bg-surface/50 relative p-4 text-left sm:p-8 md:p-12">
               <div className="max-w-2xl space-y-4">
-                <h2 className="font-headline text-on-surface text-2xl font-bold">
+                <h2 className="font-headline text-on-surface text-lg font-bold sm:text-2xl">
                   The philosophy of language learning...
                 </h2>
-                <p className="font-body text-on-surface-variant">
+                <p className="font-body text-on-surface-variant text-sm sm:text-base">
                   Language acquisition is not just about memorization. It is
                   about immersion and the{" "}
                   <span className="border-secondary bg-secondary/30 text-secondary border-b-2 px-1">
@@ -59,7 +59,7 @@ export function HeroSection() {
                   about.
                 </p>
               </div>
-              <div className="glass-panel border-secondary/20 animate-pulse-subtle absolute top-20 right-12 w-72 rounded-2xl border p-6 shadow-2xl md:right-32">
+              <div className="glass-panel border-secondary/20 animate-pulse-subtle relative mt-8 w-full max-w-sm rounded-2xl border p-4 shadow-2xl sm:p-6 md:absolute md:top-20 md:right-12 md:mt-0 md:max-w-none md:w-72 lg:right-32">
                 <div className="mb-4 flex items-start justify-between">
                   <span className="font-label text-secondary text-xs font-bold tracking-widest uppercase">
                     LingoFlow AI

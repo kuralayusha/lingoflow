@@ -103,7 +103,7 @@ export function UpdatePasswordForm() {
   }
 
   return (
-    <div className="relative w-full max-w-md">
+    <div className="relative w-full min-w-0 max-w-md">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[2rem]">
         <div className="bg-secondary/10 absolute top-1/2 left-1/2 h-[min(20rem,48vh)] w-[min(20rem,88vw)] -translate-x-1/2 -translate-y-2/3 rounded-full blur-[100px]" />
       </div>

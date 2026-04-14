@@ -91,7 +91,10 @@ export default function SettingsPage() {
       if (d.ok) {
         setLocale(resolveUiLocale(preferredLanguage));
         setTargetLanguageLocal(preferredLanguage);
-        setMessage({ type: "ok", text: dictionary.settings.account.saveSuccess });
+        setMessage({
+          type: "ok",
+          text: dictionary.settings.account.saveSuccess,
+        });
         await refreshProfile();
       } else {
         setMessage({
@@ -100,7 +103,10 @@ export default function SettingsPage() {
         });
       }
     } catch {
-      setMessage({ type: "err", text: dictionary.settings.account.networkError });
+      setMessage({
+        type: "err",
+        text: dictionary.settings.account.networkError,
+      });
     } finally {
       setSaving(false);
     }
@@ -108,11 +114,6 @@ export default function SettingsPage() {
 
   return (
     <div className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute bottom-[-10%] left-[5%] z-0 h-[400px] w-[400px] rounded-full bg-tertiary/5 blur-[100px]"
-        aria-hidden
-      />
-
       <ProtectedPageHeader
         marginBottomClass="mb-10 lg:mb-12"
         title={dictionary.settings.title}
@@ -124,7 +125,11 @@ export default function SettingsPage() {
         <section className="bg-surface-container-low flex flex-col gap-8 rounded-[2rem] p-6 sm:p-8 lg:col-span-7">
           <div className="flex items-center gap-4">
             <div className="bg-surface-container-highest flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
-              <User className="text-primary h-6 w-6" strokeWidth={2} aria-hidden />
+              <User
+                className="text-primary h-6 w-6"
+                strokeWidth={2}
+                aria-hidden
+              />
             </div>
             <div>
               <h2 className="font-headline text-on-surface text-xl font-bold">
@@ -189,7 +194,9 @@ export default function SettingsPage() {
                   disabled={saving}
                   autoComplete="nickname"
                   className="text-on-surface placeholder:text-on-surface-variant/30 bg-surface-container-highest/50 focus:ring-tertiary/40 w-full rounded-xl border-none py-4 px-5 outline-none transition-all focus:ring-2"
-                  placeholder={dictionary.settings.account.displayNamePlaceholder}
+                  placeholder={
+                    dictionary.settings.account.displayNamePlaceholder
+                  }
                 />
               )}
               <p className="text-on-surface-variant text-xs">
@@ -297,7 +304,9 @@ export default function SettingsPage() {
                   <p className="text-on-surface-variant text-xs font-bold tracking-widest uppercase">
                     {dictionary.settings.extension.extensionId}
                   </p>
-                  <code className="text-secondary font-mono text-sm">{EXTENSION_ID}</code>
+                  <code className="text-secondary font-mono text-sm">
+                    {EXTENSION_ID}
+                  </code>
                 </div>
               </div>
               <p className="text-on-surface-variant text-sm leading-relaxed">
@@ -359,14 +368,19 @@ export default function SettingsPage() {
                     key={row.date}
                     className="flex items-center justify-between gap-2 text-sm"
                   >
-                    <span className="text-on-surface-variant shrink-0">{row.date}</span>
+                    <span className="text-on-surface-variant shrink-0">
+                      {row.date}
+                    </span>
                     <span className="font-bold">{row.amount}</span>
                     <button
                       type="button"
                       className="text-on-surface-variant hover:text-primary shrink-0 rounded p-1 transition-colors"
-                      aria-label={t("settings.billing.downloadInvoiceAriaLabel", {
-                        date: row.date,
-                      })}
+                      aria-label={t(
+                        "settings.billing.downloadInvoiceAriaLabel",
+                        {
+                          date: row.date,
+                        },
+                      )}
                     >
                       <Download className="h-4 w-4" strokeWidth={2} />
                     </button>

@@ -1,16 +1,16 @@
 export function StatsSection() {
   return (
-    <div className="border-outline-variant/10 border-t px-8 py-20">
+    <div className="border-outline-variant/10 border-t px-4 py-14 sm:px-6 sm:py-16 md:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-20 grid grid-cols-1 gap-12 text-center md:grid-cols-3">
+        <div className="mb-12 grid grid-cols-1 gap-10 text-center sm:mb-16 md:mb-20 md:grid-cols-3 md:gap-12">
           <div>
-            <div className="font-headline text-primary mb-2 text-5xl font-extrabold">
+            <div className="font-headline text-primary mb-2 text-4xl font-extrabold sm:text-5xl">
               100+
             </div>
             <p className="font-body text-on-surface-variant">Desteklenen Dil</p>
           </div>
           <div>
-            <div className="font-headline text-secondary mb-2 text-5xl font-extrabold">
+            <div className="font-headline text-secondary mb-2 text-4xl font-extrabold sm:text-5xl">
               1M+
             </div>
             <p className="font-body text-on-surface-variant">
@@ -18,19 +18,19 @@ export function StatsSection() {
             </p>
           </div>
           <div>
-            <div className="font-headline text-tertiary mb-2 text-5xl font-extrabold">
+            <div className="font-headline text-tertiary mb-2 text-4xl font-extrabold sm:text-5xl">
               50ms
             </div>
             <p className="font-body text-on-surface-variant">AI Yanıt Hızı</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-12 opacity-50 grayscale transition-all duration-500 hover:grayscale-0">
-          <span className="font-headline text-2xl font-bold">Chrome</span>
-          <span className="font-headline text-2xl font-bold">Edge</span>
-          <span className="font-headline text-2xl font-bold">Brave</span>
-          <span className="font-headline text-2xl font-bold">OpenAI</span>
-          <span className="font-headline text-2xl font-bold">Supabase</span>
-          <span className="font-headline text-2xl font-bold">Google Cloud</span>
+        <div className="flex flex-wrap items-center justify-center gap-6 opacity-50 grayscale transition-all duration-500 hover:grayscale-0 sm:gap-10 md:gap-12">
+          <span className="font-headline text-lg font-bold sm:text-2xl">Chrome</span>
+          <span className="font-headline text-lg font-bold sm:text-2xl">Edge</span>
+          <span className="font-headline text-lg font-bold sm:text-2xl">Brave</span>
+          <span className="font-headline text-lg font-bold sm:text-2xl">OpenAI</span>
+          <span className="font-headline text-lg font-bold sm:text-2xl">Supabase</span>
+          <span className="font-headline text-lg font-bold sm:text-2xl">Google Cloud</span>
         </div>
       </div>
     </div>

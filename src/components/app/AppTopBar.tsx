@@ -1,9 +1,11 @@
 "use client";
 
+import { useAppChrome } from "@/components/providers/AppChromeProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
+import { cn } from "@/lib/cn";
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bell, ChevronDown, LogOut } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -16,6 +18,7 @@ export function AppTopBar() {
   const router = useRouter();
   const { profile, refresh } = useProfile();
   const { t } = useI18n();
+  const { mobileNavOpen, toggleMobileNav } = useAppChrome();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
@@ -57,8 +60,32 @@ export function AppTopBar() {
 
   return (
     <>
-      <header className="fixed right-0 top-0 left-64 z-40 flex h-20 items-center justify-between bg-[#0b1326]/80 px-10 backdrop-blur-xl">
-        <div className="flex flex-1 items-center gap-4">
+      <header className="fixed top-0 right-0 left-0 z-50 flex h-[4.5rem] items-center justify-between bg-[#0b1326]/80 px-4 backdrop-blur-xl sm:h-20 sm:px-6 lg:left-64 lg:px-10">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
+          <button
+            type="button"
+            className={cn(
+              "text-[#bec6e0]/90 hover:bg-[#bec6e0]/10 -ml-1 shrink-0 rounded-xl p-2.5 transition-colors lg:hidden",
+              mobileNavOpen &&
+                "max-lg:pointer-events-none max-lg:opacity-0 max-lg:select-none",
+            )}
+            aria-expanded={mobileNavOpen}
+            aria-controls="app-navigation-sidebar"
+            aria-hidden={mobileNavOpen}
+            tabIndex={mobileNavOpen ? -1 : 0}
+            aria-label={
+              mobileNavOpen
+                ? t("appTopBar.closeNavigationAriaLabel")
+                : t("appTopBar.openNavigationAriaLabel")
+            }
+            onClick={toggleMobileNav}
+          >
+            {mobileNavOpen ? (
+              <X className="h-6 w-6" aria-hidden strokeWidth={2} />
+            ) : (
+              <Menu className="h-6 w-6" aria-hidden strokeWidth={2} />
+            )}
+          </button>
           {/* Üst çubuk araması geçici kapalı
           {suppressTopBarSearch ? null : (
             <div className="group relative w-full max-w-md">
@@ -77,17 +104,17 @@ export function AppTopBar() {
           )}
           */}
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
           <button
             type="button"
-            className="relative p-2 text-[#bec6e0]/40 transition-colors hover:text-[#4ae176]"
+            className="relative p-1.5 text-[#bec6e0]/40 transition-colors hover:text-[#4ae176] sm:p-2"
             aria-label={t("appTopBar.notificationsAriaLabel")}
           >
             <Bell className="h-[22px] w-[22px]" aria-hidden strokeWidth={2} />
             <span className="bg-tertiary absolute top-2 right-2 h-2 w-2 rounded-full" />
           </button>
           <div
-            className="border-outline-variant/20 relative min-w-0 border-l pl-6"
+            className="border-outline-variant/20 relative min-w-0 border-l pl-3 sm:pl-6"
             ref={wrapRef}
           >
             {profile.loading ? (
@@ -108,7 +135,7 @@ export function AppTopBar() {
                   aria-expanded={menuOpen}
                   aria-controls="user-account-menu"
                   onClick={() => setMenuOpen((o) => !o)}
-                  className="text-on-surface flex max-w-[min(16rem,40vw)] items-center gap-2 rounded-lg py-1 pr-1 pl-1 text-left text-sm font-medium text-[#bec6e0] transition-colors hover:bg-[#bec6e0]/10"
+                  className="text-on-surface flex max-w-[min(14rem,55vw)] items-center gap-1.5 rounded-lg py-1 pr-0.5 pl-0.5 text-left text-xs font-medium text-[#bec6e0] transition-colors hover:bg-[#bec6e0]/10 sm:max-w-[min(16rem,40vw)] sm:gap-2 sm:pr-1 sm:pl-1 sm:text-sm"
                 >
                   <span className="min-w-0 flex-1 truncate">
                     {profile.displayName}

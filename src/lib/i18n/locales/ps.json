@@ -119,7 +119,8 @@
       "community": "ټولنه",
       "settings": "ترتیبات",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "د بصیرت او لغتونو لټون...",
@@ -134,7 +135,9 @@
       "cancel": "لغوه کړئ",
       "confirm": "هو، لاسلیک کړئ",
       "confirmLoading": "لاسلیک کول..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} کلمې — ستاسو د تمرین لیست.",

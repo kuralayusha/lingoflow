@@ -119,7 +119,8 @@
       "community": "Jumuiya",
       "settings": "Mipangilio",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Tafuta maarifa au msamiati...",
@@ -134,7 +135,9 @@
       "cancel": "Ghairi",
       "confirm": "Ndiyo, ondoka",
       "confirmLoading": "Unaondoka..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} maneno — orodha yako ya mazoezi.",

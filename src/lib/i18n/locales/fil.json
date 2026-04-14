@@ -119,7 +119,8 @@
       "community": "Komunidad",
       "settings": "Mga setting",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Maghanap ng mga insight o bokabularyo...",
@@ -134,7 +135,9 @@
       "cancel": "Kanselahin",
       "confirm": "Oo, mag-sign out",
       "confirmLoading": "Nagsa-sign out..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} salita — listahan mo ng pagsasanay.",

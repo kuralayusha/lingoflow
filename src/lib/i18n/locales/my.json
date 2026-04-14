@@ -119,7 +119,8 @@
       "community": "ရပ်ရွာ",
       "settings": "ဆက်တင်များ",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "ဗဟုသုတများ သို့မဟုတ် ဝေါဟာရများကို ရှာဖွေပါ...",
@@ -134,7 +135,9 @@
       "cancel": "မလုပ်တော့",
       "confirm": "ဟုတ်ကဲ့၊ ထွက်ပါ။",
       "confirmLoading": "ထွက်နေသည်..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} စာလုံး — သင့်လေ့ကျင့်ရေးစာရင်း",

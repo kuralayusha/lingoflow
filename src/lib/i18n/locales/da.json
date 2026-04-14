@@ -119,7 +119,8 @@
       "community": "Fællesskab",
       "settings": "Indstillinger",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Søg efter indsigt eller ordforråd...",
@@ -134,7 +135,9 @@
       "cancel": "Annuller",
       "confirm": "Ja, log ud",
       "confirmLoading": "Logger ud..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} ord — din øvelsesliste.",

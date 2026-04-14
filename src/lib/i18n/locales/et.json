@@ -119,7 +119,8 @@
       "community": "kogukond",
       "settings": "Seaded",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "Otsige statistikat või sõnavara...",
@@ -134,7 +135,9 @@
       "cancel": "Tühista",
       "confirm": "Jah, logi välja",
       "confirmLoading": "Väljalogimine..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} sõna — sinu harjutusnimekiri.",

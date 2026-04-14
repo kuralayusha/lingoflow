@@ -119,7 +119,8 @@
       "community": "برادری",
       "settings": "ترتیبات",
       "workspace": "Text desk"
-    }
+    },
+    "navAriaLabel": "Main navigation"
   },
   "appTopBar": {
     "searchPlaceholder": "بصیرت یا ذخیرہ الفاظ تلاش کریں...",
@@ -134,7 +135,9 @@
       "cancel": "منسوخ کریں۔",
       "confirm": "ہاں، سائن آؤٹ کریں۔",
       "confirmLoading": "سائن آؤٹ ہو رہا ہے..."
-    }
+    },
+    "openNavigationAriaLabel": "Open navigation menu",
+    "closeNavigationAriaLabel": "Close navigation menu"
   },
   "libraryPage": {
     "subtitle": "{count} الفاظ — آپ کی مشق کی فہرست۔",
