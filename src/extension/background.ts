@@ -255,21 +255,7 @@ async function runTranslate(
   const trimmed = text.trim();
   if (!trimmed) return;
 
-  await syncSettingsFromServer();
-
-  const { extensionAuthenticated } = await chrome.storage.local.get(
-    "extensionAuthenticated",
-  );
-  if (extensionAuthenticated !== true) {
-    try {
-      await chrome.sidePanel.open({ windowId });
-    } catch (e) {
-      console.error("[translate-ext] sidePanel.open", e);
-    }
-    await chrome.storage.local.set({ translateUi: { status: "logged_out" } });
-    return;
-  }
-
+  // Show loading UI and open side panel immediately so the user gets instant feedback.
   const loadingState: TranslateUiState = {
     status: "loading",
     sourceText: trimmed,
@@ -280,6 +266,17 @@ async function runTranslate(
     await chrome.sidePanel.open({ windowId });
   } catch (e) {
     console.error("[translate-ext] sidePanel.open", e);
+  }
+
+  // Auth sync runs after the panel is already open and showing a spinner.
+  await syncSettingsFromServer();
+
+  const { extensionAuthenticated } = await chrome.storage.local.get(
+    "extensionAuthenticated",
+  );
+  if (extensionAuthenticated !== true) {
+    await chrome.storage.local.set({ translateUi: { status: "logged_out" } });
+    return;
   }
 
   const origin = await getApiOrigin();
@@ -371,6 +368,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       });
       sendResponse({ ok: true });
     })();
+    return true;
+  }
+  if (message?.type === "REQUEST_AUTH_REFRESH") {
+    void syncSettingsFromServer().then(() => sendResponse({ ok: true }));
     return true;
   }
   return undefined;

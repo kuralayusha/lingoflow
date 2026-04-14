@@ -27,6 +27,8 @@ export const EXTENSION_UI_KEYS = [
   "idleLoggedOutHint",
   "refreshAnalyze",
   "refreshAnalyzeTitle",
+  "refreshAuth",
+  "refreshAuthTitle",
 ] as const;
 
 export type ExtensionUiKey = (typeof EXTENSION_UI_KEYS)[number];
@@ -62,6 +64,8 @@ export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
     "Sign in to the Translate web app in this browser to use the extension. Analysis stays disabled until you are logged in.",
   refreshAnalyze: "Refresh analysis",
   refreshAnalyzeTitle: "Run a new AI analysis and save as a premium version",
+  refreshAuth: "Refresh session",
+  refreshAuthTitle: "Re-check your login status",
 };
 
 /**

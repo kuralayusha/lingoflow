@@ -178,13 +178,8 @@ document.addEventListener(
           removeChip();
           return;
         }
-        await syncExtensionAuthFromPage();
-        const data = await chrome.storage.local.get(["extensionAuthenticated"]);
-        if (data.extensionAuthenticated !== true) {
-          removeChip();
-          return;
-        }
         showChip(rect, text);
+        void syncExtensionAuthFromPage();
       })();
     }, 0);
   },

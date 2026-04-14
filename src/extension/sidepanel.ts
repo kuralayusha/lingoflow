@@ -476,8 +476,16 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
       <div class="card">
         <div class="card-inner">
           <p class="muted center">${escapeHtml(ui.idleLoggedOutHint)}</p>
+          <div class="center" style="margin-top:12px">
+            <button type="button" id="auth-refresh-btn" class="refresh-auth-btn" title="${escapeAttr(ui.refreshAuthTitle)}">
+              ${escapeHtml(ui.refreshAuth)}
+            </button>
+          </div>
         </div>
       </div>`;
+    root.querySelector("#auth-refresh-btn")?.addEventListener("click", () => {
+      void chrome.runtime.sendMessage({ type: "REQUEST_AUTH_REFRESH" });
+    });
     return;
   }
 
