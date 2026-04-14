@@ -355,11 +355,17 @@ function renderDone(
       ${refreshBtn}
     </div>`;
 
+  const pronInline = r.sourcePronunciation.trim();
+  const selectionBody =
+    r.inputType === "word" && pronInline.length > 0
+      ? `<p class="text selection-text">${escapeHtml(r.original)} <span class="selection-pron-inline">${escapeHtml(pronInline)}</span></p>`
+      : `<p class="text selection-text">${escapeHtml(r.original)}</p>`;
+
   const selection = `
       <section class="content-block">
         <h2 class="section-title">${escapeHtml(ui.sectionSelection)}</h2>
         <div class="section-body">
-          <p class="text selection-text">${escapeHtml(r.original)}</p>
+          ${selectionBody}
         </div>
       </section>`;
 
@@ -410,22 +416,13 @@ function renderDone(
     <div class="card card-scroll">
       <span class="badge" title="${escapeAttr(ui.badgeTitle)}">${escapeHtml(badgeLabel)}</span>
       ${selection}
+      ${transSmall}
       ${paragraphSection(ui.sectionMeaning, a.meaning)}
       ${paragraphSection(ui.sectionGrammar, a.grammar)}
       ${listSection(ui.sectionSynonyms, a.synonyms)}
       ${listSection(ui.sectionAntonyms, a.antonyms)}
       ${listSection(ui.sectionCollocations, a.collocations)}
       ${examplesBlock(r.examples, ui)}
-      ${transSmall}
-      ${
-        r.sourcePronunciation.trim().length > 0
-          ? paragraphSection(
-              ui.sectionPronunciation,
-              r.sourcePronunciation.trim(),
-              "text pronunciation-ipa",
-            )
-          : ""
-      }
     </div>`;
   }
 

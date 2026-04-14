@@ -1,5 +1,6 @@
 import { AppSidebar } from "@/components/app/AppSidebar";
 import { AppTopBar } from "@/components/app/AppTopBar";
+import { AppChromeProvider } from "@/components/providers/AppChromeProvider";
 import { I18nProvider } from "@/components/providers/I18nProvider";
 import { ProfileI18nBridge } from "@/components/providers/ProfileI18nBridge";
 import { ProfileProvider } from "@/components/providers/ProfileProvider";
@@ -22,11 +23,13 @@ export default async function ProtectedLayout({
       <ProfileProvider>
         <ProfileI18nBridge />
         <ProtectedPageRefreshProvider>
-          <div className="bg-background text-on-background min-h-screen">
-            <AppSidebar />
-            <AppTopBar />
-            <main className="ml-64 min-h-screen px-10 pt-24 pb-12">{children}</main>
-          </div>
+          <AppChromeProvider>
+            <div className="bg-background text-on-background min-h-screen">
+              <AppSidebar />
+              <AppTopBar />
+              <main className="ml-64 min-h-screen px-10 pt-24 pb-12">{children}</main>
+            </div>
+          </AppChromeProvider>
         </ProtectedPageRefreshProvider>
       </ProfileProvider>
     </I18nProvider>

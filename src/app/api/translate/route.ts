@@ -5,6 +5,7 @@ import {
   normalizeLearnerAnalysisPayload,
   type LearnerAnalysisJson,
 } from "@/lib/learner-analysis";
+import { isAllowedLanguage } from "@/lib/languages";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow, getTargetLanguage } from "@/lib/settings-service";
 import { getAdminClient } from "@/lib/supabase/admin";
@@ -213,19 +214,45 @@ export async function POST(request: Request) {
     );
   }
 
+  const bodyTargetRaw =
+    typeof body === "object" &&
+    body !== null &&
+    "targetLanguage" in body &&
+    typeof (body as { targetLanguage: unknown }).targetLanguage === "string"
+      ? (body as { targetLanguage: string }).targetLanguage.trim()
+      : "";
+
+  if (bodyTargetRaw !== "" && !isAllowedLanguage(bodyTargetRaw)) {
+    log.warn("translate_invalid_target_language", { bodyTargetRaw });
+    return NextResponse.json(
+      { ok: false, error: "Invalid target language." },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
   let targetLanguage: string;
+  let targetLanguageSource: "body" | "profile";
   try {
-    let resolved: string | null = null;
-    const { data: profile, error: profileErr } =
-      await fetchTranslateProfileRow(supabase, user.id);
-    if (!profileErr && profile?.preferred_language) {
-      resolved = profile.preferred_language;
+    if (bodyTargetRaw !== "") {
+      targetLanguage = bodyTargetRaw;
+      targetLanguageSource = "body";
+    } else {
+      let resolved: string | null = null;
+      const { data: profile, error: profileErr } =
+        await fetchTranslateProfileRow(supabase, user.id);
+      if (!profileErr && profile?.preferred_language) {
+        resolved = profile.preferred_language;
+      }
+      if (!resolved) {
+        resolved = await getTargetLanguage();
+      }
+      targetLanguage = resolved ?? "en";
+      targetLanguageSource = "profile";
     }
-    if (!resolved) {
-      resolved = await getTargetLanguage();
-    }
-    targetLanguage = resolved ?? "en";
-    log.info("translate_target_language", { targetLanguage });
+    log.info("translate_target_language", {
+      targetLanguage,
+      targetLanguageSource,
+    });
   } catch (e) {
     log.error("translate_settings_read_fail", e);
     return NextResponse.json(

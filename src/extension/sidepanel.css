@@ -143,6 +143,20 @@ body {
   font-size: 0.9375rem;
 }
 
+.selection-pron-inline {
+  font-weight: 400;
+  font-size: 0.9em;
+  opacity: 0.72;
+  font-family:
+    ui-serif,
+    "Noto Serif",
+    "Times New Roman",
+    Times,
+    serif;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--muted) 92%, var(--fg));
+}
+
 .loading-status {
   margin-top: 4px;
   margin-bottom: 0;

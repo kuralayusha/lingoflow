@@ -115,6 +115,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "library": "My Library",
+      "workspace": "Text desk",
       "training": "Training",
       "community": "Community",
       "settings": "Settings"
@@ -371,6 +372,28 @@
     "sectionExamples": "Examples",
     "sectionPronunciation": "Pronunciation",
     "quickGlossTitle": "Quick gloss"
+  },
+  "workspacePage": {
+    "title": "Text desk",
+    "subtitle": "Paste a word, sentence, or longer passage. Analysis and explanations use the language you pick below only for this session—your saved default in Settings is unchanged.",
+    "textareaLabel": "Text to analyze",
+    "textareaPlaceholder": "Type or paste text to analyze…",
+    "targetLanguageLabel": "Explain in",
+    "submit": "Analyze",
+    "submitting": "Analyzing…",
+    "charCount": "{current} / {max} characters",
+    "emptyHint": "Your analysis will appear here after you submit.",
+    "fromCache": "Cached",
+    "refreshAnalyze": "Refresh",
+    "refreshAnalyzeTitle": "Run a fresh analysis (may use more AI quota)",
+    "sectionBreakdown": "Breakdown",
+    "sectionVariation": "Variation",
+    "noAnalysisData": "No analysis data.",
+    "resultsRegionLabel": "Analysis results",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "tooLong": "Text must be at most {max} characters."
+    }
   },
   "common": {
     "dash": "—",

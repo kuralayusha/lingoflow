@@ -117,6 +117,7 @@
       "library": "Kütüphanem",
       "training": "Antrenman",
       "community": "Topluluk",
+      "workspace": "Metin masası",
       "settings": "Ayarlar"
     }
   },
@@ -375,5 +376,27 @@
   "common": {
     "dash": "—",
     "loading": "Yükleniyor…"
+  },
+  "workspacePage": {
+    "title": "Metin masası",
+    "subtitle": "Kelime, cümle veya daha uzun metin yapıştırın. Açıklamalar yalnızca aşağıda seçtiğiniz dilde üretilir; Ayarlar’daki varsayılan diliniz değişmez.",
+    "textareaLabel": "Analiz edilecek metin",
+    "textareaPlaceholder": "Analiz için metin yazın veya yapıştırın…",
+    "targetLanguageLabel": "Açıklama dili",
+    "submit": "Çözümle",
+    "submitting": "Çözümleniyor…",
+    "charCount": "{current} / {max} karakter",
+    "emptyHint": "Çözümledikten sonra sonuç burada görünür.",
+    "fromCache": "Önbellekten",
+    "refreshAnalyze": "Yenile",
+    "refreshAnalyzeTitle": "Yeni bir analiz çalıştır (daha fazla AI kotası kullanabilir)",
+    "sectionBreakdown": "Parça parça",
+    "sectionVariation": "Özgün ifade",
+    "noAnalysisData": "Analiz verisi yok.",
+    "resultsRegionLabel": "Analiz sonuçları",
+    "errors": {
+      "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+      "tooLong": "Metin en fazla {max} karakter olabilir."
+    }
   }
 }

@@ -1,10 +1,20 @@
 "use client";
 
+import { useAppChrome } from "@/components/providers/AppChromeProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
-import { X } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Plus, Star, X } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type TransitionEvent,
+} from "react";
+
+const PANEL_TRANSITION_MS = 320;
 
 type Props = {
   open: boolean;
@@ -16,6 +26,14 @@ type Props = {
 };
 
 type LibraryEntryLabels = Dictionary["libraryEntrySheet"];
+
+type TrackingInfo = {
+  isTracking: boolean;
+  trackedEntryId: string | null;
+  trackStatus: "learning" | "mastered" | null;
+  /** Yalnızca `wordAnalysisId` akışında; topluluk POST ile eklenebilir kelime mi */
+  canTrack: boolean;
+};
 
 /** Uzantı sidepanel (`sidepanel.css` .section-title + .content-block) ile aynı dil */
 function SectionTitle({ children }: { children: ReactNode }) {
@@ -113,22 +131,6 @@ function ExamplesBlock({
 
 function renderWordAnalysis(r: LearnerAnalysisJson, L: LibraryEntryLabels) {
   const a = r.analysis;
-  const transSmall =
-    r.translation.trim().length > 0 ? (
-      <ParagraphBlock
-        title={L.quickGlossTitle}
-        body={r.translation}
-        bodyClass="text-sm font-medium text-zinc-400"
-      />
-    ) : null;
-  const pron =
-    r.sourcePronunciation.trim().length > 0 ? (
-      <ParagraphBlock
-        title={L.sectionPronunciation}
-        body={r.sourcePronunciation.trim()}
-        bodyClass="font-serif text-sm tracking-wide text-zinc-400"
-      />
-    ) : null;
 
   return (
     <>
@@ -138,8 +140,6 @@ function renderWordAnalysis(r: LearnerAnalysisJson, L: LibraryEntryLabels) {
       <ListBlock title={L.sectionAntonyms} items={a.antonyms} />
       <ListBlock title={L.sectionCollocations} items={a.collocations} />
       <ExamplesBlock examples={r.examples} title={L.sectionExamples} />
-      {transSmall}
-      {pron}
     </>
   );
 }
@@ -171,10 +171,22 @@ export function LibraryEntrySheet({
   wordAnalysisId = null,
 }: Props) {
   const { t, dictionary } = useI18n();
+  const { setSuppressTopBarSearch } = useAppChrome();
   const L = dictionary.libraryEntrySheet;
+  const W = dictionary.communityPage.wordOfDay;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<LearnerAnalysisJson | null>(null);
+  const [trackingInfo, setTrackingInfo] = useState<TrackingInfo | null>(null);
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [expertBusy, setExpertBusy] = useState(false);
+  const [trackError, setTrackError] = useState<string | null>(null);
+  const [expertError, setExpertError] = useState<string | null>(null);
+
+  /** Kapama animasyonu bitene kadar DOM'da tutulur */
+  const [mounted, setMounted] = useState(open);
+  const [slideIn, setSlideIn] = useState(false);
+  const closeWithoutMotionRef = useRef(false);
 
   const load = useCallback(
     async (opts: { trackedId: string | null; analysisId: string | null }) => {
@@ -189,6 +201,9 @@ export function LibraryEntrySheet({
       setLoading(true);
       setError(null);
       setAnalysis(null);
+      setTrackingInfo(null);
+      setTrackError(null);
+      setExpertError(null);
       try {
         const res = await fetch(url, {
           credentials: "include",
@@ -196,13 +211,45 @@ export function LibraryEntrySheet({
         const json = (await res.json()) as {
           ok?: boolean;
           error?: string;
-          data?: { analysis: LearnerAnalysisJson };
+          data?: {
+            analysis: LearnerAnalysisJson;
+            canTrack?: boolean;
+            isTracking?: boolean;
+            trackedEntryId?: string | null;
+            trackStatus?: "learning" | "mastered" | null;
+            tracked?: { id?: string; status?: string };
+          };
         };
         if (!res.ok || !json.ok || !json.data?.analysis) {
           setError(json.error ?? t("libraryEntrySheet.errors.loadFailed"));
           return;
         }
         setAnalysis(json.data.analysis);
+        if (analysisId) {
+          setTrackingInfo({
+            isTracking: Boolean(json.data.isTracking),
+            trackedEntryId:
+              json.data.trackedEntryId === undefined || json.data.trackedEntryId === null
+                ? null
+                : String(json.data.trackedEntryId),
+            trackStatus:
+              json.data.trackStatus === "mastered" || json.data.trackStatus === "learning"
+                ? json.data.trackStatus
+                : null,
+            canTrack: json.data.canTrack ?? false,
+          });
+        } else if (trackedId) {
+          const tid = json.data.tracked?.id
+            ? String(json.data.tracked.id)
+            : trackedId;
+          setTrackingInfo({
+            isTracking: true,
+            trackedEntryId: tid,
+            trackStatus:
+              json.data.tracked?.status === "mastered" ? "mastered" : "learning",
+            canTrack: false,
+          });
+        }
       } catch {
         setError(t("libraryEntrySheet.errors.network"));
       } finally {
@@ -212,13 +259,119 @@ export function LibraryEntrySheet({
     [t],
   );
 
-  useEffect(() => {
-    if (!open) {
-      setAnalysis(null);
-      setError(null);
-      setLoading(false);
+  const onTrackWord = useCallback(async () => {
+    if (!wordAnalysisId || !trackingInfo?.canTrack || trackingInfo.isTracking) return;
+    setTrackBusy(true);
+    setTrackError(null);
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wordAnalysisId }),
+      });
+      const j = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        data?: { trackedEntryId: string | null; trackStatus: "learning" | "mastered" };
+      };
+      if (!res.ok || !j.ok) {
+        setTrackError(j.error ?? t("libraryEntrySheet.errors.network"));
+        return;
+      }
+      setTrackingInfo({
+        isTracking: true,
+        trackedEntryId: j.data?.trackedEntryId ?? null,
+        trackStatus: j.data?.trackStatus ?? "learning",
+        canTrack: true,
+      });
+    } catch {
+      setTrackError(t("libraryEntrySheet.errors.network"));
+    } finally {
+      setTrackBusy(false);
+    }
+  }, [wordAnalysisId, trackingInfo, t]);
+
+  const onMarkExpert = useCallback(async () => {
+    const entryId = trackingInfo?.trackedEntryId;
+    if (
+      !entryId ||
+      trackingInfo.trackStatus !== "learning" ||
+      !trackingInfo.isTracking
+    ) {
       return;
     }
+    setExpertBusy(true);
+    setExpertError(null);
+    try {
+      const res = await fetch("/api/library/entries/batch", {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ids: [entryId],
+          action: "mastered",
+        }),
+      });
+      const j = (await res.json()) as { ok?: boolean };
+      if (!res.ok || !j.ok) {
+        throw new Error("fail");
+      }
+      setTrackingInfo((prev) =>
+        prev ? { ...prev, trackStatus: "mastered" } : null,
+      );
+    } catch {
+      setExpertError(W.markExpertError);
+    } finally {
+      setExpertBusy(false);
+    }
+  }, [trackingInfo, W.markExpertError]);
+
+  useEffect(() => {
+    if (!open) {
+      setSlideIn(false);
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        closeWithoutMotionRef.current = true;
+        setMounted(false);
+      }
+      return;
+    }
+    closeWithoutMotionRef.current = false;
+    setMounted(true);
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setSlideIn(true);
+      return;
+    }
+    let cancelled = false;
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!cancelled) setSlideIn(true);
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(id);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (mounted) return;
+    setAnalysis(null);
+    setError(null);
+    setLoading(false);
+    setTrackingInfo(null);
+    setTrackError(null);
+    setExpertError(null);
+  }, [mounted]);
+
+  useEffect(() => {
+    if (!open) return;
     if (wordAnalysisId) {
       void load({ trackedId: null, analysisId: wordAnalysisId });
       return;
@@ -230,42 +383,96 @@ export function LibraryEntrySheet({
     setAnalysis(null);
     setError(null);
     setLoading(false);
+    setTrackingInfo(null);
   }, [open, trackedEntryId, wordAnalysisId, load]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setSuppressTopBarSearch(false);
+      return;
+    }
+    const showUntrackedWordChrome =
+      Boolean(wordAnalysisId) &&
+      trackingInfo !== null &&
+      trackingInfo.canTrack &&
+      !trackingInfo.isTracking;
+    setSuppressTopBarSearch(showUntrackedWordChrome);
+    return () => setSuppressTopBarSearch(false);
+  }, [open, wordAnalysisId, analysis, trackingInfo, setSuppressTopBarSearch]);
+
+  useEffect(() => {
+    if (!open && !mounted) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, mounted, onClose]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !mounted) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [open, mounted]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (open || !mounted) return;
+    const id = window.setTimeout(() => {
+      setMounted(false);
+    }, PANEL_TRANSITION_MS + 100);
+    return () => window.clearTimeout(id);
+  }, [open, mounted]);
+
+  function finishCloseFromTransition() {
+    if (closeWithoutMotionRef.current) return;
+    setMounted(false);
+  }
+
+  function handleAsideTransitionEnd(e: TransitionEvent<HTMLElement>) {
+    if (e.target !== e.currentTarget) return;
+    const p = e.propertyName;
+    if (p !== "transform" && p !== "-webkit-transform") return;
+    if (slideIn || open) return;
+    finishCloseFromTransition();
+  }
+
+  if (!open && !mounted) return null;
 
   const badgeLabel =
     analysis && analysis.sourceLanguageName && analysis.targetLanguageName
       ? `${analysis.sourceLanguageName} → ${analysis.targetLanguageName}`
       : "…";
 
+  const backdropClass = slideIn ? "opacity-100" : "opacity-0";
+  const backdropPointerClass =
+    open || slideIn ? "pointer-events-auto" : "pointer-events-none";
+  const panelClass = slideIn ? "translate-x-0" : "translate-x-full";
+
   return (
-    <div className="fixed inset-0 z-[100] flex justify-end" role="dialog" aria-modal="true">
+    <div
+      className={`fixed inset-0 z-[100] flex justify-end ${open || slideIn ? "pointer-events-auto" : "pointer-events-none"}`}
+      role="dialog"
+      aria-modal="true"
+    >
       <button
         type="button"
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity ease-out ${backdropClass} ${backdropPointerClass}`}
+        style={{
+          transitionDuration: `${PANEL_TRANSITION_MS}ms`,
+        }}
         aria-label={dictionary.libraryEntrySheet.closePanelAria}
         onClick={onClose}
       />
-      <aside className="relative z-[101] flex h-full w-full max-w-lg flex-col border-l border-zinc-800 bg-[#0a0a0a] sm:max-w-xl">
+      <aside
+        className={`relative z-[101] flex h-full w-full max-w-lg flex-col border-l border-zinc-800 bg-[#0a0a0a] transition-transform ease-out motion-reduce:transition-none sm:max-w-xl ${open || slideIn ? "pointer-events-auto" : "pointer-events-none"} ${panelClass}`}
+        style={{
+          transitionDuration: `${PANEL_TRANSITION_MS}ms`,
+        }}
+        onTransitionEnd={handleAsideTransitionEnd}
+      >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-zinc-800 bg-[#0a0a0a]/95 px-6 py-4 backdrop-blur-sm">
           <h1 className="m-0 min-w-0 flex-1 text-lg font-bold tracking-tight text-zinc-100">
             {L.pageTitle}
@@ -286,27 +493,88 @@ export function LibraryEntrySheet({
           ) : error ? (
             <p className="text-error text-sm">{error}</p>
           ) : analysis ? (
-            <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#0a0a0a] shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-              <span
-                className="mx-4 mt-3 mb-1 inline-flex items-center rounded-full bg-emerald-400/15 px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-emerald-400"
-                title={L.badgeTitle}
-              >
-                {badgeLabel}
-              </span>
-              <div className="divide-y divide-zinc-800">
-                <div className={SECTION_PAD}>
-                  <SectionTitle>{L.sectionSelection}</SectionTitle>
-                  <SectionBody>
-                    <p className="text-[0.9375rem] font-semibold text-zinc-100">
-                      {analysis.original}
-                    </p>
-                  </SectionBody>
+            <>
+              {trackingInfo ? (
+                <div className="mb-5 flex flex-wrap items-center gap-3">
+                  {wordAnalysisId &&
+                  trackingInfo.canTrack &&
+                  !trackingInfo.isTracking ? (
+                    <button
+                      type="button"
+                      disabled={trackBusy}
+                      onClick={() => void onTrackWord()}
+                      className="from-primary to-primary-fixed-dim text-on-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-3 text-sm font-bold transition-transform hover:scale-[1.02] disabled:opacity-60 sm:w-auto"
+                    >
+                      <Plus className="h-4 w-4 shrink-0" aria-hidden strokeWidth={2.5} />
+                      {trackBusy ? W.addBusy : W.trackWord}
+                    </button>
+                  ) : null}
+                  {trackingInfo.isTracking &&
+                  trackingInfo.trackStatus === "learning" &&
+                  trackingInfo.trackedEntryId ? (
+                    <button
+                      type="button"
+                      disabled={expertBusy}
+                      onClick={() => void onMarkExpert()}
+                      className="border-zinc-700 bg-zinc-800/80 text-zinc-100 hover:bg-zinc-800 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-60 sm:w-auto"
+                    >
+                      <Star className="h-4 w-4 shrink-0" aria-hidden strokeWidth={2.25} />
+                      {expertBusy ? W.markExpertBusy : W.markExpert}
+                    </button>
+                  ) : null}
+                  {trackingInfo.isTracking &&
+                  trackingInfo.trackStatus === "mastered" ? (
+                    <span className="text-emerald-400/90 text-sm font-semibold">
+                      {W.markExpertDone}
+                    </span>
+                  ) : null}
+                  {trackError ? (
+                    <span className="text-error w-full text-sm">{trackError}</span>
+                  ) : null}
+                  {expertError ? (
+                    <span className="text-error w-full text-sm">{expertError}</span>
+                  ) : null}
                 </div>
-                {analysis.inputType === "word"
-                  ? renderWordAnalysis(analysis, L)
-                  : renderSentenceOrMultiple(analysis, L)}
+              ) : null}
+              <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#0a0a0a] shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                <span
+                  className="mx-4 mt-3 mb-1 inline-flex items-center rounded-full bg-emerald-400/15 px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-emerald-400"
+                  title={L.badgeTitle}
+                >
+                  {badgeLabel}
+                </span>
+                <div className="divide-y divide-zinc-800">
+                  <div className={SECTION_PAD}>
+                    <SectionTitle>{L.sectionSelection}</SectionTitle>
+                    <SectionBody>
+                      <p className="text-[0.9375rem] font-semibold text-zinc-100">
+                        <span>{analysis.original}</span>
+                        {analysis.inputType === "word" &&
+                        analysis.sourcePronunciation.trim().length > 0 ? (
+                          <span className="ml-2 inline font-serif text-[0.9em] font-normal tracking-wide text-zinc-400/80">
+                            {analysis.sourcePronunciation.trim()}
+                          </span>
+                        ) : null}
+                      </p>
+                    </SectionBody>
+                  </div>
+                  {analysis.inputType === "word" &&
+                  analysis.translation.trim().length > 0 ? (
+                    <div className={SECTION_PAD}>
+                      <SectionTitle>{L.quickGlossTitle}</SectionTitle>
+                      <SectionBody>
+                        <p className="text-sm font-medium leading-relaxed text-zinc-400">
+                          {analysis.translation.trim()}
+                        </p>
+                      </SectionBody>
+                    </div>
+                  ) : null}
+                  {analysis.inputType === "word"
+                    ? renderWordAnalysis(analysis, L)
+                    : renderSentenceOrMultiple(analysis, L)}
+                </div>
               </div>
-            </div>
+            </>
           ) : (
             <p className="text-sm text-zinc-500">{t("libraryEntrySheet.noData")}</p>
           )}

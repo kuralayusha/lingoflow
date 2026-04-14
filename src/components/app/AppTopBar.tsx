@@ -3,7 +3,7 @@
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bell, ChevronDown, LogOut, Search } from "lucide-react";
+import { Bell, ChevronDown, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -59,19 +59,23 @@ export function AppTopBar() {
     <>
       <header className="fixed right-0 top-0 left-64 z-40 flex h-20 items-center justify-between bg-[#0b1326]/80 px-10 backdrop-blur-xl">
         <div className="flex flex-1 items-center gap-4">
-          <div className="group relative w-full max-w-md">
-            <Search
-              className="text-[#bec6e0]/40 group-focus-within:text-tertiary pointer-events-none absolute top-1/2 left-3 h-[22px] w-[22px] -translate-y-1/2 transition-colors"
-              aria-hidden
-              strokeWidth={2}
-            />
-            <input
-              type="search"
-              placeholder={t("appTopBar.searchPlaceholder")}
-              className="focus:ring-tertiary/50 w-full rounded-full border-none bg-surface-container-high py-2.5 pr-4 pl-11 text-sm text-on-surface placeholder:text-[#bec6e0]/40 transition-all focus:ring-2"
-              aria-label={t("appTopBar.searchAriaLabel")}
-            />
-          </div>
+          {/* Üst çubuk araması geçici kapalı
+          {suppressTopBarSearch ? null : (
+            <div className="group relative w-full max-w-md">
+              <Search
+                className="text-[#bec6e0]/40 group-focus-within:text-tertiary pointer-events-none absolute top-1/2 left-3 h-[22px] w-[22px] -translate-y-1/2 transition-colors"
+                aria-hidden
+                strokeWidth={2}
+              />
+              <input
+                type="search"
+                placeholder={t("appTopBar.searchPlaceholder")}
+                className="focus:ring-tertiary/50 w-full rounded-full border-none bg-surface-container-high py-2.5 pr-4 pl-11 text-sm text-on-surface placeholder:text-[#bec6e0]/40 transition-all focus:ring-2"
+                aria-label={t("appTopBar.searchAriaLabel")}
+              />
+            </div>
+          )}
+          */}
         </div>
         <div className="flex items-center gap-6">
           <button

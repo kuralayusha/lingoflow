@@ -1,3 +1,4 @@
+import { ScrollToTopOnRoute } from "@/components/app/ScrollToTopOnRoute";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -36,6 +37,7 @@ export default function RootLayout({
         className="select-none selection:bg-secondary/30 selection:text-secondary min-h-full flex flex-col"
         suppressHydrationWarning
       >
+        <ScrollToTopOnRoute />
         {children}
       </body>
     </html>

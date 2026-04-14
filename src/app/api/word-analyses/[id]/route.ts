@@ -71,6 +71,24 @@ export async function GET(
     );
   }
 
+  const { data: trackedRow } = await supabase
+    .from("translate_user_tracked_words")
+    .select("id, status")
+    .eq("user_id", user.id)
+    .eq("word_analysis_id", row.id)
+    .maybeSingle();
+
+  const isTracking = Boolean(trackedRow?.id);
+  const trackedEntryId = trackedRow?.id ? String(trackedRow.id) : null;
+  const trackStatus: "learning" | "mastered" | null = !trackedRow
+    ? null
+    : trackedRow.status === "mastered"
+      ? "mastered"
+      : "learning";
+
+  const mj = row.meaning_json as { inputType?: string } | null;
+  const canTrack = mj?.inputType === "word";
+
   log.info("word_analysis_get_ok", { id: row.id });
 
   return NextResponse.json(
@@ -80,6 +98,10 @@ export async function GET(
         wordAnalysisId: String(row.id),
         term: String(row.term ?? ""),
         analysis,
+        canTrack,
+        isTracking,
+        trackedEntryId,
+        trackStatus,
       },
     },
     { headers: getCorsHeaders(request) },

@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Sparkles,
   Star,
   TrendingUp,
   User,
@@ -547,17 +546,6 @@ export default function CommunityPage() {
         trackedEntryId={null}
         onClose={() => setTrendSheetWordAnalysisId(null)}
       />
-
-      <div className="border-secondary/20 bg-surface-container-highest fixed bottom-6 right-8 z-50 flex items-center gap-3 rounded-full border px-4 py-3 shadow-2xl backdrop-blur-xl">
-        <div className="relative">
-          <Sparkles className="text-secondary h-5 w-5 animate-pulse" />
-          <span className="bg-tertiary absolute -top-1 -right-1 h-2 w-2 rounded-full" />
-        </div>
-        <span className="text-on-surface text-xs font-bold">
-          {dictionary.communityPage.engine.label}{" "}
-          <span className="text-tertiary">{dictionary.communityPage.engine.status}</span>
-        </span>
-      </div>
     </Fragment>
   );
 }
