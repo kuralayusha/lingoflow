@@ -255,27 +255,36 @@ async function runTranslate(
   const trimmed = text.trim();
   if (!trimmed) return;
 
-  // Show loading UI and open side panel immediately so the user gets instant feedback.
+  // Önce paneli aç: SW içinde chip’ten gelen mesajda, await’ten önce jest kaybolabiliyor.
+  console.info("[translate-ext][bg] runTranslate: open side panel first", {
+    tabId: context.tabId,
+    windowId: context.windowId,
+    textPreview: trimmed.slice(0, 80),
+  });
+  try {
+    if (typeof context.tabId === "number") {
+      await chrome.sidePanel.open({ tabId: context.tabId });
+      console.info("[translate-ext][bg] sidePanel.open ok (tabId)", context.tabId);
+    } else {
+      await chrome.sidePanel.open({ windowId: context.windowId });
+      console.info("[translate-ext][bg] sidePanel.open ok (windowId)", context.windowId);
+    }
+  } catch (e) {
+    console.warn("[translate-ext][bg] sidePanel.open primary failed, fallback windowId", e);
+    try {
+      await chrome.sidePanel.open({ windowId: context.windowId });
+      console.info("[translate-ext][bg] sidePanel.open ok (fallback windowId)", context.windowId);
+    } catch (fallbackErr) {
+      console.error("[translate-ext][bg] sidePanel.open failed completely", e, fallbackErr);
+    }
+  }
+
   const loadingState: TranslateUiState = {
     status: "loading",
     sourceText: trimmed,
   };
   await chrome.storage.local.set({ translateUi: loadingState });
-
-  try {
-    if (typeof context.tabId === "number") {
-      await chrome.sidePanel.open({ tabId: context.tabId });
-    } else {
-      await chrome.sidePanel.open({ windowId: context.windowId });
-    }
-  } catch (e) {
-    // Some Chrome builds are more reliable with windowId; keep a fallback path.
-    try {
-      await chrome.sidePanel.open({ windowId: context.windowId });
-    } catch (fallbackErr) {
-      console.error("[translate-ext] sidePanel.open", e, fallbackErr);
-    }
-  }
+  console.info("[translate-ext][bg] translateUi set to loading");
 
   // Auth sync runs after the panel is already open and showing a spinner.
   await syncSettingsFromServer();
@@ -365,12 +374,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     void (async () => {
       const tabId = sender.tab?.id;
       let windowId = sender.tab?.windowId;
+      console.info("[translate-ext][bg] onMessage TRANSLATE", {
+        tabId,
+        windowId,
+        senderUrl: sender.tab?.url?.slice(0, 120),
+      });
       if (windowId === undefined) {
         const w = await chrome.windows.getCurrent();
         windowId = w.id;
+        console.info("[translate-ext][bg] windowId from getCurrent", windowId);
       }
       if (windowId === undefined) {
-        sendResponse({ ok: false });
+        console.error("[translate-ext][bg] no windowId, abort");
+        sendResponse({ ok: false, error: "no_window" });
         return;
       }
       await runTranslate(

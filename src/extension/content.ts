@@ -147,7 +147,19 @@ function showChip(rect: DOMRect, text: string): void {
     e.preventDefault();
     e.stopPropagation();
     removeChip();
-    void chrome.runtime.sendMessage({ type: "TRANSLATE", text });
+    const payload = { type: "TRANSLATE" as const, text };
+    console.info("[translate-ext][content] chip click → sendMessage TRANSLATE", {
+      textLen: text.length,
+      href: window.location.href.slice(0, 120),
+    });
+    chrome.runtime.sendMessage(payload, (response) => {
+      const err = chrome.runtime.lastError;
+      if (err) {
+        console.error("[translate-ext][content] sendMessage failed", err.message);
+        return;
+      }
+      console.info("[translate-ext][content] sendMessage ok", response);
+    });
   });
 
   wrap.appendChild(btn);
