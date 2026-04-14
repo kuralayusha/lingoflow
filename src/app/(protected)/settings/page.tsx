@@ -28,6 +28,13 @@ const BILLING_ROWS = [
   { date: "Sep 24, 2024", amount: "$29.00" },
 ] as const;
 
+const EXTENSION_INSTALL_URL = (() => {
+  const raw = process.env.NEXT_PUBLIC_EXTENSION_INSTALL_URL?.trim();
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return raw.replace(/^\/?public\//, "/");
+})();
+
 export default function SettingsPage() {
   const { refresh: refreshProfile, setTargetLanguageLocal } = useProfile();
   const { refreshNonce } = useProtectedPageRefresh();
@@ -321,6 +328,16 @@ export default function SettingsPage() {
             <RefreshCw className="h-5 w-5" strokeWidth={2} aria-hidden />
             {dictionary.settings.extension.resyncButton}
           </button>
+          {EXTENSION_INSTALL_URL ? (
+            <a
+              href={EXTENSION_INSTALL_URL}
+              download
+              className="bg-secondary text-on-secondary-fixed hover:brightness-110 focus-visible:ring-secondary/50 mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <Download className="h-5 w-5" strokeWidth={2} aria-hidden />
+              {dictionary.settings.extension.downloadButton}
+            </a>
+          ) : null}
         </section>
 
         {/* Billing */}

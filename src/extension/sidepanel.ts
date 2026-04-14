@@ -3,6 +3,7 @@ import {
   mergeExtensionUi,
   type ExtensionUiLabels,
 } from "../lib/extension-ui";
+import { DEFAULT_APP_ORIGIN } from "./config";
 
 type LearnerAnalysisJson = {
   inputType: "word" | "sentence" | "multiple";
@@ -41,7 +42,6 @@ type TranslateUi =
   | { status: "error"; message: string };
 
 const BD_SEG_MOD = 6;
-const PANEL_DEFAULT_ORIGIN = "http://localhost:3000";
 
 const panelRoot = document.getElementById("root");
 if (!panelRoot) throw new Error("root missing");
@@ -91,7 +91,7 @@ async function getLabelsForRender(
   const origin =
     typeof stored.apiOrigin === "string" && stored.apiOrigin.length > 0
       ? stored.apiOrigin.replace(/\/$/, "")
-      : PANEL_DEFAULT_ORIGIN;
+      : DEFAULT_APP_ORIGIN;
 
   try {
     const res = await fetch(`${origin}/api/settings`, {

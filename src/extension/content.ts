@@ -1,4 +1,4 @@
-const DEFAULT_API_ORIGIN = "http://localhost:3000";
+import { DEFAULT_APP_ORIGIN } from "./config";
 
 const CHIP_ID = "lingoflow-ext-chip";
 const LEGACY_CHIP_ID = "translate-ext-chip";
@@ -15,22 +15,38 @@ async function getApiOrigin(): Promise<string> {
   if (typeof apiOrigin === "string" && apiOrigin.length > 0) {
     return apiOrigin.replace(/\/$/, "");
   }
-  return DEFAULT_API_ORIGIN;
+  return DEFAULT_APP_ORIGIN;
 }
 
 /** Aynı sekmede app açıkken çerezlerle oturumu storage’a yazar (service worker CORS/cookie sorunu için). */
 async function syncExtensionAuthFromPage(): Promise<void> {
-  const origin = await getApiOrigin();
-  if (window.location.origin !== origin) return;
-  try {
-    const res = await fetch(`${origin}/api/settings`, { credentials: "include" });
-    const data = (await res.json()) as {
-      ok?: boolean;
-      authenticated?: boolean;
-      targetLanguage?: string;
-      extensionUi?: Record<string, string>;
-    };
-    if (data.ok) {
+  const configuredOrigin = await getApiOrigin();
+  const isHttpPage =
+    window.location.protocol === "http:" || window.location.protocol === "https:";
+  const candidates: string[] = [];
+
+  if (window.location.origin === configuredOrigin) {
+    candidates.push(configuredOrigin);
+  } else if (isHttpPage) {
+    candidates.push(window.location.origin, configuredOrigin);
+  } else {
+    candidates.push(configuredOrigin);
+  }
+
+  const tried = new Set<string>();
+  for (const origin of candidates) {
+    if (tried.has(origin)) continue;
+    tried.add(origin);
+    try {
+      const res = await fetch(`${origin}/api/settings`, { credentials: "include" });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        authenticated?: boolean;
+        targetLanguage?: string;
+        extensionUi?: Record<string, string>;
+      };
+      if (!data.ok) continue;
+
       const patch: Record<string, unknown> = {
         extensionAuthenticated: data.authenticated === true,
       };
@@ -38,10 +54,14 @@ async function syncExtensionAuthFromPage(): Promise<void> {
         patch.extensionUi = data.extensionUi;
         patch.extensionUiLang = data.targetLanguage ?? "en";
       }
+      if (origin !== configuredOrigin) {
+        patch.apiOrigin = origin;
+      }
       await chrome.storage.local.set(patch);
+      return;
+    } catch {
+      continue;
     }
-  } catch {
-    /* ağ */
   }
 }
 

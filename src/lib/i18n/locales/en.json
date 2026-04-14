@@ -94,7 +94,8 @@
       "active": "Active",
       "extensionId": "Extension ID",
       "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
-      "resyncButton": "Re-sync Ecosystem"
+      "resyncButton": "Re-sync Ecosystem",
+      "downloadButton": "Download extension (.zip)"
     },
     "billing": {
       "title": "Billing & Premium",

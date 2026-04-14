@@ -1,11 +1,31 @@
 import * as esbuild from "esbuild";
-import { copyFileSync, existsSync, mkdirSync, unlinkSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
+import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
 const out = join(root, "public", "extension");
+const envPath = join(root, ".env");
+const envLocalPath = join(root, ".env.local");
+
+if (existsSync(envPath)) loadEnvFile(envPath);
+if (existsSync(envLocalPath)) loadEnvFile(envLocalPath);
+
+const buildAppOrigin = (process.env.NEXT_PUBLIC_APP_URL ?? "")
+  .trim()
+  .replace(/\/$/, "");
+const defaultAppOrigin = buildAppOrigin || "http://localhost:3000";
+const define = {
+  __LINGOFLOW_APP_ORIGIN__: JSON.stringify(defaultAppOrigin),
+};
 
 mkdirSync(out, { recursive: true });
 
@@ -16,6 +36,7 @@ await esbuild.build({
   format: "esm",
   platform: "browser",
   target: "chrome114",
+  define,
 });
 
 await esbuild.build({
@@ -25,6 +46,7 @@ await esbuild.build({
   format: "iife",
   platform: "browser",
   target: "chrome114",
+  define,
   /** DevTools → Sources → content.js ilk satırda sürümü doğrula (Analyze metni bu dosyada yok) */
   banner: {
     js: `// LINGOFLOW_CONTENT_ICON_V2\n`,
@@ -38,12 +60,13 @@ await esbuild.build({
   format: "iife",
   platform: "browser",
   target: "chrome114",
+  define,
 });
 
-copyFileSync(
-  join(root, "src/extension/manifest.json"),
-  join(out, "manifest.json"),
+const manifest = JSON.parse(
+  readFileSync(join(root, "src/extension/manifest.json"), "utf8"),
 );
+writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 copyFileSync(
   join(root, "src/extension/sidepanel.html"),
   join(out, "sidepanel.html"),

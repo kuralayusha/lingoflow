@@ -94,7 +94,8 @@
       "active": "Aktif",
       "extensionId": "Uzantı Kimliği",
       "description": "Tarayıcı uzantın şu anda tüm cihazlarda nöral bağlamı ve kelime haritalarını gerçek zamanlı olarak senkronize ediyor.",
-      "resyncButton": "Ekosistemi tekrar senkronize et"
+      "resyncButton": "Ekosistemi tekrar senkronize et",
+      "downloadButton": "Uzantıyı indir (.zip)"
     },
     "billing": {
       "title": "Faturalandırma ve Premium",

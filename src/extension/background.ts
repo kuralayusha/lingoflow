@@ -1,4 +1,4 @@
-const DEFAULT_API_ORIGIN = "http://localhost:3000";
+import { DEFAULT_APP_ORIGIN } from "./config";
 
 /** API `data` ile uyumlu (src/lib/learner-analysis.ts) */
 type LearnerAnalysisJson = {
@@ -42,7 +42,7 @@ const fetchExt = (url: string, init?: RequestInit) =>
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.storage.local.get("apiOrigin").then((data) => {
     if (typeof data.apiOrigin !== "string" || !data.apiOrigin) {
-      void chrome.storage.local.set({ apiOrigin: DEFAULT_API_ORIGIN });
+      void chrome.storage.local.set({ apiOrigin: DEFAULT_APP_ORIGIN });
     }
   });
   void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
@@ -54,7 +54,59 @@ async function getApiOrigin(): Promise<string> {
   if (typeof apiOrigin === "string" && apiOrigin.length > 0) {
     return apiOrigin.replace(/\/$/, "");
   }
-  return DEFAULT_API_ORIGIN;
+  return DEFAULT_APP_ORIGIN;
+}
+
+function originFromUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+function appendCandidate(
+  set: Set<string>,
+  value: string | null,
+  expectedScheme: string,
+): void {
+  if (!value) return;
+  if (!value.startsWith(expectedScheme)) return;
+  set.add(value.replace(/\/$/, ""));
+}
+
+async function discoverApiOriginCandidates(
+  currentOrigin: string,
+): Promise<string[]> {
+  const expectedScheme = currentOrigin.startsWith("http://") ? "http://" : "https://";
+  const set = new Set<string>([currentOrigin]);
+  const tabs = await chrome.tabs.query({});
+
+  for (const tab of tabs) {
+    appendCandidate(set, originFromUrl(tab.url), expectedScheme);
+  }
+
+  if (currentOrigin.includes("localhost")) {
+    set.add(currentOrigin.replace("localhost", "127.0.0.1"));
+  } else if (currentOrigin.includes("127.0.0.1")) {
+    set.add(currentOrigin.replace("127.0.0.1", "localhost"));
+  }
+
+  return Array.from(set);
+}
+
+async function fetchSettings(
+  origin: string,
+): Promise<SettingsGetResponse | null> {
+  try {
+    const res = await fetchExt(`${origin}/api/settings`);
+    return (await res.json()) as SettingsGetResponse;
+  } catch {
+    return null;
+  }
 }
 
 type SettingsGetResponse = {
@@ -114,13 +166,22 @@ async function syncAuthViaContentTab(origin: string): Promise<void> {
 
 /** Cache extension UI strings + locale for the side panel (GET /api/settings). */
 async function syncSettingsFromServer(): Promise<void> {
-  const origin = await getApiOrigin();
-  let data: SettingsGetResponse | null = null;
-  try {
-    const res = await fetchExt(`${origin}/api/settings`);
-    data = (await res.json()) as SettingsGetResponse;
-  } catch {
-    data = null;
+  const configuredOrigin = await getApiOrigin();
+  let resolvedOrigin = configuredOrigin;
+  let data = await fetchSettings(configuredOrigin);
+
+  if (!data?.ok) {
+    const candidates = await discoverApiOriginCandidates(configuredOrigin);
+    for (const candidate of candidates) {
+      if (candidate === configuredOrigin) continue;
+      const probed = await fetchSettings(candidate);
+      if (probed?.ok) {
+        resolvedOrigin = candidate;
+        data = probed;
+        await chrome.storage.local.set({ apiOrigin: candidate });
+        break;
+      }
+    }
   }
 
   if (data?.ok) {
@@ -128,7 +189,7 @@ async function syncSettingsFromServer(): Promise<void> {
     if (data.authenticated === true) return;
   }
 
-  await syncAuthViaContentTab(origin);
+  await syncAuthViaContentTab(resolvedOrigin);
 }
 
 async function translateViaContentTab(
