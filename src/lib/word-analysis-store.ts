@@ -152,6 +152,53 @@ export async function hasWordAnalysisV0(
   return (count ?? 0) > 0;
 }
 
+/** Aynı term + dil çifti için mevcut satırlardan görüntülenme sayısı (tüm version’larda aynı olmalı). */
+export async function getViewCountForTermTriple(
+  admin: SupabaseClient,
+  term: string,
+  sourceLang: string,
+  targetLang: string,
+): Promise<number> {
+  const sl = normalizeSourceLangCode(sourceLang);
+  const tl = normalizeSourceLangCode(targetLang);
+  const { data, error } = await admin
+    .from("translate_word_analyses")
+    .select("view_count")
+    .eq("term", term)
+    .eq("source_lang", sl)
+    .eq("target_lang", tl)
+    .limit(1)
+    .maybeSingle();
+
+  if (error || data?.view_count === undefined || data.view_count === null) {
+    return 0;
+  }
+  return Number(data.view_count);
+}
+
+/**
+ * Aynı term + kaynak dil + hedef dil için tüm version satırlarında view_count +1.
+ * Sunucu yalnızca service role ile RPC çağırır.
+ */
+export async function incrementWordAnalysisViewCount(
+  admin: SupabaseClient,
+  term: string,
+  sourceLang: string,
+  targetLang: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const sl = normalizeSourceLangCode(sourceLang);
+  const tl = normalizeSourceLangCode(targetLang);
+  const { error } = await admin.rpc("increment_translate_word_analyses_view_count", {
+    p_term: term,
+    p_source_lang: sl,
+    p_target_lang: tl,
+  });
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}
+
 export async function getMaxVersion(
   admin: SupabaseClient,
   term: string,
@@ -189,6 +236,12 @@ export async function insertWordAnalysisRow(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const sl = normalizeSourceLangCode(row.sourceLang);
   const tl = normalizeSourceLangCode(row.targetLang);
+  const viewCount = await getViewCountForTermTriple(
+    admin,
+    row.term,
+    sl,
+    tl,
+  );
   const { error } = await admin.from("translate_word_analyses").insert({
     term: row.term,
     source_lang: sl,
@@ -196,6 +249,7 @@ export async function insertWordAnalysisRow(
     meaning_json: row.meaningJson as unknown as Record<string, unknown>,
     version: row.version,
     is_premium_analysis: row.isPremium,
+    view_count: viewCount,
   });
 
   if (error) {

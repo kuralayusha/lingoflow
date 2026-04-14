@@ -1,7 +1,9 @@
 "use client";
 
 import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/components/providers/I18nProvider";
+import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
 import { useAnimatedInteger } from "@/hooks/use-animated-integer";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -10,6 +12,7 @@ import {
   CheckCircle2,
   Flame,
   Medal,
+  Plus,
   PlusCircle,
   Search,
   Zap,
@@ -46,15 +49,20 @@ function formatNumber(value: number, locale: string): string {
 
 export default function DashboardPage() {
   const { dictionary, locale, t } = useI18n();
+  const { refreshNonce } = useProtectedPageRefresh();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [barsEntranceReady, setBarsEntranceReady] = useState(false);
 
+  const awaitingData = (loading || !dashboard) && !error;
+
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadDashboard() {
+      setDashboard(null);
+      setBarsEntranceReady(false);
       setLoading(true);
       setError(null);
       try {
@@ -89,7 +97,7 @@ export default function DashboardPage() {
 
     void loadDashboard();
     return () => controller.abort();
-  }, [t]);
+  }, [t, refreshNonce]);
 
   useEffect(() => {
     if (loading || !dashboard) {
@@ -148,7 +156,10 @@ export default function DashboardPage() {
   );
 
   const rank = useMemo(() => {
-    const points = dashboard?.metrics.rankPoint ?? 0;
+    if (!dashboard) {
+      return { title: "", subtitle: "" };
+    }
+    const points = dashboard.metrics.rankPoint ?? 0;
     if (points >= 2000) {
       return {
         title: dictionary.dashboard.metrics.rank.masterTitle,
@@ -171,7 +182,7 @@ export default function DashboardPage() {
       title: dictionary.dashboard.metrics.rank.beginnerTitle,
       subtitle: dictionary.dashboard.metrics.rank.beginnerSubtitle,
     };
-  }, [dashboard?.metrics.rankPoint, dictionary.dashboard.metrics.rank]);
+  }, [dashboard, dictionary.dashboard.metrics.rank]);
 
   function formatRelativeDay(isoDate: string): string {
     const todayIso =
@@ -234,7 +245,11 @@ export default function DashboardPage() {
         </div>
       ) : null}
 
-      <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-4">
+      <div
+        className={`mb-8 grid grid-cols-1 gap-6 transition-opacity duration-300 md:grid-cols-4 ${
+          awaitingData ? "opacity-90" : "opacity-100"
+        }`}
+      >
         <div className="glass-panel-shimmer shimmer-card group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02]">
           <div className="flex h-full flex-col justify-between">
             <div className="flex items-start justify-between">
@@ -248,10 +263,19 @@ export default function DashboardPage() {
               </span>
             </div>
             <div className="mt-4">
-              <p className="font-headline text-on-surface text-3xl font-black">
-                {formatNumber(animatedVolume, locale)}
-              </p>
-              <p className="text-on-surface-variant mt-1 text-xs">
+              <div className="min-h-[2.25rem]">
+                {awaitingData ? (
+                  <Skeleton
+                    className="h-[2.25rem] w-24 max-w-full rounded-md"
+                    aria-hidden
+                  />
+                ) : (
+                  <p className="font-headline text-on-surface text-3xl font-black leading-none">
+                    {formatNumber(animatedVolume, locale)}
+                  </p>
+                )}
+              </div>
+              <p className="text-on-surface-variant mt-1 text-xs leading-normal">
                 {dictionary.dashboard.metrics.volumeDescription}
               </p>
             </div>
@@ -271,10 +295,19 @@ export default function DashboardPage() {
               </span>
             </div>
             <div className="mt-4">
-              <p className="font-headline text-on-surface text-3xl font-black">
-                {formatNumber(animatedMastered, locale)}
-              </p>
-              <p className="text-on-surface-variant mt-1 text-xs">
+              <div className="min-h-[2.25rem]">
+                {awaitingData ? (
+                  <Skeleton
+                    className="h-[2.25rem] w-24 max-w-full rounded-md"
+                    aria-hidden
+                  />
+                ) : (
+                  <p className="font-headline text-on-surface text-3xl font-black leading-none">
+                    {formatNumber(animatedMastered, locale)}
+                  </p>
+                )}
+              </div>
+              <p className="text-on-surface-variant mt-1 text-xs leading-normal">
                 {dictionary.dashboard.metrics.masteryDescription}
               </p>
             </div>
@@ -292,12 +325,21 @@ export default function DashboardPage() {
               {dictionary.dashboard.metrics.consistency}
             </span>
           </div>
-          <p className="font-headline text-on-surface text-3xl font-black">
-            {t("dashboard.metrics.streakDays", {
-              count: animatedStreak,
-            })}
-          </p>
-          <p className="text-on-surface-variant mt-1 text-xs">
+          <div className="min-h-[2.25rem]">
+            {awaitingData ? (
+              <Skeleton
+                className="h-[2.25rem] w-28 max-w-full rounded-md"
+                aria-hidden
+              />
+            ) : (
+              <p className="font-headline text-on-surface text-3xl font-black leading-none">
+                {t("dashboard.metrics.streakDays", {
+                  count: animatedStreak,
+                })}
+              </p>
+            )}
+          </div>
+          <p className="text-on-surface-variant mt-1 text-xs leading-normal">
             {dictionary.dashboard.metrics.dailyFlowStreak}
           </p>
         </div>
@@ -313,12 +355,27 @@ export default function DashboardPage() {
               {dictionary.dashboard.metrics.status}
             </span>
           </div>
-          <p className="font-headline text-on-surface truncate text-xl font-black">
-            {rank.title}
-          </p>
-          <p className="text-on-surface-variant mt-1 text-xs">
-            {rank.subtitle}
-          </p>
+          {awaitingData ? (
+            <div className="flex min-h-[2.875rem] flex-col gap-1">
+              <Skeleton
+                className="h-7 w-full max-w-[12rem] rounded-md"
+                aria-hidden
+              />
+              <Skeleton
+                className="h-3.5 w-full max-w-[10rem] rounded-md"
+                aria-hidden
+              />
+            </div>
+          ) : (
+            <>
+              <p className="font-headline text-on-surface truncate text-xl font-black leading-tight">
+                {rank.title}
+              </p>
+              <p className="text-on-surface-variant mt-1 text-xs leading-normal">
+                {rank.subtitle}
+              </p>
+            </>
+          )}
         </div>
       </div>
 
@@ -349,7 +406,24 @@ export default function DashboardPage() {
               <div className="border-on-surface w-full border-t" />
               <div className="border-on-surface w-full border-t" />
             </div>
-            {activityBars.map((bar, index) => {
+            {awaitingData
+              ? Array.from({ length: 7 }).map((_, index) => (
+                  <div
+                    key={`chart-sk-${index}`}
+                    className="group/bar flex h-full min-h-0 flex-1 flex-col items-center justify-end gap-4"
+                  >
+                    <div className="relative flex min-h-0 w-12 flex-1 flex-col justify-end">
+                      <div
+                        className="bg-surface-container-highest/70 relative w-full animate-pulse overflow-hidden rounded-t-lg"
+                        style={{ height: "12%" }}
+                      />
+                    </div>
+                    <Skeleton className="h-3 w-8" aria-hidden />
+                  </div>
+                ))
+              : null}
+            {!awaitingData
+              ? activityBars.map((bar, index) => {
               const isHighlight = bar.value > 0;
               const staggerMs = index * 80;
               const barTransition =
@@ -386,13 +460,14 @@ export default function DashboardPage() {
                   </span>
                 </div>
               );
-            })}
+            })
+              : null}
           </div>
         </div>
 
-        <div className="from-secondary-container group shadow-secondary/10 relative col-span-12 flex flex-col justify-between overflow-hidden rounded-[1.5rem] bg-gradient-to-br to-[#060e20] p-8 shadow-2xl lg:col-span-4">
+        <div className="from-secondary-container group shadow-secondary/10 relative col-span-12 flex min-h-[280px] flex-col overflow-hidden rounded-[1.5rem] bg-gradient-to-br to-[#060e20] p-8 shadow-2xl lg:col-span-4">
           <div className="bg-secondary/10 absolute top-0 right-0 h-32 w-32 -translate-y-1/2 translate-x-1/2 blur-3xl" />
-          <div>
+          <div className="relative z-10 shrink-0">
             <h3 className="font-headline text-on-secondary-container mb-2 text-3xl leading-tight font-black">
               {dictionary.dashboard.practice.title}
             </h3>
@@ -400,9 +475,30 @@ export default function DashboardPage() {
               {dictionary.dashboard.practice.subtitle}
             </p>
           </div>
+
+          <div
+            className="relative z-[1] flex flex-1 flex-col items-center justify-center py-6"
+            aria-hidden
+          >
+            <div className="pointer-events-none flex items-center justify-center gap-3 sm:gap-5">
+              <Plus
+                className="text-on-secondary-container h-8 w-8 opacity-[0.12] sm:h-10 sm:w-10"
+                strokeWidth={1.5}
+              />
+              <Flame
+                className="text-secondary h-36 w-36 opacity-[0.14] sm:h-40 sm:w-40"
+                strokeWidth={1.15}
+              />
+              <Plus
+                className="text-on-secondary-container h-8 w-8 opacity-[0.12] sm:h-10 sm:w-10"
+                strokeWidth={1.5}
+              />
+            </div>
+          </div>
+
           <button
             type="button"
-            className="text-on-secondary bg-secondary group-hover:bg-secondary-fixed mt-8 flex items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all duration-300"
+            className="text-on-secondary bg-secondary group-hover:bg-secondary-fixed relative z-10 mt-auto flex w-full shrink-0 items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all duration-300"
           >
             <Zap className="h-5 w-5" aria-hidden strokeWidth={2} />
             {dictionary.dashboard.practice.button}
@@ -416,7 +512,23 @@ export default function DashboardPage() {
             </h3>
           </div>
           <div className="space-y-4">
-            {(dashboard?.recent ?? []).length === 0 ? (
+            {awaitingData ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={`feed-sk-${i}`}
+                  className="bg-surface-container-highest/40 flex items-center justify-between rounded-2xl p-4"
+                >
+                  <div className="flex items-center gap-4">
+                    <Skeleton className="h-10 w-10 shrink-0 rounded-full" aria-hidden />
+                    <div className="min-w-0 space-y-2">
+                      <Skeleton className="h-4 w-48 max-w-[70vw]" aria-hidden />
+                      <Skeleton className="h-3 w-32" aria-hidden />
+                    </div>
+                  </div>
+                  <Skeleton className="h-3 w-16 shrink-0" aria-hidden />
+                </div>
+              ))
+            ) : (dashboard?.recent ?? []).length === 0 ? (
               <div className="text-on-surface-variant rounded-2xl bg-surface-container-highest/40 p-4 text-sm">
                 {dictionary.dashboard.feed.empty}
               </div>

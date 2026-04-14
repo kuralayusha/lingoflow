@@ -236,24 +236,40 @@
       "playSoundAria": "Sesi çal",
       "addToLibrary": "Kütüphaneye ekle",
       "seeUsageGraph": "Kullanım grafiğini gör",
-      "imageAlt": "Ethereal ışıkla sakin göl üzerinde yumuşak sabah sisleri"
+      "trackWord": "Takip et",
+      "markExpert": "Uzmanca bildiğini işaretle",
+      "markExpertBusy": "Kaydediliyor…",
+      "markExpertDone": "Uzmanca işaretlendi",
+      "markExpertError": "Durum güncellenemedi.",
+      "imageAlt": "Ethereal ışıkla sakin göl üzerinde yumuşak sabah sisleri",
+      "empty": "Henüz kelime önerisi yok. Kütüphanenize kelime ekleyin.",
+      "fromLibraryNote": "Kütüphanenizden seçildi",
+      "addDone": "Kütüphaneye eklendi",
+      "addBusy": "Ekleniyor…"
     },
     "leaderboard": {
       "title": "Öne çıkan öğrenciler",
       "viewFull": "Tüm sıralamayı gör",
-      "masteryLine": "Ustalık: {words}"
+      "masteryLine": "Ustalık: {words}",
+      "pointsLine": "Sıra puanı: {points}"
     },
     "leaders": {
       "leader1MasteryWords": "2,4 bin kelime",
       "leader2MasteryWords": "2,1 bin kelime",
       "leader3MasteryWords": "1,9 bin kelime"
     },
+    "errors": {
+      "loadFailed": "Topluluk yüklenemedi."
+    },
     "trending": {
       "title": "Dünya genelinde trend",
-      "subtitle": "Son 24 saatte en çok aranan terimler",
+      "subtitle": "En çok görüntülenen kelime analizleri (tüm diller)",
       "prevAria": "Önceki",
       "nextAria": "Sonraki",
       "cardLabel": "#{rank} TREND",
+      "viewCountLine": "{count} görüntülenme",
+      "openDetailAria": "“{term}” kelimesinin detayını aç",
+      "empty": "Henüz görüntülenme verisi yok.",
       "searchCount1": "12,4 bin arama",
       "searchCount2": "9,1 bin arama",
       "searchCount3": "8,2 bin arama",
@@ -341,7 +357,20 @@
     },
     "closePanelAria": "Paneli kapat",
     "closeButtonAria": "Kapat",
-    "noData": "Veri yok."
+    "noData": "Veri yok.",
+    "pageTitle": "Öğrenme notu",
+    "loadingStatus": "İnceleniyor…",
+    "badgeTitle": "Algılanan kaynak dil → öğrenilen dil",
+    "sectionSelection": "Seçim",
+    "sectionTranslation": "Çeviri",
+    "sectionMeaning": "Anlam",
+    "sectionGrammar": "Dilbilgisi",
+    "sectionSynonyms": "Eş anlamlılar",
+    "sectionAntonyms": "Zıt anlamlılar",
+    "sectionCollocations": "Birlikte kullanımlar",
+    "sectionExamples": "Örnekler",
+    "sectionPronunciation": "Telaffuz",
+    "quickGlossTitle": "Kısa karşılık"
   },
   "common": {
     "dash": "—",

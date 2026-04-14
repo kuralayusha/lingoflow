@@ -1,6 +1,7 @@
 "use client";
 
 import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
+import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +30,7 @@ const BILLING_ROWS = [
 
 export default function SettingsPage() {
   const { refresh: refreshProfile, setTargetLanguageLocal } = useProfile();
+  const { refreshNonce } = useProtectedPageRefresh();
   const { dictionary, setLocale, t } = useI18n();
   const langId = useId();
   const nameId = useId();
@@ -44,6 +46,8 @@ export default function SettingsPage() {
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setMessage(null);
     fetch("/api/settings", { credentials: "include" })
       .then((r) => r.json())
       .then(
@@ -67,7 +71,7 @@ export default function SettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshNonce]);
 
   async function onSubmitSettings(e: React.FormEvent) {
     e.preventDefault();

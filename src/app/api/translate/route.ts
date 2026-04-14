@@ -18,6 +18,7 @@ import {
   getWordAnalysisV0Row,
   getWordAnalysisV0RowIfUniqueForTermAndTarget,
   hasWordAnalysisV0,
+  incrementWordAnalysisViewCount,
   insertWordAnalysisRow,
   isLikelySingleWordForCache,
   normalizeSourceLangCode,
@@ -318,6 +319,17 @@ export async function POST(request: Request) {
           log.warn("translate_track_word_insert_fail", { message: tr.message });
         }
       }
+      if (cachedRow.meaningJson.inputType === "word") {
+        const vc = await incrementWordAnalysisViewCount(
+          admin,
+          term,
+          cachedRow.sourceLang,
+          targetLanguage,
+        );
+        if (!vc.ok) {
+          log.warn("translate_word_analysis_view_count_fail", { message: vc.error });
+        }
+      }
       const normalizedCache = normalizeLearnerAnalysisPayload(cachedRow.meaningJson);
       const cachePayload = isLearnerAnalysisJson(normalizedCache)
         ? normalizedCache
@@ -472,6 +484,11 @@ export async function POST(request: Request) {
         sl,
         tl,
       );
+
+      const vc = await incrementWordAnalysisViewCount(admin, term, sl, tl);
+      if (!vc.ok) {
+        log.warn("translate_word_analysis_view_count_fail", { message: vc.error });
+      }
     }
 
     return NextResponse.json(

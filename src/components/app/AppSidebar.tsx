@@ -9,6 +9,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -33,9 +34,17 @@ const navItems: NavItem[] = [
 
 const iconClass = "h-[22px] w-[22px] shrink-0";
 
+/** Alt rota (örn. /training/...) iken üst sekmenin aktif sayılması */
+function isNavActive(pathname: string, href: string): boolean {
+  if (pathname === href) return true;
+  if (href !== "/" && pathname.startsWith(`${href}/`)) return true;
+  return false;
+}
+
 export function AppSidebar() {
   const pathname = usePathname();
   const { t } = useI18n();
+  const { triggerPageRefresh } = useProtectedPageRefresh();
 
   return (
     <aside className="fixed left-0 top-0 z-50 flex h-full w-64 flex-col bg-[#0b1326] px-6 py-8 shadow-[0_0_64px_rgba(210,187,255,0.06)] dark:bg-[#0b1326]">
@@ -49,7 +58,7 @@ export function AppSidebar() {
       </div>
       <nav className="flex-1 space-y-2">
         {navItems.map((item) => {
-          const isActive = item.href === pathname;
+          const isActive = isNavActive(pathname, item.href);
           const baseClass =
             "flex items-center gap-3 rounded-xl px-4 py-3 font-label text-sm transition-all duration-300";
           const Icon = item.Icon;
@@ -57,6 +66,13 @@ export function AppSidebar() {
             <Link
               key={item.href}
               href={item.href}
+              scroll={!isActive}
+              onClick={(e) => {
+                if (isActive) {
+                  e.preventDefault();
+                  triggerPageRefresh();
+                }
+              }}
               className={`${baseClass} ${
                 isActive
                   ? "scale-[1.02] border-r-2 border-[#d2bbff] bg-[#bec6e0]/5 font-bold text-[#d2bbff]"

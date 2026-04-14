@@ -60,11 +60,17 @@ export type TranslateProfileRow = {
 };
 
 /** translate_profile_stats: kullanıcı başına tek satır (rank, takip sayısı, mastery toplamı). */
+export type LangMixJsonEntry = { lang: string; percent: number };
+
 export type TranslateProfileStatsRow = {
   user_id: string;
   tracked_words_count: number;
   mastery_sum: number;
   rank_point: number;
+  /** Takip edilen kelimelerden: en çok 3 kaynak dil, yüzdeler toplamı ~100 */
+  source_lang_mix: LangMixJsonEntry[] | unknown;
+  /** Aynı mantıkla hedef çeviri dilleri */
+  target_lang_mix: LangMixJsonEntry[] | unknown;
 };
 
 /**
@@ -125,7 +131,9 @@ export async function fetchTranslateProfileStatsRow(
 ): Promise<{ data: TranslateProfileStatsRow | null; error: Error | null }> {
   const { data, error } = await supabase
     .from("translate_profile_stats")
-    .select("user_id, tracked_words_count, mastery_sum, rank_point")
+    .select(
+      "user_id, tracked_words_count, mastery_sum, rank_point, source_lang_mix, target_lang_mix",
+    )
     .eq("user_id", userId)
     .maybeSingle();
 

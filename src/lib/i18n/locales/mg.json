@@ -345,6 +345,19 @@
     },
     "closePanelAria": "Close panel",
     "closeButtonAria": "Close",
-    "noData": "No data."
+    "noData": "No data.",
+    "pageTitle": "Learning note",
+    "loadingStatus": "Analyzing…",
+    "badgeTitle": "Detected source language → learner language",
+    "sectionSelection": "Selection",
+    "sectionTranslation": "Translation",
+    "sectionMeaning": "Meaning",
+    "sectionGrammar": "Grammar",
+    "sectionSynonyms": "Synonyms",
+    "sectionAntonyms": "Antonyms",
+    "sectionCollocations": "Collocations",
+    "sectionExamples": "Examples",
+    "sectionPronunciation": "Pronunciation",
+    "quickGlossTitle": "Quick gloss"
   }
 }

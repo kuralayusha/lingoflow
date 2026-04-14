@@ -1,8 +1,10 @@
 "use client";
 
 import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LibraryWordCheckbox } from "@/components/library/LibraryWordCheckbox";
 import { useI18n } from "@/components/providers/I18nProvider";
+import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
 import { LibraryEntrySheet } from "@/components/library/LibraryEntrySheet";
 import type { LibraryEntryListItem } from "@/lib/library-api";
 import {
@@ -91,6 +93,7 @@ type EntriesResponse = {
 
 export default function LibraryPage() {
   const { t, dictionary, locale } = useI18n();
+  const { refreshNonce } = useProtectedPageRefresh();
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sourceLang, setSourceLang] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "learning" | "mastered">("all");
@@ -111,6 +114,8 @@ export default function LibraryPage() {
   const [sheetTrackedId, setSheetTrackedId] = useState<string | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  /** Sidebar yumuşak yenilemede true; sadece o zaman liste anında boşalır. */
+  const prevRefreshNonceRef = useRef(refreshNonce);
   /** Son tek tıklanan satır indeksi (Shift+aralık seçiminin başlangıcı). */
   const lastAnchorIndexRef = useRef<number | null>(null);
   const filterKey = useMemo(
@@ -165,10 +170,20 @@ export default function LibraryPage() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setListError(null);
+    const softNavRefresh = prevRefreshNonceRef.current !== refreshNonce;
+    prevRefreshNonceRef.current = refreshNonce;
+
+    if (softNavRefresh) {
+      setItems([]);
+      setTotalCount(0);
+      setAvailableLangs([]);
+      setSelectedIds(new Set());
+      setSheetTrackedId(null);
+    }
     setNextCursor(null);
     setHasMore(false);
+    setListError(null);
+    setLoading(true);
     void (async () => {
       try {
         await fetchPage(null, false);
@@ -184,7 +199,7 @@ export default function LibraryPage() {
     return () => {
       cancelled = true;
     };
-  }, [filterKey, fetchPage, t]);
+  }, [filterKey, fetchPage, t, refreshNonce]);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || loadingMore || !nextCursor || loading) return;
@@ -399,10 +414,101 @@ export default function LibraryPage() {
       ) : null}
 
       {loading && !items.length ? (
-        <div className="text-on-surface-variant flex items-center gap-2 py-16">
-          <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
-          <span>{t("libraryPage.loading")}</span>
-        </div>
+        view === "grid" ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={`lib-sk-${i}`} className="group relative">
+                <div className="relative w-full overflow-hidden rounded-xl bg-surface-container-low p-6 pr-12 text-left">
+                  <div className="mb-4">
+                    <Skeleton
+                      className="mb-1 h-8 max-w-[min(100%,15rem)]"
+                      aria-hidden
+                    />
+                    <Skeleton className="h-4 w-[72%] max-w-[11rem]" aria-hidden />
+                  </div>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="mb-1 flex justify-between gap-2">
+                        <Skeleton className="h-2.5 w-14" aria-hidden />
+                        <Skeleton className="h-2.5 w-8" aria-hidden />
+                      </div>
+                      <div className="bg-surface-container-highest h-1 w-full overflow-hidden rounded-full">
+                        <Skeleton className="h-full w-[45%] rounded-full opacity-60" aria-hidden />
+                      </div>
+                    </div>
+                    <div className="text-on-surface-variant flex items-center gap-2 text-xs">
+                      <Skeleton className="h-4 w-4 shrink-0 rounded" aria-hidden />
+                      <Skeleton className="h-3 w-28" aria-hidden />
+                    </div>
+                  </div>
+                  <div className="shimmer-card pointer-events-none absolute inset-0" />
+                </div>
+                <div className="absolute top-4 right-4 z-[2]" aria-hidden>
+                  <Skeleton className="h-6 w-6 rounded-lg" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div
+              className="border-outline-variant/15 text-on-surface-variant font-label hidden grid-cols-[minmax(0,1.2fr)_minmax(10rem,14rem)_minmax(8rem,1fr)] gap-4 border-b px-4 py-2 pr-14 text-[10px] font-bold tracking-widest uppercase md:grid"
+              aria-hidden
+            >
+              <span>{dictionary.libraryPage.listHeaders.word}</span>
+              <span>{dictionary.libraryPage.listHeaders.mastery}</span>
+              <span className="min-w-0">{dictionary.libraryPage.listHeaders.lastPracticed}</span>
+            </div>
+            <ul className="flex flex-col gap-2" aria-busy="true" aria-label={t("libraryPage.loading")}>
+              {Array.from({ length: 10 }).map((_, i) => (
+                <li key={`lib-list-sk-${i}`}>
+                  <div className="group relative">
+                    <div className="border-outline-variant/10 relative overflow-hidden rounded-xl border bg-surface-container-low px-4 py-3 pr-14 shadow-sm md:py-3.5">
+                      <div className="relative z-[1] grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(10rem,14rem)_minmax(8rem,1fr)] md:items-center md:gap-4 md:pr-4">
+                        <div className="min-w-0">
+                          <Skeleton
+                            className="mb-0.5 h-7 w-full max-w-md md:h-7"
+                            aria-hidden
+                          />
+                          <Skeleton className="h-4 w-[85%] max-w-sm" aria-hidden />
+                        </div>
+                        <div className="md:pt-0">
+                          <Skeleton
+                            className="text-on-surface-variant mb-1 h-2.5 w-16 md:hidden"
+                            aria-hidden
+                          />
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="bg-surface-container-highest h-1 w-full overflow-hidden rounded-full">
+                                <Skeleton
+                                  className="h-full w-[55%] rounded-full opacity-60"
+                                  aria-hidden
+                                />
+                              </div>
+                            </div>
+                            <Skeleton className="h-4 w-10 shrink-0" aria-hidden />
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 md:justify-start">
+                          <Skeleton className="h-4 w-4 shrink-0 rounded" aria-hidden />
+                          <Skeleton className="h-3 min-w-0 flex-1 max-w-[10rem]" aria-hidden />
+                        </div>
+                      </div>
+                      <div className="shimmer-card pointer-events-none absolute inset-0 opacity-40" />
+                    </div>
+                    <div className="absolute top-1/2 right-3 z-[2] -translate-y-1/2 md:right-4" aria-hidden>
+                      <Skeleton className="h-6 w-6 rounded-lg" />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="text-on-surface-variant flex items-center justify-center gap-2 py-4 text-sm">
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+              <span>{t("libraryPage.loading")}</span>
+            </div>
+          </div>
+        )
       ) : emptyLibrary ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <div className="relative mb-8 h-64 w-64">
