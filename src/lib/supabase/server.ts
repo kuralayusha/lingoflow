@@ -3,6 +3,18 @@ import { createClient, type SupabaseClient, type User } from "@supabase/supabase
 import { cookies } from "next/headers";
 
 type RequestAuthSource = "bearer" | "cookie" | null;
+type RequestAuthScheme = "bearer" | "other" | null;
+
+export type RequestAuthTransportDebug = {
+  hasAuthorizationHeader: boolean;
+  authorizationScheme: RequestAuthScheme;
+  hasBearerToken: boolean;
+  bearerTokenLength: number | null;
+  bearerLooksLikeJwt: boolean;
+  hasCookieHeader: boolean;
+  cookieCount: number;
+  supabaseCookieNames: string[];
+};
 
 function getSupabaseUrlAndKey(): { url: string; key: string } {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -26,6 +38,44 @@ function readBearerAccessToken(request: Request): string | null {
   const match = authorization.match(/^Bearer\s+(.+)$/i);
   const token = match?.[1]?.trim();
   return token ? token : null;
+}
+
+function readAuthorizationScheme(request: Request): RequestAuthScheme {
+  const authorization = request.headers.get("authorization")?.trim();
+  if (!authorization) return null;
+
+  const scheme = authorization.split(/\s+/, 1)[0]?.toLowerCase();
+  if (!scheme) return null;
+  return scheme === "bearer" ? "bearer" : "other";
+}
+
+function readCookieNames(request: Request): string[] {
+  const rawCookieHeader = request.headers.get("cookie")?.trim();
+  if (!rawCookieHeader) return [];
+
+  return rawCookieHeader
+    .split(";")
+    .map((part) => part.split("=", 1)[0]?.trim() ?? "")
+    .filter(Boolean);
+}
+
+export function getRequestAuthTransportDebug(
+  request: Request,
+): RequestAuthTransportDebug {
+  const bearerToken = readBearerAccessToken(request);
+  const cookieNames = readCookieNames(request);
+  const supabaseCookieNames = cookieNames.filter((name) => name.startsWith("sb-"));
+
+  return {
+    hasAuthorizationHeader: request.headers.has("authorization"),
+    authorizationScheme: readAuthorizationScheme(request),
+    hasBearerToken: bearerToken !== null,
+    bearerTokenLength: bearerToken?.length ?? null,
+    bearerLooksLikeJwt: bearerToken?.split(".").length === 3,
+    hasCookieHeader: request.headers.has("cookie"),
+    cookieCount: cookieNames.length,
+    supabaseCookieNames,
+  };
 }
 
 function createBearerClient(accessToken: string): SupabaseClient {

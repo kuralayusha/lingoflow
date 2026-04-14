@@ -9,7 +9,10 @@ import { isAllowedLanguage } from "@/lib/languages";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow, getTargetLanguage } from "@/lib/settings-service";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { resolveRequestAuth } from "@/lib/supabase/server";
+import {
+  getRequestAuthTransportDebug,
+  resolveRequestAuth,
+} from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { ensureUserTracksWordAnalysis } from "@/lib/user-tracked-words";
 import {
@@ -130,6 +133,7 @@ export async function POST(request: Request) {
   const log = createRequestLogger(requestId);
   const started = performance.now();
   log.info("translate_post_start", { path: "/api/translate" });
+  log.info("translate_auth_transport", getRequestAuthTransportDebug(request));
 
   const apiKey = process.env.GEMINI_API_KEY;
   const modelName = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
@@ -205,6 +209,10 @@ export async function POST(request: Request) {
   }
 
   const { supabase, user, authSource } = auth;
+  log.info("translate_auth_resolved", {
+    authSource,
+    authenticated: user !== null,
+  });
 
   if (!user) {
     log.warn("translate_unauthenticated", {
