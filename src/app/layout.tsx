@@ -1,3 +1,4 @@
+import { NavigationTopLoader } from "@/components/app/NavigationTopLoader";
 import { ScrollToTopOnRoute } from "@/components/app/ScrollToTopOnRoute";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import type { Metadata, Viewport } from "next";
@@ -44,6 +45,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <QueryProvider>
+          <NavigationTopLoader />
           <ScrollToTopOnRoute />
           {children}
         </QueryProvider>
