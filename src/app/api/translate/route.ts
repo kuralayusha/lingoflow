@@ -462,6 +462,11 @@ export async function POST(request: Request) {
     });
 
     const prompt = buildLearnerPrompt(targetLanguage, text);
+    log.info("translate_gemini_prompt_full", {
+      targetLanguage,
+      promptCharLength: prompt.length,
+      prompt,
+    });
 
     const result = await model.generateContent(prompt);
     const usageMetadata = (
