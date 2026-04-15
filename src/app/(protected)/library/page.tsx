@@ -370,18 +370,18 @@ export default function LibraryPage() {
 
       {loading && !items.length ? (
         view === "grid" ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={`lib-sk-${i}`} className="group relative">
-                <div className="relative w-full overflow-hidden rounded-xl bg-surface-container-low p-6 pr-12 text-left">
-                  <div className="mb-4">
+              <div key={`lib-sk-${i}`} className="group relative flex min-h-0 flex-col">
+                <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-xl bg-surface-container-low p-6 pr-12 text-left">
+                  <div className="mb-4 min-h-0 flex-1">
                     <Skeleton
                       className="mb-1 h-8 max-w-[min(100%,15rem)]"
                       aria-hidden
                     />
                     <Skeleton className="h-4 w-[72%] max-w-[11rem]" aria-hidden />
                   </div>
-                  <div className="space-y-4">
+                  <div className="mt-auto space-y-4">
                     <div>
                       <div className="mb-1 flex justify-between gap-2">
                         <Skeleton className="h-2.5 w-14" aria-hidden />
@@ -483,21 +483,21 @@ export default function LibraryPage() {
           </p>
         </div>
       ) : view === "grid" ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((entry, index) => {
             const bar = masteryVariant(entry.masteryScore);
             const checked = selectedIds.has(entry.id);
             return (
-              <div key={entry.id} className="group relative">
+              <div key={entry.id} className="group relative flex min-h-0 flex-col">
                 <button
                   type="button"
                   onClick={() => setSheetTrackedId(entry.id)}
-                  className="hover:bg-surface-bright group-hover:-translate-y-1 relative w-full transform overflow-hidden rounded-xl bg-surface-container-low p-6 pr-12 text-left transition-all duration-300"
+                  className="hover:bg-surface-bright group-hover:-translate-y-1 relative flex h-full min-h-0 w-full transform flex-col overflow-hidden rounded-xl bg-surface-container-low p-6 pr-12 text-left transition-all duration-300"
                   aria-label={t("libraryPage.aria.openDetail", {
                     term: entry.term || dictionary.common.dash,
                   })}
                 >
-                  <div className="mb-4">
+                  <div className="mb-4 min-h-0 min-w-0 flex-1">
                     <h3 className="text-on-surface mb-1 text-2xl font-black tracking-tight">
                       {entry.term || dictionary.common.dash}
                     </h3>
@@ -505,7 +505,7 @@ export default function LibraryPage() {
                       {entry.gloss || dictionary.common.dash}
                     </p>
                   </div>
-                  <div className="space-y-4">
+                  <div className="mt-auto space-y-4">
                     <MasteryBar
                       mastery={entry.masteryScore}
                       variant={bar}
