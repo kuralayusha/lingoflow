@@ -6,7 +6,13 @@ import { LibraryWordCheckbox } from "@/components/library/LibraryWordCheckbox";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
 import { LibraryEntrySheet } from "@/components/library/LibraryEntrySheet";
+import {
+  getLibraryEntries,
+  patchLibraryEntriesBatch,
+  type LibraryEntriesPayload,
+} from "@/lib/client-api";
 import type { LibraryEntryListItem } from "@/lib/library-api";
+import { queryKeys } from "@/lib/query-keys";
 import {
   BadgeCheck,
   Calendar,
@@ -23,6 +29,11 @@ import {
   useState,
   type MouseEvent,
 } from "react";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 type BarVariant = "success" | "error";
 
@@ -77,51 +88,87 @@ function MasteryBarCompact({ mastery, variant }: { mastery: number; variant: Bar
   );
 }
 
-type LangOption = { code: string; label: string };
-
-type EntriesResponse = {
-  ok: boolean;
-  data?: {
-    items: LibraryEntryListItem[];
-    totalCount: number;
-    hasMore: boolean;
-    nextCursor: string | null;
-    availableSourceLangs: LangOption[];
-  };
-  error?: string;
-};
-
 export default function LibraryPage() {
   const { t, dictionary, locale } = useI18n();
+  const queryClient = useQueryClient();
   const { refreshNonce } = useProtectedPageRefresh();
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sourceLang, setSourceLang] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "learning" | "mastered">("all");
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
-
-  const [items, setItems] = useState<LibraryEntryListItem[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [availableLangs, setAvailableLangs] = useState<LangOption[]>([]);
-
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [listError, setListError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const [batchBusy, setBatchBusy] = useState(false);
   const [sheetTrackedId, setSheetTrackedId] = useState<string | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  /** Sidebar yumuşak yenilemede true; sadece o zaman liste anında boşalır. */
-  const prevRefreshNonceRef = useRef(refreshNonce);
   /** Son tek tıklanan satır indeksi (Shift+aralık seçiminin başlangıcı). */
   const lastAnchorIndexRef = useRef<number | null>(null);
-  const filterKey = useMemo(
-    () => `${sourceLang}|${statusFilter}|${sort}`,
-    [sourceLang, statusFilter, sort],
+  const libraryKey = queryKeys.libraryEntries({
+    sourceLang,
+    statusFilter,
+    sort,
+    refreshNonce,
+  });
+  const libraryQuery = useInfiniteQuery<LibraryEntriesPayload, Error>({
+    queryKey: libraryKey,
+    queryFn: ({ pageParam }) =>
+      getLibraryEntries({
+        sourceLang,
+        status: statusFilter,
+        sort,
+        limit: 50,
+        cursor: typeof pageParam === "string" ? pageParam : null,
+      }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.nextCursor : undefined,
+  });
+
+  const items = useMemo(() => {
+    const out: LibraryEntryListItem[] = [];
+    const seen = new Set<string>();
+    for (const page of libraryQuery.data?.pages ?? []) {
+      for (const item of page.items) {
+        if (seen.has(item.id)) continue;
+        seen.add(item.id);
+        out.push(item);
+      }
+    }
+    return out;
+  }, [libraryQuery.data?.pages]);
+
+  const totalCount = libraryQuery.data?.pages[0]?.totalCount ?? 0;
+  const availableLangs = useMemo(
+    () => libraryQuery.data?.pages[0]?.availableSourceLangs ?? [],
+    [libraryQuery.data?.pages],
   );
+  const hasMore = Boolean(libraryQuery.hasNextPage);
+  const loading = libraryQuery.isPending;
+  const loadingMore = libraryQuery.isFetchingNextPage;
+  const listError = libraryQuery.isError
+    ? libraryQuery.error.message || t("libraryPage.errors.listLoadFailed")
+    : actionError;
+
+  const batchMutation = useMutation({
+    mutationFn: (input: { ids: string[]; action: "mastered" | "learning" }) =>
+      patchLibraryEntriesBatch(input),
+    onSuccess: async () => {
+      setSelectedIds(new Set());
+      lastAnchorIndexRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: libraryKey });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      void queryClient.invalidateQueries({ queryKey: ["community"] });
+    },
+    onError: (error) => {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : t("libraryPage.errors.updateFailed"),
+      );
+    },
+  });
+  const batchBusy = batchMutation.isPending;
 
   const formatLastPracticed = useCallback(
     (iso: string | null) => {
@@ -134,89 +181,20 @@ export default function LibraryPage() {
     [locale, t],
   );
 
-  const fetchPage = useCallback(
-    async (cursor: string | null, append: boolean) => {
-      const params = new URLSearchParams();
-      params.set("sourceLang", sourceLang);
-      params.set("status", statusFilter);
-      params.set("sort", sort);
-      params.set("limit", "50");
-      if (cursor) params.set("cursor", cursor);
-
-      const res = await fetch(`/api/library/entries?${params.toString()}`, {
-        credentials: "include",
-      });
-      const json = (await res.json()) as EntriesResponse;
-      if (!res.ok || !json.ok || !json.data) {
-        throw new Error(json.error ?? t("libraryPage.errors.listLoadFailed"));
-      }
-      const d = json.data;
-      if (append) {
-        setItems((prev) => {
-          const seen = new Set(prev.map((x) => x.id));
-          const extra = d.items.filter((x) => !seen.has(x.id));
-          return [...prev, ...extra];
-        });
-      } else {
-        setItems(d.items);
-        setAvailableLangs(d.availableSourceLangs);
-      }
-      setTotalCount(d.totalCount);
-      setHasMore(d.hasMore);
-      setNextCursor(d.nextCursor);
-    },
-    [sourceLang, statusFilter, sort, t],
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    const softNavRefresh = prevRefreshNonceRef.current !== refreshNonce;
-    prevRefreshNonceRef.current = refreshNonce;
-
-    if (softNavRefresh) {
-      setItems([]);
-      setTotalCount(0);
-      setAvailableLangs([]);
-      setSelectedIds(new Set());
-      setSheetTrackedId(null);
-    }
-    setNextCursor(null);
-    setHasMore(false);
-    setListError(null);
-    setLoading(true);
-    void (async () => {
-      try {
-        await fetchPage(null, false);
-      } catch (e) {
-        if (!cancelled) {
-          setListError(e instanceof Error ? e.message : t("libraryPage.errors.generic"));
-          setItems([]);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [filterKey, fetchPage, t, refreshNonce]);
-
-  const loadMore = useCallback(async () => {
-    if (!hasMore || loadingMore || !nextCursor || loading) return;
-    setLoadingMore(true);
-    setListError(null);
-    try {
-      await fetchPage(nextCursor, true);
-    } catch (e) {
-      setListError(e instanceof Error ? e.message : t("libraryPage.errors.generic"));
-    } finally {
-      setLoadingMore(false);
-    }
-  }, [fetchPage, hasMore, nextCursor, loadingMore, loading, t]);
-
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el || !hasMore) return;
+    const loadMore = async () => {
+      if (!libraryQuery.hasNextPage || libraryQuery.isFetchingNextPage || loading) return;
+      setActionError(null);
+      try {
+        await libraryQuery.fetchNextPage();
+      } catch (error) {
+        setActionError(
+          error instanceof Error ? error.message : t("libraryPage.errors.generic"),
+        );
+      }
+    };
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) void loadMore();
@@ -225,11 +203,11 @@ export default function LibraryPage() {
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [hasMore, loadMore, items.length]);
+  }, [hasMore, items.length, libraryQuery, loading, t]);
 
   useEffect(() => {
     lastAnchorIndexRef.current = null;
-  }, [filterKey]);
+  }, [sourceLang, statusFilter, sort]);
 
   const handleCheckboxClick = useCallback(
     (e: MouseEvent<HTMLInputElement>, index: number) => {
@@ -262,28 +240,10 @@ export default function LibraryPage() {
   }, []);
 
   async function runBatch(action: "mastered" | "learning") {
-    if (selectedIds.size === 0 || batchBusy) return;
-    setBatchBusy(true);
-    setListError(null);
-    try {
-      const res = await fetch("/api/library/entries/batch", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ ids: [...selectedIds], action }),
-      });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error ?? t("libraryPage.errors.updateFailed"));
-      }
-      setSelectedIds(new Set());
-      lastAnchorIndexRef.current = null;
-      await fetchPage(null, false);
-    } catch (e) {
-      setListError(e instanceof Error ? e.message : t("libraryPage.errors.generic"));
-    } finally {
-      setBatchBusy(false);
-    }
+    if (selectedIds.size === 0 || batchMutation.isPending) return;
+    const ids = [...selectedIds];
+    setActionError(null);
+    batchMutation.mutate({ ids, action });
   }
 
   const langOptions: { value: string; label: string }[] = useMemo(() => {

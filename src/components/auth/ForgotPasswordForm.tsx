@@ -1,39 +1,31 @@
 "use client";
 
 import { mapAuthError } from "@/lib/auth-errors";
+import { sendForgotPasswordEmail } from "@/lib/client-api";
 import { ArrowLeft, Shield } from "lucide-react";
 import Link from "next/link";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const forgotPasswordMutation = useMutation({
+    mutationFn: sendForgotPasswordEmail,
+  });
+  const loading = forgotPasswordMutation.isPending;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setLoading(true);
     try {
-      const res = await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email: email.trim() }),
-      });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? mapAuthError("İstek başarısız."));
-        return;
-      }
+      await forgotPasswordMutation.mutateAsync({ email: email.trim() });
       setSent(true);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "İstek gönderilemedi.",
+        err instanceof Error ? err.message : mapAuthError("İstek başarısız."),
       );
-    } finally {
-      setLoading(false);
     }
   }
 

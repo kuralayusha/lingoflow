@@ -5,11 +5,13 @@ import { ProtectedPageHeader } from "@/components/app/ProtectedPageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
-import type {
-  CommunityFeaturedLeader,
-  CommunityTrendingWord,
-  CommunityWordOfDay,
-} from "@/lib/community-types";
+import {
+  getCommunity,
+  patchLibraryEntriesBatch,
+  trackCommunityWord,
+  type CommunityPayload,
+} from "@/lib/client-api";
+import { queryKeys } from "@/lib/query-keys";
 import {
   Award,
   ChevronLeft,
@@ -19,26 +21,30 @@ import {
   TrendingUp,
   User,
 } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Fragment,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 
+const EMPTY_FEATURED: CommunityPayload["featured"] = [];
+const EMPTY_TRENDING: CommunityPayload["trending"] = [];
+
 export default function CommunityPage() {
   const { t, dictionary, locale } = useI18n();
   const { refreshNonce } = useProtectedPageRefresh();
-  const [featured, setFeatured] = useState<CommunityFeaturedLeader[]>([]);
-  const [wordOfDay, setWordOfDay] = useState<CommunityWordOfDay | null>(null);
-  const [communityLoading, setCommunityLoading] = useState(true);
-  const [communityError, setCommunityError] = useState<string | null>(null);
-  const [addBusy, setAddBusy] = useState(false);
+  const queryClient = useQueryClient();
+  const communityKey = queryKeys.community(refreshNonce);
+  const communityQuery = useQuery<CommunityPayload>({
+    queryKey: communityKey,
+    queryFn: getCommunity,
+  });
   const [addMessage, setAddMessage] = useState<string | null>(null);
-  const [expertBusy, setExpertBusy] = useState(false);
   const [expertError, setExpertError] = useState<string | null>(null);
-  const [trending, setTrending] = useState<CommunityTrendingWord[]>([]);
   const [trendSheetWordAnalysisId, setTrendSheetWordAnalysisId] = useState<string | null>(
     null,
   );
@@ -59,51 +65,29 @@ export default function CommunityPage() {
     });
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setCommunityLoading(true);
-      setCommunityError(null);
-      try {
-        const res = await fetch("/api/community", { credentials: "include" });
-        const j = (await res.json()) as {
-          ok?: boolean;
-          data?: {
-            featured: CommunityFeaturedLeader[];
-            trending: CommunityTrendingWord[];
-            wordOfDay: CommunityWordOfDay | null;
-          };
-          error?: string;
-        };
-        if (!res.ok || !j.ok || !j.data) {
-          throw new Error(j.error ?? "load_failed");
-        }
-        if (!cancelled) {
-          setFeatured(j.data.featured ?? []);
-          setTrending(j.data.trending ?? []);
-          setWordOfDay(j.data.wordOfDay ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setCommunityError(t("communityPage.errors.loadFailed"));
-          setFeatured([]);
-          setTrending([]);
-          setWordOfDay(null);
-        }
-      } finally {
-        if (!cancelled) setCommunityLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshNonce, t]);
+  const featured = communityQuery.data?.featured ?? EMPTY_FEATURED;
+  const trending = communityQuery.data?.trending ?? EMPTY_TRENDING;
+  const wordOfDay = communityQuery.data?.wordOfDay ?? null;
+  const communityLoading = communityQuery.isPending;
+  const communityError =
+    communityQuery.isError && communityQuery.error
+      ? communityQuery.error.message || t("communityPage.errors.loadFailed")
+      : null;
+
+  const hasTrending = trending.length > 0;
+  const trendControlsState = useMemo(
+    () =>
+      hasTrending
+        ? trendScrollState
+        : {
+            canLeft: false,
+            canRight: false,
+          },
+    [hasTrending, trendScrollState],
+  );
 
   useEffect(() => {
-    if (trending.length === 0) {
-      setTrendScrollState({ canLeft: false, canRight: false });
-      return;
-    }
+    if (!hasTrending) return;
     const el = trendingScrollRef.current;
     const run = () => updateTrendingScrollState();
     const t = window.setTimeout(run, 0);
@@ -118,7 +102,7 @@ export default function CommunityPage() {
       ro?.disconnect();
       window.removeEventListener("resize", run);
     };
-  }, [trending, updateTrendingScrollState]);
+  }, [hasTrending, updateTrendingScrollState]);
 
   const scrollTrending = useCallback((direction: "prev" | "next") => {
     const el = trendingScrollRef.current;
@@ -130,74 +114,75 @@ export default function CommunityPage() {
     });
   }, []);
 
+  const trackWordMutation = useMutation({
+    mutationFn: (wordAnalysisId: string) => trackCommunityWord(wordAnalysisId),
+    onSuccess: (data) => {
+      setAddMessage(t("communityPage.wordOfDay.addDone"));
+      setExpertError(null);
+      queryClient.setQueryData<CommunityPayload>(communityKey, (prev) => {
+        if (!prev?.wordOfDay) return prev;
+        return {
+          ...prev,
+          wordOfDay: {
+            ...prev.wordOfDay,
+            canAdd: false,
+            isTracking: true,
+            trackedEntryId: data.trackedEntryId ?? prev.wordOfDay.trackedEntryId,
+            trackStatus: data.trackStatus ?? "learning",
+          },
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey[0] === "library-entries",
+      });
+    },
+    onError: () => {
+      setAddMessage(null);
+    },
+  });
+
+  const markExpertMutation = useMutation({
+    mutationFn: (trackedEntryId: string) =>
+      patchLibraryEntriesBatch({
+        ids: [trackedEntryId],
+        action: "mastered",
+      }),
+    onMutate: () => {
+      setExpertError(null);
+    },
+    onSuccess: () => {
+      queryClient.setQueryData<CommunityPayload>(communityKey, (prev) => {
+        if (!prev?.wordOfDay) return prev;
+        return {
+          ...prev,
+          wordOfDay: { ...prev.wordOfDay, trackStatus: "mastered" },
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey[0] === "library-entries",
+      });
+    },
+    onError: () => {
+      setExpertError(t("communityPage.wordOfDay.markExpertError"));
+    },
+  });
+
+  const addBusy = trackWordMutation.isPending;
+  const expertBusy = markExpertMutation.isPending;
+
   const onTrackWord = useCallback(async () => {
     if (!wordOfDay?.wordAnalysisId || wordOfDay.isTracking) return;
-    setAddBusy(true);
     setAddMessage(null);
-    try {
-      const res = await fetch("/api/community", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wordAnalysisId: wordOfDay.wordAnalysisId }),
-      });
-      const j = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        data?: {
-          trackedEntryId: string | null;
-          trackStatus: "learning" | "mastered";
-        };
-      };
-      if (!res.ok || !j.ok) {
-        throw new Error(j.error ?? "fail");
-      }
-      setAddMessage(t("communityPage.wordOfDay.addDone"));
-      setWordOfDay((prev) =>
-        prev
-          ? {
-              ...prev,
-              canAdd: false,
-              isTracking: true,
-              trackedEntryId: j.data?.trackedEntryId ?? prev.trackedEntryId,
-              trackStatus: j.data?.trackStatus ?? "learning",
-            }
-          : prev,
-      );
-    } catch {
-      setAddMessage(null);
-    } finally {
-      setAddBusy(false);
-    }
-  }, [wordOfDay, t]);
+    setExpertError(null);
+    trackWordMutation.mutate(wordOfDay.wordAnalysisId);
+  }, [wordOfDay, trackWordMutation]);
 
   const onMarkExpert = useCallback(async () => {
     if (!wordOfDay?.trackedEntryId || wordOfDay.trackStatus !== "learning") return;
-    setExpertBusy(true);
-    setExpertError(null);
-    try {
-      const res = await fetch("/api/library/entries/batch", {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ids: [wordOfDay.trackedEntryId],
-          action: "mastered",
-        }),
-      });
-      const j = (await res.json()) as { ok?: boolean };
-      if (!res.ok || !j.ok) {
-        throw new Error("fail");
-      }
-      setWordOfDay((prev) =>
-        prev ? { ...prev, trackStatus: "mastered" } : prev,
-      );
-    } catch {
-      setExpertError(t("communityPage.wordOfDay.markExpertError"));
-    } finally {
-      setExpertBusy(false);
-    }
-  }, [wordOfDay, t]);
+    markExpertMutation.mutate(wordOfDay.trackedEntryId);
+  }, [wordOfDay, markExpertMutation]);
 
   const w = dictionary.communityPage.wordOfDay;
 
@@ -415,7 +400,7 @@ export default function CommunityPage() {
               <button
                 type="button"
                 disabled={
-                  communityLoading || !trendScrollState.canLeft || trending.length === 0
+                  communityLoading || !trendControlsState.canLeft || !hasTrending
                 }
                 onClick={() => scrollTrending("prev")}
                 className="border-outline-variant/20 text-on-surface-variant hover:bg-surface-container-high flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:pointer-events-none disabled:opacity-35"
@@ -426,7 +411,7 @@ export default function CommunityPage() {
               <button
                 type="button"
                 disabled={
-                  communityLoading || !trendScrollState.canRight || trending.length === 0
+                  communityLoading || !trendControlsState.canRight || !hasTrending
                 }
                 onClick={() => scrollTrending("next")}
                 className="border-outline-variant/20 text-on-surface-variant hover:bg-surface-container-high flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:pointer-events-none disabled:opacity-35"

@@ -5,7 +5,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
 import { useAnimatedInteger } from "@/hooks/use-animated-integer";
-import { useEffect, useMemo, useState } from "react";
+import { getDashboard } from "@/lib/client-api";
+import { queryKeys } from "@/lib/query-keys";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import {
   Award,
   BookOpen,
@@ -38,10 +41,6 @@ type DashboardData = {
   }[];
 };
 
-type DashboardResponse =
-  | { ok: true; data: DashboardData }
-  | { ok: false; error: string };
-
 function formatNumber(value: number, locale: string): string {
   const tag = locale === "tr" ? "tr-TR" : "en-US";
   return new Intl.NumberFormat(tag).format(value);
@@ -50,72 +49,19 @@ function formatNumber(value: number, locale: string): string {
 export default function DashboardPage() {
   const { dictionary, locale, t } = useI18n();
   const { refreshNonce } = useProtectedPageRefresh();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [barsEntranceReady, setBarsEntranceReady] = useState(false);
+  const dashboardQuery = useQuery<DashboardData>({
+    queryKey: queryKeys.dashboard(refreshNonce),
+    queryFn: getDashboard,
+  });
+
+  const loading = dashboardQuery.isPending;
+  const dashboard = dashboardQuery.data ?? null;
+  const error =
+    dashboardQuery.isError && dashboardQuery.error
+      ? dashboardQuery.error.message || t("dashboard.errors.loadFailed")
+      : null;
 
   const awaitingData = (loading || !dashboard) && !error;
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadDashboard() {
-      setDashboard(null);
-      setBarsEntranceReady(false);
-      setLoading(true);
-      setError(null);
-      try {
-        const tz =
-          typeof Intl !== "undefined" &&
-          typeof Intl.DateTimeFormat === "function"
-            ? Intl.DateTimeFormat().resolvedOptions().timeZone
-            : "";
-        const response = await fetch("/api/dashboard", {
-          credentials: "include",
-          signal: controller.signal,
-          headers: tz
-            ? { "X-User-Timezone": tz }
-            : undefined,
-        });
-        const payload = (await response.json()) as DashboardResponse;
-        if (!response.ok || !payload.ok) {
-          setError(
-            payload.ok ? t("dashboard.errors.loadFailed") : payload.error,
-          );
-          return;
-        }
-        setDashboard(payload.data);
-      } catch {
-        if (!controller.signal.aborted) {
-          setError(t("dashboard.errors.loadFailed"));
-        }
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }
-
-    void loadDashboard();
-    return () => controller.abort();
-  }, [t, refreshNonce]);
-
-  useEffect(() => {
-    if (loading || !dashboard) {
-      setBarsEntranceReady(false);
-      return;
-    }
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
-      setBarsEntranceReady(true);
-      return;
-    }
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setBarsEntranceReady(true));
-    });
-    return () => cancelAnimationFrame(id);
-  }, [loading, dashboard]);
 
   const activityBars = useMemo(() => {
     const dayLabelMap: Record<number, string> = {
@@ -127,9 +73,7 @@ export default function DashboardPage() {
       5: dictionary.dashboard.activity.days.fri,
       6: dictionary.dashboard.activity.days.sat,
     };
-    const base = dashboard?.weeklyActivity.length
-      ? dashboard.weeklyActivity
-      : [];
+    const base = dashboard?.weeklyActivity ?? [];
     const max = Math.max(...base.map((item) => item.value), 1);
     return base.map((item) => {
       const day = new Date(`${item.isoDate}T00:00:00Z`).getUTCDay();
@@ -141,7 +85,7 @@ export default function DashboardPage() {
         height: `${heightPercent}%`,
       };
     });
-  }, [dashboard?.weeklyActivity, dictionary.dashboard.activity.days]);
+  }, [dashboard, dictionary.dashboard.activity.days]);
 
   const animatedVolume = useAnimatedInteger(dashboard?.metrics.volume ?? 0, {
     disabled: loading,
@@ -437,7 +381,7 @@ export default function DashboardPage() {
                     <div
                       className={`relative w-full overflow-visible rounded-t-lg ${isHighlight ? "bg-tertiary/40" : "bg-surface-container-highest"}`}
                       style={{
-                        height: barsEntranceReady ? bar.height : "0%",
+                        height: !awaitingData ? bar.height : "0%",
                         transition: barTransition,
                         transitionDelay: `${staggerMs}ms`,
                       }}

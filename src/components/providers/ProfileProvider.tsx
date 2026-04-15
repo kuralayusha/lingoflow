@@ -1,5 +1,6 @@
 "use client";
 
+import { useSettingsQuery } from "@/hooks/use-settings-query";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { readCachedLocale } from "@/lib/i18n/cache";
 import {
@@ -7,9 +8,13 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { patchSettings } from "@/lib/client-api";
+import { queryKeys } from "@/lib/query-keys";
 
 export type ProfileState = {
   loading: boolean;
@@ -43,74 +48,76 @@ const ProfileContext = createContext<{
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
-  const [profile, setProfile] = useState<ProfileState>(() => {
+  const queryClient = useQueryClient();
+  const [localTargetLanguage, setLocalTargetLanguage] = useState<string | null>(null);
+  const [cachedInitialTargetLanguage] = useState<string | null>(() => {
     const cached = readCachedLocale();
-    return cached ? { ...initial, targetLanguage: cached } : initial;
+    return cached ?? null;
   });
+  const settingsQuery = useSettingsQuery();
+
+  const profile = useMemo<ProfileState>(() => {
+    if (settingsQuery.isPending) {
+      return {
+        ...initial,
+        targetLanguage: localTargetLanguage ?? cachedInitialTargetLanguage ?? "en",
+      };
+    }
+
+    if (settingsQuery.isError || !settingsQuery.data) {
+      return {
+        ...initial,
+        loading: false,
+        targetLanguage: localTargetLanguage ?? cachedInitialTargetLanguage ?? "en",
+        error: t("profile.errors.loadFailed"),
+      };
+    }
+
+    const d = settingsQuery.data;
+    const resolvedTargetLanguage =
+      localTargetLanguage ?? d.targetLanguage ?? cachedInitialTargetLanguage ?? "en";
+
+    if (!d.authenticated) {
+      return {
+        ...initial,
+        loading: false,
+        targetLanguage: resolvedTargetLanguage,
+      };
+    }
+
+    const name = typeof d.name === "string" ? d.name : "";
+    const display = name.trim() || t("profile.defaultDisplayName");
+    const timeZone =
+      typeof d.timezone === "string" && d.timezone.trim() !== ""
+        ? d.timezone.trim()
+        : "UTC";
+
+    return {
+      loading: false,
+      error: null,
+      displayName: display,
+      email: typeof d.email === "string" ? d.email : null,
+      rankPoint: typeof d.rankPoint === "number" ? d.rankPoint : 0,
+      name,
+      targetLanguage: resolvedTargetLanguage,
+      timeZone,
+    };
+  }, [
+    settingsQuery.isPending,
+    settingsQuery.isError,
+    settingsQuery.data,
+    localTargetLanguage,
+    cachedInitialTargetLanguage,
+    t,
+  ]);
+
   const setTargetLanguageLocal = useCallback((targetLanguage: string) => {
-    setProfile((prev) => ({ ...prev, targetLanguage }));
+    setLocalTargetLanguage(targetLanguage);
   }, []);
 
   const refresh = useCallback(async () => {
-    setProfile((p) => ({ ...p, loading: true, error: null }));
-    try {
-      const r = await fetch("/api/settings", { credentials: "include" });
-      const d = (await r.json()) as {
-        ok?: boolean;
-        authenticated?: boolean;
-        error?: string;
-        targetLanguage?: string;
-        email?: string;
-        name?: string;
-        rankPoint?: number;
-        timezone?: string;
-      };
-      if (!r.ok || !d.ok) {
-        setProfile({
-          ...initial,
-          loading: false,
-          error:
-            typeof d.error === "string" ? d.error : t("profile.errors.loadFailed"),
-        });
-        return;
-      }
-      if (!d.authenticated) {
-        setProfile({
-          ...initial,
-          loading: false,
-          targetLanguage: d.targetLanguage ?? "en",
-          timeZone: "UTC",
-        });
-        return;
-      }
-      const name = typeof d.name === "string" ? d.name : "";
-      const display = name.trim() || t("profile.defaultDisplayName");
-      const timeZone =
-        typeof d.timezone === "string" && d.timezone.trim() !== ""
-          ? d.timezone.trim()
-          : "UTC";
-      setProfile({
-        loading: false,
-        error: null,
-        displayName: display,
-        email: typeof d.email === "string" ? d.email : null,
-        rankPoint: typeof d.rankPoint === "number" ? d.rankPoint : 0,
-        name,
-        targetLanguage: d.targetLanguage ?? "en",
-        timeZone,
-      });
-    } catch {
-      setProfile({
-        ...initial,
-        loading: false,
-        error: t("profile.errors.network"),
-      });
-    }
-  }, [t]);
-
-  useEffect(() => {
-    void Promise.resolve().then(() => refresh());
-  }, [refresh]);
+    await queryClient.invalidateQueries({ queryKey: queryKeys.settings });
+  }, [queryClient]);
 
   /** Tarayıcı IANA dilimi ile sunucu profili eşitlensin (gece yarısı takvim günü). */
   useEffect(() => {
@@ -122,17 +129,16 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (!clientTz || clientTz === profile.timeZone) return;
-    void fetch("/api/settings", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ timezone: clientTz }),
-    }).then((res) => {
-      if (res.ok) {
-        setProfile((p) => ({ ...p, timeZone: clientTz }));
-      }
-    });
-  }, [profile.loading, profile.error, profile.email, profile.timeZone]);
+    void patchSettings({ timezone: clientTz })
+      .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.settings }))
+      .catch(() => {});
+  }, [
+    profile.loading,
+    profile.error,
+    profile.email,
+    profile.timeZone,
+    queryClient,
+  ]);
 
   return (
     <ProfileContext.Provider value={{ profile, refresh, setTargetLanguageLocal }}>

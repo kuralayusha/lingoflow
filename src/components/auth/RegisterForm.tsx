@@ -1,10 +1,11 @@
 "use client";
 
-import { mapAuthError } from "@/lib/auth-errors";
+import { registerWithPassword } from "@/lib/client-api";
 import { Lock, Mail, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import {
   PASSWORD_MIN_LENGTH,
   passwordStrengthScore,
@@ -19,11 +20,14 @@ export function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
   const score = useMemo(() => passwordStrengthScore(password), [password]);
+  const registerMutation = useMutation({
+    mutationFn: registerWithPassword,
+  });
+  const loading = registerMutation.isPending;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,28 +37,12 @@ export function RegisterForm() {
       setError("Devam etmek için koşulları kabul etmelisiniz.");
       return;
     }
-    setLoading(true);
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-          name: name.trim(),
-        }),
+      const data = await registerMutation.mutateAsync({
+        email: email.trim(),
+        password,
+        name: name.trim(),
       });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        session?: boolean;
-        message?: string;
-      };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? mapAuthError("Kayıt başarısız."));
-        return;
-      }
       if (data.session) {
         router.replace("/dashboard");
         router.refresh();
@@ -69,8 +57,6 @@ export function RegisterForm() {
       setError(
         err instanceof Error ? err.message : "Kayıt olunamadı. Ayarları kontrol edin.",
       );
-    } finally {
-      setLoading(false);
     }
   }
 

@@ -7,8 +7,10 @@ import {
 } from "@/components/workspace/WorkspaceResultCard";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useProfile } from "@/components/providers/ProfileProvider";
+import { translateText } from "@/lib/client-api";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
+import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 const MAX_TEXT_LEN = 50000;
@@ -24,7 +26,8 @@ export default function WorkspacePage() {
   const [text, setText] = useState("");
   const [selectedLang, setSelectedLang] = useState("en");
   const [results, setResults] = useState<WorkspaceResultItem[]>([]);
-  const [submitting, setSubmitting] = useState(false);
+  const [activeRequestCount, setActiveRequestCount] = useState(0);
+  const submitting = activeRequestCount > 0;
 
   useEffect(() => {
     if (!profile.loading && !userPickedLang.current) {
@@ -36,39 +39,50 @@ export default function WorkspacePage() {
   const canSubmit =
     trimmed.length > 0 && trimmed.length <= MAX_TEXT_LEN && !submitting;
 
-  const applyTranslateResponse = useCallback(
-    (id: string, res: Response, json: unknown) => {
-      const payload = json as {
-        ok?: boolean;
-        data?: LearnerAnalysisJson;
-        fromCache?: boolean;
-        error?: string;
-      };
-      if (!res.ok || !payload.ok || !payload.data) {
-        setResults((prev) =>
-          prev.map((r) =>
-            r.id === id
-              ? {
-                  ...r,
-                  status: "error",
-                  error:
-                    typeof payload.error === "string"
-                      ? payload.error
-                      : W.errors.generic,
-                }
-              : r,
-          ),
-        );
-        return;
-      }
+  const translateMutation = useMutation({
+    mutationFn: (input: {
+      text: string;
+      targetLanguage: string;
+      refresh: boolean;
+    }) => translateText(input),
+  });
+
+  const applyTranslateSuccess = useCallback(
+    (
+      id: string,
+      data: {
+        data: LearnerAnalysisJson;
+        fromCache: boolean;
+      },
+    ) => {
       setResults((prev) =>
         prev.map((r) =>
           r.id === id
             ? {
                 ...r,
                 status: "done",
-                data: payload.data,
-                fromCache: payload.fromCache === true,
+                data: data.data,
+                fromCache: data.fromCache,
+              }
+            : r,
+        ),
+      );
+    },
+    [],
+  );
+
+  const applyTranslateError = useCallback(
+    (id: string, error: unknown) => {
+      setResults((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                status: "error",
+                error:
+                  error instanceof Error && error.message
+                    ? error.message
+                    : W.errors.generic,
               }
             : r,
         ),
@@ -84,30 +98,21 @@ export default function WorkspacePage() {
       targetLanguage: string,
       refresh: boolean,
     ) => {
+      setActiveRequestCount((n) => n + 1);
       try {
-        const res = await fetch("/api/translate", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: sourceText,
-            targetLanguage,
-            refresh,
-          }),
+        const data = await translateMutation.mutateAsync({
+          text: sourceText,
+          targetLanguage,
+          refresh,
         });
-        const json = (await res.json()) as unknown;
-        applyTranslateResponse(id, res, json);
-      } catch {
-        setResults((prev) =>
-          prev.map((r) =>
-            r.id === id
-              ? { ...r, status: "error", error: W.errors.generic }
-              : r,
-          ),
-        );
+        applyTranslateSuccess(id, data);
+      } catch (error) {
+        applyTranslateError(id, error);
+      } finally {
+        setActiveRequestCount((n) => Math.max(0, n - 1));
       }
     },
-    [W.errors.generic, applyTranslateResponse],
+    [translateMutation, applyTranslateSuccess, applyTranslateError],
   );
 
   function handleSubmit(e: React.FormEvent) {
@@ -128,15 +133,7 @@ export default function WorkspacePage() {
       status: "loading",
     };
     setResults([item]);
-    setSubmitting(true);
-
-    void (async () => {
-      try {
-        await runTranslate(id, trimmed, selectedLang, false);
-      } finally {
-        setSubmitting(false);
-      }
-    })();
+    void runTranslate(id, trimmed, selectedLang, false);
   }
 
   const handleRefresh = useCallback(

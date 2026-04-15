@@ -1,43 +1,37 @@
 "use client";
 
 import { mapAuthError } from "@/lib/auth-errors";
+import { loginWithPassword } from "@/lib/client-api";
 import { GitBranch, Globe, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const loginMutation = useMutation({
+    mutationFn: loginWithPassword,
+  });
+  const loading = loginMutation.isPending;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setLoading(true);
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? mapAuthError("invalid login credentials"));
-        return;
-      }
+      await loginMutation.mutateAsync({ email: email.trim(), password });
       router.replace("/dashboard");
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Giriş yapılamadı. Ayarları kontrol edin.",
+        err instanceof Error
+          ? mapAuthError(err.message)
+          : "Giriş yapılamadı. Ayarları kontrol edin.",
       );
-    } finally {
-      setLoading(false);
     }
   }
 

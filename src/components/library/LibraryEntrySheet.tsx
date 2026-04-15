@@ -2,12 +2,21 @@
 
 import { useAppChrome } from "@/components/providers/AppChromeProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
+import {
+  getLibraryEntryDetail,
+  getWordAnalysisDetail,
+  patchLibraryEntriesBatch,
+  trackCommunityWord,
+} from "@/lib/client-api";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
+import { queryKeys } from "@/lib/query-keys";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Star, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -172,127 +181,135 @@ export function LibraryEntrySheet({
 }: Props) {
   const { t, dictionary } = useI18n();
   const { setSuppressTopBarSearch } = useAppChrome();
+  const queryClient = useQueryClient();
   const L = dictionary.libraryEntrySheet;
   const W = dictionary.communityPage.wordOfDay;
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [analysis, setAnalysis] = useState<LearnerAnalysisJson | null>(null);
-  const [trackingInfo, setTrackingInfo] = useState<TrackingInfo | null>(null);
-  const [trackBusy, setTrackBusy] = useState(false);
-  const [expertBusy, setExpertBusy] = useState(false);
   const [trackError, setTrackError] = useState<string | null>(null);
   const [expertError, setExpertError] = useState<string | null>(null);
 
   /** Kapama animasyonu bitene kadar DOM'da tutulur */
   const [mounted, setMounted] = useState(open);
-  const [slideIn, setSlideIn] = useState(false);
+  const [entering, setEntering] = useState(false);
   const closeWithoutMotionRef = useRef(false);
+  const isReducedMotionRef = useRef(false);
 
-  const load = useCallback(
-    async (opts: { trackedId: string | null; analysisId: string | null }) => {
-      const { trackedId, analysisId } = opts;
-      const url = analysisId
-        ? `/api/word-analyses/${encodeURIComponent(analysisId)}`
-        : trackedId
-          ? `/api/library/entries/${encodeURIComponent(trackedId)}`
-          : null;
-      if (!url) return;
-
-      setLoading(true);
-      setError(null);
-      setAnalysis(null);
-      setTrackingInfo(null);
-      setTrackError(null);
-      setExpertError(null);
-      try {
-        const res = await fetch(url, {
-          credentials: "include",
-        });
-        const json = (await res.json()) as {
-          ok?: boolean;
-          error?: string;
-          data?: {
-            analysis: LearnerAnalysisJson;
-            canTrack?: boolean;
-            isTracking?: boolean;
-            trackedEntryId?: string | null;
-            trackStatus?: "learning" | "mastered" | null;
-            tracked?: { id?: string; status?: string };
-          };
-        };
-        if (!res.ok || !json.ok || !json.data?.analysis) {
-          setError(json.error ?? t("libraryEntrySheet.errors.loadFailed"));
-          return;
-        }
-        setAnalysis(json.data.analysis);
-        if (analysisId) {
-          setTrackingInfo({
-            isTracking: Boolean(json.data.isTracking),
-            trackedEntryId:
-              json.data.trackedEntryId === undefined || json.data.trackedEntryId === null
-                ? null
-                : String(json.data.trackedEntryId),
-            trackStatus:
-              json.data.trackStatus === "mastered" || json.data.trackStatus === "learning"
-                ? json.data.trackStatus
-                : null,
-            canTrack: json.data.canTrack ?? false,
-          });
-        } else if (trackedId) {
-          const tid = json.data.tracked?.id
-            ? String(json.data.tracked.id)
-            : trackedId;
-          setTrackingInfo({
-            isTracking: true,
-            trackedEntryId: tid,
-            trackStatus:
-              json.data.tracked?.status === "mastered" ? "mastered" : "learning",
-            canTrack: false,
-          });
-        }
-      } catch {
-        setError(t("libraryEntrySheet.errors.network"));
-      } finally {
-        setLoading(false);
-      }
-    },
-    [t],
+  const detailQueryKey = useMemo(
+    () =>
+      wordAnalysisId
+        ? queryKeys.wordAnalysisDetail(wordAnalysisId)
+        : trackedEntryId
+          ? queryKeys.libraryEntryDetail(trackedEntryId)
+          : null,
+    [trackedEntryId, wordAnalysisId],
   );
 
-  const onTrackWord = useCallback(async () => {
-    if (!wordAnalysisId || !trackingInfo?.canTrack || trackingInfo.isTracking) return;
-    setTrackBusy(true);
-    setTrackError(null);
-    try {
-      const res = await fetch("/api/community", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wordAnalysisId }),
-      });
-      const j = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        data?: { trackedEntryId: string | null; trackStatus: "learning" | "mastered" };
-      };
-      if (!res.ok || !j.ok) {
-        setTrackError(j.error ?? t("libraryEntrySheet.errors.network"));
-        return;
+  const detailQuery = useQuery({
+    queryKey: detailQueryKey ?? ["library-entry-sheet-empty"],
+    enabled: open && detailQueryKey !== null,
+    queryFn: async () => {
+      if (wordAnalysisId) {
+        const detail = await getWordAnalysisDetail(wordAnalysisId);
+        return {
+          analysis: detail.analysis,
+          trackingInfo: {
+            isTracking: detail.isTracking,
+            trackedEntryId: detail.trackedEntryId,
+            trackStatus: detail.trackStatus,
+            canTrack: detail.canTrack,
+          } satisfies TrackingInfo,
+        };
       }
-      setTrackingInfo({
-        isTracking: true,
-        trackedEntryId: j.data?.trackedEntryId ?? null,
-        trackStatus: j.data?.trackStatus ?? "learning",
-        canTrack: true,
-      });
-    } catch {
-      setTrackError(t("libraryEntrySheet.errors.network"));
-    } finally {
-      setTrackBusy(false);
-    }
-  }, [wordAnalysisId, trackingInfo, t]);
+      if (!trackedEntryId) {
+        throw new Error(t("libraryEntrySheet.errors.loadFailed"));
+      }
+      const detail = await getLibraryEntryDetail(trackedEntryId);
+      return {
+        analysis: detail.analysis,
+        trackingInfo: {
+          isTracking: true,
+          trackedEntryId: detail.tracked.id,
+          trackStatus: detail.tracked.status,
+          canTrack: false,
+        } satisfies TrackingInfo,
+      };
+    },
+  });
 
-  const onMarkExpert = useCallback(async () => {
+  const loading = detailQuery.isPending;
+  const error =
+    detailQuery.isError && detailQuery.error
+      ? detailQuery.error.message || t("libraryEntrySheet.errors.loadFailed")
+      : null;
+  const analysis = detailQuery.data?.analysis ?? null;
+  const trackingInfo = detailQuery.data?.trackingInfo ?? null;
+
+  const trackWordMutation = useMutation({
+    mutationFn: (analysisId: string) => trackCommunityWord(analysisId),
+    onSuccess: (data) => {
+      setTrackError(null);
+      if (!detailQueryKey) return;
+      queryClient.setQueryData<{
+        analysis: LearnerAnalysisJson;
+        trackingInfo: TrackingInfo | null;
+      }>(detailQueryKey, (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          trackingInfo: {
+            isTracking: true,
+            trackedEntryId: data.trackedEntryId,
+            trackStatus: data.trackStatus,
+            canTrack: true,
+          },
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ["library-entries"] });
+      void queryClient.invalidateQueries({ queryKey: ["community"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+    onError: (err) => {
+      setTrackError(
+        err instanceof Error ? err.message : t("libraryEntrySheet.errors.network"),
+      );
+    },
+  });
+
+  const markExpertMutation = useMutation({
+    mutationFn: (entryId: string) =>
+      patchLibraryEntriesBatch({
+        ids: [entryId],
+        action: "mastered",
+      }),
+    onSuccess: () => {
+      setExpertError(null);
+      if (!detailQueryKey) return;
+      queryClient.setQueryData<{
+        analysis: LearnerAnalysisJson;
+        trackingInfo: TrackingInfo | null;
+      }>(detailQueryKey, (prev) => {
+        if (!prev?.trackingInfo) return prev;
+        return {
+          ...prev,
+          trackingInfo: { ...prev.trackingInfo, trackStatus: "mastered" },
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ["library-entries"] });
+      void queryClient.invalidateQueries({ queryKey: ["community"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+    onError: (err) => {
+      setExpertError(err instanceof Error ? err.message : W.markExpertError);
+    },
+  });
+
+  const trackBusy = trackWordMutation.isPending;
+  const expertBusy = markExpertMutation.isPending;
+  const onTrackWord = useCallback(() => {
+    if (!wordAnalysisId || !trackingInfo?.canTrack || trackingInfo.isTracking) return;
+    setTrackError(null);
+    void trackWordMutation.mutateAsync(wordAnalysisId);
+  }, [wordAnalysisId, trackingInfo, trackWordMutation]);
+  const onMarkExpert = useCallback(() => {
     const entryId = trackingInfo?.trackedEntryId;
     if (
       !entryId ||
@@ -301,90 +318,43 @@ export function LibraryEntrySheet({
     ) {
       return;
     }
-    setExpertBusy(true);
     setExpertError(null);
-    try {
-      const res = await fetch("/api/library/entries/batch", {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ids: [entryId],
-          action: "mastered",
-        }),
-      });
-      const j = (await res.json()) as { ok?: boolean };
-      if (!res.ok || !j.ok) {
-        throw new Error("fail");
-      }
-      setTrackingInfo((prev) =>
-        prev ? { ...prev, trackStatus: "mastered" } : null,
-      );
-    } catch {
-      setExpertError(W.markExpertError);
-    } finally {
-      setExpertBusy(false);
-    }
-  }, [trackingInfo, W.markExpertError]);
+    void markExpertMutation.mutateAsync(entryId);
+  }, [trackingInfo, markExpertMutation]);
+
+  const shouldShowPanel = open || entering;
 
   useEffect(() => {
-    if (!open) {
-      setSlideIn(false);
-      if (
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        closeWithoutMotionRef.current = true;
-        setMounted(false);
-      }
-      return;
-    }
+    if (!open) return;
     closeWithoutMotionRef.current = false;
-    setMounted(true);
+    isReducedMotionRef.current =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!mounted) {
+      requestAnimationFrame(() => setMounted(true));
+    }
+  }, [open, mounted]);
+
+  useEffect(() => {
+    if (!open || !mounted) return;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      setSlideIn(true);
+      requestAnimationFrame(() => setEntering(true));
       return;
     }
     let cancelled = false;
     const id = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        if (!cancelled) setSlideIn(true);
+        if (!cancelled) setEntering(true);
       });
     });
     return () => {
       cancelled = true;
       cancelAnimationFrame(id);
     };
-  }, [open]);
-
-  useEffect(() => {
-    if (mounted) return;
-    setAnalysis(null);
-    setError(null);
-    setLoading(false);
-    setTrackingInfo(null);
-    setTrackError(null);
-    setExpertError(null);
-  }, [mounted]);
-
-  useEffect(() => {
-    if (!open) return;
-    if (wordAnalysisId) {
-      void load({ trackedId: null, analysisId: wordAnalysisId });
-      return;
-    }
-    if (trackedEntryId) {
-      void load({ trackedId: trackedEntryId, analysisId: null });
-      return;
-    }
-    setAnalysis(null);
-    setError(null);
-    setLoading(false);
-    setTrackingInfo(null);
-  }, [open, trackedEntryId, wordAnalysisId, load]);
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) {
@@ -418,24 +388,28 @@ export function LibraryEntrySheet({
     };
   }, [open, mounted]);
 
-  useEffect(() => {
-    if (open || !mounted) return;
-    const id = window.setTimeout(() => {
-      setMounted(false);
-    }, PANEL_TRANSITION_MS + 100);
-    return () => window.clearTimeout(id);
-  }, [open, mounted]);
-
   function finishCloseFromTransition() {
     if (closeWithoutMotionRef.current) return;
     setMounted(false);
   }
 
+  useEffect(() => {
+    if (open || !mounted) return;
+    if (isReducedMotionRef.current) {
+      closeWithoutMotionRef.current = true;
+      requestAnimationFrame(() => setMounted(false));
+      return;
+    }
+    requestAnimationFrame(() => setEntering(false));
+    const id = window.setTimeout(finishCloseFromTransition, PANEL_TRANSITION_MS + 100);
+    return () => window.clearTimeout(id);
+  }, [open, mounted]);
+
   function handleAsideTransitionEnd(e: TransitionEvent<HTMLElement>) {
     if (e.target !== e.currentTarget) return;
     const p = e.propertyName;
     if (p !== "transform" && p !== "-webkit-transform") return;
-    if (slideIn || open) return;
+    if (entering || open) return;
     finishCloseFromTransition();
   }
 
@@ -446,14 +420,14 @@ export function LibraryEntrySheet({
       ? `${analysis.sourceLanguageName} → ${analysis.targetLanguageName}`
       : "…";
 
-  const backdropClass = slideIn ? "opacity-100" : "opacity-0";
+  const backdropClass = entering ? "opacity-100" : "opacity-0";
   const backdropPointerClass =
-    open || slideIn ? "pointer-events-auto" : "pointer-events-none";
-  const panelClass = slideIn ? "translate-x-0" : "translate-x-full";
+    shouldShowPanel ? "pointer-events-auto" : "pointer-events-none";
+  const panelClass = shouldShowPanel ? "translate-x-0" : "translate-x-full";
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex justify-end ${open || slideIn ? "pointer-events-auto" : "pointer-events-none"}`}
+      className={`fixed inset-0 z-[100] flex justify-end ${shouldShowPanel ? "pointer-events-auto" : "pointer-events-none"}`}
       role="dialog"
       aria-modal="true"
     >
@@ -467,7 +441,7 @@ export function LibraryEntrySheet({
         onClick={onClose}
       />
       <aside
-        className={`relative z-[101] flex h-full max-h-[100dvh] w-full min-w-0 max-w-full flex-col border-l border-zinc-800 bg-[#0a0a0a] transition-transform ease-out motion-reduce:transition-none sm:max-w-xl ${open || slideIn ? "pointer-events-auto" : "pointer-events-none"} ${panelClass}`}
+        className={`relative z-[101] flex h-full max-h-[100dvh] w-full min-w-0 max-w-full flex-col border-l border-zinc-800 bg-[#0a0a0a] transition-transform ease-out motion-reduce:transition-none sm:max-w-xl ${shouldShowPanel ? "pointer-events-auto" : "pointer-events-none"} ${panelClass}`}
         style={{
           transitionDuration: `${PANEL_TRANSITION_MS}ms`,
         }}

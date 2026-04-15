@@ -5,8 +5,12 @@ import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRef
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSettingsQuery } from "@/hooks/use-settings-query";
+import { patchSettings } from "@/lib/client-api";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
 import { resolveUiLocale } from "@/lib/i18n/config";
+import { queryKeys } from "@/lib/query-keys";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   ChevronDown,
@@ -18,7 +22,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 const EXTENSION_ID = "lingoflow-ext-v1";
 
@@ -36,87 +40,76 @@ const EXTENSION_INSTALL_URL = (() => {
 })();
 
 export default function SettingsPage() {
-  const { refresh: refreshProfile, setTargetLanguageLocal } = useProfile();
+  const { setTargetLanguageLocal } = useProfile();
   const { refreshNonce } = useProtectedPageRefresh();
   const { dictionary, setLocale, t } = useI18n();
+  const queryClient = useQueryClient();
+  const settingsQuery = useSettingsQuery();
+  const prevRefreshNonceRef = useRef(refreshNonce);
   const langId = useId();
   const nameId = useId();
   const [preferredLanguage, setPreferredLanguage] = useState("en");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
+  const loading = settingsQuery.isPending;
+  const email =
+    typeof settingsQuery.data?.email === "string" ? settingsQuery.data.email : "";
+
+  const saveMutation = useMutation({
+    mutationFn: patchSettings,
+    onSuccess: async () => {
+      setLocale(resolveUiLocale(preferredLanguage));
+      setTargetLanguageLocal(preferredLanguage);
+      setMessage({
+        type: "ok",
+        text: dictionary.settings.account.saveSuccess,
+      });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.settings });
+    },
+    onError: (error) => {
+      setMessage({
+        type: "err",
+        text:
+          error instanceof Error
+            ? error.message
+            : dictionary.settings.account.networkError,
+      });
+    },
+  });
+  const saving = saveMutation.isPending;
+
+  const initialPreferredLanguage =
+    settingsQuery.data?.targetLanguage && settingsQuery.data.targetLanguage.trim()
+      ? settingsQuery.data.targetLanguage
+      : "en";
+  const initialName =
+    typeof settingsQuery.data?.name === "string" ? settingsQuery.data.name : "";
+
+  const resolvedPreferredLanguage = useMemo(
+    () => (preferredLanguage.trim() ? preferredLanguage : initialPreferredLanguage),
+    [preferredLanguage, initialPreferredLanguage],
+  );
+  const resolvedName = useMemo(
+    () => (name.trim() ? name : initialName),
+    [name, initialName],
+  );
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setMessage(null);
-    fetch("/api/settings", { credentials: "include" })
-      .then((r) => r.json())
-      .then(
-        (d: {
-          ok?: boolean;
-          authenticated?: boolean;
-          targetLanguage?: string;
-          email?: string;
-          name?: string;
-        }) => {
-          if (cancelled || !d.ok) return;
-          if (d.targetLanguage) setPreferredLanguage(d.targetLanguage);
-          if (typeof d.email === "string") setEmail(d.email);
-          if (typeof d.name === "string") setName(d.name);
-        },
-      )
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshNonce]);
+    if (prevRefreshNonceRef.current === refreshNonce) return;
+    prevRefreshNonceRef.current = refreshNonce;
+    void queryClient.invalidateQueries({ queryKey: queryKeys.settings });
+  }, [refreshNonce, queryClient]);
 
   async function onSubmitSettings(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setMessage(null);
-    try {
-      const r = await fetch("/api/settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          preferred_language: preferredLanguage,
-          name: name.trim(),
-        }),
-      });
-      const d = (await r.json()) as { ok?: boolean; error?: string };
-      if (d.ok) {
-        setLocale(resolveUiLocale(preferredLanguage));
-        setTargetLanguageLocal(preferredLanguage);
-        setMessage({
-          type: "ok",
-          text: dictionary.settings.account.saveSuccess,
-        });
-        await refreshProfile();
-      } else {
-        setMessage({
-          type: "err",
-          text: d.error ?? dictionary.settings.account.saveFailed,
-        });
-      }
-    } catch {
-      setMessage({
-        type: "err",
-        text: dictionary.settings.account.networkError,
-      });
-    } finally {
-      setSaving(false);
-    }
+    await saveMutation.mutateAsync({
+      preferred_language: resolvedPreferredLanguage,
+      name: resolvedName.trim(),
+    });
   }
 
   return (
@@ -196,8 +189,8 @@ export default function SettingsPage() {
               ) : (
                 <input
                   id={nameId}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  value={resolvedName}
+                  onChange={(e) => setName(e.target.value.trimStart())}
                   disabled={saving}
                   autoComplete="nickname"
                   className="text-on-surface placeholder:text-on-surface-variant/30 bg-surface-container-highest/50 focus:ring-tertiary/40 w-full rounded-xl border-none py-4 px-5 outline-none transition-all focus:ring-2"
@@ -224,7 +217,7 @@ export default function SettingsPage() {
                 <div className="relative">
                   <select
                     id={langId}
-                    value={preferredLanguage}
+                    value={resolvedPreferredLanguage}
                     disabled={saving}
                     onChange={(e) => setPreferredLanguage(e.target.value)}
                     className="border-outline-variant/30 bg-surface-container-highest text-on-surface focus:border-tertiary focus:ring-tertiary/35 h-14 w-full cursor-pointer appearance-none rounded-xl border px-4 pr-12 text-base font-medium shadow-sm transition outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60"

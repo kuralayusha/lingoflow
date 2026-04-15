@@ -45,24 +45,23 @@ export function I18nProvider({
   /** Sunucu `lingoflow_ui_locale` çerezinden okur; istemciyle aynı olmalı (hidrasyon). */
   initialLocale?: SupportedLocale;
 }) {
-  const [locale, setLocaleState] = useState<SupportedLocale>(initialLocale);
+  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
+    if (initialLocale !== DEFAULT_UI_LOCALE) {
+      return initialLocale;
+    }
+    const stored = readCachedLocale();
+    return stored ?? initialLocale;
+  });
 
   const dictionary = dictionaries[locale];
 
   useLayoutEffect(() => {
-    if (initialLocale !== DEFAULT_UI_LOCALE) {
-      const stored = readCachedLocale();
-      if (stored !== initialLocale) {
-        writeCachedLocale(initialLocale);
-      }
-      return;
-    }
+    const expected = initialLocale !== DEFAULT_UI_LOCALE ? initialLocale : locale;
     const stored = readCachedLocale();
-    if (stored && stored !== initialLocale) {
-      setLocaleState(stored);
-      writeCachedLocale(stored);
+    if (stored !== expected) {
+      writeCachedLocale(expected);
     }
-  }, [initialLocale]);
+  }, [initialLocale, locale]);
 
   useEffect(() => {
     writeCachedLocale(locale);

@@ -3,8 +3,10 @@
 import { useAppChrome } from "@/components/providers/AppChromeProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { cn } from "@/lib/cn";
+import { logout } from "@/lib/client-api";
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bell, ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -18,10 +20,10 @@ export function AppTopBar() {
   const router = useRouter();
   const { profile, refresh } = useProfile();
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const { mobileNavOpen, toggleMobileNav } = useAppChrome();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const [logoutLoading, setLogoutLoading] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -37,25 +39,21 @@ export function AppTopBar() {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [menuOpen, closeMenu]);
 
-  async function performLogout() {
-    setLogoutLoading(true);
-    try {
-      const res = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-      const d = (await res.json()) as { ok?: boolean };
-      if (!res.ok || !d.ok) {
-        return;
-      }
+  const logoutMutation = useMutation({
+    mutationFn: logout,
+    onSuccess: async () => {
       setLogoutConfirmOpen(false);
       setMenuOpen(false);
       await refresh();
+      queryClient.clear();
       router.replace("/login");
       router.refresh();
-    } finally {
-      setLogoutLoading(false);
-    }
+    },
+  });
+  const logoutLoading = logoutMutation.isPending;
+
+  async function performLogout() {
+    await logoutMutation.mutateAsync();
   }
 
   return (

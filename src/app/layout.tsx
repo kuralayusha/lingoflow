@@ -1,4 +1,5 @@
 import { ScrollToTopOnRoute } from "@/components/app/ScrollToTopOnRoute";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -42,8 +43,10 @@ export default function RootLayout({
         className="select-none selection:bg-secondary/30 selection:text-secondary min-h-full flex flex-col"
         suppressHydrationWarning
       >
-        <ScrollToTopOnRoute />
-        {children}
+        <QueryProvider>
+          <ScrollToTopOnRoute />
+          {children}
+        </QueryProvider>
       </body>
     </html>
   );

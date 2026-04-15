@@ -2,8 +2,13 @@
 
 import { useI18n } from "@/components/providers/I18nProvider";
 import { cn } from "@/lib/cn";
+import {
+  getFlashcardPool,
+  postFlashcardAnswer,
+  postFlashcardComplete,
+} from "@/lib/client-api";
+import { queryKeys } from "@/lib/query-keys";
 import type {
-  FlashcardCardPayload,
   PoolSource,
   TrainingSessionSummaryItem,
 } from "@/lib/training-flashcard";
@@ -11,19 +16,8 @@ import { LANGUAGE_OPTIONS } from "@/lib/languages";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-
-type PoolResponse = {
-  ok: boolean;
-  data?: {
-    poolSource: PoolSource;
-    cardSourceLang: string;
-    targetLang: string;
-    cards: FlashcardCardPayload[];
-    warning?: string;
-  };
-  error?: string;
-};
+import { useMemo, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 export function FlashcardSessionView() {
   const { t, dictionary } = useI18n();
@@ -32,149 +26,102 @@ export function FlashcardSessionView() {
   const source = searchParams.get("source") as PoolSource | null;
   const cardLang = searchParams.get("cardLang")?.trim() ?? "";
 
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [cards, setCards] = useState<FlashcardCardPayload[]>([]);
-  const [warning, setWarning] = useState<string | null>(null);
-  const [poolMeta, setPoolMeta] = useState<{
-    poolSource: PoolSource;
-    cardSourceLang: string;
-    targetLang: string;
-  } | null>(null);
-
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [summary, setSummary] = useState<TrainingSessionSummaryItem[]>([]);
   const [done, setDone] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
+  const isValidSource = source === "library" || source === "global";
+  const poolQueryEnabled = isValidSource && cardLang.length > 0;
+  const resolvedSource: PoolSource = source === "global" ? "global" : "library";
+  const poolQuery = useQuery({
+    queryKey: isValidSource
+      ? queryKeys.flashcardPool({ source: resolvedSource, cardLang })
+      : ["flashcard-pool-invalid"],
+    enabled: poolQueryEnabled,
+    queryFn: () =>
+      getFlashcardPool({
+        poolSource: resolvedSource,
+        cardSourceLang: cardLang,
+      }),
+  });
 
-  const loadPool = useCallback(async () => {
-    if (source !== "library" && source !== "global") {
-      setLoadError(t("training.flashcard.errors.invalidSource"));
-      setLoading(false);
-      return;
+  const cards = poolQuery.data?.cards ?? [];
+  const warning = poolQuery.data?.warning ?? null;
+  const poolMeta = poolQuery.data
+    ? {
+        poolSource: poolQuery.data.poolSource,
+        cardSourceLang: poolQuery.data.cardSourceLang,
+        targetLang: poolQuery.data.targetLang,
+      }
+    : null;
+  const current = cards[index] ?? null;
+  const answerMutation = useMutation({
+    mutationFn: postFlashcardAnswer,
+  });
+  const completeMutation = useMutation({
+    mutationFn: postFlashcardComplete,
+  });
+  const submitting = answerMutation.isPending || completeMutation.isPending;
+
+  const loadError = useMemo(() => {
+    if (!isValidSource) {
+      return t("training.flashcard.errors.invalidSource");
     }
     if (!cardLang) {
-      setLoadError(t("training.flashcard.errors.missingCardLang"));
-      setLoading(false);
-      return;
+      return t("training.flashcard.errors.missingCardLang");
     }
-
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const r = await fetch("/api/training/flashcard/pool", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          poolSource: source,
-          cardSourceLang: cardLang,
-        }),
-      });
-      const j = (await r.json()) as PoolResponse;
-      if (!r.ok || !j.ok || !j.data) {
-        setLoadError(j.error ?? t("training.flashcard.errors.poolLoadFailed"));
-        setLoading(false);
-        return;
-      }
-      setCards(j.data.cards);
-      setWarning(j.data.warning ?? null);
-      setPoolMeta({
-        poolSource: j.data.poolSource,
-        cardSourceLang: j.data.cardSourceLang,
-        targetLang: j.data.targetLang,
-      });
-      if (j.data.cards.length === 0) {
-        setLoadError(t("training.flashcard.errors.noCards"));
-      }
-    } catch {
-      setLoadError(t("training.flashcard.errors.networkError"));
-    } finally {
-      setLoading(false);
+    if (poolQuery.isError && poolQuery.error) {
+      return poolQuery.error.message || t("training.flashcard.errors.poolLoadFailed");
     }
-  }, [source, cardLang, t]);
-
-  useEffect(() => {
-    void loadPool();
-  }, [loadPool]);
-
-  const current = cards[index] ?? null;
+    if (poolQuery.isSuccess && cards.length === 0) {
+      return t("training.flashcard.errors.noCards");
+    }
+    return null;
+  }, [cardLang, cards.length, isValidSource, poolQuery.error, poolQuery.isError, poolQuery.isSuccess, t]);
 
   const submitAnswer = async (answer: "known" | "unknown") => {
     if (!current || !poolMeta || submitting) return;
-    setSubmitting(true);
     setCompleteError(null);
     try {
-      const r = await fetch("/api/training/flashcard/answer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
+      const data = await answerMutation.mutateAsync({
           wordAnalysisId: current.wordAnalysisId,
           answer,
           poolSource: poolMeta.poolSource,
           cardSourceLang: poolMeta.cardSourceLang,
-        }),
       });
-      const j = (await r.json()) as {
-        ok?: boolean;
-        data?: {
-          word_analysis_id: string;
-          was_tracked: boolean;
-          answer: "known" | "unknown";
-          mastery_before: number | null;
-          mastery_after: number;
-        };
-        error?: string;
-      };
-      if (!r.ok || !j.ok || !j.data) {
-        setCompleteError(j.error ?? t("training.flashcard.errors.answerSaveFailed"));
-        setSubmitting(false);
-        return;
-      }
 
       const newItem: TrainingSessionSummaryItem = {
-        word_analysis_id: j.data.word_analysis_id,
-        was_tracked: j.data.was_tracked,
-        answer: j.data.answer,
-        mastery_before: j.data.mastery_before,
-        mastery_after: j.data.mastery_after,
+        word_analysis_id: data.word_analysis_id,
+        was_tracked: data.was_tracked,
+        answer: data.answer,
+        mastery_before: data.mastery_before,
+        mastery_after: data.mastery_after,
       };
       const finalSummary = [...summary, newItem];
       setSummary(finalSummary);
 
       setFlipped(false);
       if (index + 1 >= cards.length) {
-        const cr = await fetch("/api/training/flashcard/complete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            poolSource: poolMeta.poolSource,
-            cardSourceLang: poolMeta.cardSourceLang,
-            summary: finalSummary,
-          }),
+        await completeMutation.mutateAsync({
+          poolSource: poolMeta.poolSource,
+          cardSourceLang: poolMeta.cardSourceLang,
+          summary: finalSummary,
         });
-        const cj = (await cr.json()) as { ok?: boolean; error?: string };
-        if (!cr.ok || !cj.ok) {
-          setCompleteError(cj.error ?? t("training.flashcard.errors.sessionCompleteFailed"));
-          setSubmitting(false);
-          return;
-        }
         setDone(true);
       } else {
         setIndex((i) => i + 1);
       }
-    } catch {
-      setCompleteError(t("training.flashcard.errors.networkError"));
-    } finally {
-      setSubmitting(false);
+    } catch (error) {
+      setCompleteError(
+        error instanceof Error && error.message
+          ? error.message
+          : t("training.flashcard.errors.networkError"),
+      );
     }
   };
 
-  if (loading) {
+  if (poolQuery.isPending) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-on-surface-variant">
         <Loader2 className="h-10 w-10 animate-spin text-tertiary" aria-hidden />
@@ -225,7 +172,7 @@ export function FlashcardSessionView() {
               setIndex(0);
               setSummary([]);
               setFlipped(false);
-              void loadPool();
+              void poolQuery.refetch();
             }}
             className="border-outline-variant text-on-surface font-label rounded-xl border px-6 py-3 font-semibold"
           >
