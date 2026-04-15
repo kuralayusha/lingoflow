@@ -43,6 +43,26 @@ type TranslateUi =
 
 const BD_SEG_MOD = 6;
 
+/** Clock/history icon — matches refresh button stroke color */
+const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
+/** Back to translate view icon */
+const HISTORY_BACK_ICON_SVG = `<svg class="history-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M20 12H10"/></svg>`;
+
+type ExtensionLibraryRecentState = {
+  items: Array<{
+    id: string;
+    wordAnalysisId: string;
+    term: string;
+    gloss: string;
+    sourceLang: string;
+  }>;
+  loading?: boolean;
+  errorMessage?: string;
+  fetchedAt?: number;
+};
+
+let latestUiForInteractions: ExtensionUiLabels = { ...DEFAULT_EXTENSION_UI };
+
 const panelRoot = document.getElementById("root");
 if (!panelRoot) throw new Error("root missing");
 const root: HTMLElement = panelRoot;
@@ -62,6 +82,21 @@ function escapeAttr(s: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/\r?\n/g, " ");
+}
+
+function languageLabelDisplay(code: string, uiLocale: string): string {
+  const trimmed = code.trim().slice(0, 16);
+  if (!trimmed) return "—";
+  try {
+    const dn = new Intl.DisplayNames([uiLocale], { type: "language" });
+    return dn.of(trimmed) ?? trimmed;
+  } catch {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "language" }).of(trimmed) ?? trimmed;
+    } catch {
+      return trimmed;
+    }
+  }
 }
 
 async function getLabelsForRender(
@@ -316,6 +351,35 @@ function examplesBlock(
     </section>`;
 }
 
+/** Sparkle cluster (reference-style); purely decorative */
+function translationSparklesHtml(): string {
+  return `<div class="translation-sparkles" aria-hidden="true">
+    <span class="translation-sparkles__star translation-sparkles__star--a">✦</span>
+    <span class="translation-sparkles__star translation-sparkles__star--b">✦</span>
+    <span class="translation-sparkles__star translation-sparkles__star--c">✦</span>
+  </div>`;
+}
+
+/**
+ * Primary translation / “kısa karşılık” card: label + emphasized value + optional description.
+ */
+function primaryTranslationCard(
+  title: string,
+  value: string,
+  descriptionLine?: string,
+): string {
+  const v = value.trim();
+  if (!v) return "";
+  const desc = descriptionLine?.trim();
+  return `
+    <section class="surface-card surface-card--translation translation-card">
+      ${translationSparklesHtml()}
+      <h2 class="surface-card__title translation-card__label">${escapeHtml(title)}</h2>
+      <p class="translation-card__value">${escapeHtml(v)}</p>
+      ${desc ? `<p class="surface-card__desc translation-card__desc">${escapeHtml(desc)}</p>` : ""}
+    </section>`;
+}
+
 function sectionCard(
   title: string,
   body: string,
@@ -323,8 +387,11 @@ function sectionCard(
 ): string {
   const t = body.trim();
   if (!t) return "";
+  if (variant === "accent") {
+    return primaryTranslationCard(title, t);
+  }
   return `
-    <section class="surface-card ${variant === "accent" ? "surface-card--accent" : ""}">
+    <section class="surface-card">
       <h2 class="surface-card__title">${escapeHtml(title)}</h2>
       <p class="surface-card__text">${escapeHtml(t)}</p>
     </section>`;
@@ -344,12 +411,17 @@ function quickGlossMeaningCard(
     grammarText && desc
       ? `${grammarText}; ${desc}`
       : grammarText || desc;
-  return `
-    <section class="surface-card surface-card--accent">
-      ${gloss ? `<h2 class="surface-card__title">${escapeHtml(quickGlossTitle)}</h2>` : ""}
-      ${gloss ? `<p class="surface-card__text">${escapeHtml(gloss)}</p>` : ""}
-      ${descriptionLine ? `<p class="surface-card__desc">${escapeHtml(descriptionLine)}</p>` : ""}
+  if (gloss) {
+    return primaryTranslationCard(quickGlossTitle, gloss, descriptionLine);
+  }
+  if (descriptionLine) {
+    return `
+    <section class="surface-card surface-card--translation translation-card translation-card--notes-only">
+      ${translationSparklesHtml()}
+      <p class="surface-card__desc translation-card__desc">${escapeHtml(descriptionLine)}</p>
     </section>`;
+  }
+  return "";
 }
 
 function listCard(title: string, items: string[]): string {
@@ -396,18 +468,88 @@ function pairedTermsCard(
     </section>`;
 }
 
-function sourceCard(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
+/** Selection as hero text (no card, no “selection” label); pronunciation under the word when present */
+function sourceHero(r: LearnerAnalysisJson): string {
   const pron = r.sourcePronunciation.trim();
+  const typeClass =
+    r.inputType === "word"
+      ? "source-hero--word"
+      : r.inputType === "sentence"
+        ? "source-hero--sentence"
+        : "source-hero--multiple";
   return `
-    <section class="surface-card source-card">
-      <h2 class="surface-card__title">${escapeHtml(ui.sectionSelection)}</h2>
-      <p class="surface-card__text source-card__text">${escapeHtml(r.original)}</p>
+    <div class="source-hero ${typeClass}">
+      <p class="source-hero__word">${escapeHtml(r.original)}</p>
       ${
         r.inputType === "word" && pron.length > 0
-          ? `<p class="source-card__pron">${escapeHtml(pron)}</p>`
+          ? `<p class="source-hero__pron">${escapeHtml(pron)}</p>`
           : ""
       }
-    </section>`;
+    </div>`;
+}
+
+function renderMetaRow(
+  ui: ExtensionUiLabels,
+  badgeLabel: string,
+  fromCache: boolean,
+): string {
+  const refreshBtn = fromCache
+    ? `<button type="button" class="refresh-analyze-btn" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}">${escapeHtml(ui.refreshAnalyze)}</button>`
+    : "";
+  const historyBtn = `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_ICON_SVG}</button>`;
+  return `
+    <div class="result-meta-row">
+      <span class="badge badge--lang" title="${escapeAttr(ui.badgeTitle)}"><span class="badge__icon" aria-hidden="true">✦</span>${escapeHtml(badgeLabel)}</span>
+      <div class="result-meta-actions">
+        ${refreshBtn}
+        ${historyBtn}
+      </div>
+    </div>`;
+}
+
+function renderLibraryPanel(
+  ui: ExtensionUiLabels,
+  cache: ExtensionLibraryRecentState | undefined,
+  uiLocale: string,
+  libraryHref: string,
+): string {
+  const items = cache?.items ?? [];
+  const loading = cache?.loading === true;
+  const err = cache?.errorMessage;
+
+  let listInner = "";
+  if (items.length === 0 && !loading && err) {
+    listInner = `<p class="muted library-panel__hint">${escapeHtml(ui.historyError)}</p>`;
+  } else if (items.length === 0 && loading) {
+    listInner = `<p class="muted library-panel__hint">${escapeHtml(ui.historyLoading)}</p>`;
+  } else if (items.length === 0) {
+    listInner = `<p class="muted library-panel__hint">${escapeHtml(ui.historyEmpty)}</p>`;
+  } else {
+    listInner = items
+      .map((item) => {
+        const gloss = (item.gloss ?? "").trim();
+        return `
+      <button type="button" class="library-word-card" data-library-entry-id="${escapeAttr(item.id)}">
+        <span class="library-word-card__lang">${escapeHtml(languageLabelDisplay(item.sourceLang, uiLocale))}</span>
+        <span class="library-word-card__term">${escapeHtml(item.term)}</span>
+        <span class="library-word-card__gloss">${escapeHtml(gloss || "—")}</span>
+      </button>`;
+      })
+      .join("");
+  }
+  if (loading && items.length > 0) {
+    listInner = `<p class="muted library-panel__hint library-panel__hint--top">${escapeHtml(ui.historyLoading)}</p>${listInner}`;
+  }
+
+  return `
+    <div class="library-panel">
+      <div class="library-panel__header">
+        <h2 class="library-panel__title">${escapeHtml(ui.historyPanelTitle)}</h2>
+        <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-close-btn" title="${escapeAttr(ui.historyBackTitle)}" aria-label="${escapeAttr(ui.historyBack)}">${HISTORY_BACK_ICON_SVG}</button>
+      </div>
+      <div class="library-panel__list">${listInner}</div>
+      <a class="library-view-all" href="${escapeAttr(libraryHref)}" target="_blank" rel="noopener noreferrer" title="${escapeAttr(ui.historyViewAllTitle)}">${escapeHtml(ui.historyViewAll)}</a>
+    </div>`;
 }
 
 function renderDone(
@@ -418,20 +560,13 @@ function renderDone(
   const a = r.analysis;
   const badgeLabel = `${r.sourceLanguageName} → ${r.targetLanguageName}`;
 
-  const refreshBtn = fromCache
-    ? `<button type="button" class="refresh-analyze-btn" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}">${escapeHtml(ui.refreshAnalyze)}</button>`
-    : "";
-  const metaRow = `
-    <div class="result-meta-row">
-      <span class="badge badge--lang" title="${escapeAttr(ui.badgeTitle)}"><span class="badge__icon" aria-hidden="true">✦</span>${escapeHtml(badgeLabel)}</span>
-      ${refreshBtn}
-    </div>`;
+  const metaRow = renderMetaRow(ui, badgeLabel, fromCache);
 
   if (r.inputType === "multiple") {
     return `
     ${metaRow}
     <div class="mode-grid mode-grid--multiple">
-      ${sourceCard(r, ui)}
+      ${sourceHero(r)}
       ${sectionCard(ui.sectionTranslation, r.translation, "accent")}
     </div>
     ${sectionCard(ui.sectionMeaning, a.meaning)}
@@ -447,7 +582,7 @@ function renderDone(
     return `
     ${metaRow}
     <div class="mode-grid mode-grid--word">
-      ${sourceCard(r, ui)}
+      ${sourceHero(r)}
       ${quickGlossMeaningCard(ui.quickGlossTitle, r.translation, a.grammar, a.meaning)}
     </div>
     ${pairedTermsCard(ui.sectionSynonyms, a.synonyms, ui.sectionAntonyms, a.antonyms)}
@@ -458,7 +593,7 @@ function renderDone(
   return `
     ${metaRow}
     <div class="mode-grid mode-grid--sentence">
-      ${sourceCard(r, ui)}
+      ${sourceHero(r)}
       ${sectionCard(ui.sectionTranslation, r.translation.trim(), "accent")}
     </div>
     ${sectionCard(ui.sectionMeaning, a.meaning)}
@@ -480,7 +615,76 @@ function wireRefreshAnalyzeButton(scope: HTMLElement, original: string): void {
   });
 }
 
-function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
+function patchMainPlaneWithAnalysis(
+  analysis: LearnerAnalysisJson,
+  ui: ExtensionUiLabels,
+): void {
+  const plane = root.querySelector(".panel-plane--main");
+  if (!(plane instanceof HTMLElement)) return;
+  plane.innerHTML = renderDone(analysis, ui, true);
+  wireBreakdownSpans(plane);
+  wireRefreshAnalyzeButton(plane, analysis.original);
+}
+
+function setPanelSurfaceAnimated(target: "translate" | "library"): void {
+  const planes = root.querySelector(".panel-planes");
+  if (planes instanceof HTMLElement) {
+    const toLibrary = target === "library";
+    requestAnimationFrame(() => {
+      planes.classList.toggle("panel-planes--library", toLibrary);
+    });
+  }
+  void chrome.storage.local.set({ extensionPanelSurface: target });
+}
+
+function wireHistoryPanel(scope: HTMLElement): void {
+  scope.querySelector("#history-open-btn")?.addEventListener("click", () => {
+    setPanelSurfaceAnimated("library");
+  });
+  scope.querySelector("#history-close-btn")?.addEventListener("click", () => {
+    setPanelSurfaceAnimated("translate");
+  });
+  scope
+    .querySelectorAll<HTMLButtonElement>(
+      ".library-word-card[data-library-entry-id]",
+    )
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.libraryEntryId;
+        if (!id) return;
+        void chrome.storage.local
+          .get("extensionLibraryEntryCache")
+          .then(async (data) => {
+            const cache = data.extensionLibraryEntryCache as
+              | Record<string, LearnerAnalysisJson>
+              | undefined;
+            const cached = cache?.[id];
+            if (cached) {
+              patchMainPlaneWithAnalysis(cached, latestUiForInteractions);
+              setPanelSurfaceAnimated("translate");
+              window.setTimeout(() => {
+                void chrome.storage.local.set({
+                  translateUi: {
+                    status: "done",
+                    result: cached,
+                    fromCache: true,
+                  } as TranslateUi,
+                  extensionLastMetaBadgeLabel: `${cached.sourceLanguageName} → ${cached.targetLanguageName}`,
+                });
+              }, 330);
+              return;
+            }
+            await chrome.runtime.sendMessage({ type: "FETCH_LIBRARY_ENTRY", id });
+            setPanelSurfaceAnimated("translate");
+          });
+      });
+    });
+}
+
+async function paint(
+  state: TranslateUi | undefined,
+  ui: ExtensionUiLabels,
+): Promise<void> {
   document.title = ui.pageTitle;
 
   if (bdTipEl) {
@@ -489,6 +693,7 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
   }
 
   if (state?.status === "logged_out") {
+    root.className = "panel content-shell card-scroll";
     root.innerHTML = `
       <div class="card state-card">
         <div class="card-inner">
@@ -507,6 +712,7 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
   }
 
   if (!state || state.status === "idle") {
+    root.className = "panel content-shell card-scroll";
     root.innerHTML = `
       <div class="card state-card">
         <div class="card-inner">
@@ -517,21 +723,86 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
   }
 
   if (state.status === "loading") {
+    const loadingWord = state.sourceText.trim().slice(0, 80);
+    const extra = await chrome.storage.local.get([
+      "extensionPanelSurface",
+      "extensionLibraryRecent",
+      "apiOrigin",
+      "extensionUiLang",
+      "extensionLastMetaBadgeLabel",
+    ]);
+    const panelSurface =
+      extra.extensionPanelSurface === "library" ? "library" : "translate";
+    const libraryRecent = extra.extensionLibraryRecent as
+      | ExtensionLibraryRecentState
+      | undefined;
+    const apiOrigin =
+      typeof extra.apiOrigin === "string" && extra.apiOrigin.length > 0
+        ? extra.apiOrigin.replace(/\/$/, "")
+        : DEFAULT_APP_ORIGIN;
+    const uiLocale =
+      typeof extra.extensionUiLang === "string" &&
+      extra.extensionUiLang.length > 0
+        ? extra.extensionUiLang
+        : "en";
+    const rawBadge = extra.extensionLastMetaBadgeLabel;
+    const badgeLabel =
+      typeof rawBadge === "string" && rawBadge.trim().length > 0
+        ? rawBadge.trim()
+        : "—";
+    const metaRow = renderMetaRow(ui, badgeLabel, false);
+    const libraryHtml = renderLibraryPanel(
+      ui,
+      libraryRecent,
+      uiLocale,
+      `${apiOrigin}/library`,
+    );
+    const loadingHero = `
+      <div class="source-hero source-hero--word source-hero--loading">
+        <p class="source-hero__word" aria-busy="true">${escapeHtml(loadingWord)}</p>
+      </div>
+      <p class="sr-only">${escapeHtml(ui.loadingStatus)}</p>`;
+
+    const heroWordEl = root.querySelector(
+      ".source-hero--loading .source-hero__word",
+    );
+    const currentHeroText = (heroWordEl?.textContent ?? "").trim();
+    const planesEl = root.querySelector(".panel-planes");
+    const wantsLibraryPlane = panelSurface === "library";
+    const panelClassMatches =
+      planesEl !== null &&
+      planesEl.classList.contains("panel-planes--library") ===
+        wantsLibraryPlane;
+    if (
+      panelClassMatches &&
+      heroWordEl !== null &&
+      currentHeroText === loadingWord
+    ) {
+      const libPlane = root.querySelector(".panel-plane--library");
+      if (libPlane) {
+        libPlane.innerHTML = libraryHtml;
+        wireHistoryPanel(root);
+      }
+      return;
+    }
+
+    root.className = "panel content-shell card-scroll panel--split";
     root.innerHTML = `
-      <div class="card state-card">
-        <div class="card-inner">
-          <h2 class="section-title">${escapeHtml(ui.sectionSelection)}</h2>
-          <div class="section-body">
-            <p class="text muted">${escapeHtml(state.sourceText.slice(0, 500))}${state.sourceText.length > 500 ? "…" : ""}</p>
+      <div class="panel-shell">
+        <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
+          <div class="panel-plane panel-plane--main">
+            ${metaRow}
+            ${loadingHero}
           </div>
-          <div class="spinner" aria-hidden="true"></div>
-          <p class="muted center loading-status">${escapeHtml(ui.loadingStatus)}</p>
+          <div class="panel-plane panel-plane--library">${libraryHtml}</div>
         </div>
       </div>`;
+    wireHistoryPanel(root);
     return;
   }
 
   if (state.status === "error") {
+    root.className = "panel content-shell card-scroll";
     root.innerHTML = `
       <div class="card state-card">
         <div class="card-inner">
@@ -541,21 +812,59 @@ function paint(state: TranslateUi | undefined, ui: ExtensionUiLabels): void {
     return;
   }
 
-  root.innerHTML = renderDone(state.result, ui, state.fromCache === true);
+  const extra = await chrome.storage.local.get([
+    "extensionPanelSurface",
+    "extensionLibraryRecent",
+    "apiOrigin",
+    "extensionUiLang",
+  ]);
+  const panelSurface =
+    extra.extensionPanelSurface === "library" ? "library" : "translate";
+  const libraryRecent = extra.extensionLibraryRecent as
+    | ExtensionLibraryRecentState
+    | undefined;
+  const apiOrigin =
+    typeof extra.apiOrigin === "string" && extra.apiOrigin.length > 0
+      ? extra.apiOrigin.replace(/\/$/, "")
+      : DEFAULT_APP_ORIGIN;
+  const uiLocale =
+    typeof extra.extensionUiLang === "string" && extra.extensionUiLang.length > 0
+      ? extra.extensionUiLang
+      : "en";
+
+  const mainHtml = renderDone(state.result, ui, state.fromCache === true);
+  const libraryHtml = renderLibraryPanel(
+    ui,
+    libraryRecent,
+    uiLocale,
+    `${apiOrigin}/library`,
+  );
+  root.className = "panel content-shell card-scroll panel--split";
+  root.innerHTML = `
+      <div class="panel-shell">
+        <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
+          <div class="panel-plane panel-plane--main">${mainHtml}</div>
+          <div class="panel-plane panel-plane--library">${libraryHtml}</div>
+        </div>
+      </div>`;
   wireBreakdownSpans(root);
   wireRefreshAnalyzeButton(root, state.result.original);
+  wireHistoryPanel(root);
 }
 
 function render(state: TranslateUi | undefined): void {
   void getLabelsForRender(state).then(async (ui) => {
+    latestUiForInteractions = ui;
     const auth = await chrome.storage.local.get(["extensionAuthenticated"]);
     if (auth.extensionAuthenticated !== true) {
-      paint({ status: "logged_out" }, ui);
+      await paint({ status: "logged_out" }, ui);
       return;
     }
-    paint(state, ui);
+    await paint(state, ui);
   });
 }
+
+void chrome.runtime.sendMessage({ type: "FETCH_LIBRARY_RECENT" });
 
 void chrome.storage.local.get("translateUi").then((data) => {
   const ui = data.translateUi as TranslateUi | undefined;
@@ -564,7 +873,11 @@ void chrome.storage.local.get("translateUi").then((data) => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.translateUi || changes.extensionAuthenticated) {
+  if (
+    changes.translateUi ||
+    changes.extensionAuthenticated ||
+    changes.extensionLibraryRecent
+  ) {
     void chrome.storage.local.get("translateUi").then((data) => {
       render(data.translateUi as TranslateUi | undefined);
     });

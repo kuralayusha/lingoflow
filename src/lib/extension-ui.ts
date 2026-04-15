@@ -29,6 +29,15 @@ export const EXTENSION_UI_KEYS = [
   "refreshAnalyzeTitle",
   "refreshAuth",
   "refreshAuthTitle",
+  "historyOpenTitle",
+  "historyPanelTitle",
+  "historyBack",
+  "historyBackTitle",
+  "historyEmpty",
+  "historyLoading",
+  "historyError",
+  "historyViewAll",
+  "historyViewAllTitle",
 ] as const;
 
 export type ExtensionUiKey = (typeof EXTENSION_UI_KEYS)[number];
@@ -66,6 +75,15 @@ export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
   refreshAnalyzeTitle: "Run a new AI analysis and save as a premium version",
   refreshAuth: "Refresh session",
   refreshAuthTitle: "Re-check your login status",
+  historyOpenTitle: "Words you saved to your library (last 10)",
+  historyPanelTitle: "Translate History",
+  historyBack: "Back to translation",
+  historyBackTitle: "Return to the analysis view",
+  historyEmpty: "No saved words yet. Add words from the web app.",
+  historyLoading: "Loading your library…",
+  historyError: "Could not load saved words.",
+  historyViewAll: "View all",
+  historyViewAllTitle: "Open your full library in a new tab",
 };
 
 /**

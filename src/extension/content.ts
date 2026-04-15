@@ -3,7 +3,7 @@ import { DEFAULT_APP_ORIGIN } from "./config";
 const CHIP_ID = "lingoflow-ext-chip";
 const LEGACY_CHIP_ID = "translate-ext-chip";
 /** Eski uzantı sürümlerinin bıraktığı #translate-ext-chip-style ile çakışmayı önler */
-const CHIP_STYLE_ID = "translate-ext-chip-style-v2";
+const CHIP_STYLE_ID = "translate-ext-chip-style-v4";
 
 function removeChip(): void {
   document.getElementById(CHIP_ID)?.remove();
@@ -73,8 +73,8 @@ async function syncExtensionAuthFromPage(): Promise<void> {
   }
 }
 
-/** Lucide "languages" — çeviri için kompakt ikon (24×24 viewBox) */
-const CHIP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-5"/><path d="M17 12h4"/><path d="M19 10v4"/></svg>`;
+/** Lucide `languages` — çeviri / dil ikonu (24×24 viewBox, stroke currentColor) */
+const CHIP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
 
 function chipPosition(rect: DOMRect): { left: number; top: number } {
   const gap = 8;
@@ -124,24 +124,10 @@ function showChip(rect: DOMRect, text: string): void {
 
   const btn = document.createElement("button");
   btn.type = "button";
+  btn.className = "lingoflow-ext-chip__btn";
   btn.setAttribute("aria-label", "Seçimi analiz et");
   btn.setAttribute("title", "LingoFlow — analiz");
   btn.innerHTML = CHIP_ICON_SVG;
-  btn.style.cssText = [
-    "appearance:none",
-    "border:1px solid #e4e4e7",
-    "border-radius:9999px",
-    "padding:0",
-    "width:36px",
-    "height:36px",
-    "display:inline-flex",
-    "align-items:center",
-    "justify-content:center",
-    "color:#fff",
-    "background:#dc2626",
-    "box-shadow:0 1px 2px rgba(0,0,0,.08)",
-    "cursor:pointer",
-  ].join(";");
 
   btn.addEventListener("click", (e) => {
     e.preventDefault();
@@ -169,7 +155,25 @@ function showChip(rect: DOMRect, text: string): void {
   if (!document.getElementById(CHIP_STYLE_ID)) {
     const st = document.createElement("style");
     st.id = CHIP_STYLE_ID;
-    st.textContent = `@keyframes translateExtChipIn{from{opacity:0;transform:translate(0,4px)}to{opacity:1;transform:translate(0,0)}}`;
+    /* Her zaman koyu panel görünümü (OS light/dark fark etmez; sidepanel dark paleti) */
+    st.textContent = `
+@keyframes translateExtChipIn{from{opacity:0;transform:translate(0,4px)}to{opacity:1;transform:translate(0,0)}}
+#${CHIP_ID} .lingoflow-ext-chip__btn{
+  appearance:none;margin:0;box-sizing:border-box;
+  border-radius:9999px;padding:0;width:36px;height:36px;
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;color-scheme:dark;
+  border:1px solid color-mix(in srgb,#d2bbff 38%,#2f3855);
+  background:linear-gradient(180deg,color-mix(in srgb,#d2bbff 14%,#171f33) 0%,#121829 100%);
+  color:#ece8ff;
+  box-shadow:0 4px 18px rgba(0,0,0,.45);
+}
+#${CHIP_ID} .lingoflow-ext-chip__btn:hover{filter:brightness(1.06)}
+#${CHIP_ID} .lingoflow-ext-chip__btn:active{filter:brightness(.96)}
+#${CHIP_ID} .lingoflow-ext-chip__btn:focus-visible{
+  outline:2px solid #d2bbff;outline-offset:2px;
+}
+`.trim();
     document.documentElement.appendChild(st);
   }
 }
