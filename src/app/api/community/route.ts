@@ -158,7 +158,8 @@ export async function GET(request: Request) {
 
   const trending: CommunityTrendingWord[] = [];
   for (const row of trendRaw ?? []) {
-    const mj = row.meaning_json as { inputType?: string } | null;
+    const mj = row.meaning_json as { inputType?: string; isPrivate?: boolean } | null;
+    if (mj?.isPrivate === true) continue;
     if (mj?.inputType !== "word") continue;
     const term = String(row.term ?? "").trim();
     if (!term) continue;

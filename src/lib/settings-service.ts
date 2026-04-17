@@ -67,6 +67,8 @@ export type TranslateProfileStatsRow = {
   tracked_words_count: number;
   mastery_sum: number;
   rank_point: number;
+  /** Çeviri sıklığına göre sıralı yüzdeler (jsonb); null = henüz yok */
+  source_lang_percentage: unknown;
   /** Takip edilen kelimelerden: en çok 3 kaynak dil, yüzdeler toplamı ~100 */
   source_lang_mix: LangMixJsonEntry[] | unknown;
   /** Aynı mantıkla hedef çeviri dilleri */
@@ -132,7 +134,7 @@ export async function fetchTranslateProfileStatsRow(
   const { data, error } = await supabase
     .from("translate_profile_stats")
     .select(
-      "user_id, tracked_words_count, mastery_sum, rank_point, source_lang_mix, target_lang_mix",
+      "user_id, tracked_words_count, mastery_sum, rank_point, source_lang_percentage, source_lang_mix, target_lang_mix",
     )
     .eq("user_id", userId)
     .maybeSingle();

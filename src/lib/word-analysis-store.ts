@@ -49,15 +49,32 @@ export function normalizeSourceLangCode(iso: string): string {
   return head.slice(0, 2);
 }
 
-/** DB source_lang sütunu: önce franc, yoksa model ISO (önbellek anahtarı uyumu). */
+/**
+ * Tek kelime + yalnızca temel Latin ASCII (a–z, tire, kesme).
+ * franc bu durumda neredeyse güvenilmez: "bank"→rn, "catch"→vie, "get"→nl vb.
+ * Kaynak dil için sınıflandırıcı (model) kullanılır.
+ */
+function isAsciiOnlySingleLatinToken(original: string): boolean {
+  const t = original.normalize("NFKC").trim();
+  if (!isLikelySingleWordForCache(t)) return false;
+  return /^[a-zA-Z'-]+$/u.test(t);
+}
+
+/**
+ * DB / API kaynak dili: uzun metinde veya aksanlı tek kelimede önce franc; yoksa model.
+ * ASCII tek kelimede franc kullanılmaz (rastgele ISO 639-1).
+ */
 export function resolveSourceLangForStorage(
   original: string,
   modelSourceLanguage: string,
 ): string {
-  return (
-    detectSourceLangIso6391(original) ??
-    normalizeSourceLangCode(modelSourceLanguage)
-  );
+  const model = normalizeSourceLangCode(modelSourceLanguage);
+
+  if (isAsciiOnlySingleLatinToken(original)) {
+    return model;
+  }
+
+  return detectSourceLangIso6391(original) ?? model;
 }
 
 export type WordAnalysisV0Row = {

@@ -1,4 +1,5 @@
 import { DEFAULT_APP_ORIGIN } from "./config";
+import { lf, lfPreview } from "./ext-logger";
 
 const CHIP_ID = "lingoflow-ext-chip";
 const LEGACY_CHIP_ID = "translate-ext-chip";
@@ -55,9 +56,10 @@ async function syncExtensionAuthFromPage(): Promise<void> {
       };
       if (!data.ok) continue;
 
-      const patch: Record<string, unknown> = {
-        extensionAuthenticated: data.authenticated === true,
-      };
+      const patch: Record<string, unknown> = {};
+      if (data.authenticated === true) {
+        patch.extensionAuthenticated = true;
+      }
       if (data.extensionUi && typeof data.extensionUi === "object") {
         patch.extensionUi = data.extensionUi;
         patch.extensionUiLang = data.targetLanguage ?? "en";
@@ -65,7 +67,9 @@ async function syncExtensionAuthFromPage(): Promise<void> {
       if (origin !== configuredOrigin) {
         patch.apiOrigin = origin;
       }
-      await chrome.storage.local.set(patch);
+      if (Object.keys(patch).length > 0) {
+        await chrome.storage.local.set(patch);
+      }
       return;
     } catch {
       continue;
@@ -75,6 +79,22 @@ async function syncExtensionAuthFromPage(): Promise<void> {
 
 /** Lucide `languages` — çeviri / dil ikonu (24×24 viewBox, stroke currentColor) */
 const CHIP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
+
+/** Önceki panel analizi “translate” ve yeni seçim önceki kapsamın içindeyse derin tıklama sayılır (geri yığını). */
+function shouldDrillDownFromChip(
+  translateUi: unknown,
+  selectedText: string,
+): boolean {
+  if (typeof translateUi !== "object" || translateUi === null) return false;
+  const u = translateUi as Record<string, unknown>;
+  if (u.status !== "done" || u.source !== "translate") return false;
+  const scope =
+    typeof u.selectionText === "string" ? u.selectionText.trim() : "";
+  const t = selectedText.trim();
+  if (!t || !scope) return false;
+  if (t === scope) return false;
+  return scope.includes(t);
+}
 
 function chipPosition(rect: DOMRect): { left: number; top: number } {
   const gap = 8;
@@ -133,19 +153,28 @@ function showChip(rect: DOMRect, text: string): void {
     e.preventDefault();
     e.stopPropagation();
     removeChip();
-    const payload = { type: "TRANSLATE" as const, text };
-    console.info("[translate-ext][content] chip click → sendMessage TRANSLATE", {
-      textLen: text.length,
-      href: window.location.href.slice(0, 120),
-    });
-    chrome.runtime.sendMessage(payload, (response) => {
-      const err = chrome.runtime.lastError;
-      if (err) {
-        console.error("[translate-ext][content] sendMessage failed", err.message);
-        return;
-      }
-      console.info("[translate-ext][content] sendMessage ok", response);
-    });
+    void (async () => {
+      const { translateUi } = await chrome.storage.local.get("translateUi");
+      const drillDown = shouldDrillDownFromChip(translateUi, text);
+      const payload = { type: "TRANSLATE" as const, text, drillDown };
+      lf.info("content", "Chip: seçim arka plana iletiliyor", {
+        metinUzunluk: text.length,
+        derinTıklama: drillDown,
+        sayfa: lfPreview(window.location.href, 120),
+      });
+      chrome.runtime.sendMessage(payload, (response) => {
+        const err = chrome.runtime.lastError;
+        if (err) {
+          lf.error("content", "Chip: mesaj gönderilemedi (SW kapalı veya uzantı hatası)", {
+            mesaj: err.message,
+          });
+          return;
+        }
+        lf.info("content", "Chip: arka plan yanıtı alındı", {
+          tamam: (response as { ok?: boolean })?.ok ?? null,
+        });
+      });
+    })();
   });
 
   wrap.appendChild(btn);
@@ -240,9 +269,17 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
     void (async () => {
       const origin = await getApiOrigin();
       if (window.location.origin !== origin) {
+        lf.warn("content", "Köprü çeviri: origin eşleşmedi", {
+          beklenen: origin,
+          sayfa: window.location.origin,
+        });
         sendResponse({ ok: false, error: "wrong_origin" });
         return;
       }
+      lf.info("content", "Köprü çeviri: istek (sayfa çerezleri)", {
+        origin,
+        metinUzunluk: msg.text.length,
+      });
       try {
         const res = await fetch(`${origin}/api/translate`, {
           method: "POST",
@@ -251,11 +288,20 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
           body: JSON.stringify({
             text: msg.text,
             refresh: msg.refresh === true,
+            ...(typeof msg.parentSentence === "string" && msg.parentSentence.trim().length > 0
+              ? { parentSentence: msg.parentSentence.trim() }
+              : {}),
           }),
         });
         const json = (await res.json()) as unknown;
+        lf.info("content", "Köprü çeviri: yanıt", {
+          httpDurum: res.status,
+        });
         sendResponse({ ok: true, status: res.status, json });
       } catch (e) {
+        lf.error("content", "Köprü çeviri: ağ veya ayrıştırma hatası", {
+          hata: e instanceof Error ? e.message : String(e),
+        });
         sendResponse({
           ok: false,
           error: e instanceof Error ? e.message : String(e),

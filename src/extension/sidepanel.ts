@@ -4,49 +4,24 @@ import {
   type ExtensionUiLabels,
 } from "../lib/extension-ui";
 import { DEFAULT_APP_ORIGIN } from "./config";
-
-type LearnerAnalysisJson = {
-  inputType: "word" | "sentence" | "multiple";
-  original: string;
-  targetLanguage: string;
-  sourceLanguage: string;
-  sourceLanguageName: string;
-  targetLanguageName: string;
-  analysis: {
-    meaning: string;
-    grammar: string;
-    synonyms: string[];
-    collocations: string[];
-    antonyms: string[];
-    breakdown: {
-      parts: {
-        label: string;
-        span: string;
-        segmentTranslation: string;
-        gloss: string;
-      }[];
-    };
-    variation: string;
-  };
-  translation: string;
-  /** Kaynak dilde telaffuz (IPA vb.); yalnızca kelime modunda dolu olmalı */
-  sourcePronunciation: string;
-  examples: { source: string; target: string }[];
-};
-
-type TranslateUi =
-  | { status: "idle" }
-  | { status: "logged_out" }
-  | { status: "loading"; sourceText: string }
-  | { status: "done"; result: LearnerAnalysisJson; fromCache?: boolean }
-  | { status: "error"; message: string };
+import {
+  renderResultMetaRow,
+  renderTranslateEnvelopeHtml,
+  wireTranslateEnvelopeInteractions,
+} from "./render-translate-html";
+import {
+  metaBadgeFromLearner,
+  normalizeTranslateUiFromStorage,
+  type LearnerAnalysisJson,
+  type TranslateUiState,
+} from "./translate-envelope";
 
 const BD_SEG_MOD = 6;
 
 /** Clock/history icon — matches refresh button stroke color */
 const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
-/** Back to translate view icon */
-const HISTORY_BACK_ICON_SVG = `<svg class="history-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M20 12H10"/></svg>`;
+/** Lucide `languages` — çeviri / çözümleme görünümüne dön (içerik çipiyle aynı sembol) */
+const HISTORY_BACK_ICON_SVG = `<svg class="history-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
 
 type ExtensionLibraryRecentState = {
   items: Array<{
@@ -99,12 +74,13 @@ function languageLabelDisplay(code: string, uiLocale: string): string {
   }
 }
 
-async function getLabelsForRender(
-  state: TranslateUi | undefined,
-): Promise<ExtensionUiLabels> {
+async function getLabelsForRender(state: unknown): Promise<ExtensionUiLabels> {
+  const norm = normalizeTranslateUiFromStorage(state);
   const desired =
-    state?.status === "done"
-      ? state.result.targetLanguage
+    norm?.status === "done"
+      ? norm.source === "library"
+        ? norm.result.targetLanguage
+        : norm.envelope.targetLang
       : (((await chrome.storage.local.get("extensionUiLang"))
           .extensionUiLang as string | undefined) ?? "en");
 
@@ -138,14 +114,17 @@ async function getLabelsForRender(
       extensionUi?: unknown;
     };
     if (j.ok) {
-      const patch: Record<string, unknown> = {
-        extensionAuthenticated: j.authenticated === true,
-      };
+      const patch: Record<string, unknown> = {};
+      if (j.authenticated === true) {
+        patch.extensionAuthenticated = true;
+      }
       if (j.extensionUi && typeof j.extensionUi === "object") {
         patch.extensionUi = j.extensionUi;
         patch.extensionUiLang = j.targetLanguage ?? "en";
       }
-      await chrome.storage.local.set(patch);
+      if (Object.keys(patch).length > 0) {
+        await chrome.storage.local.set(patch);
+      }
       if (j.extensionUi && typeof j.extensionUi === "object") {
         return mergeExtensionUi(j.extensionUi);
       }
@@ -488,25 +467,6 @@ function sourceHero(r: LearnerAnalysisJson): string {
     </div>`;
 }
 
-function renderMetaRow(
-  ui: ExtensionUiLabels,
-  badgeLabel: string,
-  fromCache: boolean,
-): string {
-  const refreshBtn = fromCache
-    ? `<button type="button" class="refresh-analyze-btn" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}">${escapeHtml(ui.refreshAnalyze)}</button>`
-    : "";
-  const historyBtn = `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_ICON_SVG}</button>`;
-  return `
-    <div class="result-meta-row">
-      <span class="badge badge--lang" title="${escapeAttr(ui.badgeTitle)}"><span class="badge__icon" aria-hidden="true">✦</span>${escapeHtml(badgeLabel)}</span>
-      <div class="result-meta-actions">
-        ${refreshBtn}
-        ${historyBtn}
-      </div>
-    </div>`;
-}
-
 function renderLibraryPanel(
   ui: ExtensionUiLabels,
   cache: ExtensionLibraryRecentState | undefined,
@@ -556,11 +516,14 @@ function renderDone(
   r: LearnerAnalysisJson,
   ui: ExtensionUiLabels,
   fromCache: boolean,
+  showNavBack = false,
 ): string {
   const a = r.analysis;
   const badgeLabel = `${r.sourceLanguageName} → ${r.targetLanguageName}`;
 
-  const metaRow = renderMetaRow(ui, badgeLabel, fromCache);
+  const metaRow = renderResultMetaRow(ui, badgeLabel, fromCache, {
+    showNavBack,
+  });
 
   if (r.inputType === "multiple") {
     return `
@@ -621,9 +584,10 @@ function patchMainPlaneWithAnalysis(
 ): void {
   const plane = root.querySelector(".panel-plane--main");
   if (!(plane instanceof HTMLElement)) return;
-  plane.innerHTML = renderDone(analysis, ui, true);
+  plane.innerHTML = renderDone(analysis, ui, true, false);
   wireBreakdownSpans(plane);
   wireRefreshAnalyzeButton(plane, analysis.original);
+  void chrome.storage.local.set({ extensionTranslateNavStack: [] });
 }
 
 function setPanelSurfaceAnimated(target: "translate" | "library"): void {
@@ -638,6 +602,9 @@ function setPanelSurfaceAnimated(target: "translate" | "library"): void {
 }
 
 function wireHistoryPanel(scope: HTMLElement): void {
+  scope.querySelector("#nav-back-btn")?.addEventListener("click", () => {
+    void chrome.runtime.sendMessage({ type: "TRANSLATE_NAV_BACK" });
+  });
   scope.querySelector("#history-open-btn")?.addEventListener("click", () => {
     setPanelSurfaceAnimated("library");
   });
@@ -666,10 +633,11 @@ function wireHistoryPanel(scope: HTMLElement): void {
                 void chrome.storage.local.set({
                   translateUi: {
                     status: "done",
+                    source: "library",
                     result: cached,
                     fromCache: true,
-                  } as TranslateUi,
-                  extensionLastMetaBadgeLabel: `${cached.sourceLanguageName} → ${cached.targetLanguageName}`,
+                  } satisfies TranslateUiState,
+                  extensionLastMetaBadgeLabel: metaBadgeFromLearner(cached),
                 });
               }, 330);
               return;
@@ -682,7 +650,7 @@ function wireHistoryPanel(scope: HTMLElement): void {
 }
 
 async function paint(
-  state: TranslateUi | undefined,
+  state: TranslateUiState | undefined,
   ui: ExtensionUiLabels,
 ): Promise<void> {
   document.title = ui.pageTitle;
@@ -730,6 +698,7 @@ async function paint(
       "apiOrigin",
       "extensionUiLang",
       "extensionLastMetaBadgeLabel",
+      "extensionTranslateNavStack",
     ]);
     const panelSurface =
       extra.extensionPanelSurface === "library" ? "library" : "translate";
@@ -750,7 +719,11 @@ async function paint(
       typeof rawBadge === "string" && rawBadge.trim().length > 0
         ? rawBadge.trim()
         : "—";
-    const metaRow = renderMetaRow(ui, badgeLabel, false);
+    const navStack = extra.extensionTranslateNavStack as
+      | unknown[]
+      | undefined;
+    const showNavBack = (navStack?.length ?? 0) > 0;
+    const metaRow = renderResultMetaRow(ui, badgeLabel, false, { showNavBack });
     const libraryHtml = renderLibraryPanel(
       ui,
       libraryRecent,
@@ -786,7 +759,7 @@ async function paint(
       return;
     }
 
-    root.className = "panel content-shell card-scroll panel--split";
+    root.className = `panel content-shell card-scroll panel--split${showNavBack ? " panel--has-nav-back" : ""}`;
     root.innerHTML = `
       <div class="panel-shell">
         <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
@@ -817,6 +790,7 @@ async function paint(
     "extensionLibraryRecent",
     "apiOrigin",
     "extensionUiLang",
+    "extensionTranslateNavStack",
   ]);
   const panelSurface =
     extra.extensionPanelSurface === "library" ? "library" : "translate";
@@ -832,14 +806,27 @@ async function paint(
       ? extra.extensionUiLang
       : "en";
 
-  const mainHtml = renderDone(state.result, ui, state.fromCache === true);
+  const navStack = extra.extensionTranslateNavStack as unknown[] | undefined;
+  const showNavBack = (navStack?.length ?? 0) > 0;
+
+  const mainHtml =
+    state.source === "library"
+      ? renderDone(state.result, ui, state.fromCache === true, false)
+      : renderTranslateEnvelopeHtml(
+          state.envelope,
+          state.selectionText,
+          state.parentSentence,
+          ui,
+          state.fromCache === true,
+          showNavBack,
+        );
   const libraryHtml = renderLibraryPanel(
     ui,
     libraryRecent,
     uiLocale,
     `${apiOrigin}/library`,
   );
-  root.className = "panel content-shell card-scroll panel--split";
+  root.className = `panel content-shell card-scroll panel--split${showNavBack ? " panel--has-nav-back" : ""}`;
   root.innerHTML = `
       <div class="panel-shell">
         <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
@@ -848,27 +835,40 @@ async function paint(
         </div>
       </div>`;
   wireBreakdownSpans(root);
-  wireRefreshAnalyzeButton(root, state.result.original);
+  if (state.source === "library") {
+    wireRefreshAnalyzeButton(root, state.result.original);
+  } else {
+    wireTranslateEnvelopeInteractions(root, {
+      selectionText: state.selectionText,
+      parentSentence: state.parentSentence,
+    });
+  }
   wireHistoryPanel(root);
 }
 
-function render(state: TranslateUi | undefined): void {
-  void getLabelsForRender(state).then(async (ui) => {
+function render(raw: unknown): void {
+  void getLabelsForRender(raw).then(async (ui) => {
     latestUiForInteractions = ui;
+    const norm = normalizeTranslateUiFromStorage(raw);
     const auth = await chrome.storage.local.get(["extensionAuthenticated"]);
-    if (auth.extensionAuthenticated !== true) {
+    const authed = auth.extensionAuthenticated === true;
+    if (
+      !authed &&
+      (norm === undefined ||
+        norm.status === "idle" ||
+        norm.status === "logged_out")
+    ) {
       await paint({ status: "logged_out" }, ui);
       return;
     }
-    await paint(state, ui);
+    await paint(norm, ui);
   });
 }
 
 void chrome.runtime.sendMessage({ type: "FETCH_LIBRARY_RECENT" });
 
 void chrome.storage.local.get("translateUi").then((data) => {
-  const ui = data.translateUi as TranslateUi | undefined;
-  render(ui);
+  render(data.translateUi);
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -876,10 +876,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (
     changes.translateUi ||
     changes.extensionAuthenticated ||
-    changes.extensionLibraryRecent
+    changes.extensionLibraryRecent ||
+    changes.extensionTranslateNavStack
   ) {
     void chrome.storage.local.get("translateUi").then((data) => {
-      render(data.translateUi as TranslateUi | undefined);
+      render(data.translateUi);
     });
   }
 });

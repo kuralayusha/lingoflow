@@ -167,6 +167,79 @@ body {
   gap: 10px;
 }
 
+.result-meta-row__primary {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 0;
+}
+
+.result-meta-row--nav .result-meta-row__primary {
+  gap: 8px;
+}
+
+.nav-back-btn {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  max-width: 0;
+  min-height: 32px;
+  opacity: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transform: translateX(-14px);
+  pointer-events: none;
+  transition:
+    max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.result-meta-row--nav .nav-back-btn {
+  max-width: 40px;
+  padding: 6px 8px;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--accent-soft);
+}
+
+.nav-back-btn:hover {
+  filter: brightness(1.05);
+}
+
+.nav-back-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nav-back-svg {
+  display: block;
+}
+
+.result-meta-row__primary .badge--lang {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 .result-meta-actions {
   display: flex;
   align-items: center;
@@ -676,6 +749,69 @@ body {
   line-height: 1.75;
 }
 
+.content-block--sentence-phrases {
+  margin-top: 2px;
+}
+
+.phrase-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phrase-item {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-elevated) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.phrase-item:last-child {
+  margin-bottom: 0;
+}
+
+.phrase-item__source {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.phrase-item__sep {
+  opacity: 0.55;
+}
+
+.phrase-item__meaning {
+  color: color-mix(in srgb, var(--fg) 90%, var(--muted));
+}
+
+.phrase-item--pickable {
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.phrase-item--pickable:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-elevated));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.phrase-item--pickable:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 2px;
+}
+
+.bd-seg--pickable:hover {
+  text-decoration-thickness: 2px;
+  filter: brightness(1.06);
+}
+
+.bd-seg--pickable:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 .bd-seg {
   cursor: help;
   padding: 0 1px;
@@ -713,6 +849,10 @@ body {
 .bd-seg--5 {
   text-decoration-color: color-mix(in srgb, #7c3aed 75%, var(--fg));
   background: color-mix(in srgb, #7c3aed 10%, transparent);
+}
+
+.bd-seg.bd-seg--pickable {
+  cursor: pointer;
 }
 
 .subsection-title {
@@ -937,4 +1077,89 @@ body {
 .bd-custom-tip__gloss {
   color: var(--muted);
   font-size: 12px;
+}
+
+/* Paragraf modu: AI cümle dilimleri */
+.para-sentence-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.para-sentence-seg {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--fg-heading);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.para-sentence-seg:hover {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.bd-seg--emphasis {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.lf-warning-box {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--err) 40%, var(--border));
+  background: color-mix(in srgb, var(--err) 8%, transparent);
+  color: var(--fg);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.lf-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.lf-mini-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 4px;
+  vertical-align: top;
+}
+
+.lf-word-pickable {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.12s ease;
+}
+
+.lf-word-pickable:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.lf-word-pickable:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.surface-list .lf-word-pickable {
+  list-style: none;
+  margin: 0;
+  padding: 4px 6px;
+}
+
+.small {
+  font-size: 0.75rem;
+}
+
+.ud-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  opacity: 0.9;
 }

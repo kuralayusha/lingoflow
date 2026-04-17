@@ -1,40 +1,15 @@
 import { DEFAULT_APP_ORIGIN } from "./config";
-
-/** API `data` ile uyumlu (src/lib/learner-analysis.ts) */
-type LearnerAnalysisJson = {
-  inputType: "word" | "sentence" | "multiple";
-  original: string;
-  targetLanguage: string;
-  sourceLanguage: string;
-  sourceLanguageName: string;
-  targetLanguageName: string;
-  analysis: {
-    meaning: string;
-    grammar: string;
-    synonyms: string[];
-    collocations: string[];
-    antonyms: string[];
-    breakdown: {
-      parts: {
-        label: string;
-        span: string;
-        segmentTranslation: string;
-        gloss: string;
-      }[];
-    };
-    variation: string;
-  };
-  translation: string;
-  sourcePronunciation: string;
-  examples: { source: string; target: string }[];
-};
-
-type TranslateUiState =
-  | { status: "idle" }
-  | { status: "logged_out" }
-  | { status: "loading"; sourceText: string }
-  | { status: "done"; result: LearnerAnalysisJson; fromCache?: boolean }
-  | { status: "error"; message: string };
+import { lf, lfPreview } from "./ext-logger";
+import {
+  isLearnerAnalysisJson,
+  isTranslateSuccessEnvelope,
+  metaBadgeFromDoneUi,
+  metaBadgeFromEnvelope,
+  metaBadgeFromLearner,
+  type LearnerAnalysisJson,
+  type TranslateSuccessEnvelope,
+  type TranslateUiState,
+} from "./translate-envelope";
 
 const fetchExt = (url: string, init?: RequestInit) =>
   fetch(url, { ...init, credentials: "include" });
@@ -122,14 +97,18 @@ type SettingsGetResponse = {
 async function applySettingsPatch(data: SettingsGetResponse): Promise<void> {
   if (!data.ok) return;
   const authenticated = data.authenticated === true;
-  const patch: Record<string, unknown> = {
-    extensionAuthenticated: authenticated,
-  };
+  const patch: Record<string, unknown> = {};
+  /** SW → localhost isteğinde çerez sıklıkla gitmez; false ile oturumu silmeyelim (içerik sekmesi sonra doğrular). */
+  if (authenticated) {
+    patch.extensionAuthenticated = true;
+  }
   if (data.extensionUi && typeof data.extensionUi === "object") {
     patch.extensionUi = data.extensionUi;
     patch.extensionUiLang = data.targetLanguage ?? "en";
   }
-  await chrome.storage.local.set(patch);
+  if (Object.keys(patch).length > 0) {
+    await chrome.storage.local.set(patch);
+  }
 
   if (authenticated) {
     const prev = await chrome.storage.local.get("translateUi");
@@ -148,10 +127,6 @@ type LibraryRecentItem = {
   gloss: string;
   sourceLang: string;
 };
-
-function metaBadgeFromAnalysis(r: LearnerAnalysisJson): string {
-  return `${r.sourceLanguageName} → ${r.targetLanguageName}`;
-}
 
 type LibraryEntryCacheMap = Record<string, LearnerAnalysisJson>;
 
@@ -324,12 +299,14 @@ async function fetchLibraryEntryById(trackedId: string): Promise<void> {
   if (fast) {
     const done: TranslateUiState = {
       status: "done",
+      source: "library",
       result: fast,
       fromCache: true,
     };
     await chrome.storage.local.set({
       translateUi: done,
-      extensionLastMetaBadgeLabel: metaBadgeFromAnalysis(fast),
+      extensionLastMetaBadgeLabel: metaBadgeFromLearner(fast),
+      extensionTranslateNavStack: [],
     });
     return;
   }
@@ -347,6 +324,7 @@ async function fetchLibraryEntryById(trackedId: string): Promise<void> {
   if (analysis) {
     const done: TranslateUiState = {
       status: "done",
+      source: "library",
       result: analysis,
       fromCache: true,
     };
@@ -357,7 +335,8 @@ async function fetchLibraryEntryById(trackedId: string): Promise<void> {
     await chrome.storage.local.set({
       translateUi: done,
       extensionLibraryEntryCache: nextCache,
-      extensionLastMetaBadgeLabel: metaBadgeFromAnalysis(analysis),
+      extensionLastMetaBadgeLabel: metaBadgeFromLearner(analysis),
+      extensionTranslateNavStack: [],
     });
   }
 }
@@ -421,9 +400,12 @@ async function translateViaContentTab(
   origin: string,
   trimmed: string,
   refresh?: boolean,
+  parentSentence?: string,
 ): Promise<{
   ok: true;
-  data: LearnerAnalysisJson;
+  envelope: TranslateSuccessEnvelope;
+  selectionText: string;
+  parentSentence?: string;
   fromCache?: boolean;
 } | null> {
   const tabs = await chrome.tabs.query({ url: tabUrlPatterns(origin) });
@@ -434,16 +416,15 @@ async function translateViaContentTab(
         type: "TRANSLATE_FETCH",
         text: trimmed,
         refresh: refresh === true,
+        parentSentence:
+          typeof parentSentence === "string" && parentSentence.trim().length > 0
+            ? parentSentence
+            : undefined,
       })) as
         | {
             ok?: boolean;
             status?: number;
-            json?: {
-              ok?: boolean;
-              data?: LearnerAnalysisJson;
-              fromCache?: boolean;
-              error?: string;
-            };
+            json?: unknown;
           }
         | undefined;
       if (!r?.ok || r.json === undefined) continue;
@@ -455,10 +436,12 @@ async function translateViaContentTab(
         return null;
       }
       const j = r.json;
-      if (j.ok && j.data) {
+      if (isTranslateSuccessEnvelope(j)) {
         return {
           ok: true,
-          data: j.data,
+          envelope: j,
+          selectionText: trimmed,
+          parentSentence,
           fromCache: j.fromCache === true,
         };
       }
@@ -469,70 +452,124 @@ async function translateViaContentTab(
   return null;
 }
 
+const SIDE_PANEL_OPEN_TIMEOUT_MS = 4500;
+
+/** Panel açılışı jest / Chrome sürümüne göre takılabiliyor; translate akışını bloklamasın. */
+async function openSidePanelBestEffort(context: {
+  tabId?: number;
+  windowId: number;
+}): Promise<void> {
+  const attempt = async (): Promise<void> => {
+    try {
+      if (typeof context.tabId === "number") {
+        await chrome.sidePanel.open({ tabId: context.tabId });
+        lf.info("bg", "Yan panel açıldı (sekme)", { tabId: context.tabId });
+        return;
+      }
+      await chrome.sidePanel.open({ windowId: context.windowId });
+      lf.info("bg", "Yan panel açıldı (pencere)", { windowId: context.windowId });
+    } catch (e) {
+      lf.warn("bg", "Yan panel birincil açılış başarısız, pencere ile deneniyor", {
+        hata: String(e),
+        windowId: context.windowId,
+      });
+      try {
+        await chrome.sidePanel.open({ windowId: context.windowId });
+        lf.info("bg", "Yan panel yedek açılışla açıldı", { windowId: context.windowId });
+      } catch (fallbackErr) {
+        lf.error("bg", "Yan panel açılamadı (çeviri yine de sürüyor)", {
+          birincil: String(e),
+          yedek: String(fallbackErr),
+        });
+      }
+    }
+  };
+
+  await Promise.race([
+    attempt(),
+    new Promise<void>((resolve) => {
+      setTimeout(() => {
+        lf.warn("bg", "Yan panel açılışı zaman aşımı — çeviri akışı devam ediyor", {
+          ms: SIDE_PANEL_OPEN_TIMEOUT_MS,
+        });
+        resolve();
+      }, SIDE_PANEL_OPEN_TIMEOUT_MS);
+    }),
+  ]);
+}
+
 async function runTranslate(
   text: string,
   context: { tabId?: number; windowId: number },
-  opts?: { refresh?: boolean },
+  opts?: { refresh?: boolean; parentSentence?: string; drillDown?: boolean },
 ): Promise<void> {
   const trimmed = text.trim();
   if (!trimmed) return;
 
-  // Önce paneli aç: SW içinde chip’ten gelen mesajda, await’ten önce jest kaybolabiliyor.
-  console.info("[translate-ext][bg] runTranslate: open side panel first", {
-    tabId: context.tabId,
+  lf.info("bg", "Çeviri başlatıldı", {
+    tabId: context.tabId ?? null,
     windowId: context.windowId,
-    textPreview: trimmed.slice(0, 80),
+    seçimUzunluk: trimmed.length,
+    seçimÖnizleme: lfPreview(trimmed, 120),
+    yenile: opts?.refresh === true,
+    üstCümle: opts?.parentSentence ? lfPreview(opts.parentSentence, 80) : null,
   });
-  try {
-    if (typeof context.tabId === "number") {
-      await chrome.sidePanel.open({ tabId: context.tabId });
-      console.info("[translate-ext][bg] sidePanel.open ok (tabId)", context.tabId);
-    } else {
-      await chrome.sidePanel.open({ windowId: context.windowId });
-      console.info("[translate-ext][bg] sidePanel.open ok (windowId)", context.windowId);
-    }
-  } catch (e) {
-    console.warn("[translate-ext][bg] sidePanel.open primary failed, fallback windowId", e);
-    try {
-      await chrome.sidePanel.open({ windowId: context.windowId });
-      console.info("[translate-ext][bg] sidePanel.open ok (fallback windowId)", context.windowId);
-    } catch (fallbackErr) {
-      console.error("[translate-ext][bg] sidePanel.open failed completely", e, fallbackErr);
-    }
-  }
 
   const loadingState: TranslateUiState = {
     status: "loading",
     sourceText: trimmed,
+    ...(opts?.parentSentence?.trim()
+      ? { parentSentence: opts.parentSentence.trim() }
+      : {}),
   };
-  const prevSnap = await chrome.storage.local.get("translateUi");
+  const prevSnap = await chrome.storage.local.get([
+    "translateUi",
+    "extensionTranslateNavStack",
+  ]);
   const prevUi = prevSnap.translateUi as TranslateUiState | undefined;
   const badgeFromPrev =
-    prevUi?.status === "done"
-      ? metaBadgeFromAnalysis(prevUi.result)
-      : undefined;
-  await chrome.storage.local.set({
+    prevUi?.status === "done" ? metaBadgeFromDoneUi(prevUi) : undefined;
+
+  let nextStack: TranslateUiState[] | undefined;
+  if (!opts?.refresh) {
+    if (opts?.drillDown === true && prevUi?.status === "done") {
+      const prevStack =
+        (prevSnap.extensionTranslateNavStack as TranslateUiState[] | undefined) ??
+        [];
+      const copy = JSON.parse(JSON.stringify(prevUi)) as TranslateUiState;
+      nextStack = [...prevStack, copy];
+    } else if (!opts?.drillDown) {
+      nextStack = [];
+    }
+  }
+
+  const patch: Record<string, unknown> = {
     translateUi: loadingState,
     extensionPanelSurface: "translate",
     ...(badgeFromPrev
       ? { extensionLastMetaBadgeLabel: badgeFromPrev }
       : {}),
-  });
-  console.info("[translate-ext][bg] translateUi set to loading");
-
-  // Auth sync runs after the panel is already open and showing a spinner.
-  await syncSettingsFromServer();
-
-  const { extensionAuthenticated } = await chrome.storage.local.get(
-    "extensionAuthenticated",
-  );
-  if (extensionAuthenticated !== true) {
-    await chrome.storage.local.set({ translateUi: { status: "logged_out" } });
-    return;
+  };
+  if (nextStack !== undefined) {
+    patch.extensionTranslateNavStack = nextStack;
   }
+  await chrome.storage.local.set(patch);
+  lf.info("bg", "Arayüz: yükleme durumu kaydedildi", {
+    panelYüzeyi: "translate",
+  });
+
+  void openSidePanelBestEffort(context);
+
+  // Auth + UI dizesi; SW çerezsiz false dönebilir — çeviri isteğini yine de dene (401 → content tab köprüsü).
+  await syncSettingsFromServer();
 
   const origin = await getApiOrigin();
   const url = `${origin}/api/translate`;
+
+  lf.info("bg", "Ayarlar senkronu bitti — çeviri POST isteği", {
+    apiOrigin: origin,
+    uçNokta: "/api/translate",
+  });
 
   try {
     const res = await fetchExt(url, {
@@ -541,69 +578,159 @@ async function runTranslate(
       body: JSON.stringify({
         text: trimmed,
         refresh: opts?.refresh === true,
+        ...(opts?.parentSentence?.trim()
+          ? { parentSentence: opts.parentSentence.trim() }
+          : {}),
       }),
     });
 
+    lf.info("bg", "Çeviri HTTP yanıtı", {
+      durum: res.status,
+      durumMetni: res.statusText,
+    });
+
     if (res.status === 401) {
-      const via = await translateViaContentTab(origin, trimmed, opts?.refresh);
+      lf.warn("bg", "401 Yetkisiz — açık uygulama sekmesi üzerinden köprü deneniyor", {
+        origin,
+      });
+      const via = await translateViaContentTab(
+        origin,
+        trimmed,
+        opts?.refresh,
+        opts?.parentSentence,
+      );
       if (via) {
         const done: TranslateUiState = {
           status: "done",
-          result: via.data,
+          source: "translate",
+          envelope: via.envelope,
+          selectionText: via.selectionText,
+          parentSentence: via.parentSentence,
           fromCache: via.fromCache,
         };
         await chrome.storage.local.set({
           translateUi: done,
-          extensionLastMetaBadgeLabel: metaBadgeFromAnalysis(via.data),
+          extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
+          extensionAuthenticated: true,
         });
         void fetchLibraryRecent();
+        lf.info("bg", "Çeviri bitti (köprü, oturum sekmesiyle)", {
+          tür: via.envelope.kind,
+          önbellek: via.fromCache === true,
+          kaynakDil: via.envelope.sourceLang,
+          hedefDil: via.envelope.targetLang,
+        });
         return;
       }
       await chrome.storage.local.set({
         extensionAuthenticated: false,
         translateUi: { status: "logged_out" },
       });
+      lf.warn("bg", "Çeviri iptal: oturum yok ve köprü başarısız", { origin });
       return;
     }
 
-    const data = (await res.json()) as {
-      ok?: boolean;
-      data?: LearnerAnalysisJson;
-      fromCache?: boolean;
-      error?: string;
-    };
+    const data = (await res.json()) as Record<string, unknown>;
 
-    if (data.ok && data.data) {
+    if (res.status === 422) {
+      const msg =
+        typeof data.error === "string"
+          ? data.error
+          : "Seçim geçerli bir ifade olarak işlenemedi.";
+      const err: TranslateUiState = {
+        status: "error",
+        message: msg,
+      };
+      await chrome.storage.local.set({ translateUi: err });
+      lf.warn("bg", "422 Doğrulama — seçim reddedildi", { mesaj: lfPreview(msg, 200) });
+      return;
+    }
+
+    if (isTranslateSuccessEnvelope(data)) {
       const done: TranslateUiState = {
         status: "done",
+        source: "translate",
+        envelope: data,
+        selectionText: trimmed,
+        parentSentence: opts?.parentSentence?.trim(),
+        fromCache: data.fromCache === true,
+      };
+      await chrome.storage.local.set({
+        translateUi: done,
+        extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(data),
+        extensionAuthenticated: true,
+      });
+      void fetchLibraryRecent();
+      lf.info("bg", "Çeviri bitti (çok adımlı yanıt)", {
+        tür: data.kind,
+        önbellek: data.fromCache === true,
+        kaynakDil: data.sourceLang,
+        hedefDil: data.targetLang,
+        kayıtId: data.recordId ?? null,
+      });
+    } else if (data.ok === true && isLearnerAnalysisJson(data.data)) {
+      const done: TranslateUiState = {
+        status: "done",
+        source: "library",
         result: data.data,
         fromCache: data.fromCache === true,
       };
       await chrome.storage.local.set({
         translateUi: done,
-        extensionLastMetaBadgeLabel: metaBadgeFromAnalysis(data.data),
+        extensionLastMetaBadgeLabel: metaBadgeFromLearner(data.data),
+        extensionAuthenticated: true,
       });
       void fetchLibraryRecent();
+      lf.info("bg", "Çeviri bitti (klasik kelime analizi)", {
+        önbellek: data.fromCache === true,
+        hedefDil: data.data.targetLanguage,
+      });
     } else {
       const err: TranslateUiState = {
         status: "error",
-        message: data.error ?? "Could not load analysis.",
+        message:
+          typeof data.error === "string"
+            ? data.error
+            : "Could not load analysis.",
       };
       await chrome.storage.local.set({ translateUi: err });
+      lf.warn("bg", "API gövdesi tanınmadı — hata durumu yazıldı", {
+        httpDurum: res.status,
+        okAlan: data.ok,
+        hata:
+          typeof data.error === "string" ? lfPreview(data.error, 160) : undefined,
+      });
     }
-  } catch {
-    const via = await translateViaContentTab(origin, trimmed, opts?.refresh);
+  } catch (ilk) {
+    lf.warn("bg", "Ağ / ayrıştırma hatası — köprü deneniyor", {
+      hata: String(ilk),
+      origin,
+    });
+    const via = await translateViaContentTab(
+      origin,
+      trimmed,
+      opts?.refresh,
+      opts?.parentSentence,
+    );
     if (via) {
       const done: TranslateUiState = {
         status: "done",
-        result: via.data,
+        source: "translate",
+        envelope: via.envelope,
+        selectionText: via.selectionText,
+        parentSentence: via.parentSentence,
         fromCache: via.fromCache,
       };
       await chrome.storage.local.set({
         translateUi: done,
-        extensionLastMetaBadgeLabel: metaBadgeFromAnalysis(via.data),
+        extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
+        extensionAuthenticated: true,
       });
       void fetchLibraryRecent();
+      lf.info("bg", "Çeviri bitti (köprü, ağ hatası sonrası)", {
+        tür: via.envelope.kind,
+        önbellek: via.fromCache === true,
+      });
       return;
     }
     const err: TranslateUiState = {
@@ -612,10 +739,36 @@ async function runTranslate(
         "Could not reach the server. Is Next.js running (npm run dev) and is the API URL correct?",
     };
     await chrome.storage.local.set({ translateUi: err });
+    lf.error("bg", "Çeviri başarısız: sunucuya ulaşılamadı", {
+      hata: String(ilk),
+      origin,
+    });
   }
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "TRANSLATE_NAV_BACK") {
+    void (async () => {
+      const snap = await chrome.storage.local.get("extensionTranslateNavStack");
+      const stack =
+        (snap.extensionTranslateNavStack as TranslateUiState[] | undefined) ?? [];
+      if (stack.length === 0) {
+        sendResponse({ ok: false });
+        return;
+      }
+      const restored = stack[stack.length - 1]!;
+      const nextStack = stack.slice(0, -1);
+      const badge = metaBadgeFromDoneUi(restored);
+      await chrome.storage.local.set({
+        translateUi: restored,
+        extensionTranslateNavStack: nextStack,
+        ...(badge ? { extensionLastMetaBadgeLabel: badge } : {}),
+        extensionPanelSurface: "translate",
+      });
+      sendResponse({ ok: true });
+    })();
+    return true;
+  }
   if (message?.type === "FETCH_LIBRARY_RECENT") {
     void fetchLibraryRecent().then(() => sendResponse({ ok: true }));
     return true;
@@ -628,18 +781,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     void (async () => {
       const tabId = sender.tab?.id;
       let windowId = sender.tab?.windowId;
-      console.info("[translate-ext][bg] onMessage TRANSLATE", {
-        tabId,
-        windowId,
-        senderUrl: sender.tab?.url?.slice(0, 120),
+      lf.info("bg", "Mesaj alındı: TRANSLATE", {
+        tabId: tabId ?? null,
+        windowId: windowId ?? null,
+        gönderen: sender.tab?.url ? lfPreview(sender.tab.url, 100) : null,
       });
       if (windowId === undefined) {
         const w = await chrome.windows.getCurrent();
         windowId = w.id;
-        console.info("[translate-ext][bg] windowId from getCurrent", windowId);
+        lf.info("bg", "windowId yoktu — getCurrent ile alındı", {
+          windowId: windowId ?? null,
+        });
       }
       if (windowId === undefined) {
-        console.error("[translate-ext][bg] no windowId, abort");
+        lf.error("bg", "TRANSLATE iptal: pencere kimliği yok", {});
         sendResponse({ ok: false, error: "no_window" });
         return;
       }
@@ -650,9 +805,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           windowId,
         },
         {
-        refresh: message.refresh === true,
+          refresh: message.refresh === true,
+          drillDown: message.drillDown === true,
+          parentSentence:
+            typeof message.parentSentence === "string"
+              ? message.parentSentence
+              : undefined,
         },
       );
+      lf.info("bg", "TRANSLATE mesajı işlendi (runTranslate tamamlandı)", {
+        tabId: tabId ?? null,
+      });
       sendResponse({ ok: true });
     })();
     return true;
@@ -671,18 +834,35 @@ chrome.commands.onCommand.addListener((command) => {
       active: true,
       currentWindow: true,
     });
-    if (!tab?.id || tab.windowId === undefined) return;
+    if (!tab?.id || tab.windowId === undefined) {
+      lf.warn("bg", "Kısayol: aktif sekme veya pencere yok", { komut: command });
+      return;
+    }
+
+    lf.info("bg", "Kısayol: seçim isteniyor (translate-selection)", {
+      tabId: tab.id,
+    });
 
     chrome.tabs.sendMessage(
       tab.id,
       { type: "REQUEST_SELECTION" },
       (resp: { text?: string | null } | undefined) => {
-        if (chrome.runtime.lastError) return;
+        if (chrome.runtime.lastError) {
+          lf.warn("bg", "Kısayol: içerik betiğine ulaşılamadı", {
+            sebep: chrome.runtime.lastError.message,
+            tabId: tab.id,
+          });
+          return;
+        }
         const text = resp?.text;
         if (text && tab.windowId !== undefined) {
           void runTranslate(text, {
             tabId: tab.id,
             windowId: tab.windowId,
+          });
+        } else {
+          lf.info("bg", "Kısayol: boş seçim — çeviri başlatılmadı", {
+            tabId: tab.id,
           });
         }
       },

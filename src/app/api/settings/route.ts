@@ -14,10 +14,7 @@ import {
   upsertTranslateProfileRow,
 } from "@/lib/settings-service";
 import { isValidIanaTimeZone } from "@/lib/user-calendar";
-import {
-  getRequestAuthTransportDebug,
-  resolveRequestAuth,
-} from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
@@ -44,8 +41,6 @@ export async function GET(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const log = createRequestLogger(requestId);
   const started = performance.now();
-  log.info("settings_get_start", { path: "/api/settings" });
-  log.info("settings_get_auth_transport", getRequestAuthTransportDebug(request));
 
   try {
     let auth:
@@ -58,11 +53,7 @@ export async function GET(request: Request) {
     }
 
     if (auth) {
-      const { supabase, user, authSource } = auth;
-      log.info("settings_get_auth_resolved", {
-        authSource,
-        authenticated: user !== null,
-      });
+      const { supabase, user } = auth;
 
       if (user) {
         const { data: initialProfile, error: profileErr } =
@@ -262,8 +253,6 @@ export async function PATCH(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const log = createRequestLogger(requestId);
   const started = performance.now();
-  log.info("settings_patch_start", { path: "/api/settings" });
-  log.info("settings_patch_auth_transport", getRequestAuthTransportDebug(request));
 
   let body: unknown;
   try {
@@ -325,11 +314,7 @@ export async function PATCH(request: Request) {
     throw e;
   }
 
-  const { supabase, user, authSource } = auth;
-  log.info("settings_patch_auth_resolved", {
-    authSource,
-    authenticated: user !== null,
-  });
+  const { supabase, user } = auth;
 
   if (!user) {
     return NextResponse.json(

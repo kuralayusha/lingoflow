@@ -5,6 +5,10 @@ import type {
 } from "@/lib/community-types";
 import { ensureOkEnvelope, fetchJson } from "@/lib/http-client";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
+import {
+  isTranslateHttpSuccess,
+  translateApiResponseToLearner,
+} from "@/lib/translate-workspace-bridge";
 import type { LibraryEntryListItem } from "@/lib/library-api";
 import type {
   FlashcardAnswer,
@@ -120,12 +124,6 @@ type PatchBatchResponse = {
 export type TranslatePayload = {
   data: LearnerAnalysisJson;
   fromCache: boolean;
-};
-
-type TranslateResponse = {
-  ok: true;
-  data: LearnerAnalysisJson;
-  fromCache?: boolean;
 };
 
 export type FlashcardPoolPayload = {
@@ -327,13 +325,13 @@ export async function translateText(input: {
       body: JSON.stringify(input),
     }),
   );
-  const okPayload = ensureOkEnvelope<TranslateResponse>(
-    payload,
-    "Analiz oluşturulamadı.",
-  );
+  ensureOkEnvelope<{ ok: true }>(payload, "Analiz oluşturulamadı.");
+  if (!isTranslateHttpSuccess(payload)) {
+    throw new Error("Analiz oluşturulamadı.");
+  }
   return {
-    data: okPayload.data,
-    fromCache: okPayload.fromCache === true,
+    data: translateApiResponseToLearner(input.text.trim(), payload),
+    fromCache: payload.fromCache === true,
   };
 }
 

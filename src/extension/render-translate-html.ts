@@ -1,0 +1,494 @@
+import type { ExtensionUiLabels } from "../lib/extension-ui";
+
+import type { TranslateSuccessEnvelope } from "./translate-envelope";
+
+const BD_SEG_MOD = 6;
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeAttr(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\r?\n/g, " ");
+}
+
+function primaryTranslationCard(title: string, value: string, descriptionLine?: string): string {
+  const v = value.trim();
+  if (!v) return "";
+  const desc = descriptionLine?.trim();
+  return `
+    <section class="surface-card surface-card--translation translation-card">
+      <div class="translation-sparkles" aria-hidden="true">
+        <span class="translation-sparkles__star translation-sparkles__star--a">✦</span>
+        <span class="translation-sparkles__star translation-sparkles__star--b">✦</span>
+        <span class="translation-sparkles__star translation-sparkles__star--c">✦</span>
+      </div>
+      <h2 class="surface-card__title translation-card__label">${escapeHtml(title)}</h2>
+      <p class="translation-card__value">${escapeHtml(v)}</p>
+      ${desc ? `<p class="surface-card__desc translation-card__desc">${escapeHtml(desc)}</p>` : ""}
+    </section>`;
+}
+
+function sectionCard(title: string, body: string): string {
+  const t = body.trim();
+  if (!t) return "";
+  return `
+    <section class="surface-card">
+      <h2 class="surface-card__title">${escapeHtml(title)}</h2>
+      <p class="surface-card__text">${escapeHtml(t)}</p>
+    </section>`;
+}
+
+function warningBox(text: string): string {
+  const t = text.trim();
+  if (!t) return "";
+  return `<div class="lf-warning-box" role="status">${escapeHtml(t)}</div>`;
+}
+
+type BuildUdAnnotatedOpts = {
+  pickable?: boolean;
+  pickTitle?: string;
+};
+
+function buildUdAnnotatedHtml(
+  original: string,
+  parts: {
+    udType: string;
+    originalSpan: string;
+    segmentTranslations: string[];
+    gloss: string;
+    isEmphasis?: boolean;
+    roleLabel?: string;
+  }[],
+  opts?: BuildUdAnnotatedOpts,
+): string {
+  const pickable = opts?.pickable === true;
+  const pickTitle = (opts?.pickTitle ?? "").trim();
+  const pickAttrs =
+    pickable && pickTitle.length > 0
+      ? ` role="button" tabindex="0" title="${escapeAttr(pickTitle)}"`
+      : pickable
+        ? ` role="button" tabindex="0"`
+        : "";
+  const pickClass = pickable ? " bd-seg--pickable" : "";
+
+  if (!parts.length) return escapeHtml(original);
+  let cursor = 0;
+  const chunks: string[] = [];
+  let segIdx = 0;
+  for (const part of parts) {
+    const span = part.originalSpan;
+    if (!span) continue;
+    const idx = original.indexOf(span, cursor);
+    if (idx === -1) continue;
+    if (idx > cursor) {
+      chunks.push(escapeHtml(original.slice(cursor, idx)));
+    }
+    const label = (part.roleLabel?.trim() || part.udType).trim();
+    const tr = (part.segmentTranslations[0] ?? "").trim();
+    const gloss = part.gloss.trim();
+    const emph = part.isEmphasis ? " bd-seg--emphasis" : "";
+    chunks.push(
+      `<span class="bd-seg bd-seg--${segIdx % BD_SEG_MOD}${emph}${pickClass}"${pickAttrs} data-bd-label="${escapeAttr(label)}" data-bd-tr="${escapeAttr(tr)}" data-bd-gloss="${escapeAttr(gloss)}">${escapeHtml(span)}</span>`,
+    );
+    segIdx += 1;
+    cursor = idx + span.length;
+  }
+  if (segIdx === 0) return escapeHtml(original);
+  if (cursor < original.length) {
+    chunks.push(escapeHtml(original.slice(cursor)));
+  }
+  return chunks.join("");
+}
+
+/** HISTORY_ICON same as sidepanel — refresh row */
+const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
+
+const NAV_BACK_ICON_SVG = `<svg class="nav-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
+
+export function renderResultMetaRow(
+  ui: ExtensionUiLabels,
+  badgeLabel: string,
+  fromCache: boolean,
+  opts: {
+    showNavBack?: boolean;
+    anchor?: { selectionText: string; parentSentence?: string };
+  } = {},
+): string {
+  const showNavBack = opts.showNavBack === true;
+  const refreshBtn = fromCache
+    ? `<button type="button" class="refresh-analyze-btn" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}">${escapeHtml(ui.refreshAnalyze)}</button>`
+    : "";
+  const historyBtn = `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_ICON_SVG}</button>`;
+  const navRowClass = showNavBack ? "result-meta-row result-meta-row--nav" : "result-meta-row";
+  const backBtn = `<button type="button" class="nav-back-btn" id="nav-back-btn" title="${escapeAttr(ui.navBackTitle)}" aria-label="${escapeAttr(ui.navBackTitle)}" aria-hidden="${showNavBack ? "false" : "true"}" tabindex="${showNavBack ? "0" : "-1"}">${NAV_BACK_ICON_SVG}</button>`;
+  const anchor =
+    opts.anchor !== undefined
+      ? `<div class="translate-selection-anchor" hidden data-selection="${escapeAttr(opts.anchor.selectionText)}" data-parent="${escapeAttr(opts.anchor.parentSentence ?? "")}"></div>`
+      : "";
+  return `
+    <div class="${navRowClass}">
+      <div class="result-meta-row__primary">
+        ${backBtn}
+        <span class="badge badge--lang" title="${escapeAttr(ui.badgeTitle)}"><span class="badge__icon" aria-hidden="true">✦</span>${escapeHtml(badgeLabel)}</span>
+      </div>
+      <div class="result-meta-actions">
+        ${refreshBtn}
+        ${historyBtn}
+      </div>
+    </div>
+    ${anchor}`;
+}
+
+export function renderTranslateEnvelopeHtml(
+  envelope: TranslateSuccessEnvelope,
+  selectionText: string,
+  parentSentence: string | undefined,
+  ui: ExtensionUiLabels,
+  fromCache: boolean,
+  showNavBack = false,
+): string {
+  const badge = (() => {
+    try {
+      const dn = new Intl.DisplayNames(["en"], { type: "language" });
+      const s = dn.of(envelope.sourceLang) ?? envelope.sourceLang;
+      const t = dn.of(envelope.targetLang) ?? envelope.targetLang;
+      return `${s} → ${t}`;
+    } catch {
+      return `${envelope.sourceLang} → ${envelope.targetLang}`;
+    }
+  })();
+
+  const d = envelope.data as Record<string, unknown>;
+
+  if (envelope.kind === "paragraph") {
+    const translation = String((d as { translation?: string }).translation ?? "");
+    const sentences = Array.isArray((d as { sentences?: unknown }).sentences)
+      ? ((d as { sentences: { text: string }[] }).sentences)
+      : [];
+    const segs = sentences
+      .map((s, i) => {
+        const enc = encodeURIComponent(s.text);
+        return `<button type="button" class="para-sentence-seg para-sentence-seg--${i % 5}" data-sent="${enc}" title="${escapeAttr(ui.sectionTranslation)}">${escapeHtml(s.text)}</button>`;
+      })
+      .join("");
+    return `
+      ${renderResultMetaRow(ui, badge, fromCache, {
+        showNavBack,
+        anchor: { selectionText, parentSentence },
+      })}
+      <div class="mode-grid mode-grid--paragraph">
+        <section class="content-block">
+          <h2 class="section-title">${escapeHtml(ui.sectionBreakdown)}</h2>
+          <div class="section-body para-sentence-wrap">${segs}</div>
+        </section>
+        ${primaryTranslationCard(ui.sectionTranslation, translation)}
+      </div>`;
+  }
+
+  if (envelope.kind === "sentence") {
+    const translation = String((d as { translation?: string }).translation ?? "");
+    const ff = String((d as { falseFriendsWarning?: string }).falseFriendsWarning ?? "");
+    const bd = (d as { breakdown?: { parts?: unknown[] } }).breakdown;
+    const parts = (bd?.parts ?? []) as {
+      udType: string;
+      originalSpan: string;
+      segmentTranslations: string[];
+      gloss: string;
+      isEmphasis?: boolean;
+      roleLabel?: string;
+    }[];
+    const annotated = buildUdAnnotatedHtml(selectionText, parts, {
+      pickable: true,
+      pickTitle: ui.analyzeSegmentTitle,
+    });
+    const fpRaw = (d as { fixedPhrases?: unknown }).fixedPhrases;
+    const fixedPhrases = Array.isArray(fpRaw)
+      ? (fpRaw as { sourceSpan?: string; meaningInTarget?: string }[])
+          .map((x) => ({
+            sourceSpan: String(x?.sourceSpan ?? "").trim(),
+            meaningInTarget: String(x?.meaningInTarget ?? "").trim(),
+          }))
+          .filter((x) => x.sourceSpan.length > 0 && x.meaningInTarget.length > 0)
+      : [];
+    const phrasesBlock =
+      fixedPhrases.length === 0
+        ? ""
+        : `
+        <section class="content-block content-block--sentence-phrases">
+          <h2 class="section-title">${escapeHtml(ui.sectionSentencePhrases)}</h2>
+          <p class="section-subhint muted">${escapeHtml(ui.sentencePhrasesSubhint)}</p>
+          <div class="section-body">
+            <ul class="list list-plain phrase-list">${fixedPhrases
+              .map(
+                (p) =>
+                  `<li class="phrase-item phrase-item--pickable" role="button" tabindex="0" title="${escapeAttr(ui.analyzePhraseTitle)}" data-phrase-text="${escapeAttr(p.sourceSpan)}"><span class="phrase-item__source">${escapeHtml(p.sourceSpan)}</span><span class="phrase-item__sep"> — </span><span class="phrase-item__meaning">${escapeHtml(p.meaningInTarget)}</span></li>`,
+              )
+              .join("")}</ul>
+          </div>
+        </section>`;
+    return `
+      ${renderResultMetaRow(ui, badge, fromCache, {
+        showNavBack,
+        anchor: { selectionText, parentSentence },
+      })}
+      <div class="mode-grid mode-grid--sentence">
+        <div class="source-hero source-hero--sentence">
+          <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+        </div>
+        ${primaryTranslationCard(ui.sectionTranslation, translation)}
+        ${warningBox(ff)}
+        <section class="content-block">
+          <h2 class="section-title">${escapeHtml(ui.sectionBreakdown)}</h2>
+          <p class="section-subhint muted">${escapeHtml(ui.breakdownSubhint)}</p>
+          <div class="section-body"><p class="text breakdown-annotated">${annotated}</p></div>
+        </section>
+        ${phrasesBlock}
+      </div>`;
+  }
+
+  if (envelope.kind === "phrase") {
+    const literal = String((d as { literalTranslation?: string }).literalTranslation ?? "");
+    const idiomatic = String((d as { idiomaticTranslation?: string }).idiomaticTranslation ?? "");
+    const meta = (d as { meta?: Record<string, string> }).meta ?? {};
+    const breakdown = (d as {
+      breakdown?: {
+        parts?: unknown[];
+        tenseAndConjugation?: string;
+        prepositionsOrCases?: string;
+      };
+    }).breakdown;
+    const parts = (breakdown?.parts ?? []) as {
+      udType: string;
+      originalSpan: string;
+      segmentTranslations: string[];
+      gloss: string;
+      isEmphasis?: boolean;
+    }[];
+    const annotated = buildUdAnnotatedHtml(selectionText, parts, {
+      pickable: true,
+      pickTitle: ui.analyzeSegmentTitle,
+    });
+    const ff = String((d as { falseFriendsWarning?: string }).falseFriendsWarning ?? "");
+    const metaBlock = [
+      meta.register,
+      meta.emotionalTone,
+      meta.usageContext,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    return `
+      ${renderResultMetaRow(ui, badge, fromCache, {
+        showNavBack,
+        anchor: { selectionText, parentSentence },
+      })}
+      <div class="mode-grid mode-grid--phrase">
+        <div class="source-hero source-hero--sentence">
+          <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+        </div>
+        ${sectionCard(ui.sectionPhraseLiteral, literal)}
+        ${primaryTranslationCard(ui.sectionTranslation, idiomatic)}
+        ${warningBox(ff)}
+        ${sectionCard(ui.sectionPhraseContext, metaBlock)}
+        ${sectionCard(ui.sectionPhraseTense, breakdown?.tenseAndConjugation ?? "")}
+        ${sectionCard(ui.sectionPhrasePrep, breakdown?.prepositionsOrCases ?? "")}
+        <section class="content-block">
+          <h2 class="section-title">${escapeHtml(ui.sectionBreakdown)}</h2>
+          <div class="section-body"><p class="text breakdown-annotated">${annotated}</p></div>
+        </section>
+      </div>`;
+  }
+
+  /* word */
+  const pronunciationRule = String((d as { pronunciationRule?: string }).pronunciationRule ?? "");
+  const udHead = String((d as { udHeadCategory?: string }).udHeadCategory ?? "");
+  const direct = String((d as { directTranslation?: string }).directTranslation ?? "");
+  const meaning = String((d as { meaningExplanationTarget?: string }).meaningExplanationTarget ?? "");
+  const isLemma = Boolean((d as { isLemmaSurface?: boolean }).isLemmaSurface);
+  const lemma = String((d as { lemma?: string }).lemma ?? "");
+  const infl = Array.isArray((d as { inflections?: unknown[] }).inflections)
+    ? ((d as { inflections: { form: string; meaningInTarget: string }[] }).inflections)
+    : [];
+  const syn = Array.isArray((d as { synonyms?: string[] }).synonyms)
+    ? (d as { synonyms: string[] }).synonyms
+    : [];
+  const ant = Array.isArray((d as { antonyms?: string[] }).antonyms)
+    ? (d as { antonyms: string[] }).antonyms
+    : [];
+  const examples = Array.isArray((d as { examples?: { source: string; target: string }[] }).examples)
+    ? (d as { examples: { source: string; target: string }[] }).examples
+    : [];
+  const ff = String((d as { falseFriendsWarning?: string }).falseFriendsWarning ?? "");
+
+  const pickTitle = escapeAttr(ui.analyzeSegmentTitle);
+  const inflRows = infl
+    .map((x) => {
+      const form = String(x.form ?? "").trim();
+      const gloss = String(x.meaningInTarget ?? "");
+      if (!form) {
+        return `<tr><td></td><td>${escapeHtml(gloss)}</td></tr>`;
+      }
+      return `<tr><td class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(form)}">${escapeHtml(form)}</td><td>${escapeHtml(gloss)}</td></tr>`;
+    })
+    .join("");
+  const inflTable =
+    inflRows.length > 0
+      ? `<section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionWordForms)}</h2><table class="lf-mini-table"><tbody>${inflRows}</tbody></table></section>`
+      : "";
+
+  const exLis = examples
+    .map((ex) => {
+      const src = String(ex.source ?? "").trim();
+      const tgt = String(ex.target ?? "");
+      const srcPick =
+        src.length > 0
+          ? `<p class="text lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(src)}">${escapeHtml(src)}</p>`
+          : `<p class="text">${escapeHtml(src)}</p>`;
+      return `<li class="example-item">${srcPick}<p class="example-note muted">${escapeHtml(tgt)}</p></li>`;
+    })
+    .join("");
+
+  const lemmaBlock =
+    !isLemma && lemma.trim().length > 0
+      ? sectionCard(ui.sectionLemma, lemma)
+      : "";
+
+  return `
+    ${renderResultMetaRow(ui, badge, fromCache, {
+      showNavBack,
+      anchor: { selectionText, parentSentence },
+    })}
+    <div class="mode-grid mode-grid--word lf-word-grid">
+      <div class="source-hero source-hero--word">
+        <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+        <p class="source-hero__pron muted small">${escapeHtml(pronunciationRule)} · <span class="ud-tag">${escapeHtml(udHead)}</span></p>
+      </div>
+      ${primaryTranslationCard(ui.quickGlossTitle, direct, meaning)}
+      ${warningBox(ff)}
+      ${lemmaBlock}
+      ${inflTable}
+      <section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionSynonyms)}</h2><ul class="surface-list">${syn
+        .filter((x) => String(x).trim().length > 0)
+        .map(
+          (x) =>
+            `<li class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(String(x).trim())}">${escapeHtml(String(x).trim())}</li>`,
+        )
+        .join("")}</ul></section>
+      <section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionAntonyms)}</h2><ul class="surface-list">${ant
+        .filter((x) => String(x).trim().length > 0)
+        .map(
+          (x) =>
+            `<li class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(String(x).trim())}">${escapeHtml(String(x).trim())}</li>`,
+        )
+        .join("")}</ul></section>
+      <section class="content-block"><h2 class="section-title">${escapeHtml(ui.sectionExamples)}</h2><ul class="list list-plain">${exLis}</ul></section>
+    </div>`;
+}
+
+export function wireTranslateEnvelopeInteractions(
+  root: HTMLElement,
+  ctx: { selectionText: string; parentSentence?: string },
+): void {
+  root.querySelector("#refresh-analyze-btn")?.addEventListener("click", () => {
+    void chrome.runtime.sendMessage({
+      type: "TRANSLATE",
+      text: ctx.selectionText,
+      refresh: true,
+      ...(ctx.parentSentence?.trim()
+        ? { parentSentence: ctx.parentSentence.trim() }
+        : {}),
+    });
+  });
+
+  const anchor = root.querySelector(".translate-selection-anchor");
+  const anchorParent =
+    anchor instanceof HTMLElement ? anchor.dataset.parent?.trim() ?? "" : "";
+  const anchorSelection =
+    anchor instanceof HTMLElement ? anchor.dataset.selection?.trim() ?? "" : "";
+  /** Paragraf chip’i: üst metin paragraf bağlamı */
+  const fullPara = anchorParent || ctx.selectionText;
+  /**
+   * Kelime / segment / kalıp tıklaması: kaynak dil için tam cümle bağlamı.
+   * data-selection = analiz edilen cümle (cümle modunda bütün cümle).
+   */
+  const contextSentenceForDrill = anchorSelection || ctx.selectionText.trim();
+
+  function sendDrill(text: string): void {
+    const t = text.trim();
+    if (!t) return;
+    void chrome.runtime.sendMessage({
+      type: "TRANSLATE",
+      text: t,
+      parentSentence: contextSentenceForDrill,
+      drillDown: true,
+    });
+  }
+
+  root.querySelectorAll<HTMLButtonElement>(".para-sentence-seg[data-sent]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const raw = btn.dataset.sent;
+      if (!raw) return;
+      let sentence = "";
+      try {
+        sentence = decodeURIComponent(raw);
+      } catch {
+        return;
+      }
+      if (!sentence.trim()) return;
+      void chrome.runtime.sendMessage({
+        type: "TRANSLATE",
+        text: sentence.trim(),
+        parentSentence: fullPara.trim(),
+        drillDown: true,
+      });
+    });
+  });
+
+  root.querySelectorAll<HTMLElement>(".bd-seg--pickable").forEach((el) => {
+    const onActivate = (e: Event) => {
+      e.preventDefault();
+      const text = (el.textContent ?? "").trim();
+      sendDrill(text);
+    };
+    el.addEventListener("click", onActivate);
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      onActivate(e);
+    });
+  });
+
+  root.querySelectorAll<HTMLElement>(".phrase-item--pickable").forEach((el) => {
+    const onActivate = (e: Event) => {
+      e.preventDefault();
+      const text = el.dataset.phraseText?.trim() ?? "";
+      sendDrill(text);
+    };
+    el.addEventListener("click", onActivate);
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      onActivate(e);
+    });
+  });
+
+  root.querySelectorAll<HTMLElement>(".lf-word-pickable[data-pick-text]").forEach((el) => {
+    const onActivate = (e: Event) => {
+      e.preventDefault();
+      const text = el.dataset.pickText?.trim() ?? "";
+      sendDrill(text);
+    };
+    el.addEventListener("click", onActivate);
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      onActivate(e);
+    });
+  });
+}
