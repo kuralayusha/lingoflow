@@ -1,6 +1,6 @@
 import { getCorsHeaders } from "@/lib/cors";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
-import { createServerClient } from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
@@ -14,9 +14,9 @@ export async function PATCH(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const log = createRequestLogger(requestId);
 
-  let supabase: Awaited<ReturnType<typeof createServerClient>> | null = null;
+  let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
-    supabase = await createServerClient();
+    auth = await resolveRequestAuth(request);
   } catch (e) {
     if (!isSupabaseEnvError(e)) throw e;
     return NextResponse.json(
@@ -25,9 +25,7 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = auth;
   if (!user) {
     return NextResponse.json(
       { ok: false, error: "Unauthorized." },

@@ -1,3 +1,4 @@
+import { getCorsHeaders } from "@/lib/cors";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow } from "@/lib/settings-service";
 import {
@@ -10,7 +11,7 @@ import {
   type FlashcardCardPayload,
   type PoolSource,
 } from "@/lib/training-flashcard";
-import { createServerClient } from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { isAllowedLanguage } from "@/lib/languages";
 import { NextResponse } from "next/server";
@@ -20,30 +21,33 @@ type PoolBody = {
   cardSourceLang?: string;
 };
 
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
+}
+
 export async function POST(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const log = createRequestLogger(requestId);
+  const cors = getCorsHeaders(request);
 
-  let supabase: Awaited<ReturnType<typeof createServerClient>>;
+  let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
-    supabase = await createServerClient();
+    auth = await resolveRequestAuth(request);
   } catch (e) {
     if (isSupabaseEnvError(e)) {
       return NextResponse.json(
         { ok: false, error: "Supabase yapılandırması eksik." },
-        { status: 503 },
+        { status: 503, headers: cors },
       );
     }
     throw e;
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = auth;
   if (!user) {
     return NextResponse.json(
       { ok: false, error: "Oturum gerekli." },
-      { status: 401 },
+      { status: 401, headers: cors },
     );
   }
 
@@ -51,7 +55,10 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as PoolBody;
   } catch {
-    return NextResponse.json({ ok: false, error: "Geçersiz JSON." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "Geçersiz JSON." },
+      { status: 400, headers: cors },
+    );
   }
 
   const poolSource = body.poolSource;
@@ -61,13 +68,13 @@ export async function POST(request: Request) {
   if (poolSource !== "library" && poolSource !== "global") {
     return NextResponse.json(
       { ok: false, error: "poolSource library veya global olmalı." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
   if (!cardSourceLang || !isAllowedLanguage(cardSourceLang)) {
     return NextResponse.json(
       { ok: false, error: "Geçerli bir kart kaynak dili seçin." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
 
@@ -79,7 +86,7 @@ export async function POST(request: Request) {
     log.error("training_pool_profile", profileErr);
     return NextResponse.json(
       { ok: false, error: "Profil okunamadı." },
-      { status: 500 },
+      { status: 500, headers: cors },
     );
   }
 
@@ -87,7 +94,7 @@ export async function POST(request: Request) {
   if (!isAllowedLanguage(targetLang)) {
     return NextResponse.json(
       { ok: false, error: "Profil dil kodu geçersiz; ayarlardan güncelleyin." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
 
@@ -108,7 +115,7 @@ export async function POST(request: Request) {
       log.error("training_pool_global_rpc", rpcErr);
       return NextResponse.json(
         { ok: false, error: "Havuz oluşturulamadı." },
-        { status: 500 },
+        { status: 500, headers: cors },
       );
     }
 
@@ -158,7 +165,7 @@ export async function POST(request: Request) {
       log.error("training_pool_library", libErr);
       return NextResponse.json(
         { ok: false, error: "Kütüphane okunamadı." },
-        { status: 500 },
+        { status: 500, headers: cors },
       );
     }
 
@@ -240,14 +247,17 @@ export async function POST(request: Request) {
     count: cards.length,
   });
 
-  return NextResponse.json({
-    ok: true,
-    data: {
-      poolSource,
-      cardSourceLang,
-      targetLang,
-      cards,
-      warning,
+  return NextResponse.json(
+    {
+      ok: true,
+      data: {
+        poolSource,
+        cardSourceLang,
+        targetLang,
+        cards,
+        warning,
+      },
     },
-  });
+    { headers: cors },
+  );
 }

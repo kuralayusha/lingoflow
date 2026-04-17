@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iOS / Swift mobil proje (yerel, GitHub’a gönderilmez)
+translator-mpbile/

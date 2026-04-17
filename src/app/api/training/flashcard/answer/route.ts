@@ -1,3 +1,4 @@
+import { getCorsHeaders } from "@/lib/cors";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow } from "@/lib/settings-service";
 import {
@@ -6,7 +7,7 @@ import {
   type FlashcardAnswer,
   type PoolSource,
 } from "@/lib/training-flashcard";
-import { createServerClient } from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { isAllowedLanguage } from "@/lib/languages";
 import { NextResponse } from "next/server";
@@ -18,30 +19,33 @@ type AnswerBody = {
   cardSourceLang?: string;
 };
 
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
+}
+
 export async function POST(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const log = createRequestLogger(requestId);
+  const cors = getCorsHeaders(request);
 
-  let supabase: Awaited<ReturnType<typeof createServerClient>>;
+  let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
-    supabase = await createServerClient();
+    auth = await resolveRequestAuth(request);
   } catch (e) {
     if (isSupabaseEnvError(e)) {
       return NextResponse.json(
         { ok: false, error: "Supabase yapılandırması eksik." },
-        { status: 503 },
+        { status: 503, headers: cors },
       );
     }
     throw e;
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = auth;
   if (!user) {
     return NextResponse.json(
       { ok: false, error: "Oturum gerekli." },
-      { status: 401 },
+      { status: 401, headers: cors },
     );
   }
 
@@ -49,7 +53,10 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as AnswerBody;
   } catch {
-    return NextResponse.json({ ok: false, error: "Geçersiz JSON." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "Geçersiz JSON." },
+      { status: 400, headers: cors },
+    );
   }
 
   const wordAnalysisId =
@@ -63,25 +70,25 @@ export async function POST(request: Request) {
   if (!wordAnalysisId) {
     return NextResponse.json(
       { ok: false, error: "wordAnalysisId gerekli." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
   if (answer !== "known" && answer !== "unknown") {
     return NextResponse.json(
       { ok: false, error: "answer known veya unknown olmalı." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
   if (poolSource !== "library" && poolSource !== "global") {
     return NextResponse.json(
       { ok: false, error: "poolSource library veya global olmalı." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
   if (!cardSourceLang || !isAllowedLanguage(cardSourceLang)) {
     return NextResponse.json(
       { ok: false, error: "Geçerli cardSourceLang gerekli." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
 
@@ -92,7 +99,7 @@ export async function POST(request: Request) {
   if (profileErr || !profile) {
     return NextResponse.json(
       { ok: false, error: "Profil okunamadı." },
-      { status: 500 },
+      { status: 500, headers: cors },
     );
   }
 
@@ -100,7 +107,7 @@ export async function POST(request: Request) {
   if (!isAllowedLanguage(targetLang)) {
     return NextResponse.json(
       { ok: false, error: "Profil dil kodu geçersiz." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
 
@@ -113,14 +120,14 @@ export async function POST(request: Request) {
   if (aErr || !analysis) {
     return NextResponse.json(
       { ok: false, error: "Kelime analizi bulunamadı." },
-      { status: 404 },
+      { status: 404, headers: cors },
     );
   }
 
   if (analysis.version !== 0) {
     return NextResponse.json(
       { ok: false, error: "Desteklenmeyen analiz sürümü." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
   if (
@@ -129,7 +136,7 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json(
       { ok: false, error: "Dil çifti profil ve seçimle uyuşmuyor." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
 
@@ -144,7 +151,7 @@ export async function POST(request: Request) {
     log.error("training_answer_tracked", tErr);
     return NextResponse.json(
       { ok: false, error: "Takip kaydı okunamadı." },
-      { status: 500 },
+      { status: 500, headers: cors },
     );
   }
 
@@ -156,7 +163,7 @@ export async function POST(request: Request) {
   if (poolSource === "library" && !hadTrackedRow) {
     return NextResponse.json(
       { ok: false, error: "Kütüphane modunda bu kelime takipte değil." },
-      { status: 400 },
+      { status: 400, headers: cors },
     );
   }
 
@@ -182,14 +189,14 @@ export async function POST(request: Request) {
       log.error("training_answer_insert", insErr);
       return NextResponse.json(
         { ok: false, error: "Takip kaydı oluşturulamadı." },
-        { status: 500 },
+        { status: 500, headers: cors },
       );
     }
   } else {
     if (!tracked) {
       return NextResponse.json(
         { ok: false, error: "Takip kaydı bulunamadı." },
-        { status: 500 },
+        { status: 500, headers: cors },
       );
     }
     const { error: upErr } = await supabase
@@ -207,22 +214,25 @@ export async function POST(request: Request) {
       log.error("training_answer_update", upErr);
       return NextResponse.json(
         { ok: false, error: "Takip güncellenemedi." },
-        { status: 500 },
+        { status: 500, headers: cors },
       );
     }
   }
 
   log.info("training_answer_ok", { wordAnalysisId, answer, poolSource });
 
-  return NextResponse.json({
-    ok: true,
-    data: {
-      word_analysis_id: wordAnalysisId,
-      was_tracked: hadTrackedRow,
-      answer,
-      mastery_before: result.mastery_before,
-      mastery_after: result.mastery_after,
-      status: result.status,
+  return NextResponse.json(
+    {
+      ok: true,
+      data: {
+        word_analysis_id: wordAnalysisId,
+        was_tracked: hadTrackedRow,
+        answer,
+        mastery_before: result.mastery_before,
+        mastery_after: result.mastery_after,
+        status: result.status,
+      },
     },
-  });
+    { headers: cors },
+  );
 }

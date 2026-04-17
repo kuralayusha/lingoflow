@@ -1,3 +1,4 @@
+import { getCorsHeaders } from "@/lib/cors";
 import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import {
   fetchTranslateProfileRow,
@@ -11,9 +12,13 @@ import {
   instantToCalendarDate,
   isValidIanaTimeZone,
 } from "@/lib/user-calendar";
-import { createServerClient } from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
+
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
+}
 
 type TrackedWordRow = {
   id: string;
@@ -66,11 +71,12 @@ export async function GET(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const log = createRequestLogger(requestId);
   const started = performance.now();
+  const cors = getCorsHeaders(request);
   const headerTz = request.headers.get("x-user-timezone")?.trim() ?? "";
 
-  let supabase: Awaited<ReturnType<typeof createServerClient>>;
+  let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
-    supabase = await createServerClient();
+    auth = await resolveRequestAuth(request);
   } catch (e) {
     if (isSupabaseEnvError(e)) {
       return NextResponse.json(
@@ -79,20 +85,18 @@ export async function GET(request: Request) {
           error:
             "Supabase yapılandırması eksik. NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY gerekli.",
         },
-        { status: 503 },
+        { status: 503, headers: cors },
       );
     }
     throw e;
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = auth;
 
   if (!user) {
     return NextResponse.json(
       { ok: false, error: "Oturum gerekli. Lütfen giriş yapın." },
-      { status: 401 },
+      { status: 401, headers: cors },
     );
   }
 
@@ -116,7 +120,7 @@ export async function GET(request: Request) {
     log.error("dashboard_tracked_words_read_fail", trackedError);
     return NextResponse.json(
       { ok: false, error: "Dashboard verileri okunamadı." },
-      { status: 500 },
+      { status: 500, headers: cors },
     );
   }
 
@@ -124,7 +128,7 @@ export async function GET(request: Request) {
     log.error("dashboard_tracked_stats_read_fail", statsErr);
     return NextResponse.json(
       { ok: false, error: "Dashboard verileri okunamadı." },
-      { status: 500 },
+      { status: 500, headers: cors },
     );
   }
 
@@ -210,23 +214,26 @@ export async function GET(request: Request) {
     ms: Math.round(performance.now() - started),
   });
 
-  return NextResponse.json({
-    ok: true,
-    data: {
-      welcomeName:
-        profileData?.name?.trim() ||
-        user.email?.split("@")[0]?.trim() ||
-        "Kullanıcı",
-      calendarToday,
-      metrics: {
-        volume: volumeMetric,
-        masteredWords,
-        averageMastery,
-        streakDays,
-        rankPoint,
+  return NextResponse.json(
+    {
+      ok: true,
+      data: {
+        welcomeName:
+          profileData?.name?.trim() ||
+          user.email?.split("@")[0]?.trim() ||
+          "Kullanıcı",
+        calendarToday,
+        metrics: {
+          volume: volumeMetric,
+          masteredWords,
+          averageMastery,
+          streakDays,
+          rankPoint,
+        },
+        weeklyActivity,
+        recent,
       },
-      weeklyActivity,
-      recent,
     },
-  });
+    { headers: cors },
+  );
 }

@@ -19,17 +19,18 @@ export function learnerWordToDictionaryPayload(
   learner: LearnerAnalysisJson,
   uiLocale = "en",
 ): DictionaryAnalysisPayload {
+  const meaning = learner.analysis?.meaning?.trim() ?? "";
   return {
-    pronunciationRule: learner.sourcePronunciation.trim(),
+    pronunciationRule: learner.sourcePronunciation?.trim() ?? "",
     udHeadCategory: "X",
-    directTranslation: learner.translation.trim() || learner.analysis.meaning.trim(),
-    meaningExplanationTarget: learner.analysis.meaning.trim(),
+    directTranslation: learner.translation?.trim() || meaning,
+    meaningExplanationTarget: meaning,
     isLemmaSurface: true,
-    lemma: learner.original.trim(),
+    lemma: learner.original?.trim() ?? "",
     inflections: [],
-    synonyms: learner.analysis.synonyms.slice(0, 5),
-    antonyms: learner.analysis.antonyms.slice(0, 5),
-    examples: learner.examples.slice(0, 6).map((e) => ({
+    synonyms: (learner.analysis?.synonyms ?? []).slice(0, 5),
+    antonyms: (learner.analysis?.antonyms ?? []).slice(0, 5),
+    examples: (learner.examples ?? []).slice(0, 6).map((e) => ({
       source: e.source,
       target: e.target,
     })),
