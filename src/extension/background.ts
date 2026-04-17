@@ -341,6 +341,7 @@ async function translateViaContentTab(
   trimmed: string,
   refresh?: boolean,
   parentSentence?: string,
+  drillDown?: boolean,
 ): Promise<{
   ok: true;
   envelope: TranslateSuccessEnvelope;
@@ -538,6 +539,7 @@ async function runTranslate(
         trimmed,
         opts?.refresh,
         opts?.parentSentence,
+        opts?.drillDown,
       );
       if (via) {
         const done: TranslateUiState = {
@@ -552,6 +554,9 @@ async function runTranslate(
           translateUi: done,
           extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
           extensionAuthenticated: true,
+          ...(opts?.drillDown === true
+            ? { extensionTranslateMainSlide: "forward" as const }
+            : {}),
         });
         void fetchTranslateHistory();
         lf.info("bg", "Çeviri bitti (köprü, oturum sekmesiyle)", {
@@ -599,6 +604,9 @@ async function runTranslate(
         translateUi: done,
         extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(data),
         extensionAuthenticated: true,
+        ...(opts?.drillDown === true
+          ? { extensionTranslateMainSlide: "forward" as const }
+          : {}),
       });
       void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (çok adımlı yanıt)", {
@@ -651,6 +659,7 @@ async function runTranslate(
       trimmed,
       opts?.refresh,
       opts?.parentSentence,
+      opts?.drillDown,
     );
     if (via) {
       const done: TranslateUiState = {
@@ -665,6 +674,9 @@ async function runTranslate(
         translateUi: done,
         extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
         extensionAuthenticated: true,
+        ...(opts?.drillDown === true
+          ? { extensionTranslateMainSlide: "forward" as const }
+          : {}),
       });
       void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (köprü, ağ hatası sonrası)", {
@@ -704,6 +716,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         extensionTranslateNavStack: nextStack,
         ...(badge ? { extensionLastMetaBadgeLabel: badge } : {}),
         extensionPanelSurface: "translate",
+        extensionTranslateMainSlide: "back" as const,
       });
       sendResponse({ ok: true });
     })();

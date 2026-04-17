@@ -328,6 +328,49 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  overflow-x: hidden;
+}
+
+/* Derin analiz: yeni katman sağdan, geri üst seviye soldan (history ile aynı 0.32s eğri) */
+.main-slide-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.main-slide-root--enter-forward {
+  animation: lf-main-slide-enter-forward 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.main-slide-root--enter-back {
+  animation: lf-main-slide-enter-back 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes lf-main-slide-enter-forward {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes lf-main-slide-enter-back {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-slide-root--enter-forward,
+  .main-slide-root--enter-back {
+    animation: none !important;
+  }
 }
 
 .library-panel {

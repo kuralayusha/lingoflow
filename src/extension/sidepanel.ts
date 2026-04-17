@@ -805,6 +805,7 @@ async function paint(
     "apiOrigin",
     "extensionUiLang",
     "extensionTranslateNavStack",
+    "extensionTranslateMainSlide",
   ]);
   const panelSurface =
     extra.extensionPanelSurface === "library" ? "library" : "translate";
@@ -847,6 +848,27 @@ async function paint(
           state.fromCache === true,
           showNavBack,
         );
+
+  const mainSlideRaw =
+    typeof extra.extensionTranslateMainSlide === "string"
+      ? extra.extensionTranslateMainSlide.trim()
+      : "";
+  const mainSlideClass =
+    state.source === "translate" && state.status === "done"
+      ? mainSlideRaw === "forward"
+        ? "main-slide-root--enter-forward"
+        : mainSlideRaw === "back"
+          ? "main-slide-root--enter-back"
+          : ""
+      : "";
+  if (mainSlideRaw.length > 0) {
+    void chrome.storage.local.remove("extensionTranslateMainSlide");
+  }
+  const mainPlaneInner =
+    mainSlideClass.length > 0
+      ? `<div class="main-slide-root ${mainSlideClass}">${mainHtml}</div>`
+      : mainHtml;
+
   const libraryHtml = renderLibraryPanel(
     ui,
     libraryRecent,
@@ -857,7 +879,7 @@ async function paint(
   root.innerHTML = `
       <div class="panel-shell">
         <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
-          <div class="panel-plane panel-plane--main">${mainHtml}</div>
+          <div class="panel-plane panel-plane--main">${mainPlaneInner}</div>
           <div class="panel-plane panel-plane--library">${libraryHtml}</div>
         </div>
       </div>`;
