@@ -1,4 +1,8 @@
 import { isUdType } from "./ud-codes";
+import {
+  normalizePhraseTranslationField,
+  normalizeTenseConjugationDisplay,
+} from "./phrase";
 import type {
   PhraseAnalysisPayload,
   SentenceAnalysisPayload,
@@ -21,5 +25,17 @@ export function clampUdPartsPhrase(p: PhraseAnalysisPayload): PhraseAnalysisPayl
     ...x,
     udType: isUdType(x.udType) ? x.udType : "X",
   }));
-  return { ...p, breakdown: { ...p.breakdown, parts } };
+  const tense = normalizeTenseConjugationDisplay(
+    String(p.breakdown.tenseAndConjugation ?? ""),
+  );
+  return {
+    ...p,
+    literalTranslation: normalizePhraseTranslationField(
+      String(p.literalTranslation ?? ""),
+    ),
+    idiomaticTranslation: normalizePhraseTranslationField(
+      String(p.idiomaticTranslation ?? ""),
+    ),
+    breakdown: { ...p.breakdown, parts, tenseAndConjugation: tense },
+  };
 }

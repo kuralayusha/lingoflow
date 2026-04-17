@@ -87,7 +87,10 @@
       "deleteAccountButton": "حذف اکانت",
       "saveSuccess": "ذخیره شد.",
       "saveFailed": "ذخیره نشد.",
-      "networkError": "خطای شبکه"
+      "networkError": "خطای شبکه",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "همگام سازی برنامه افزودنی",

@@ -87,7 +87,10 @@
       "deleteAccountButton": "Elimina account",
       "saveSuccess": "Salvato.",
       "saveFailed": "Salvataggio non riuscito.",
-      "networkError": "Errore di rete."
+      "networkError": "Errore di rete.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Sincronizzazione Estensione",

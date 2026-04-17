@@ -15,8 +15,16 @@ const udEnum: Schema = {
 const inflSchema: Schema = {
   type: SchemaType.OBJECT,
   properties: {
-    form: { type: SchemaType.STRING },
-    meaningInTarget: { type: SchemaType.STRING },
+    form: {
+      type: SchemaType.STRING,
+      description:
+        "Inflected or related surface form in the SOURCE language (same language as headword; correct script for that row).",
+    },
+    meaningInTarget: {
+      type: SchemaType.STRING,
+      description:
+        "Always: TARGET-language translation of `form`, then one space, then parentheses with a SHORT grammatical label ONLY in TARGET (tense, mood, aspect, person, etc.). Pattern like: \"başladı (geçmiş zaman)\". Never omit the translation before the parentheses.",
+    },
   },
   required: ["form", "meaningInTarget"],
 };
@@ -42,12 +50,12 @@ export function buildDictionaryWordResponseSchema(): Schema {
       directTranslation: {
         type: SchemaType.STRING,
         description:
-          "Head translation in TARGET language only (ISO target from request); never English unless target is en",
+          "TARGET only: ONE short dictionary-style gloss (typically 1–6 words) — the primary semantic equivalent of the headword for the chosen sense. Literal/core denotation; not a full sentence, not a long paraphrase, not a euphemism that hides the sense unless the source is euphemistic. Put register/tone/teaching prose in meaningExplanationTarget instead.",
       },
       meaningExplanationTarget: {
         type: SchemaType.STRING,
         description:
-          "Sense explained ONLY in TARGET language; no English unless target is en",
+          "TARGET only: Explain register, emotional tone, collocations, and when to use/avoid — NOT a second translation line; do not duplicate directTranslation as a long synonym string.",
       },
       isLemmaSurface: {
         type: SchemaType.BOOLEAN,
@@ -58,7 +66,7 @@ export function buildDictionaryWordResponseSchema(): Schema {
         type: SchemaType.ARRAY,
         items: inflSchema,
         description:
-          "Other surface forms; meaningInTarget ONLY in TARGET language (max ~8 items)",
+          "3–8 rows when the word inflects; [] only if truly invariable. Each row: form = SOURCE surface; meaningInTarget = TARGET equivalent + space + (label in TARGET).",
       },
       synonyms: {
         type: SchemaType.ARRAY,
@@ -127,11 +135,24 @@ export function buildDictionaryWordPrompt(input: {
     "",
     "pronunciationRule in the REAL language of the headword (see consistency rule below).",
     "udHeadCategory: coarse universal tag for the headword.",
+    "",
+    "directTranslation vs meaningExplanationTarget (critical):",
+    "- `directTranslation` = the learner-facing **short lexical equivalent** in the TARGET language for this headword in the intended sense — what a bilingual dictionary prints as the **first gloss** (usually 1–6 words). It must match the **direct semantic content** of the headword for that sense (including degree of intensity/register when the word is coarse or technical — do not replace it with an unrelated soft euphemism unless the source itself is mild).",
+    "- If a parent sentence is given, choose the sense **supported by that context**; otherwise choose the most common dictionary sense.",
+    "- `meaningExplanationTarget` = **only** teaching prose: nuance, register, taboo level, typical subjects/objects, false-friend notes — **not** a second full translation and **not** a place to hide the gloss behind vague wording.",
+    "- Never stuff explanatory sentences into `directTranslation`; never leave `directTranslation` vague while putting the real equivalent only inside `meaningExplanationTarget`.",
+    "",
     "Consistency (critical): lemma, synonyms, antonyms, examples.source, and inflections.form must all be in the SAME language — the language the headword actually belongs to.",
     "If the stated Source code could be wrong, still fill lemma/synonyms/antonyms/examples.source in that true language (match script and vocabulary; do not write English synonyms while claiming Vietnamese).",
     "synonyms/antonyms: that language only, max 5 each.",
     "examples: source sentences in SOURCE language; \"target\" column must be ONLY in the learner target language (see ISO above).",
     "falseFriendsWarning: in TARGET language only, or empty.",
+    "",
+    "inflections (required row shape — follow every time):",
+    "- Each object: `form` MUST be the actual SOURCE-language surface for that conjugation/variant (real characters in the source script, not an English gloss).",
+    "- `meaningInTarget` MUST be: the TARGET-language translation of that exact `form`, then ONE space, then parentheses containing a short pedagogical label ONLY in TARGET naming the inflection (tense, mood, aspect, person, etc.). Example for Chinese→Turkish: form \"开始了\", meaningInTarget \"başladı (geçmiş zaman)\".",
+    "- Never put the grammar note outside parentheses; never output only a label without the translated target form before it.",
+    "- Include several common contrasts when the lemma inflects (e.g. tenses, imperative, negated forms). Use [] only when the word is genuinely invariable with nothing useful to list.",
     "",
   ].join("\n");
 }

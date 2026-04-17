@@ -73,8 +73,8 @@ interface BreakdownPart {
 }
 
 interface Root {
-  literalTranslation: string;
-  idiomaticTranslation: string;
+  literalTranslation: string;  // single coherent gloss; no repeated tokens like "X, X X"
+  idiomaticTranslation: string; // one natural equivalent; no stuttering duplicates
   meta: {
     register: string;
     emotionalTone: string;
@@ -82,7 +82,7 @@ interface Root {
   };
   breakdown: {
     parts: BreakdownPart[];
-    tenseAndConjugation: string;
+    tenseAndConjugation: string;  // "" if nothing to teach (invariable phrase)
     prepositionsOrCases: string;
   };
   falseFriendsWarning: string;  // "" if none
@@ -94,8 +94,8 @@ export const DICTIONARY_JSON_SHAPE = `
 type UdType = ${UD_UNION};
 
 interface Inflection {
-  form: string;
-  meaningInTarget: string;
+  form: string;              // inflected surface in SOURCE language (same script as headword)
+  meaningInTarget: string;   // TARGET: "<translation of form> (<short grammar label in TARGET>)" — label in parentheses only
 }
 
 interface ExamplePair {
@@ -106,8 +106,8 @@ interface ExamplePair {
 interface Root {
   pronunciationRule: string;
   udHeadCategory: UdType;
-  directTranslation: string;
-  meaningExplanationTarget: string;
+  directTranslation: string;   // TARGET: one short lexical gloss (dictionary head line) — primary equivalent for this sense, not a full definition
+  meaningExplanationTarget: string;  // TARGET: register, nuance, usage notes only — never repeat the whole gloss of directTranslation as a sentence substitute
   isLemmaSurface: boolean;
   lemma: string;
   inflections: Inflection[];

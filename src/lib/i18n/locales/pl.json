@@ -87,7 +87,10 @@
       "deleteAccountButton": "Usuń konto",
       "saveSuccess": "Zapisano.",
       "saveFailed": "Nie udało się zapisać.",
-      "networkError": "Błąd sieci."
+      "networkError": "Błąd sieci.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Synchronizacja rozszerzenia",

@@ -87,7 +87,10 @@
       "deleteAccountButton": "Изтриване на акаунт",
       "saveSuccess": "Запазено.",
       "saveFailed": "Не може да се запази.",
-      "networkError": "Мрежова грешка."
+      "networkError": "Мрежова грешка.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Синхронизиране на разширение",

@@ -21,6 +21,8 @@ export type SettingsPayload = {
   ok: true;
   authenticated: boolean;
   targetLanguage: string;
+  /** null = otomatik kaynak dil algılama */
+  sourceLanguage?: string | null;
   email?: string;
   name?: string;
   timezone?: string;
@@ -182,13 +184,20 @@ export async function patchSettings(input: {
   preferred_language?: string;
   name?: string;
   timezone?: string;
+  /** null = otomatik algıla */
+  sourceLanguage?: string | null;
 }): Promise<void> {
+  const { sourceLanguage, ...rest } = input;
+  const body: Record<string, unknown> = { ...rest };
+  if ("sourceLanguage" in input) {
+    body.source_language = sourceLanguage ?? null;
+  }
   const payload = await fetchJson<unknown>(
     "/api/settings",
     sessionInit({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      body: JSON.stringify(body),
     }),
   );
   ensureOkEnvelope<{ ok: true }>(payload, "Ayarlar güncellenemedi.");

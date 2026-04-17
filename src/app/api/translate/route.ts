@@ -66,6 +66,7 @@ import {
   normalizeSourceLangCode,
   normalizeTerm,
   resolveSourceLangForStorage,
+  selectionAllowsProfileSourceLock,
 } from "@/lib/word-analysis-store";
 import type { Schema } from "@google/generative-ai";
 import { isUdType } from "@/lib/translate-prompts/ud-codes";
@@ -224,11 +225,15 @@ export async function POST(request: Request) {
   }
 
   let targetLanguage: string;
+  let translateProfile: Awaited<
+    ReturnType<typeof fetchTranslateProfileRow>
+  >["data"] = null;
   try {
+    const { data: profile } = await fetchTranslateProfileRow(supabase, user.id);
+    translateProfile = profile;
     if (bodyTargetRaw !== "") {
       targetLanguage = bodyTargetRaw;
     } else {
-      const { data: profile } = await fetchTranslateProfileRow(supabase, user.id);
       let resolved: string | null = profile?.preferred_language ?? null;
       if (!resolved) {
         resolved = await getTargetLanguage();
@@ -242,6 +247,12 @@ export async function POST(request: Request) {
       { status: 500, headers: getCorsHeaders(request) },
     );
   }
+
+  const preferredSourceLangRaw = translateProfile?.source_language?.trim() ?? "";
+  const preferredSourceLang =
+    preferredSourceLangRaw.length >= 2
+      ? normalizeSourceLangCode(preferredSourceLangRaw)
+      : null;
 
   const targetLang = normalizeSourceLangCode(targetLanguage);
   const fingerprint = contentFingerprint(text, targetLang);
@@ -266,7 +277,11 @@ export async function POST(request: Request) {
       fingerprint,
       targetLang,
     );
-    if (hit) {
+    const fingerprintCacheMatchesPreferred =
+      !hit ||
+      !preferredSourceLang ||
+      normalizeSourceLangCode(hit.sourceLang) === preferredSourceLang;
+    if (hit && fingerprintCacheMatchesPreferred) {
       const payload = hit.aiPayload;
       if (hit.kind === "paragraph" && isParagraphAnalysisPayload(payload)) {
         return NextResponse.json(
@@ -335,14 +350,17 @@ export async function POST(request: Request) {
   if (!refresh && admin && isLikelySingleWordForCache(text)) {
     const term = normalizeTerm(text);
     let cachedRow = null as Awaited<ReturnType<typeof getWordAnalysisV0Row>>;
-    for (const slTry of probeOrder) {
+    const wordProbeOrder = preferredSourceLang
+      ? [preferredSourceLang]
+      : probeOrder;
+    for (const slTry of wordProbeOrder) {
       const row = await getWordAnalysisV0Row(admin, term, slTry, targetLang);
       if (row?.meaningJson.inputType === "word") {
         cachedRow = row;
         break;
       }
     }
-    if (!cachedRow) {
+    if (!cachedRow && !preferredSourceLang) {
       const uniqueFallback = await getWordAnalysisV0RowIfUniqueForTermAndTarget(
         admin,
         term,
@@ -421,6 +439,7 @@ export async function POST(request: Request) {
       selectedText: text,
       targetLangCode: targetLang,
       sourceLangRanking: ranking,
+      preferredSourceLang,
     });
     const classifyRaw = await generateJsonOnce(
       "classify",
@@ -447,9 +466,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const classifiedSourceLang = normalizeSourceLangCode(classified.source_lang);
+    let classifiedSourceLang = normalizeSourceLangCode(classified.source_lang);
+    if (
+      preferredSourceLang &&
+      selectionAllowsProfileSourceLock(text)
+    ) {
+      classifiedSourceLang = preferredSourceLang;
+    }
     /** franc önce: kısa İngilizce kelimelerde sınıflandırıcı+öğrenen önceliği yüzünden vi/en karışması önlenir */
-    const sourceLang = resolveSourceLangForStorage(text, classifiedSourceLang);
+    const sourceLang = resolveSourceLangForStorage(text, classifiedSourceLang, {
+      preferredSource: preferredSourceLang,
+    });
     if (admin) {
       await incrementSourceLangUsage(admin, user.id, sourceLang);
     }

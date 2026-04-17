@@ -87,7 +87,10 @@
       "deleteAccountButton": "Fafao ny kaonty",
       "saveSuccess": "Voavonjy.",
       "saveFailed": "Tsy afaka namonjy.",
-      "networkError": "Error amin'ny tambajotra."
+      "networkError": "Error amin'ny tambajotra.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Extension Sync",

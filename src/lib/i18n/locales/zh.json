@@ -87,7 +87,10 @@
       "deleteAccountButton": "删除账户",
       "saveSuccess": "已保存。",
       "saveFailed": "无法保存。",
-      "networkError": "网络错误。"
+      "networkError": "网络错误。",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "扩展同步",

@@ -87,7 +87,10 @@
       "deleteAccountButton": "खाता मेटाउनुहोस्",
       "saveSuccess": "सुरक्षित गरियो।",
       "saveFailed": "बचाउन सकिएन।",
-      "networkError": "नेटवर्क त्रुटि।"
+      "networkError": "नेटवर्क त्रुटि।",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "विस्तार सिंक",

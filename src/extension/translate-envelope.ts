@@ -1,3 +1,6 @@
+import { learnerWordToDictionaryPayload } from "../lib/dictionary-bridge";
+import type { LearnerAnalysisJson as StoredLearnerAnalysis } from "../lib/learner-analysis";
+
 /** /api/translate başarı gövdesi (LearnerAnalysisJson dışı yeni sözleşme) */
 export type TranslateSuccessEnvelope = {
   ok: true;
@@ -80,6 +83,29 @@ export function metaBadgeFromEnvelope(e: TranslateSuccessEnvelope): string {
 
 export function metaBadgeFromLearner(r: LearnerAnalysisJson): string {
   return `${r.sourceLanguageName} → ${r.targetLanguageName}`;
+}
+
+/**
+ * Geçmiş / kütüphane önbelleğindeki kelime analizi → ana panel ile aynı HTML için envelope.
+ * Yalnızca inputType === "word" (kütüphane satırları böyle); aksi halde null.
+ */
+export function libraryLearnerToSuccessEnvelope(
+  r: LearnerAnalysisJson,
+): TranslateSuccessEnvelope | null {
+  if (r.inputType !== "word") return null;
+  const data = learnerWordToDictionaryPayload(r as unknown as StoredLearnerAnalysis, "en");
+  const sl = r.sourceLanguage.trim().toLowerCase().slice(0, 8);
+  const tl = r.targetLanguage.trim().toLowerCase().slice(0, 8);
+  return {
+    ok: true,
+    kind: "word",
+    sourceLang: sl.length >= 2 ? sl : "en",
+    targetLang: tl.length >= 2 ? tl : "en",
+    isPrivate: false,
+    data,
+    fromCache: true,
+    legacyWordCache: true,
+  };
 }
 
 export type TranslateUiState =

@@ -87,7 +87,10 @@
       "deleteAccountButton": "Șterge contul",
       "saveSuccess": "Salvat.",
       "saveFailed": "Nu s-a putut salva.",
-      "networkError": "Eroare de rețea."
+      "networkError": "Eroare de rețea.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Sincronizare extensie",

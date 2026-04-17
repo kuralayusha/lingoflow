@@ -259,6 +259,10 @@ body {
   display: block;
 }
 
+.refresh-analyze-svg {
+  display: block;
+}
+
 .history-back-svg {
   display: block;
 }
@@ -352,6 +356,28 @@ body {
   margin-bottom: 4px;
 }
 
+.library-word-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.library-word-card__kind {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--accent) 85%, var(--muted));
+}
+
+.library-word-card__when {
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
 .library-word-card {
   display: flex;
   flex-direction: column;
@@ -377,6 +403,12 @@ body {
 .library-word-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.library-word-card--busy {
+  opacity: 0.75;
+  cursor: wait;
+  pointer-events: none;
 }
 
 .library-word-card__lang {
@@ -574,6 +606,13 @@ body {
 
 .translation-card__desc {
   margin-top: 8px;
+}
+
+.translation-card__desc.translation-card__literal-gloss {
+  font-size: 0.78rem;
+  font-weight: 450;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 .translation-sparkles {
@@ -1131,6 +1170,15 @@ body {
   border-bottom: 1px solid var(--border);
   padding: 6px 4px;
   vertical-align: top;
+}
+
+.lf-inflection__target {
+  font-weight: 500;
+}
+
+.lf-inflection__gram {
+  color: var(--muted);
+  font-weight: 450;
 }
 
 .lf-word-pickable {

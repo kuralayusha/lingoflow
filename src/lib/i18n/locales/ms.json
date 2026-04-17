@@ -87,7 +87,10 @@
       "deleteAccountButton": "Padam Akaun",
       "saveSuccess": "Disimpan.",
       "saveFailed": "Tidak dapat menyimpan.",
-      "networkError": "Ralat rangkaian."
+      "networkError": "Ralat rangkaian.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Penyegerakan Sambungan",

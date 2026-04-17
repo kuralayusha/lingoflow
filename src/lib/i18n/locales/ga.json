@@ -87,7 +87,10 @@
       "deleteAccountButton": "Scrios Cuntas\n_K4__\nShábháil.\n__K5__\nNíorbh fhéidir a shábháil.\n__K6__\nEarráid líonra.\n__K7__\nSioncronú Síneadh\n__K8__\nGníomhach\n__K9__\nAitheantas sínte\n__K10__\nTá síneadh do bhrabhsálaí ag sioncronú léarscáileanna néaracha comhth��acs agus stór focal i bhfíor-am ar gach gléas faoi láthair.\n__K11__\nAthshioncronú Éiceachóras\n__K12__\nBilleála & Préimh\n__K13__\nBainistigh do shíntiús agus sonraisc\n__K14__\nPlean Pro\n__K15__\nAn Chéad Dáta Billeála Eile\n__K16__\nNuashonraigh Modh Íocaíochta\n__K17__\nStair Bhilleála\n__K18__\nÍoslódáil an sonrasc {dáta}\n__K19__\nOibríocht an Chórais v.2.4.0",
       "saveSuccess": "Saved.",
       "saveFailed": "Níorbh fhéidir a shábháil.",
-      "networkError": "Earráid líonra."
+      "networkError": "Earráid líonra.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Sioncronú Síneadh",

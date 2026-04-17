@@ -87,7 +87,10 @@
       "deleteAccountButton": "ลบบัญชี",
       "saveSuccess": "บันทึกแล้ว",
       "saveFailed": "ไม่สามารถบั��ทึกได้",
-      "networkError": "ข้อผิดพลาดของเครือข่าย"
+      "networkError": "ข้อผิดพลาดของเครือข่าย",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "การซิงค์ส่วนขยาย",

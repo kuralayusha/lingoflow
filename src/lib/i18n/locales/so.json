@@ -87,7 +87,10 @@
       "deleteAccountButton": "Tirtir Koontada",
       "saveSuccess": "Badbaadiyay",
       "saveFailed": "Ma badbaadin karin",
-      "networkError": "Cilada shabakada"
+      "networkError": "Cilada shabakada",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Kordhinta Sync",

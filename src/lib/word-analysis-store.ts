@@ -50,6 +50,24 @@ export function normalizeSourceLangCode(iso: string): string {
 }
 
 /**
+ * Ayarlarda sabit kaynak dil varken sınıflandırıcı çıktısını bu dile kilitlemek güvenli mi.
+ * Kiril / Arapça / CJK vb. metinde kullanıcı tercihini zorlamayın.
+ */
+export function selectionAllowsProfileSourceLock(text: string): boolean {
+  const t = text.normalize("NFKC").trim();
+  if (t.length === 0) return false;
+  if (/[\u0370-\u03FF]/.test(t)) return false;
+  if (/[\u0400-\u04FF]/.test(t)) return false;
+  if (/[\u0590-\u05FF]/.test(t)) return false;
+  if (/[\u0600-\u06FF]/.test(t)) return false;
+  if (/[\u0900-\u097F]/.test(t)) return false;
+  if (/[\u0E00-\u0E7F]/.test(t)) return false;
+  if (/[\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(t)) return false;
+  if (/[ăĂâÂđĐêÊôÔơƠưƯ]/.test(t)) return false;
+  return true;
+}
+
+/**
  * Tek kelime + yalnızca temel Latin ASCII (a–z, tire, kesme).
  * franc bu durumda neredeyse güvenilmez: "bank"→rn, "catch"→vie, "get"→nl vb.
  * Kaynak dil için sınıflandırıcı (model) kullanılır.
@@ -63,18 +81,27 @@ function isAsciiOnlySingleLatinToken(original: string): boolean {
 /**
  * DB / API kaynak dili: uzun metinde veya aksanlı tek kelimede önce franc; yoksa model.
  * ASCII tek kelimede franc kullanılmaz (rastgele ISO 639-1).
+ * Profilde sabit kaynak dil varken model bu dil ile uyumluysa franc farklı bir koda yazmasın.
  */
 export function resolveSourceLangForStorage(
   original: string,
   modelSourceLanguage: string,
+  options?: { preferredSource?: string | null },
 ): string {
   const model = normalizeSourceLangCode(modelSourceLanguage);
+  const prefRaw = options?.preferredSource?.trim() ?? "";
+  const pref =
+    prefRaw.length >= 2 ? normalizeSourceLangCode(prefRaw) : "";
 
   if (isAsciiOnlySingleLatinToken(original)) {
     return model;
   }
 
-  return detectSourceLangIso6391(original) ?? model;
+  const detected = detectSourceLangIso6391(original);
+  if (pref && pref === model && detected !== null && detected !== model) {
+    return model;
+  }
+  return detected ?? model;
 }
 
 export type WordAnalysisV0Row = {

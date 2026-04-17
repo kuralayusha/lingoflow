@@ -21,10 +21,28 @@ function escapeAttr(s: string): string {
     .replace(/\r?\n/g, " ");
 }
 
-function primaryTranslationCard(title: string, value: string, descriptionLine?: string): string {
+/** meaningInTarget: `çeviri (dilbilgisi)` — parantezli kısmı hafifçe ayırır */
+function formatInflectionMeaningHtml(raw: string): string {
+  const t = raw.trim();
+  const m = t.match(/\s+(\([^)]+\))\s*$/);
+  if (!m || m.index === undefined || m.index === 0) return escapeHtml(t);
+  const before = t.slice(0, m.index).trim();
+  const gram = m[1];
+  return `${escapeHtml(before)} <span class="lf-inflection__gram">${escapeHtml(gram)}</span>`;
+}
+
+function primaryTranslationCard(
+  title: string,
+  value: string,
+  descriptionLine?: string,
+  descriptionExtraClass?: string,
+): string {
   const v = value.trim();
   if (!v) return "";
   const desc = descriptionLine?.trim();
+  const descClass = ["surface-card__desc", "translation-card__desc", descriptionExtraClass?.trim() ?? ""]
+    .filter(Boolean)
+    .join(" ");
   return `
     <section class="surface-card surface-card--translation translation-card">
       <div class="translation-sparkles" aria-hidden="true">
@@ -34,7 +52,7 @@ function primaryTranslationCard(title: string, value: string, descriptionLine?: 
       </div>
       <h2 class="surface-card__title translation-card__label">${escapeHtml(title)}</h2>
       <p class="translation-card__value">${escapeHtml(v)}</p>
-      ${desc ? `<p class="surface-card__desc translation-card__desc">${escapeHtml(desc)}</p>` : ""}
+      ${desc ? `<p class="${escapeAttr(descClass)}">${escapeHtml(desc)}</p>` : ""}
     </section>`;
 }
 
@@ -113,6 +131,9 @@ function buildUdAnnotatedHtml(
 /** HISTORY_ICON same as sidepanel — refresh row */
 const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
 
+/** Lucide refresh-cw — önbellekten gelince “yeniden analiz” */
+const REFRESH_ANALYZE_ICON_SVG = `<svg class="refresh-analyze-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>`;
+
 const NAV_BACK_ICON_SVG = `<svg class="nav-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
 
 export function renderResultMetaRow(
@@ -126,7 +147,7 @@ export function renderResultMetaRow(
 ): string {
   const showNavBack = opts.showNavBack === true;
   const refreshBtn = fromCache
-    ? `<button type="button" class="refresh-analyze-btn" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}">${escapeHtml(ui.refreshAnalyze)}</button>`
+    ? `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}" aria-label="${escapeAttr(ui.refreshAnalyzeTitle)}">${REFRESH_ANALYZE_ICON_SVG}</button>`
     : "";
   const historyBtn = `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_ICON_SVG}</button>`;
   const navRowClass = showNavBack ? "result-meta-row result-meta-row--nav" : "result-meta-row";
@@ -259,7 +280,6 @@ export function renderTranslateEnvelopeHtml(
   if (envelope.kind === "phrase") {
     const literal = String((d as { literalTranslation?: string }).literalTranslation ?? "");
     const idiomatic = String((d as { idiomaticTranslation?: string }).idiomaticTranslation ?? "");
-    const meta = (d as { meta?: Record<string, string> }).meta ?? {};
     const breakdown = (d as {
       breakdown?: {
         parts?: unknown[];
@@ -279,13 +299,6 @@ export function renderTranslateEnvelopeHtml(
       pickTitle: ui.analyzeSegmentTitle,
     });
     const ff = String((d as { falseFriendsWarning?: string }).falseFriendsWarning ?? "");
-    const metaBlock = [
-      meta.register,
-      meta.emotionalTone,
-      meta.usageContext,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
     return `
       ${renderResultMetaRow(ui, badge, fromCache, {
         showNavBack,
@@ -295,10 +308,13 @@ export function renderTranslateEnvelopeHtml(
         <div class="source-hero source-hero--sentence">
           <p class="source-hero__word">${escapeHtml(selectionText)}</p>
         </div>
-        ${sectionCard(ui.sectionPhraseLiteral, literal)}
-        ${primaryTranslationCard(ui.sectionTranslation, idiomatic)}
+        ${primaryTranslationCard(
+          ui.sectionTranslation,
+          idiomatic,
+          literal.trim() || undefined,
+          literal.trim() ? "translation-card__literal-gloss" : undefined,
+        )}
         ${warningBox(ff)}
-        ${sectionCard(ui.sectionPhraseContext, metaBlock)}
         ${sectionCard(ui.sectionPhraseTense, breakdown?.tenseAndConjugation ?? "")}
         ${sectionCard(ui.sectionPhrasePrep, breakdown?.prepositionsOrCases ?? "")}
         <section class="content-block">
@@ -335,9 +351,9 @@ export function renderTranslateEnvelopeHtml(
       const form = String(x.form ?? "").trim();
       const gloss = String(x.meaningInTarget ?? "");
       if (!form) {
-        return `<tr><td></td><td>${escapeHtml(gloss)}</td></tr>`;
+        return `<tr><td></td><td class="lf-inflection__target">${formatInflectionMeaningHtml(gloss)}</td></tr>`;
       }
-      return `<tr><td class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(form)}">${escapeHtml(form)}</td><td>${escapeHtml(gloss)}</td></tr>`;
+      return `<tr><td class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(form)}">${escapeHtml(form)}</td><td class="lf-inflection__target">${formatInflectionMeaningHtml(gloss)}</td></tr>`;
     })
     .join("");
   const inflTable =
@@ -356,6 +372,35 @@ export function renderTranslateEnvelopeHtml(
       return `<li class="example-item">${srcPick}<p class="example-note muted">${escapeHtml(tgt)}</p></li>`;
     })
     .join("");
+
+  const synItems = syn.filter((x) => String(x).trim().length > 0);
+  const synSection =
+    synItems.length > 0
+      ? `<section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionSynonyms)}</h2><ul class="surface-list">${synItems
+          .map(
+            (x) =>
+              `<li class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(String(x).trim())}">${escapeHtml(String(x).trim())}</li>`,
+          )
+          .join("")}</ul></section>`
+      : "";
+
+  const antItems = ant.filter((x) => String(x).trim().length > 0);
+  const antSection =
+    antItems.length > 0
+      ? `<section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionAntonyms)}</h2><ul class="surface-list">${antItems
+          .map(
+            (x) =>
+              `<li class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(String(x).trim())}">${escapeHtml(String(x).trim())}</li>`,
+          )
+          .join("")}</ul></section>`
+      : "";
+
+  const hasAnyExample = examples.some(
+    (ex) => String(ex.source ?? "").trim().length > 0 || String(ex.target ?? "").trim().length > 0,
+  );
+  const examplesSection = hasAnyExample
+    ? `<section class="content-block"><h2 class="section-title">${escapeHtml(ui.sectionExamples)}</h2><ul class="list list-plain">${exLis}</ul></section>`
+    : "";
 
   const lemmaBlock =
     !isLemma && lemma.trim().length > 0
@@ -376,21 +421,9 @@ export function renderTranslateEnvelopeHtml(
       ${warningBox(ff)}
       ${lemmaBlock}
       ${inflTable}
-      <section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionSynonyms)}</h2><ul class="surface-list">${syn
-        .filter((x) => String(x).trim().length > 0)
-        .map(
-          (x) =>
-            `<li class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(String(x).trim())}">${escapeHtml(String(x).trim())}</li>`,
-        )
-        .join("")}</ul></section>
-      <section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionAntonyms)}</h2><ul class="surface-list">${ant
-        .filter((x) => String(x).trim().length > 0)
-        .map(
-          (x) =>
-            `<li class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(String(x).trim())}">${escapeHtml(String(x).trim())}</li>`,
-        )
-        .join("")}</ul></section>
-      <section class="content-block"><h2 class="section-title">${escapeHtml(ui.sectionExamples)}</h2><ul class="list list-plain">${exLis}</ul></section>
+      ${synSection}
+      ${antSection}
+      ${examplesSection}
     </div>`;
 }
 

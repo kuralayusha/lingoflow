@@ -51,13 +51,14 @@ function ParagraphBlock({
 }
 
 function ListBlock({ title, items }: { title: string; items: string[] }) {
-  if (!items.length) return null;
+  const clean = items.map((x) => String(x).trim()).filter((x) => x.length > 0);
+  if (!clean.length) return null;
   return (
     <div className={SECTION_PAD}>
       <SectionTitle>{title}</SectionTitle>
       <SectionBody>
         <ul className="list-inside list-disc space-y-1.5 text-sm leading-[1.55] text-zinc-100 marker:text-emerald-400/90">
-          {items.map((x) => (
+          {clean.map((x) => (
             <li key={x} className="pl-0.5">
               {x}
             </li>

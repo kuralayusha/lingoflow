@@ -87,7 +87,10 @@
       "deleteAccountButton": "Supprimer le compte",
       "saveSuccess": "Enregistré.",
       "saveFailed": "Échec de l'enregistrement.",
-      "networkError": "Erreur réseau."
+      "networkError": "Erreur réseau.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Synchronisation de l'extension",

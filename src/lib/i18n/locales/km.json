@@ -87,7 +87,10 @@
       "deleteAccountButton": "លុបគណនី",
       "saveSuccess": "បានរក្សាទុក។",
       "saveFailed": "មិនអាចរក្សាទុកបានទេ។",
-      "networkError": "កំហុសបណ្តាញ។"
+      "networkError": "កំហុសបណ្តាញ។",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "សមកាលកម្មផ្នែកបន្ថែម",

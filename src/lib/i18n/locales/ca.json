@@ -87,7 +87,10 @@
       "deleteAccountButton": "Suprimeix el compte",
       "saveSuccess": "Desat.",
       "saveFailed": "No s'ha pogut desar.",
-      "networkError": "Error de xarxa."
+      "networkError": "Error de xarxa.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Sincronització d'extensions",

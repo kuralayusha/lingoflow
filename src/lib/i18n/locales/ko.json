@@ -87,7 +87,10 @@
       "deleteAccountButton": "계정 삭제",
       "saveSuccess": "저장되었습니다.",
       "saveFailed": "저장하지 못했습니다.",
-      "networkError": "네트워크 오류입니다."
+      "networkError": "네트워크 오류입니다.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "확장 프로그램 동기화",

@@ -47,8 +47,12 @@ export default function SettingsPage() {
   const settingsQuery = useSettingsQuery();
   const prevRefreshNonceRef = useRef(refreshNonce);
   const langId = useId();
+  const sourceLangId = useId();
   const nameId = useId();
-  const [preferredLanguage, setPreferredLanguage] = useState("en");
+  /** null = henüz yerel düzenleme yok; sunucudaki targetLanguage kullanılır */
+  const [preferredLanguage, setPreferredLanguage] = useState<string | null>(null);
+  /** null = henüz yerel düzenleme yok; sunucu değeri kullanılır */
+  const [sourceLanguage, setSourceLanguage] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState<{
     type: "ok" | "err";
@@ -60,9 +64,17 @@ export default function SettingsPage() {
 
   const saveMutation = useMutation({
     mutationFn: patchSettings,
-    onSuccess: async () => {
-      setLocale(resolveUiLocale(preferredLanguage));
-      setTargetLanguageLocal(preferredLanguage);
+    onSuccess: async (_data, variables) => {
+      const tl =
+        typeof variables.preferred_language === "string" &&
+        variables.preferred_language.trim()
+          ? variables.preferred_language.trim()
+          : "en";
+      setLocale(resolveUiLocale(tl));
+      setTargetLanguageLocal(tl);
+      setPreferredLanguage(null);
+      setSourceLanguage(null);
+      setName("");
       setMessage({
         type: "ok",
         text: dictionary.settings.account.saveSuccess,
@@ -88,8 +100,21 @@ export default function SettingsPage() {
   const initialName =
     typeof settingsQuery.data?.name === "string" ? settingsQuery.data.name : "";
 
+  const initialSourceLanguage =
+    typeof settingsQuery.data?.sourceLanguage === "string" &&
+    settingsQuery.data.sourceLanguage.trim()
+      ? settingsQuery.data.sourceLanguage.trim()
+      : "";
+
+  const resolvedSourceLanguage = useMemo(
+    () =>
+      sourceLanguage !== null ? sourceLanguage : initialSourceLanguage,
+    [sourceLanguage, initialSourceLanguage],
+  );
+
   const resolvedPreferredLanguage = useMemo(
-    () => (preferredLanguage.trim() ? preferredLanguage : initialPreferredLanguage),
+    () =>
+      preferredLanguage !== null ? preferredLanguage : initialPreferredLanguage,
     [preferredLanguage, initialPreferredLanguage],
   );
   const resolvedName = useMemo(
@@ -109,6 +134,10 @@ export default function SettingsPage() {
     await saveMutation.mutateAsync({
       preferred_language: resolvedPreferredLanguage,
       name: resolvedName.trim(),
+      sourceLanguage:
+        resolvedSourceLanguage.trim() === ""
+          ? null
+          : resolvedSourceLanguage.trim(),
     });
   }
 
@@ -237,6 +266,45 @@ export default function SettingsPage() {
               )}
               <p className="text-on-surface-variant text-xs leading-relaxed">
                 {dictionary.settings.account.targetLanguageHelp}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <label
+                htmlFor={sourceLangId}
+                className="text-on-surface-variant block text-xs font-bold tracking-widest uppercase"
+              >
+                {dictionary.settings.account.sourceLanguageLabel}
+              </label>
+              {loading ? (
+                <Skeleton className="h-14 w-full rounded-xl" aria-hidden />
+              ) : (
+                <div className="relative">
+                  <select
+                    id={sourceLangId}
+                    value={resolvedSourceLanguage}
+                    disabled={saving}
+                    onChange={(e) => setSourceLanguage(e.target.value)}
+                    className="border-outline-variant/30 bg-surface-container-highest text-on-surface focus:border-tertiary focus:ring-tertiary/35 h-14 w-full cursor-pointer appearance-none rounded-xl border px-4 pr-12 text-base font-medium shadow-sm transition outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <option value="">
+                      {dictionary.settings.account.sourceLanguageAuto}
+                    </option>
+                    {LANGUAGE_OPTIONS.map((opt) => (
+                      <option key={opt.code} value={opt.code}>
+                        {opt.label} ({opt.code.toUpperCase()})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="text-on-surface-variant pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2"
+                    strokeWidth={2}
+                    aria-hidden
+                  />
+                </div>
+              )}
+              <p className="text-on-surface-variant text-xs leading-relaxed">
+                {dictionary.settings.account.sourceLanguageHelp}
               </p>
             </div>
 

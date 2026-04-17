@@ -50,6 +50,8 @@ export const EXTENSION_UI_KEYS = [
   "historyError",
   "historyViewAll",
   "historyViewAllTitle",
+  "historyKindParagraph",
+  "historyKindPhrase",
 ] as const;
 
 export type ExtensionUiKey = (typeof EXTENSION_UI_KEYS)[number];
@@ -98,17 +100,19 @@ export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
   refreshAnalyzeTitle: "Run a new AI analysis and save as a premium version",
   refreshAuth: "Refresh session",
   refreshAuthTitle: "Re-check your login status",
-  historyOpenTitle: "Words you saved to your library (last 10)",
+  historyOpenTitle: "Your last 20 analyses (all types)",
   historyPanelTitle: "Translate History",
   historyBack: "Back to translation",
   historyBackTitle: "Return to the analysis view",
   navBack: "Back",
   navBackTitle: "Previous analysis",
-  historyEmpty: "No saved words yet. Add words from the web app.",
-  historyLoading: "Loading your library…",
-  historyError: "Could not load saved words.",
+  historyEmpty: "No analyses yet. Run a translation from the extension.",
+  historyLoading: "Loading history…",
+  historyError: "Could not load history.",
   historyViewAll: "View all",
   historyViewAllTitle: "Open your full library in a new tab",
+  historyKindParagraph: "Paragraph",
+  historyKindPhrase: "Phrase",
 };
 
 /**

@@ -87,7 +87,10 @@
       "deleteAccountButton": "ລຶບບັນຊີ",
       "saveSuccess": "ບັນທຶກແລ້ວ.",
       "saveFailed": "ບໍ່ສາມາດບັນທຶກໄດ້.",
-      "networkError": "ເຄືອຂ່າຍຜິດພາດ."
+      "networkError": "ເຄືອຂ່າຍຜິດພາດ.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Extension Sync",

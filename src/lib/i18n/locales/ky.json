@@ -87,7 +87,10 @@
       "deleteAccountButton": "Каттоо эсебин жок кылуу",
       "saveSuccess": "Сакталган.",
       "saveFailed": "Сактай алган жок.",
-      "networkError": "Тармак катасы."
+      "networkError": "Тармак катасы.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Кеңейтүү синхрондоштуруу",

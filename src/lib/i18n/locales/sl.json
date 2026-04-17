@@ -87,7 +87,10 @@
       "deleteAccountButton": "Izbriši račun",
       "saveSuccess": "Shranjeno.",
       "saveFailed": "Ni bilo mogoče shraniti.",
-      "networkError": "Omrežna napaka."
+      "networkError": "Omrežna napaka.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Sinhronizacija razširitve",

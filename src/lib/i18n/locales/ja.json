@@ -87,7 +87,10 @@
       "deleteAccountButton": "アカウントを削除",
       "saveSuccess": "保存しました。",
       "saveFailed": "保存できませんでした。",
-      "networkError": "ネットワークエラー。"
+      "networkError": "ネットワークエラー。",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "拡張機能の同期",

@@ -42,6 +42,8 @@ export function buildClassifyPrompt(input: {
   targetLangCode: string;
   /** Azalan öncelik sırası (yüzde ile); boşsa talimat yok */
   sourceLangRanking: { lang: string; percent: number }[];
+  /** Profilde sabit kaynak dil; null/undefined = otomatik (ek blok yok) */
+  preferredSourceLang?: string | null;
 }): string {
   const rankingBlock =
     input.sourceLangRanking.length > 0
@@ -54,18 +56,43 @@ export function buildClassifyPrompt(input: {
         ].join("\n")
       : "";
 
-  return [
-    "You are a strict JSON classifier for a language-learning assistant.",
-    "Return exactly ONE JSON object matching the schema. No markdown.",
-    appendJsonShapeBlock(CLASSIFY_JSON_SHAPE),
-    rankingBlock,
-    `Learner target (explanation) language code: "${input.targetLangCode}".`,
-    "",
+  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
+  const preferredBlock =
+    pref.length >= 2
+      ? [
+          "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
+          `The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "${pref}".`,
+          "Unless the selection uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
+          "Homographs and identical spellings across Latin languages (e.g. \"burro\" Spanish donkey vs Italian butter, Portuguese/French/Spanish overlaps) MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
+          "Do not override this with \"most likely\" or \"default\" Spanish/English guesses.",
+          "",
+        ].join("\n")
+      : "";
+
+  const sourceLangRulesWhenUnlocked = [
     "source_lang rules (critical):",
     "- Decide source_lang from the ACTUAL orthography and wording of the selection, not from the learner's habits.",
     "- Vietnamese (vi) uses Latin letters with distinctive diacritics (ă â đ ê ô ơ ư and tone marks). Plain ASCII words like \"catch\" or \"hello\" are not Vietnamese unless the whole selection is unmistakably Vietnamese in context.",
     "- If the selection is unambiguously in one language, output that code even if it is not first in the learner priority list.",
     "",
+  ].join("\n");
+
+  const sourceLangRulesWhenLocked = [
+    "source_lang rules (critical) — fixed default source language is ON:",
+    `- You MUST output source_lang = "${pref}" for this selection if the text is compatible with that language (Latin script text, including words shared with other Latin languages).`,
+    "- Only use a different ISO code if the text clearly uses another script (e.g. Cyrillic, Greek, Arabic) or is unmistakably not written in the preferred language.",
+    "",
+  ].join("\n");
+
+  return [
+    "You are a strict JSON classifier for a language-learning assistant.",
+    "Return exactly ONE JSON object matching the schema. No markdown.",
+    appendJsonShapeBlock(CLASSIFY_JSON_SHAPE),
+    preferredBlock,
+    rankingBlock,
+    `Learner target (explanation) language code: "${input.targetLangCode}".`,
+    "",
+    pref.length >= 2 ? sourceLangRulesWhenLocked : sourceLangRulesWhenUnlocked,
     "Tasks:",
     "1) isValid: Is this a meaningful phrase/sentence/word/paragraph for study, or nonsense/noise?",
     "2) source_lang: ISO 639-1 two-letter code for the language the selection is written in.",

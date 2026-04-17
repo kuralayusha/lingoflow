@@ -6,6 +6,69 @@ import { appendJsonShapeBlock, PHRASE_JSON_SHAPE } from "./prompt-output-shapes"
 import { strictTargetLanguageInstructionLines } from "./target-lang-instruction";
 import type { PhraseAnalysisPayload } from "./types";
 
+/**
+ * Model bazen "çekimlenmez" / "not conjugated" gibi dolgu döndürür; kart gizlensin diye boş kabul edilir.
+ */
+export function normalizeTenseConjugationDisplay(raw: string): string {
+  const t = raw.normalize("NFKC").trim();
+  if (!t) return "";
+  if (t.length > 200) return t;
+  const low = t.toLowerCase();
+  const looksLikeNoConjugationNote =
+    /çekimlenmez|çekim\s*yok|fiil\s*çekimi\s*yok|cannot\s+be\s+conjugat|not\s+conjugat|no\s+conjugation|does\s+not\s+conjugate|inflection\s+n\/?a|çekimlendir(il)?emez/i.test(
+      low,
+    );
+  if (looksLikeNoConjugationNote && t.length <= 160) return "";
+  return t;
+}
+
+/** Noktalama hariç kelime özü — tekrar tespiti için */
+function wordCoreForDedupe(w: string): string {
+  return w.replace(/^[\p{P}\p{Z}]+|[\p{P}\p{Z}]+$/gu, "").toLowerCase();
+}
+
+function collapseConsecutiveDuplicateWords(seg: string): string {
+  const words = seg.split(/\s+/).filter(Boolean);
+  const out: string[] = [];
+  for (const w of words) {
+    const core = wordCoreForDedupe(w);
+    if (!core) {
+      out.push(w);
+      continue;
+    }
+    const prevCore =
+      out.length > 0 ? wordCoreForDedupe(out[out.length - 1]) : "";
+    if (core === prevCore) continue;
+    out.push(w);
+  }
+  return out.join(" ");
+}
+
+/**
+ * "sanki, sanki sanki" gibi anlamsız tekrarları sadeleştirir (virgülle ayrılmış aynı öbekler dahil).
+ */
+export function normalizePhraseTranslationField(s: string): string {
+  let t = s.normalize("NFKC").replace(/\s+/g, " ").trim();
+  if (!t) return t;
+  const segments = t.split(",").map((x) => x.trim()).filter(Boolean);
+  if (segments.length === 0) return "";
+  const pieces: string[] = [];
+  for (const seg of segments) {
+    const collapsed = collapseConsecutiveDuplicateWords(seg);
+    const trimmed = collapsed.trim();
+    if (!trimmed) continue;
+    const last = pieces[pieces.length - 1];
+    if (
+      last !== undefined &&
+      wordCoreForDedupe(last) === wordCoreForDedupe(trimmed)
+    ) {
+      continue;
+    }
+    pieces.push(trimmed);
+  }
+  return pieces.join(", ");
+}
+
 const udEnum: Schema = {
   type: SchemaType.STRING,
   format: "enum",
@@ -46,11 +109,12 @@ export function buildPhraseResponseSchema(): Schema {
       literalTranslation: {
         type: SchemaType.STRING,
         description:
-          "Deliberately literal rendering in TARGET language only (ISO from request); not English unless target is en",
+          "Single coherent literal gloss in TARGET language; no stuttering or repeating the same word (e.g. not \"sanki, sanki sanki\")",
       },
       idiomaticTranslation: {
         type: SchemaType.STRING,
-        description: "Natural meaning in TARGET language only",
+        description:
+          "ONE natural equivalent in TARGET language only; no redundant repetition of synonyms or duplicate commas",
       },
       meta: {
         type: SchemaType.OBJECT,
@@ -77,7 +141,7 @@ export function buildPhraseResponseSchema(): Schema {
           tenseAndConjugation: {
             type: SchemaType.STRING,
             description:
-              "Tense and verb rules — ONLY in learner target language (not English unless target is en)",
+              "Tense/verb inflection notes in target language, or empty \"\" if nothing substantive (e.g. invariable phrase). Never filler like \"cannot be conjugated\"",
           },
           prepositionsOrCases: {
             type: SchemaType.STRING,
@@ -116,10 +180,13 @@ export function buildPhrasePrompt(input: {
     `Source (${input.sourceLang} / ${input.sourceLangName}), target (${input.targetLang} / ${input.targetLangName}).`,
     ...strictTargetLanguageInstructionLines(input.targetLang, input.targetLangName),
     "",
-    "literalTranslation may be humorous or unnatural on purpose, but still written ONLY in the target language above.",
-    "idiomaticTranslation captures the real meaning (1+1=3 cases), ONLY in the target language.",
+    "literalTranslation: one coherent string in the target language (may be deliberately clumsy for pedagogy). Do NOT repeat the same word or near-duplicate glosses (no stuttering like \"X, X X\" or \"sanki, sanki sanki\"). No meaningless comma chains.",
+    "idiomaticTranslation: ONE best natural equivalent in the target language — concise, idiomatic, human. Same anti-repetition rule: never output the same lemma twice in a row or comma-separated duplicates. If unsure, prefer a single short phrase.",
     "meta.* and breakdown prose must be ONLY in the target language — never English unless target is en.",
     "breakdown.parts use ONLY allowed udType enum values; originalSpan copied exactly from the phrase (source language).",
+    "",
+    "breakdown.tenseAndConjugation: ONLY if there is a real pattern to teach (tense, agreement, auxiliaries, separable verb, etc.). If the expression is invariable, has no verb inflection to explain, or would only get a useless note like \"not conjugated\", return exactly \"\" (empty string). Never output filler sentences stating that conjugation does not apply — empty is correct.",
+    "breakdown.prepositionsOrCases: same rule — substantive notes only, else \"\".",
     "",
     "Phrase:",
     '"""',
@@ -143,8 +210,12 @@ export function normalizePhrasePayload(raw: unknown): unknown {
       : {};
   const parts = Array.isArray(bd.parts) ? bd.parts : [];
   return {
-    literalTranslation: String(o.literalTranslation ?? ""),
-    idiomaticTranslation: String(o.idiomaticTranslation ?? ""),
+    literalTranslation: normalizePhraseTranslationField(
+      String(o.literalTranslation ?? ""),
+    ),
+    idiomaticTranslation: normalizePhraseTranslationField(
+      String(o.idiomaticTranslation ?? ""),
+    ),
     meta: {
       register: String(meta.register ?? ""),
       emotionalTone: String(meta.emotionalTone ?? ""),
@@ -173,7 +244,9 @@ export function normalizePhrasePayload(raw: unknown): unknown {
           isEmphasis: Boolean(p.isEmphasis),
         };
       }),
-      tenseAndConjugation: String(bd.tenseAndConjugation ?? ""),
+      tenseAndConjugation: normalizeTenseConjugationDisplay(
+        String(bd.tenseAndConjugation ?? ""),
+      ),
       prepositionsOrCases: String(bd.prepositionsOrCases ?? ""),
     },
     falseFriendsWarning:

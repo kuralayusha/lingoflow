@@ -87,7 +87,10 @@
       "deleteAccountButton": "ගිණුම මකන්න",
       "saveSuccess": "සුරකින ලදී.",
       "saveFailed": "සුරැකීමට නොහැකි විය.",
-      "networkError": "ජාල දෝෂයකි."
+      "networkError": "ජාල දෝෂයකි.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "දිගු සමමුහුර්තකරණය",

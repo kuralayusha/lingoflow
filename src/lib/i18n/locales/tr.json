@@ -87,7 +87,10 @@
       "deleteAccountButton": "Hesabı sil",
       "saveSuccess": "Kaydedildi.",
       "saveFailed": "Kaydedilemedi.",
-      "networkError": "Ağ hatası."
+      "networkError": "Ağ hatası.",
+      "sourceLanguageLabel": "Varsayılan kaynak dil",
+      "sourceLanguageHelp": "Seçildiğinde, metin birden fazla dilde olabilir görünüyorsa sınıflandırma bu dile öncelik verir. Otomatik algıla: yalnızca algılama ve kullanım istatistikleriniz kullanılır.",
+      "sourceLanguageAuto": "Otomatik algıla"
     },
     "extension": {
       "title": "Uzantı Senkronizasyonu",

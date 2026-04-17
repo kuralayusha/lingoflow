@@ -87,7 +87,10 @@
       "deleteAccountButton": "Ħassar Kont",
       "saveSuccess": "Salvat.",
       "saveFailed": "Ma setgħetx issalva.",
-      "networkError": "Żball tan-netwerk."
+      "networkError": "Żball tan-netwerk.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Sinkronizzazzjoni tal-estensjoni",

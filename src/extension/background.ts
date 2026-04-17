@@ -6,7 +6,6 @@ import {
   metaBadgeFromDoneUi,
   metaBadgeFromEnvelope,
   metaBadgeFromLearner,
-  type LearnerAnalysisJson,
   type TranslateSuccessEnvelope,
   type TranslateUiState,
 } from "./translate-envelope";
@@ -116,110 +115,38 @@ async function applySettingsPatch(data: SettingsGetResponse): Promise<void> {
     if (ui?.status === "logged_out") {
       await chrome.storage.local.set({ translateUi: { status: "idle" } });
     }
-    void fetchLibraryRecent();
+    void fetchTranslateHistory();
   }
 }
 
-type LibraryRecentItem = {
+type HistoryRecentItem = {
   id: string;
-  wordAnalysisId: string;
+  kind: string;
   term: string;
   gloss: string;
   sourceLang: string;
+  targetLang: string;
+  createdAt: string;
 };
 
-type LibraryEntryCacheMap = Record<string, LearnerAnalysisJson>;
-
-async function fetchLibraryEntryAnalysis(
-  origin: string,
-  trackedId: string,
-): Promise<"unauthorized" | LearnerAnalysisJson | null> {
-  try {
-    const res = await fetchExt(
-      `${origin}/api/library/entries/${encodeURIComponent(trackedId)}`,
-    );
-    if (res.status === 401) return "unauthorized";
-    const data = (await res.json()) as {
-      ok?: boolean;
-      data?: { analysis?: LearnerAnalysisJson };
-    };
-    if (data.ok && data.data?.analysis) return data.data.analysis;
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-async function prefetchLibraryEntryCache(
-  origin: string,
-  items: LibraryRecentItem[],
-): Promise<void> {
-  if (items.length === 0) {
-    await chrome.storage.local.set({ extensionLibraryEntryCache: {} });
-    return;
-  }
-
-  const prev = (await chrome.storage.local.get("extensionLibraryEntryCache"))
-    .extensionLibraryEntryCache as LibraryEntryCacheMap | undefined;
-  const next: LibraryEntryCacheMap = {};
-  const misses: string[] = [];
-
-  for (const item of items) {
-    if (prev && prev[item.id]) {
-      next[item.id] = prev[item.id];
-    } else {
-      misses.push(item.id);
-    }
-  }
-
-  if (misses.length === 0) {
-    await chrome.storage.local.set({ extensionLibraryEntryCache: next });
-    return;
-  }
-
-  const resolved = await Promise.all(
-    misses.map(async (id) => ({
-      id,
-      analysis: await fetchLibraryEntryAnalysis(origin, id),
-    })),
-  );
-
-  for (const row of resolved) {
-    if (row.analysis === "unauthorized") {
-      await chrome.storage.local.set({
-        extensionAuthenticated: false,
-        translateUi: { status: "logged_out" },
-        extensionLibraryEntryCache: {},
-      });
-      return;
-    }
-    if (row.analysis) {
-      next[row.id] = row.analysis;
-    }
-  }
-
-  await chrome.storage.local.set({ extensionLibraryEntryCache: next });
-}
-
-async function fetchLibraryRecent(): Promise<void> {
+async function fetchTranslateHistory(): Promise<void> {
   const { extensionAuthenticated } = await chrome.storage.local.get(
     "extensionAuthenticated",
   );
   if (extensionAuthenticated !== true) {
     await chrome.storage.local.set({
       extensionLibraryRecent: {
-        items: [] as LibraryRecentItem[],
+        items: [] as HistoryRecentItem[],
         loading: false,
         fetchedAt: Date.now(),
       },
-      extensionLibraryEntryCache: {},
     });
     return;
   }
 
   const prev = (await chrome.storage.local.get("extensionLibraryRecent"))
     .extensionLibraryRecent as
-    | { items?: LibraryRecentItem[]; fetchedAt?: number }
+    | { items?: HistoryRecentItem[]; fetchedAt?: number }
     | undefined;
   const keepItems = Array.isArray(prev?.items) ? prev!.items! : [];
 
@@ -233,9 +160,7 @@ async function fetchLibraryRecent(): Promise<void> {
 
   const origin = await getApiOrigin();
   try {
-    const res = await fetchExt(
-      `${origin}/api/library/entries?sort=newest&limit=10&status=all&sourceLang=all`,
-    );
+    const res = await fetchExt(`${origin}/api/translate/history`);
     if (res.status === 401) {
       await chrome.storage.local.set({
         extensionAuthenticated: false,
@@ -245,21 +170,22 @@ async function fetchLibraryRecent(): Promise<void> {
           loading: false,
           fetchedAt: Date.now(),
         },
-        extensionLibraryEntryCache: {},
       });
       return;
     }
     const data = (await res.json()) as {
       ok?: boolean;
-      data?: { items?: LibraryRecentItem[] };
+      data?: { items?: HistoryRecentItem[] };
     };
     if (data.ok && data.data?.items) {
       const items = data.data.items.map((item) => ({
         id: String(item.id),
-        wordAnalysisId: String(item.wordAnalysisId),
+        kind: String(item.kind),
         term: item.term,
         gloss: item.gloss,
         sourceLang: item.sourceLang,
+        targetLang: item.targetLang,
+        createdAt: item.createdAt,
       }));
       await chrome.storage.local.set({
         extensionLibraryRecent: {
@@ -268,7 +194,6 @@ async function fetchLibraryRecent(): Promise<void> {
           fetchedAt: Date.now(),
         },
       });
-      void prefetchLibraryEntryCache(origin, items);
     } else {
       await chrome.storage.local.set({
         extensionLibraryRecent: {
@@ -277,7 +202,6 @@ async function fetchLibraryRecent(): Promise<void> {
           errorMessage: "bad_response",
           fetchedAt: Date.now(),
         },
-        extensionLibraryEntryCache: {},
       });
     }
   } catch {
@@ -292,53 +216,65 @@ async function fetchLibraryRecent(): Promise<void> {
   }
 }
 
-async function fetchLibraryEntryById(trackedId: string): Promise<void> {
-  const cached = (await chrome.storage.local.get("extensionLibraryEntryCache"))
-    .extensionLibraryEntryCache as LibraryEntryCacheMap | undefined;
-  const fast = cached?.[trackedId];
-  if (fast) {
-    const done: TranslateUiState = {
-      status: "done",
-      source: "library",
-      result: fast,
-      fromCache: true,
-    };
-    await chrome.storage.local.set({
-      translateUi: done,
-      extensionLastMetaBadgeLabel: metaBadgeFromLearner(fast),
-      extensionTranslateNavStack: [],
-    });
-    return;
-  }
+function envelopeFromHistoryDetailPayload(
+  raw: Record<string, unknown>,
+): TranslateSuccessEnvelope | null {
+  const envelope: TranslateSuccessEnvelope = {
+    ok: true,
+    kind: raw.kind as TranslateSuccessEnvelope["kind"],
+    recordId: typeof raw.recordId === "string" ? raw.recordId : undefined,
+    sourceLang: String(raw.sourceLang ?? ""),
+    targetLang: String(raw.targetLang ?? ""),
+    isPrivate: raw.isPrivate === true,
+    data: raw.data as object,
+    fromCache: true,
+  };
+  return isTranslateSuccessEnvelope(envelope) ? envelope : null;
+}
+
+async function fetchHistoryItemByKindId(kind: string, id: string): Promise<boolean> {
+  const k = kind.trim().toLowerCase();
+  const rid = id.trim();
+  if (!k || !rid) return false;
 
   const origin = await getApiOrigin();
-  const analysis = await fetchLibraryEntryAnalysis(origin, trackedId);
-  if (analysis === "unauthorized") {
-    await chrome.storage.local.set({
-      extensionAuthenticated: false,
-      translateUi: { status: "logged_out" },
-      extensionLibraryEntryCache: {},
-    });
-    return;
+  try {
+    const res = await fetchExt(
+      `${origin}/api/translate/history/${encodeURIComponent(k)}/${encodeURIComponent(rid)}`,
+    );
+    if (res.status === 401) {
+      await chrome.storage.local.set({
+        extensionAuthenticated: false,
+        translateUi: { status: "logged_out" },
+      });
+      return false;
+    }
+    if (!res.ok) {
+      return false;
+    }
+    const raw = (await res.json()) as Record<string, unknown>;
+    const selectionText =
+      typeof raw.selectionText === "string" ? raw.selectionText : "";
+    const envelope = envelopeFromHistoryDetailPayload(raw);
+    if (envelope && raw.ok === true) {
+      const done: TranslateUiState = {
+        status: "done",
+        source: "translate",
+        envelope,
+        selectionText,
+        fromCache: true,
+      };
+      await chrome.storage.local.set({
+        translateUi: done,
+        extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(envelope),
+        extensionTranslateNavStack: [],
+      });
+      return true;
+    }
+  } catch {
+    /* ignore */
   }
-  if (analysis) {
-    const done: TranslateUiState = {
-      status: "done",
-      source: "library",
-      result: analysis,
-      fromCache: true,
-    };
-    const nextCache: LibraryEntryCacheMap = {
-      ...(cached ?? {}),
-      [trackedId]: analysis,
-    };
-    await chrome.storage.local.set({
-      translateUi: done,
-      extensionLibraryEntryCache: nextCache,
-      extensionLastMetaBadgeLabel: metaBadgeFromLearner(analysis),
-      extensionTranslateNavStack: [],
-    });
-  }
+  return false;
 }
 
 function tabUrlPatterns(origin: string): string[] {
@@ -613,7 +549,7 @@ async function runTranslate(
           extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
           extensionAuthenticated: true,
         });
-        void fetchLibraryRecent();
+        void fetchTranslateHistory();
         lf.info("bg", "Çeviri bitti (köprü, oturum sekmesiyle)", {
           tür: via.envelope.kind,
           önbellek: via.fromCache === true,
@@ -660,7 +596,7 @@ async function runTranslate(
         extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(data),
         extensionAuthenticated: true,
       });
-      void fetchLibraryRecent();
+      void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (çok adımlı yanıt)", {
         tür: data.kind,
         önbellek: data.fromCache === true,
@@ -680,7 +616,7 @@ async function runTranslate(
         extensionLastMetaBadgeLabel: metaBadgeFromLearner(data.data),
         extensionAuthenticated: true,
       });
-      void fetchLibraryRecent();
+      void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (klasik kelime analizi)", {
         önbellek: data.fromCache === true,
         hedefDil: data.data.targetLanguage,
@@ -726,7 +662,7 @@ async function runTranslate(
         extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
         extensionAuthenticated: true,
       });
-      void fetchLibraryRecent();
+      void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (köprü, ağ hatası sonrası)", {
         tür: via.envelope.kind,
         önbellek: via.fromCache === true,
@@ -770,11 +706,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (message?.type === "FETCH_LIBRARY_RECENT") {
-    void fetchLibraryRecent().then(() => sendResponse({ ok: true }));
+    void fetchTranslateHistory().then(() => sendResponse({ ok: true }));
     return true;
   }
-  if (message?.type === "FETCH_LIBRARY_ENTRY" && typeof message.id === "string") {
-    void fetchLibraryEntryById(message.id).then(() => sendResponse({ ok: true }));
+  if (
+    message?.type === "FETCH_HISTORY_ITEM" &&
+    typeof message.kind === "string" &&
+    typeof message.id === "string"
+  ) {
+    void fetchHistoryItemByKindId(message.kind, message.id).then((success) =>
+      sendResponse({ ok: success }),
+    );
     return true;
   }
   if (message?.type === "TRANSLATE" && typeof message.text === "string") {

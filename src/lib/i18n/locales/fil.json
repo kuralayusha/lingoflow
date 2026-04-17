@@ -87,7 +87,10 @@
       "deleteAccountButton": "Tanggalin ang Account",
       "saveSuccess": "Nai-save.",
       "saveFailed": "Hindi makapag-save.",
-      "networkError": "Error sa network."
+      "networkError": "Error sa network.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Pag-sync ng Extension",

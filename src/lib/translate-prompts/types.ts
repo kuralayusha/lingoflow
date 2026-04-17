@@ -73,8 +73,11 @@ export type PhraseAnalysisPayload = {
   falseFriendsWarning?: string;
 };
 
+/** Sözlük çekim satırı: kaynak yüzey + hedef çeviri ve parantez içinde hedef dilde kısa dilbilgisi etiketi */
 export type DictionaryInflection = {
+  /** Kaynak dilde o çekime ait yüzey biçimi */
   form: string;
+  /** Hedef dilde çeviri + boşluk + parantez içinde kısa etiket (ör. `başladı (geçmiş zaman)`) */
   meaningInTarget: string;
 };
 
@@ -86,7 +89,9 @@ export type DictionaryExample = {
 export type DictionaryAnalysisPayload = {
   pronunciationRule: string;
   udHeadCategory: UdType;
+  /** Hedef dilde kısa ana karşılık (sözlük başlık satırı; doğrudan anlam) */
   directTranslation: string;
+  /** Ton, kayıt, nüans, kullanım — uzun “ikinci çeviri” veya directTranslation tekrarı değil */
   meaningExplanationTarget: string;
   isLemmaSurface: boolean;
   lemma: string;

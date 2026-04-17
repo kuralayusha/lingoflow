@@ -87,7 +87,10 @@
       "deleteAccountButton": "အကောင့်ဖျက်ပါ။",
       "saveSuccess": "��ိမ်းဆည်းထားသည်။",
       "saveFailed": "မကယ်နိုင်ပါ။",
-      "networkError": "ကွန်ရက် အမှားအယွင်း"
+      "networkError": "ကွန်ရက် အမှားအယွင်း",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "တိုးချဲ့မှု စင့်ခ်လုပ်ခြင်း။",

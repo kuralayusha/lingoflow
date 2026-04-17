@@ -87,7 +87,10 @@
       "deleteAccountButton": "Smazat účet",
       "saveSuccess": "Uloženo.",
       "saveFailed": "Nelze uložit.",
-      "networkError": "Chyba sítě."
+      "networkError": "Chyba sítě.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Synchronizace rozšíření",

@@ -87,7 +87,10 @@
       "deleteAccountButton": "ఖాతాను తొలగించండి",
       "saveSuccess": "సేవ్ చేయబడింది.",
       "saveFailed": "సేవ్ చేయడం సాధ్యపడలేదు.",
-      "networkError": "నెట్‌వర్క్ లోపం."
+      "networkError": "నెట్‌వర్క్ లోపం.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "పొడిగింపు సమకాలీకరణ",

@@ -87,7 +87,10 @@
       "deleteAccountButton": "Выдаліць уліковы запіс",
       "saveSuccess": "Захавана.",
       "saveFailed": "Не атрымалася захаваць.",
-      "networkError": "Памылка сеткі."
+      "networkError": "Памылка сеткі.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Сінхранізацыя пашырэнняў",

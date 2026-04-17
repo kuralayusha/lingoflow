@@ -87,7 +87,10 @@
       "deleteAccountButton": "கணக்கை நீக்கு",
       "saveSuccess": "சேமிக்கப்பட்டது.",
       "saveFailed": "சேமிக்க முடியவில்லை.",
-      "networkError": "நெட்வொர்க் பிழை."
+      "networkError": "நெட்வொர்க் பிழை.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "நீட்டிப்பு ஒத்திசைவு",

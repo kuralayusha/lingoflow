@@ -10,7 +10,7 @@ import {
   wireTranslateEnvelopeInteractions,
 } from "./render-translate-html";
 import {
-  metaBadgeFromLearner,
+  libraryLearnerToSuccessEnvelope,
   normalizeTranslateUiFromStorage,
   type LearnerAnalysisJson,
   type TranslateUiState,
@@ -18,25 +18,23 @@ import {
 
 const BD_SEG_MOD = 6;
 
-/** Clock/history icon — matches refresh button stroke color */
-const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
 /** Lucide `languages` — çeviri / çözümleme görünümüne dön (içerik çipiyle aynı sembol) */
 const HISTORY_BACK_ICON_SVG = `<svg class="history-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
 
 type ExtensionLibraryRecentState = {
   items: Array<{
     id: string;
-    wordAnalysisId: string;
+    kind: string;
     term: string;
     gloss: string;
     sourceLang: string;
+    targetLang: string;
+    createdAt: string;
   }>;
   loading?: boolean;
   errorMessage?: string;
   fetchedAt?: number;
 };
-
-let latestUiForInteractions: ExtensionUiLabels = { ...DEFAULT_EXTENSION_UI };
 
 const panelRoot = document.getElementById("root");
 if (!panelRoot) throw new Error("root missing");
@@ -467,6 +465,31 @@ function sourceHero(r: LearnerAnalysisJson): string {
     </div>`;
 }
 
+function historyKindLabel(ui: ExtensionUiLabels, kind: string): string {
+  const k = kind.trim().toLowerCase();
+  if (k === "paragraph") return ui.historyKindParagraph;
+  if (k === "sentence") return ui.inputTypeSentence;
+  if (k === "phrase") return ui.historyKindPhrase;
+  if (k === "word") return ui.inputTypeWord;
+  return kind;
+}
+
+function formatHistoryWhen(iso: string, uiLocale: string): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  try {
+    return new Intl.DateTimeFormat(uiLocale, {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(new Date(t));
+  } catch {
+    return new Intl.DateTimeFormat("en", {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(new Date(t));
+  }
+}
+
 function renderLibraryPanel(
   ui: ExtensionUiLabels,
   cache: ExtensionLibraryRecentState | undefined,
@@ -488,9 +511,15 @@ function renderLibraryPanel(
     listInner = items
       .map((item) => {
         const gloss = (item.gloss ?? "").trim();
+        const kind = (item.kind ?? "word").trim();
+        const when = formatHistoryWhen(item.createdAt, uiLocale);
         return `
-      <button type="button" class="library-word-card" data-library-entry-id="${escapeAttr(item.id)}">
-        <span class="library-word-card__lang">${escapeHtml(languageLabelDisplay(item.sourceLang, uiLocale))}</span>
+      <button type="button" class="library-word-card" data-history-kind="${escapeAttr(kind)}" data-history-id="${escapeAttr(item.id)}">
+        <span class="library-word-card__meta">
+          <span class="library-word-card__kind">${escapeHtml(historyKindLabel(ui, kind))}</span>
+          <span class="library-word-card__when muted">${escapeHtml(when || "—")}</span>
+        </span>
+        <span class="library-word-card__lang">${escapeHtml(languageLabelDisplay(item.sourceLang, uiLocale))} → ${escapeHtml(languageLabelDisplay(item.targetLang, uiLocale))}</span>
         <span class="library-word-card__term">${escapeHtml(item.term)}</span>
         <span class="library-word-card__gloss">${escapeHtml(gloss || "—")}</span>
       </button>`;
@@ -578,18 +607,6 @@ function wireRefreshAnalyzeButton(scope: HTMLElement, original: string): void {
   });
 }
 
-function patchMainPlaneWithAnalysis(
-  analysis: LearnerAnalysisJson,
-  ui: ExtensionUiLabels,
-): void {
-  const plane = root.querySelector(".panel-plane--main");
-  if (!(plane instanceof HTMLElement)) return;
-  plane.innerHTML = renderDone(analysis, ui, true, false);
-  wireBreakdownSpans(plane);
-  wireRefreshAnalyzeButton(plane, analysis.original);
-  void chrome.storage.local.set({ extensionTranslateNavStack: [] });
-}
-
 function setPanelSurfaceAnimated(target: "translate" | "library"): void {
   const planes = root.querySelector(".panel-planes");
   if (planes instanceof HTMLElement) {
@@ -612,39 +629,32 @@ function wireHistoryPanel(scope: HTMLElement): void {
     setPanelSurfaceAnimated("translate");
   });
   scope
-    .querySelectorAll<HTMLButtonElement>(
-      ".library-word-card[data-library-entry-id]",
-    )
+    .querySelectorAll<HTMLButtonElement>(".library-word-card[data-history-kind][data-history-id]")
     .forEach((btn) => {
       btn.addEventListener("click", () => {
-        const id = btn.dataset.libraryEntryId;
-        if (!id) return;
-        void chrome.storage.local
-          .get("extensionLibraryEntryCache")
-          .then(async (data) => {
-            const cache = data.extensionLibraryEntryCache as
-              | Record<string, LearnerAnalysisJson>
-              | undefined;
-            const cached = cache?.[id];
-            if (cached) {
-              patchMainPlaneWithAnalysis(cached, latestUiForInteractions);
+        void (async () => {
+          const id = btn.dataset.historyId;
+          const kind = btn.dataset.historyKind;
+          if (!id || !kind) return;
+          btn.disabled = true;
+          btn.classList.add("library-word-card--busy");
+          try {
+            const res = (await chrome.runtime.sendMessage({
+              type: "FETCH_HISTORY_ITEM",
+              kind,
+              id,
+            })) as { ok?: boolean };
+            if (!res?.ok) return;
+            const { translateUi } = await chrome.storage.local.get("translateUi");
+            await renderAndAwaitPaint(translateUi);
+            requestAnimationFrame(() => {
               setPanelSurfaceAnimated("translate");
-              window.setTimeout(() => {
-                void chrome.storage.local.set({
-                  translateUi: {
-                    status: "done",
-                    source: "library",
-                    result: cached,
-                    fromCache: true,
-                  } satisfies TranslateUiState,
-                  extensionLastMetaBadgeLabel: metaBadgeFromLearner(cached),
-                });
-              }, 330);
-              return;
-            }
-            await chrome.runtime.sendMessage({ type: "FETCH_LIBRARY_ENTRY", id });
-            setPanelSurfaceAnimated("translate");
-          });
+            });
+          } finally {
+            btn.disabled = false;
+            btn.classList.remove("library-word-card--busy");
+          }
+        })();
       });
     });
 }
@@ -811,7 +821,20 @@ async function paint(
 
   const mainHtml =
     state.source === "library"
-      ? renderDone(state.result, ui, state.fromCache === true, false)
+      ? (() => {
+          const env = libraryLearnerToSuccessEnvelope(state.result);
+          if (env) {
+            return renderTranslateEnvelopeHtml(
+              env,
+              state.result.original,
+              undefined,
+              ui,
+              state.fromCache === true,
+              showNavBack,
+            );
+          }
+          return renderDone(state.result, ui, state.fromCache === true, false);
+        })()
       : renderTranslateEnvelopeHtml(
           state.envelope,
           state.selectionText,
@@ -836,7 +859,15 @@ async function paint(
       </div>`;
   wireBreakdownSpans(root);
   if (state.source === "library") {
-    wireRefreshAnalyzeButton(root, state.result.original);
+    const env = libraryLearnerToSuccessEnvelope(state.result);
+    if (env) {
+      wireTranslateEnvelopeInteractions(root, {
+        selectionText: state.result.original,
+        parentSentence: undefined,
+      });
+    } else {
+      wireRefreshAnalyzeButton(root, state.result.original);
+    }
   } else {
     wireTranslateEnvelopeInteractions(root, {
       selectionText: state.selectionText,
@@ -846,23 +877,25 @@ async function paint(
   wireHistoryPanel(root);
 }
 
+async function renderAndAwaitPaint(raw: unknown): Promise<void> {
+  const ui = await getLabelsForRender(raw);
+  const norm = normalizeTranslateUiFromStorage(raw);
+  const auth = await chrome.storage.local.get(["extensionAuthenticated"]);
+  const authed = auth.extensionAuthenticated === true;
+  if (
+    !authed &&
+    (norm === undefined ||
+      norm.status === "idle" ||
+      norm.status === "logged_out")
+  ) {
+    await paint({ status: "logged_out" }, ui);
+    return;
+  }
+  await paint(norm, ui);
+}
+
 function render(raw: unknown): void {
-  void getLabelsForRender(raw).then(async (ui) => {
-    latestUiForInteractions = ui;
-    const norm = normalizeTranslateUiFromStorage(raw);
-    const auth = await chrome.storage.local.get(["extensionAuthenticated"]);
-    const authed = auth.extensionAuthenticated === true;
-    if (
-      !authed &&
-      (norm === undefined ||
-        norm.status === "idle" ||
-        norm.status === "logged_out")
-    ) {
-      await paint({ status: "logged_out" }, ui);
-      return;
-    }
-    await paint(norm, ui);
-  });
+  void renderAndAwaitPaint(raw);
 }
 
 void chrome.runtime.sendMessage({ type: "FETCH_LIBRARY_RECENT" });

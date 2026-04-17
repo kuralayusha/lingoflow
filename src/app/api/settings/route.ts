@@ -77,6 +77,7 @@ export async function GET(request: Request) {
                 ok: true,
                 authenticated: true,
                 targetLanguage: resolved,
+                sourceLanguage: null,
                 email: user.email ?? "",
                 name: "",
                 timezone: "UTC",
@@ -106,6 +107,7 @@ export async function GET(request: Request) {
                   ok: true,
                   authenticated: true,
                   targetLanguage: resolved,
+                  sourceLanguage: null,
                   email: user.email ?? "",
                   name: "",
                   timezone: "UTC",
@@ -131,6 +133,7 @@ export async function GET(request: Request) {
                   ok: true,
                   authenticated: true,
                   targetLanguage: resolved,
+                  sourceLanguage: null,
                   email: user.email ?? "",
                   name: "",
                   timezone: "UTC",
@@ -175,6 +178,7 @@ export async function GET(request: Request) {
               ok: true,
               authenticated: true,
               targetLanguage: resolved,
+              sourceLanguage: profile.source_language ?? null,
               email: profile.email,
               name: profile.name,
               timezone: profile.timezone ?? "UTC",
@@ -226,6 +230,7 @@ function readPatchBody(body: unknown): {
   preferred_language?: string;
   name?: string;
   timezone?: string;
+  source_language?: string | null;
 } | null {
   if (typeof body !== "object" || body === null) return null;
   const o = body as Record<string, unknown>;
@@ -233,6 +238,7 @@ function readPatchBody(body: unknown): {
     preferred_language?: string;
     name?: string;
     timezone?: string;
+    source_language?: string | null;
   } = {};
   const langRaw =
     (typeof o.preferred_language === "string" && o.preferred_language.trim()) ||
@@ -244,6 +250,15 @@ function readPatchBody(body: unknown): {
   }
   if (typeof o.timezone === "string" && o.timezone.trim() !== "") {
     out.timezone = o.timezone.trim();
+  }
+  if ("source_language" in o || "sourceLanguage" in o) {
+    const raw = "source_language" in o ? o.source_language : o.sourceLanguage;
+    if (raw === null) {
+      out.source_language = null;
+    } else if (typeof raw === "string") {
+      const t = raw.trim();
+      out.source_language = t === "" ? null : t;
+    }
   }
   if (Object.keys(out).length === 0) return null;
   return out;
@@ -271,7 +286,7 @@ export async function PATCH(request: Request) {
       {
         ok: false,
         error:
-          "Gövde en az bir alan içermelidir: preferred_language, name veya timezone.",
+          "Gövde en az bir alan içermelidir: preferred_language, name, timezone veya source_language.",
       },
       { status: 400, headers: getCorsHeaders(request) },
     );
@@ -286,6 +301,20 @@ export async function PATCH(request: Request) {
     });
     return NextResponse.json(
       { ok: false, error: "Geçersiz dil kodu." },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  if (
+    parsed.source_language !== undefined &&
+    parsed.source_language !== null &&
+    !isAllowedLanguage(parsed.source_language)
+  ) {
+    log.warn("settings_patch_invalid_source_language", {
+      sourceLanguagePreview: parsed.source_language.slice(0, 16),
+    });
+    return NextResponse.json(
+      { ok: false, error: "Geçersiz kaynak dil kodu." },
       { status: 400, headers: getCorsHeaders(request) },
     );
   }
@@ -363,6 +392,11 @@ export async function PATCH(request: Request) {
     timezone = parsed.timezone;
   }
 
+  let source_language = profileRow.source_language ?? null;
+  if (parsed.source_language !== undefined) {
+    source_language = parsed.source_language;
+  }
+
   try {
     const { error } = await upsertTranslateProfileRow(supabase, {
       id: user.id,
@@ -370,6 +404,7 @@ export async function PATCH(request: Request) {
       preferred_language,
       name: nameStored,
       timezone,
+      source_language,
     });
     if (error) throw error;
 

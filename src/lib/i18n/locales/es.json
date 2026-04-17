@@ -87,7 +87,10 @@
       "deleteAccountButton": "Eliminar cuenta",
       "saveSuccess": "Guardado.",
       "saveFailed": "No se pudo guardar.",
-      "networkError": "Error de red."
+      "networkError": "Error de red.",
+      "sourceLanguageLabel": "Default source language",
+      "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
+      "sourceLanguageAuto": "Auto-detect"
     },
     "extension": {
       "title": "Sincronización de la Extensión",
