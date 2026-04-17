@@ -30,3 +30,20 @@ export async function ensureUserTracksWordAnalysis(
   }
   return { ok: true };
 }
+
+/** Kullanıcının bu kelime analizi için kütüphane satırı id’si (yoksa null). */
+export async function getTrackedEntryIdForWordAnalysis(
+  admin: SupabaseClient,
+  userId: string,
+  wordAnalysisId: string,
+): Promise<string | null> {
+  const { data, error } = await admin
+    .from("translate_user_tracked_words")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("word_analysis_id", wordAnalysisId)
+    .maybeSingle();
+
+  if (error || !data?.id) return null;
+  return String(data.id);
+}

@@ -90,7 +90,9 @@
       "networkError": "Ağ hatası.",
       "sourceLanguageLabel": "Varsayılan kaynak dil",
       "sourceLanguageHelp": "Seçildiğinde, metin birden fazla dilde olabilir görünüyorsa sınıflandırma bu dile öncelik verir. Otomatik algıla: yalnızca algılama ve kullanım istatistikleriniz kullanılır.",
-      "sourceLanguageAuto": "Otomatik algıla"
+      "sourceLanguageAuto": "Otomatik algıla",
+      "autoAddToLibraryLabel": "Kelimeleri kütüphaneye otomatik ekle",
+      "autoAddToLibraryHelp": "Açıkken çevrilen kelimeler çalışma listenize hemen eklenir. Kapalıyken yalnızca uzantıdaki yer imiyle takip edersiniz. Paylaşılan sözlük girişi her zaman kaydedilir."
     },
     "extension": {
       "title": "Uzantı Senkronizasyonu",
@@ -185,7 +187,9 @@
       "toolbarAria": "Toplu işlemler",
       "selected": "seçili",
       "markMastered": "Ustalaştı olarak işaretle",
-      "markLearning": "Öğreniyor olarak işaretle"
+      "markLearning": "Öğreniyor olarak işaretle",
+      "untrack": "Takibi bırak",
+      "untrackAria": "Seçili kelimeleri kütüphaneden çıkar"
     },
     "aria": {
       "openDetail": "{term} — detayı aç",

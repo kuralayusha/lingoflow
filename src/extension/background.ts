@@ -91,6 +91,7 @@ type SettingsGetResponse = {
   authenticated?: boolean;
   targetLanguage?: string;
   extensionUi?: Record<string, string>;
+  autoAddToLibrary?: boolean;
 };
 
 async function applySettingsPatch(data: SettingsGetResponse): Promise<void> {
@@ -104,6 +105,9 @@ async function applySettingsPatch(data: SettingsGetResponse): Promise<void> {
   if (data.extensionUi && typeof data.extensionUi === "object") {
     patch.extensionUi = data.extensionUi;
     patch.extensionUiLang = data.targetLanguage ?? "en";
+  }
+  if (typeof data.autoAddToLibrary === "boolean") {
+    patch.extensionAutoAddToLibrary = data.autoAddToLibrary;
   }
   if (Object.keys(patch).length > 0) {
     await chrome.storage.local.set(patch);

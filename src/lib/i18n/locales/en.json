@@ -84,6 +84,8 @@
       "sourceLanguageLabel": "Default source language",
       "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
       "sourceLanguageAuto": "Auto-detect",
+      "autoAddToLibraryLabel": "Add words to my library automatically",
+      "autoAddToLibraryHelp": "When on, translated words are added to your study list right away. When off, use the bookmark in the extension to track a word. The shared dictionary entry is always saved.",
       "saveButton": "Save all settings",
       "savingButton": "Saving...",
       "resetPasswordButton": "Reset password",
@@ -185,7 +187,9 @@
       "toolbarAria": "Batch actions",
       "selected": "selected",
       "markMastered": "Mark as mastered",
-      "markLearning": "Mark as learning"
+      "markLearning": "Mark as learning",
+      "untrack": "Stop following",
+      "untrackAria": "Remove selected words from your library"
     },
     "aria": {
       "openDetail": "{term} — open details",

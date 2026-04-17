@@ -52,6 +52,8 @@ export const EXTENSION_UI_KEYS = [
   "historyViewAllTitle",
   "historyKindParagraph",
   "historyKindPhrase",
+  "libraryBookmarkTrackTitle",
+  "libraryBookmarkUntrackTitle",
 ] as const;
 
 export type ExtensionUiKey = (typeof EXTENSION_UI_KEYS)[number];
@@ -113,6 +115,8 @@ export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
   historyViewAllTitle: "Open your full library in a new tab",
   historyKindParagraph: "Paragraph",
   historyKindPhrase: "Phrase",
+  libraryBookmarkTrackTitle: "Add to your study list",
+  libraryBookmarkUntrackTitle: "Remove from your study list",
 };
 
 /**

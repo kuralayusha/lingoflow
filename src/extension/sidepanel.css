@@ -263,6 +263,18 @@ body {
   display: block;
 }
 
+.library-bookmark-svg {
+  display: block;
+}
+
+.library-bookmark-btn:not(.library-bookmark-btn--tracked) .library-bookmark-svg__fill {
+  opacity: 0;
+}
+
+.library-bookmark-btn.library-bookmark-btn--tracked .library-bookmark-svg__stroke {
+  opacity: 0;
+}
+
 .history-back-svg {
   display: block;
 }
@@ -1118,31 +1130,129 @@ body {
   font-size: 12px;
 }
 
-/* Paragraf modu: AI cümle dilimleri */
-.para-sentence-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* Paragraf kaynak metni: kart yok; cümleler span ile yan yana akar */
+.para-source-paragraph {
+  margin: 0 0 4px;
+  padding: 2px 2px 8px;
+}
+
+.para-sentence-flow {
+  margin: 0;
+  line-height: 1.75;
+  font-size: 1.0625rem;
+  color: var(--fg-heading);
+  letter-spacing: 0.01em;
 }
 
 .para-sentence-seg {
-  display: inline-block;
+  display: inline;
   margin: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--fg-heading);
+  padding: 2px 1px 3px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: inherit;
   cursor: pointer;
+  user-select: text;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background 0.18s ease,
+    border-bottom-color 0.18s ease,
+    box-shadow 0.18s ease;
+  border-bottom: 2px solid var(--para-seg-line, color-mix(in srgb, var(--accent) 28%, transparent));
+  text-decoration: none;
 }
 
 .para-sentence-seg:hover {
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  background: var(--para-seg-hover-bg, color-mix(in srgb, var(--accent) 11%, transparent));
+  border-bottom-color: var(--para-seg-line-hover, color-mix(in srgb, var(--accent) 52%, transparent));
+}
+
+.para-sentence-seg:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+/* Altı komşu cümle birbirinden farklı ana renk (aynı tondan iki mor yok) */
+.para-sentence-seg--0 {
+  --para-seg-line: color-mix(in srgb, #2563eb 42%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #2563eb 68%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #2563eb 12%, transparent);
+}
+
+.para-sentence-seg--1 {
+  --para-seg-line: color-mix(in srgb, #7c3aed 40%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #7c3aed 66%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #7c3aed 11%, transparent);
+}
+
+.para-sentence-seg--2 {
+  --para-seg-line: color-mix(in srgb, #059669 40%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #059669 66%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #059669 11%, transparent);
+}
+
+.para-sentence-seg--3 {
+  --para-seg-line: color-mix(in srgb, #ea580c 40%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #ea580c 66%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #ea580c 10%, transparent);
+}
+
+.para-sentence-seg--4 {
+  --para-seg-line: color-mix(in srgb, #db2777 38%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #db2777 64%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #db2777 9%, transparent);
+}
+
+.para-sentence-seg--5 {
+  --para-seg-line: color-mix(in srgb, #0891b2 40%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #0891b2 66%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #0891b2 10%, transparent);
+}
+
+/* 7+ cümle: aynı renk indeksi yinelenince (komşu değil) kesik çizgi + biraz güçlü çizgi */
+.para-sentence-seg--repeat {
+  border-bottom-style: dashed;
+  border-bottom-width: 2px;
+}
+
+.para-sentence-seg--repeat.para-sentence-seg--0 {
+  --para-seg-line: color-mix(in srgb, #2563eb 55%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #2563eb 78%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #2563eb 14%, transparent);
+}
+
+.para-sentence-seg--repeat.para-sentence-seg--1 {
+  --para-seg-line: color-mix(in srgb, #7c3aed 52%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #7c3aed 76%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #7c3aed 13%, transparent);
+}
+
+.para-sentence-seg--repeat.para-sentence-seg--2 {
+  --para-seg-line: color-mix(in srgb, #059669 52%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #059669 76%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #059669 13%, transparent);
+}
+
+.para-sentence-seg--repeat.para-sentence-seg--3 {
+  --para-seg-line: color-mix(in srgb, #ea580c 52%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #ea580c 76%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #ea580c 12%, transparent);
+}
+
+.para-sentence-seg--repeat.para-sentence-seg--4 {
+  --para-seg-line: color-mix(in srgb, #db2777 50%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #db2777 74%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #db2777 11%, transparent);
+}
+
+.para-sentence-seg--repeat.para-sentence-seg--5 {
+  --para-seg-line: color-mix(in srgb, #0891b2 52%, transparent);
+  --para-seg-line-hover: color-mix(in srgb, #0891b2 76%, transparent);
+  --para-seg-hover-bg: color-mix(in srgb, #0891b2 12%, transparent);
 }
 
 .bd-seg--emphasis {

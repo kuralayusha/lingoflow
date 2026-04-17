@@ -1,6 +1,6 @@
 import type { ExtensionUiLabels } from "../lib/extension-ui";
 
-import type { TranslateSuccessEnvelope } from "./translate-envelope";
+import type { TranslateSuccessEnvelope, TranslateUiState } from "./translate-envelope";
 
 const BD_SEG_MOD = 6;
 
@@ -136,6 +136,9 @@ const REFRESH_ANALYZE_ICON_SVG = `<svg class="refresh-analyze-svg" xmlns="http:/
 
 const NAV_BACK_ICON_SVG = `<svg class="nav-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
 
+/** Lucide bookmark — outline + fill (CSS ile tracked’de gösterim) */
+const BOOKMARK_ICON_SVG = `<svg class="library-bookmark-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path class="library-bookmark-svg__stroke" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path class="library-bookmark-svg__fill" fill="currentColor" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+
 export function renderResultMetaRow(
   ui: ExtensionUiLabels,
   badgeLabel: string,
@@ -143,12 +146,24 @@ export function renderResultMetaRow(
   opts: {
     showNavBack?: boolean;
     anchor?: { selectionText: string; parentSentence?: string };
+    libraryBookmark?: {
+      wordAnalysisId: string;
+      trackedEntryId: string | null;
+      trackTitle: string;
+      untrackTitle: string;
+    };
   } = {},
 ): string {
   const showNavBack = opts.showNavBack === true;
   const refreshBtn = fromCache
     ? `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}" aria-label="${escapeAttr(ui.refreshAnalyzeTitle)}">${REFRESH_ANALYZE_ICON_SVG}</button>`
     : "";
+  const bm = opts.libraryBookmark;
+  const tracked = Boolean(bm?.trackedEntryId && bm.trackedEntryId.length > 0);
+  const bookmarkBtn =
+    bm && bm.wordAnalysisId.length > 0
+      ? `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon library-bookmark-btn${tracked ? " library-bookmark-btn--tracked" : ""}" id="library-bookmark-btn" data-word-analysis-id="${escapeAttr(bm.wordAnalysisId)}" data-tracked-entry-id="${escapeAttr(bm.trackedEntryId ?? "")}" title="${escapeAttr(tracked ? bm.untrackTitle : bm.trackTitle)}" aria-label="${escapeAttr(tracked ? bm.untrackTitle : bm.trackTitle)}" aria-pressed="${tracked ? "true" : "false"}">${BOOKMARK_ICON_SVG}</button>`
+      : "";
   const historyBtn = `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_ICON_SVG}</button>`;
   const navRowClass = showNavBack ? "result-meta-row result-meta-row--nav" : "result-meta-row";
   const backBtn = `<button type="button" class="nav-back-btn" id="nav-back-btn" title="${escapeAttr(ui.navBackTitle)}" aria-label="${escapeAttr(ui.navBackTitle)}" aria-hidden="${showNavBack ? "false" : "true"}" tabindex="${showNavBack ? "0" : "-1"}">${NAV_BACK_ICON_SVG}</button>`;
@@ -164,6 +179,7 @@ export function renderResultMetaRow(
       </div>
       <div class="result-meta-actions">
         ${refreshBtn}
+        ${bookmarkBtn}
         ${historyBtn}
       </div>
     </div>
@@ -196,22 +212,26 @@ export function renderTranslateEnvelopeHtml(
     const sentences = Array.isArray((d as { sentences?: unknown }).sentences)
       ? ((d as { sentences: { text: string }[] }).sentences)
       : [];
+    /** Yan yana cümleler: 6 farklı ana renk döngüsü; 7. cümleden itibaren aynı indeks + repeat (kesik çizgi / ton). */
+    const PARA_SENTENCE_HUE_COUNT = 6;
     const segs = sentences
       .map((s, i) => {
         const enc = encodeURIComponent(s.text);
-        return `<button type="button" class="para-sentence-seg para-sentence-seg--${i % 5}" data-sent="${enc}" title="${escapeAttr(ui.sectionTranslation)}">${escapeHtml(s.text)}</button>`;
+        const hue = i % PARA_SENTENCE_HUE_COUNT;
+        const repeat = Math.floor(i / PARA_SENTENCE_HUE_COUNT) > 0;
+        const cls = `para-sentence-seg para-sentence-seg--${hue}${repeat ? " para-sentence-seg--repeat" : ""}`;
+        return `<span class="${cls}" role="button" tabindex="0" data-sent="${enc}" title="${escapeAttr(ui.analyzeSegmentTitle)}">${escapeHtml(s.text)}</span>`;
       })
-      .join("");
+      .join(" ");
     return `
       ${renderResultMetaRow(ui, badge, fromCache, {
         showNavBack,
         anchor: { selectionText, parentSentence },
       })}
       <div class="mode-grid mode-grid--paragraph">
-        <section class="content-block">
-          <h2 class="section-title">${escapeHtml(ui.sectionBreakdown)}</h2>
-          <div class="section-body para-sentence-wrap">${segs}</div>
-        </section>
+        <div class="para-source-paragraph">
+          <p class="para-sentence-flow">${segs}</p>
+        </div>
         ${primaryTranslationCard(ui.sectionTranslation, translation)}
       </div>`;
   }
@@ -407,10 +427,27 @@ export function renderTranslateEnvelopeHtml(
       ? sectionCard(ui.sectionLemma, lemma)
       : "";
 
+  const waId =
+    typeof envelope.wordAnalysisId === "string" ? envelope.wordAnalysisId.trim() : "";
+  const libTrack =
+    envelope.libraryTrackedEntryId !== undefined && envelope.libraryTrackedEntryId !== null
+      ? String(envelope.libraryTrackedEntryId).trim()
+      : "";
+  const libraryBookmark =
+    waId.length > 0
+      ? {
+          wordAnalysisId: waId,
+          trackedEntryId: libTrack.length > 0 ? libTrack : null,
+          trackTitle: ui.libraryBookmarkTrackTitle,
+          untrackTitle: ui.libraryBookmarkUntrackTitle,
+        }
+      : undefined;
+
   return `
     ${renderResultMetaRow(ui, badge, fromCache, {
       showNavBack,
       anchor: { selectionText, parentSentence },
+      libraryBookmark,
     })}
     <div class="mode-grid mode-grid--word lf-word-grid">
       <div class="source-hero source-hero--word">
@@ -466,9 +503,9 @@ export function wireTranslateEnvelopeInteractions(
     });
   }
 
-  root.querySelectorAll<HTMLButtonElement>(".para-sentence-seg[data-sent]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const raw = btn.dataset.sent;
+  root.querySelectorAll<HTMLElement>(".para-sentence-seg[data-sent]").forEach((el) => {
+    const run = () => {
+      const raw = el.dataset.sent;
       if (!raw) return;
       let sentence = "";
       try {
@@ -483,6 +520,15 @@ export function wireTranslateEnvelopeInteractions(
         parentSentence: fullPara.trim(),
         drillDown: true,
       });
+    };
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      run();
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      run();
     });
   });
 
@@ -523,5 +569,73 @@ export function wireTranslateEnvelopeInteractions(
       if (e.key !== "Enter" && e.key !== " ") return;
       onActivate(e);
     });
+  });
+
+  root.querySelector("#library-bookmark-btn")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    void (async () => {
+      const btn = root.querySelector("#library-bookmark-btn");
+      if (!(btn instanceof HTMLButtonElement)) return;
+      const wa = btn.dataset.wordAnalysisId?.trim() ?? "";
+      if (!wa) return;
+      const { apiOrigin, extensionAuthenticated } = await chrome.storage.local.get([
+        "apiOrigin",
+        "extensionAuthenticated",
+      ]);
+      if (extensionAuthenticated !== true) return;
+      const origin =
+        typeof apiOrigin === "string" && apiOrigin.length > 0
+          ? apiOrigin.replace(/\/$/, "")
+          : "";
+      if (!origin) return;
+      const trackedId = btn.dataset.trackedEntryId?.trim() ?? "";
+      let nextLibraryTrackedEntryId: string | null = null;
+      try {
+        if (trackedId) {
+          const res = await fetch(
+            `${origin}/api/library/entries/${encodeURIComponent(trackedId)}`,
+            { method: "DELETE", credentials: "include" },
+          );
+          if (!res.ok) return;
+          nextLibraryTrackedEntryId = null;
+        } else {
+          const res = await fetch(`${origin}/api/community`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ wordAnalysisId: wa }),
+          });
+          if (!res.ok) return;
+          const j = (await res.json()) as {
+            ok?: boolean;
+            data?: { trackedEntryId?: string | null };
+          };
+          if (j.ok !== true || !j.data) return;
+          nextLibraryTrackedEntryId = j.data.trackedEntryId
+            ? String(j.data.trackedEntryId)
+            : null;
+        }
+
+        const snap = await chrome.storage.local.get("translateUi");
+        const prev = snap.translateUi as TranslateUiState | undefined;
+        if (
+          prev?.status === "done" &&
+          prev.source === "translate" &&
+          prev.envelope.kind === "word"
+        ) {
+          await chrome.storage.local.set({
+            translateUi: {
+              ...prev,
+              envelope: {
+                ...prev.envelope,
+                libraryTrackedEntryId: nextLibraryTrackedEntryId,
+              },
+            },
+          });
+        }
+      } catch {
+        // ignore
+      }
+    })();
   });
 }

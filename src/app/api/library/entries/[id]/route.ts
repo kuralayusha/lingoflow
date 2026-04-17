@@ -110,3 +110,58 @@ export async function GET(
     { headers: getCorsHeaders(request) },
   );
 }
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const requestId = getOrCreateRequestId(request);
+  const log = createRequestLogger(requestId);
+  const { id } = await context.params;
+
+  let supabase: Awaited<ReturnType<typeof createServerClient>> | null = null;
+  try {
+    supabase = await createServerClient();
+  } catch (e) {
+    if (!isSupabaseEnvError(e)) throw e;
+    return NextResponse.json(
+      { ok: false, error: "Authentication is not configured." },
+      { status: 503, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized." },
+      { status: 401, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const { data: deletedRows, error } = await supabase
+    .from("translate_user_tracked_words")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .select("id");
+
+  if (error) {
+    log.error("library_entry_delete_fail", error);
+    return NextResponse.json(
+      { ok: false, error: "Could not remove entry." },
+      { status: 500, headers: getCorsHeaders(request) },
+    );
+  }
+
+  if (!deletedRows?.length) {
+    return NextResponse.json(
+      { ok: false, error: "Not found." },
+      { status: 404, headers: getCorsHeaders(request) },
+    );
+  }
+
+  log.info("library_entry_delete_ok", { id });
+  return NextResponse.json({ ok: true }, { headers: getCorsHeaders(request) });
+}

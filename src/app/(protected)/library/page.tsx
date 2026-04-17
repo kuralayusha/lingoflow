@@ -15,6 +15,7 @@ import type { LibraryEntryListItem } from "@/lib/library-api";
 import { queryKeys } from "@/lib/query-keys";
 import {
   BadgeCheck,
+  BookmarkX,
   Calendar,
   FolderOpen,
   LayoutGrid,
@@ -151,8 +152,10 @@ export default function LibraryPage() {
     : actionError;
 
   const batchMutation = useMutation({
-    mutationFn: (input: { ids: string[]; action: "mastered" | "learning" }) =>
-      patchLibraryEntriesBatch(input),
+    mutationFn: (input: {
+      ids: string[];
+      action: "mastered" | "learning" | "untrack";
+    }) => patchLibraryEntriesBatch(input),
     onSuccess: async () => {
       setSelectedIds(new Set());
       lastAnchorIndexRef.current = null;
@@ -239,7 +242,7 @@ export default function LibraryPage() {
     lastAnchorIndexRef.current = index;
   }, []);
 
-  async function runBatch(action: "mastered" | "learning") {
+  async function runBatch(action: "mastered" | "learning" | "untrack") {
     if (selectedIds.size === 0 || batchMutation.isPending) return;
     const ids = [...selectedIds];
     setActionError(null);
@@ -655,6 +658,16 @@ export default function LibraryPage() {
             >
               <FolderOpen className="h-5 w-5" strokeWidth={2} aria-hidden />
               {dictionary.libraryPage.batch.markLearning}
+            </button>
+            <button
+              type="button"
+              disabled={batchBusy}
+              onClick={() => void runBatch("untrack")}
+              className="hover:scale-105 flex items-center gap-2 rounded-full px-2 py-1 text-sm font-bold transition-transform disabled:opacity-60"
+              aria-label={dictionary.libraryPage.batch.untrackAria}
+            >
+              <BookmarkX className="h-5 w-5" strokeWidth={2} aria-hidden />
+              {dictionary.libraryPage.batch.untrack}
             </button>
           </div>
         </div>

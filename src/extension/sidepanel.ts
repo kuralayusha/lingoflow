@@ -110,6 +110,7 @@ async function getLabelsForRender(state: unknown): Promise<ExtensionUiLabels> {
       authenticated?: boolean;
       targetLanguage?: string;
       extensionUi?: unknown;
+      autoAddToLibrary?: boolean;
     };
     if (j.ok) {
       const patch: Record<string, unknown> = {};
@@ -119,6 +120,9 @@ async function getLabelsForRender(state: unknown): Promise<ExtensionUiLabels> {
       if (j.extensionUi && typeof j.extensionUi === "object") {
         patch.extensionUi = j.extensionUi;
         patch.extensionUiLang = j.targetLanguage ?? "en";
+      }
+      if (typeof j.autoAddToLibrary === "boolean") {
+        patch.extensionAutoAddToLibrary = j.autoAddToLibrary;
       }
       if (Object.keys(patch).length > 0) {
         await chrome.storage.local.set(patch);

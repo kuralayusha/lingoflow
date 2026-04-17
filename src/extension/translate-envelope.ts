@@ -6,6 +6,10 @@ export type TranslateSuccessEnvelope = {
   ok: true;
   kind: "paragraph" | "sentence" | "phrase" | "word";
   recordId?: string;
+  /** translate_word_analyses v0 id — kütüphane yer imi */
+  wordAnalysisId?: string;
+  /** translate_user_tracked_words id — takipte dolu yer imi */
+  libraryTrackedEntryId?: string | null;
   sourceLang: string;
   targetLang: string;
   isPrivate: boolean;

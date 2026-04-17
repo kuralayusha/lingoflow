@@ -23,6 +23,8 @@ export type SettingsPayload = {
   targetLanguage: string;
   /** null = otomatik kaynak dil algılama */
   sourceLanguage?: string | null;
+  /** Kelime çevirisinde kütüphane takibi otomatik */
+  autoAddToLibrary?: boolean;
   email?: string;
   name?: string;
   timezone?: string;
@@ -118,9 +120,7 @@ type TrackWordResponse = {
 
 type PatchBatchResponse = {
   ok: true;
-  data: {
-    updated: number;
-  };
+  data: { updated: number } | { deleted: number };
 };
 
 export type TranslatePayload = {
@@ -186,11 +186,15 @@ export async function patchSettings(input: {
   timezone?: string;
   /** null = otomatik algıla */
   sourceLanguage?: string | null;
+  autoAddToLibrary?: boolean;
 }): Promise<void> {
-  const { sourceLanguage, ...rest } = input;
+  const { sourceLanguage, autoAddToLibrary, ...rest } = input;
   const body: Record<string, unknown> = { ...rest };
   if ("sourceLanguage" in input) {
     body.source_language = sourceLanguage ?? null;
+  }
+  if ("autoAddToLibrary" in input) {
+    body.auto_add_to_library = autoAddToLibrary;
   }
   const payload = await fetchJson<unknown>(
     "/api/settings",
@@ -276,7 +280,7 @@ export async function getLibraryEntries(params: {
 
 export async function patchLibraryEntriesBatch(input: {
   ids: string[];
-  action: "mastered" | "learning";
+  action: "mastered" | "learning" | "untrack";
 }): Promise<number> {
   const payload = await fetchJson<unknown>(
     "/api/library/entries/batch",
@@ -290,7 +294,18 @@ export async function patchLibraryEntriesBatch(input: {
     payload,
     "Kütüphane satırları güncellenemedi.",
   );
+  if ("deleted" in okPayload.data) {
+    return okPayload.data.deleted;
+  }
   return okPayload.data.updated;
+}
+
+export async function deleteLibraryEntry(trackedEntryId: string): Promise<void> {
+  const payload = await fetchJson<unknown>(
+    `/api/library/entries/${encodeURIComponent(trackedEntryId)}`,
+    sessionInit({ method: "DELETE" }),
+  );
+  ensureOkEnvelope<{ ok: true }>(payload, "Kütüphane satırı kaldırılamadı.");
 }
 
 export async function getLibraryEntryDetail(

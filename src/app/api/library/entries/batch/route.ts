@@ -8,7 +8,7 @@ export async function OPTIONS(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-type BatchAction = "mastered" | "learning";
+type BatchAction = "mastered" | "learning" | "untrack";
 
 export async function PATCH(request: Request) {
   const requestId = getOrCreateRequestId(request);
@@ -77,10 +77,35 @@ export async function PATCH(request: Request) {
     );
   }
 
-  if (action !== "mastered" && action !== "learning") {
+  if (action !== "mastered" && action !== "learning" && action !== "untrack") {
     return NextResponse.json(
-      { ok: false, error: "action must be mastered or learning." },
+      { ok: false, error: "action must be mastered, learning, or untrack." },
       { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  if (action === "untrack") {
+    const { data, error } = await supabase
+      .from("translate_user_tracked_words")
+      .delete()
+      .eq("user_id", user.id)
+      .in("id", ids)
+      .select("id");
+
+    if (error) {
+      log.error("library_batch_delete_fail", error);
+      return NextResponse.json(
+        { ok: false, error: "Could not remove entries." },
+        { status: 500, headers: getCorsHeaders(request) },
+      );
+    }
+
+    const deleted = data?.length ?? 0;
+    log.info("library_batch_untrack_ok", { deleted });
+
+    return NextResponse.json(
+      { ok: true, data: { deleted } },
+      { headers: getCorsHeaders(request) },
     );
   }
 

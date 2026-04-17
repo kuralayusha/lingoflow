@@ -59,6 +59,8 @@ export type TranslateProfileRow = {
   timezone: string;
   /** ISO 639-1; null = otomatik kaynak dil algılama */
   source_language: string | null;
+  /** Kelime çevirisinde translate_user_tracked_words satırı otomatik oluşturulsun mu */
+  auto_add_to_library: boolean;
 };
 
 /** translate_profile_stats: kullanıcı başına tek satır (rank, takip sayısı, mastery toplamı). */
@@ -115,7 +117,9 @@ export async function fetchTranslateProfileRow(
 ): Promise<{ data: TranslateProfileRow | null; error: Error | null }> {
   const { data, error } = await supabase
     .from("translate_profiles")
-    .select("id, email, preferred_language, name, timezone, source_language")
+    .select(
+      "id, email, preferred_language, name, timezone, source_language, auto_add_to_library",
+    )
     .eq("id", userId)
     .maybeSingle();
 
@@ -123,9 +127,13 @@ export async function fetchTranslateProfileRow(
     return { data: null, error: new Error(error.message) };
   }
   const row = data as
-    | (Omit<TranslateProfileRow, "timezone" | "source_language"> & {
+    | (Omit<
+        TranslateProfileRow,
+        "timezone" | "source_language" | "auto_add_to_library"
+      > & {
         timezone?: string;
         source_language?: string | null;
+        auto_add_to_library?: boolean;
       })
     | null;
   if (row && row.timezone === undefined) {
@@ -133,6 +141,9 @@ export async function fetchTranslateProfileRow(
   }
   if (row && row.source_language === undefined) {
     (row as TranslateProfileRow).source_language = null;
+  }
+  if (row && row.auto_add_to_library === undefined) {
+    (row as TranslateProfileRow).auto_add_to_library = true;
   }
   return { data: row as TranslateProfileRow | null, error: null };
 }
@@ -175,6 +186,7 @@ export async function upsertTranslateProfileRow(
     name: string;
     timezone?: string;
     source_language?: string | null;
+    auto_add_to_library?: boolean;
   },
 ): Promise<{ error: Error | null }> {
   const { error } = await supabase.from("translate_profiles").upsert(
@@ -185,6 +197,9 @@ export async function upsertTranslateProfileRow(
       name: row.name,
       timezone: row.timezone ?? "UTC",
       source_language: row.source_language ?? null,
+      ...(row.auto_add_to_library !== undefined
+        ? { auto_add_to_library: row.auto_add_to_library }
+        : {}),
     },
     { onConflict: "id" },
   );

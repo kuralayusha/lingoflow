@@ -49,10 +49,13 @@ export default function SettingsPage() {
   const langId = useId();
   const sourceLangId = useId();
   const nameId = useId();
+  const autoAddId = useId();
   /** null = henüz yerel düzenleme yok; sunucudaki targetLanguage kullanılır */
   const [preferredLanguage, setPreferredLanguage] = useState<string | null>(null);
   /** null = henüz yerel düzenleme yok; sunucu değeri kullanılır */
   const [sourceLanguage, setSourceLanguage] = useState<string | null>(null);
+  /** null = sunucudaki autoAddToLibrary */
+  const [autoAddToLibrary, setAutoAddToLibrary] = useState<boolean | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState<{
     type: "ok" | "err";
@@ -74,6 +77,7 @@ export default function SettingsPage() {
       setTargetLanguageLocal(tl);
       setPreferredLanguage(null);
       setSourceLanguage(null);
+      setAutoAddToLibrary(null);
       setName("");
       setMessage({
         type: "ok",
@@ -105,6 +109,15 @@ export default function SettingsPage() {
     settingsQuery.data.sourceLanguage.trim()
       ? settingsQuery.data.sourceLanguage.trim()
       : "";
+
+  const initialAutoAddToLibrary =
+    settingsQuery.data?.autoAddToLibrary !== false;
+
+  const resolvedAutoAddToLibrary = useMemo(
+    () =>
+      autoAddToLibrary !== null ? autoAddToLibrary : initialAutoAddToLibrary,
+    [autoAddToLibrary, initialAutoAddToLibrary],
+  );
 
   const resolvedSourceLanguage = useMemo(
     () =>
@@ -138,6 +151,7 @@ export default function SettingsPage() {
         resolvedSourceLanguage.trim() === ""
           ? null
           : resolvedSourceLanguage.trim(),
+      autoAddToLibrary: resolvedAutoAddToLibrary,
     });
   }
 
@@ -306,6 +320,34 @@ export default function SettingsPage() {
               <p className="text-on-surface-variant text-xs leading-relaxed">
                 {dictionary.settings.account.sourceLanguageHelp}
               </p>
+            </div>
+
+            <div className="border-outline-variant/20 flex flex-col gap-3 rounded-xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <label
+                  htmlFor={autoAddId}
+                  className="text-on-surface-variant block text-xs font-bold tracking-widest uppercase"
+                >
+                  {dictionary.settings.account.autoAddToLibraryLabel}
+                </label>
+                <p className="text-on-surface-variant text-xs leading-relaxed">
+                  {dictionary.settings.account.autoAddToLibraryHelp}
+                </p>
+              </div>
+              {loading ? (
+                <Skeleton className="h-8 w-14 shrink-0 rounded-full" aria-hidden />
+              ) : (
+                <input
+                  id={autoAddId}
+                  type="checkbox"
+                  role="switch"
+                  className="border-outline-variant bg-surface-container-highest accent-tertiary h-8 w-14 shrink-0 cursor-pointer rounded-full"
+                  checked={resolvedAutoAddToLibrary}
+                  disabled={saving}
+                  onChange={(e) => setAutoAddToLibrary(e.target.checked)}
+                  aria-checked={resolvedAutoAddToLibrary}
+                />
+              )}
             </div>
 
             <button

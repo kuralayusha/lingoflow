@@ -78,6 +78,7 @@ export async function GET(request: Request) {
                 authenticated: true,
                 targetLanguage: resolved,
                 sourceLanguage: null,
+                autoAddToLibrary: true,
                 email: user.email ?? "",
                 name: "",
                 timezone: "UTC",
@@ -108,6 +109,7 @@ export async function GET(request: Request) {
                   authenticated: true,
                   targetLanguage: resolved,
                   sourceLanguage: null,
+                  autoAddToLibrary: true,
                   email: user.email ?? "",
                   name: "",
                   timezone: "UTC",
@@ -134,6 +136,7 @@ export async function GET(request: Request) {
                   authenticated: true,
                   targetLanguage: resolved,
                   sourceLanguage: null,
+                  autoAddToLibrary: true,
                   email: user.email ?? "",
                   name: "",
                   timezone: "UTC",
@@ -179,6 +182,7 @@ export async function GET(request: Request) {
               authenticated: true,
               targetLanguage: resolved,
               sourceLanguage: profile.source_language ?? null,
+              autoAddToLibrary: profile.auto_add_to_library !== false,
               email: profile.email,
               name: profile.name,
               timezone: profile.timezone ?? "UTC",
@@ -231,6 +235,7 @@ function readPatchBody(body: unknown): {
   name?: string;
   timezone?: string;
   source_language?: string | null;
+  auto_add_to_library?: boolean;
 } | null {
   if (typeof body !== "object" || body === null) return null;
   const o = body as Record<string, unknown>;
@@ -239,6 +244,7 @@ function readPatchBody(body: unknown): {
     name?: string;
     timezone?: string;
     source_language?: string | null;
+    auto_add_to_library?: boolean;
   } = {};
   const langRaw =
     (typeof o.preferred_language === "string" && o.preferred_language.trim()) ||
@@ -259,6 +265,11 @@ function readPatchBody(body: unknown): {
       const t = raw.trim();
       out.source_language = t === "" ? null : t;
     }
+  }
+  if ("auto_add_to_library" in o && typeof o.auto_add_to_library === "boolean") {
+    out.auto_add_to_library = o.auto_add_to_library;
+  } else if ("autoAddToLibrary" in o && typeof o.autoAddToLibrary === "boolean") {
+    out.auto_add_to_library = o.autoAddToLibrary;
   }
   if (Object.keys(out).length === 0) return null;
   return out;
@@ -286,7 +297,7 @@ export async function PATCH(request: Request) {
       {
         ok: false,
         error:
-          "Gövde en az bir alan içermelidir: preferred_language, name, timezone veya source_language.",
+          "Gövde en az bir alan içermelidir: preferred_language, name, timezone, source_language veya auto_add_to_library.",
       },
       { status: 400, headers: getCorsHeaders(request) },
     );
@@ -397,6 +408,11 @@ export async function PATCH(request: Request) {
     source_language = parsed.source_language;
   }
 
+  let auto_add_to_library = profileRow.auto_add_to_library !== false;
+  if (parsed.auto_add_to_library !== undefined) {
+    auto_add_to_library = parsed.auto_add_to_library;
+  }
+
   try {
     const { error } = await upsertTranslateProfileRow(supabase, {
       id: user.id,
@@ -405,6 +421,7 @@ export async function PATCH(request: Request) {
       name: nameStored,
       timezone,
       source_language,
+      auto_add_to_library,
     });
     if (error) throw error;
 

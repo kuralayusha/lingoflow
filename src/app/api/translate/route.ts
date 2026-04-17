@@ -53,7 +53,10 @@ import {
   resolveRequestAuth,
 } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
-import { ensureUserTracksWordAnalysis } from "@/lib/user-tracked-words";
+import {
+  ensureUserTracksWordAnalysis,
+  getTrackedEntryIdForWordAnalysis,
+} from "@/lib/user-tracked-words";
 import {
   getMaxVersion,
   getSourceLangDetectionDebug,
@@ -254,6 +257,8 @@ export async function POST(request: Request) {
       ? normalizeSourceLangCode(preferredSourceLangRaw)
       : null;
 
+  const autoAddToLibrary = translateProfile?.auto_add_to_library !== false;
+
   const targetLang = normalizeSourceLangCode(targetLanguage);
   const fingerprint = contentFingerprint(text, targetLang);
   const admin = getAdminClient();
@@ -329,16 +334,42 @@ export async function POST(request: Request) {
         );
       }
       if (hit.kind === "word" && isDictionaryAnalysisPayload(payload)) {
+        const term = normalizeTerm(text);
+        const slHit = normalizeSourceLangCode(hit.sourceLang);
+        const waRow =
+          admin && term
+            ? await getWordAnalysisV0Row(admin, term, slHit, targetLang)
+            : null;
+        const wordAnalysisId =
+          waRow?.meaningJson.inputType === "word" ? waRow.id : null;
+        if (wordAnalysisId && autoAddToLibrary) {
+          const tr = await ensureUserTracksWordAnalysis(
+            admin!,
+            user.id,
+            wordAnalysisId,
+            slHit,
+          );
+          if (!tr.ok) {
+            log.warn("translate_track_word_insert_fail", { message: tr.message });
+          }
+        }
+        const libraryTrackedEntryId =
+          wordAnalysisId && admin
+            ? await getTrackedEntryIdForWordAnalysis(admin, user.id, wordAnalysisId)
+            : null;
         return NextResponse.json(
           {
             ok: true,
             kind: "word",
             recordId: hit.id,
-            sourceLang: normalizeSourceLangCode(hit.sourceLang),
+            sourceLang: slHit,
             targetLang,
             isPrivate: hit.isPrivate,
             data: payload,
             fromCache: true,
+            ...(wordAnalysisId
+              ? { wordAnalysisId, libraryTrackedEntryId }
+              : {}),
           },
           { headers: getCorsHeaders(request) },
         );
@@ -371,19 +402,31 @@ export async function POST(request: Request) {
       }
     }
     if (cachedRow && cachedRow.meaningJson.inputType === "word") {
-      void ensureUserTracksWordAnalysis(
+      if (autoAddToLibrary) {
+        const tr = await ensureUserTracksWordAnalysis(
+          admin,
+          user.id,
+          cachedRow.id,
+          cachedRow.sourceLang,
+        );
+        if (!tr.ok) {
+          log.warn("translate_track_word_insert_fail", { message: tr.message });
+        }
+      }
+      void incrementWordAnalysisViewCount(admin, term, cachedRow.sourceLang, targetLang);
+      const dict = learnerWordToDictionaryPayload(cachedRow.meaningJson, targetLang);
+      const libraryTrackedEntryId = await getTrackedEntryIdForWordAnalysis(
         admin,
         user.id,
         cachedRow.id,
-        cachedRow.sourceLang,
       );
-      void incrementWordAnalysisViewCount(admin, term, cachedRow.sourceLang, targetLang);
-      const dict = learnerWordToDictionaryPayload(cachedRow.meaningJson, targetLang);
       return NextResponse.json(
         {
           ok: true,
           kind: "word",
           recordId: cachedRow.id,
+          wordAnalysisId: cachedRow.id,
+          libraryTrackedEntryId,
           sourceLang: normalizeSourceLangCode(cachedRow.sourceLang),
           targetLang,
           isPrivate: false,
@@ -772,7 +815,7 @@ export async function POST(request: Request) {
         }
 
         const v0 = await getWordAnalysisV0Row(admin, term, sl, tl);
-        if (v0) {
+        if (v0 && autoAddToLibrary) {
           const tr = await ensureUserTracksWordAnalysis(
             admin,
             user.id,
@@ -788,10 +831,20 @@ export async function POST(request: Request) {
           log.warn("translate_word_analysis_view_count_fail", { message: vc.error });
         }
 
+        const libraryTrackedEntryId = v0
+          ? await getTrackedEntryIdForWordAnalysis(admin, user.id, v0.id)
+          : null;
+
         responseBody = {
           ok: true,
           kind: "word",
           recordId,
+          ...(v0
+            ? {
+                wordAnalysisId: v0.id,
+                libraryTrackedEntryId,
+              }
+            : {}),
           sourceLang: sl,
           targetLang: tl,
           isPrivate,
