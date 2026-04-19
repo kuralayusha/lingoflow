@@ -6,9 +6,13 @@ import { useProfile } from "@/components/providers/ProfileProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSettingsQuery } from "@/hooks/use-settings-query";
-import { patchSettings } from "@/lib/client-api";
+import { getSettings, patchSettings } from "@/lib/client-api";
+import { useExtensionVersionProbe } from "@/hooks/use-extension-version-probe";
+import { useSettingsDeviceBucket } from "@/hooks/use-settings-device-bucket";
+import { getExtensionInstallUrl } from "@/lib/extension-install-url";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
 import { resolveUiLocale } from "@/lib/i18n/config";
+import { EXTENSION_PACKAGE_VERSION } from "@/lib/extension-version";
 import { queryKeys } from "@/lib/query-keys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -32,17 +36,50 @@ const BILLING_ROWS = [
   { date: "Sep 24, 2024", amount: "$29.00" },
 ] as const;
 
-const EXTENSION_INSTALL_URL = (() => {
-  const raw = process.env.NEXT_PUBLIC_EXTENSION_INSTALL_URL?.trim();
-  if (!raw) return "";
-  if (/^https?:\/\//i.test(raw)) return raw;
-  return raw.replace(/^\/?public\//, "/");
-})();
+const EXTENSION_INSTALL_URL = getExtensionInstallUrl();
+
+function AppleLogoMark({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        fill="currentColor"
+        d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"
+      />
+    </svg>
+  );
+}
+
+function GooglePlayBadgeMark({ className }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#01875f] ${className ?? ""}`}
+      aria-hidden="true"
+    >
+      <svg
+        className="h-5 w-5 text-white"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path fill="currentColor" d="M8 5v14l11-7L8 5z" />
+      </svg>
+    </span>
+  );
+}
 
 export default function SettingsPage() {
   const { setTargetLanguageLocal } = useProfile();
-  const { refreshNonce } = useProtectedPageRefresh();
+  const { refreshNonce, triggerPageRefresh } = useProtectedPageRefresh();
   const { dictionary, setLocale, t } = useI18n();
+  const extensionVersionProbe = useExtensionVersionProbe();
+  const deviceBucket = useSettingsDeviceBucket();
+  const isDesktop = deviceBucket === "desktop";
+  const isIos = deviceBucket === "ios";
+  const isAndroid = deviceBucket === "android";
   const queryClient = useQueryClient();
   const settingsQuery = useSettingsQuery();
   const prevRefreshNonceRef = useRef(refreshNonce);
@@ -58,6 +95,11 @@ export default function SettingsPage() {
   const [autoAddToLibrary, setAutoAddToLibrary] = useState<boolean | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
+  const [ecosystemResyncing, setEcosystemResyncing] = useState(false);
+  const [extensionSyncMessage, setExtensionSyncMessage] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
@@ -140,6 +182,28 @@ export default function SettingsPage() {
     prevRefreshNonceRef.current = refreshNonce;
     void queryClient.invalidateQueries({ queryKey: queryKeys.settings });
   }, [refreshNonce, queryClient]);
+
+  async function handleEcosystemResync() {
+    if (!isDesktop || ecosystemResyncing) return;
+    setEcosystemResyncing(true);
+    setExtensionSyncMessage(null);
+    try {
+      const fresh = await getSettings();
+      queryClient.setQueryData(queryKeys.settings, fresh);
+      triggerPageRefresh();
+      setExtensionSyncMessage({
+        type: "ok",
+        text: dictionary.settings.extension.resyncWebSuccess,
+      });
+    } catch {
+      setExtensionSyncMessage({
+        type: "err",
+        text: dictionary.settings.extension.resyncWebError,
+      });
+    } finally {
+      setEcosystemResyncing(false);
+    }
+  }
 
   async function onSubmitSettings(e: React.FormEvent) {
     e.preventDefault();
@@ -391,10 +455,10 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* Extension Sync */}
-        <section className="border-secondary/10 bg-surface-container-low flex flex-col justify-between rounded-[2rem] border p-6 sm:p-8 lg:col-span-5">
-          <div>
-            <div className="mb-8 flex items-center justify-between gap-3">
+        {/* Extension Sync — lg:self-start: sol sütun yüksekliğine uzamaz, içeriğe göre boylanır */}
+        <section className="border-secondary/10 bg-surface-container-low flex flex-col gap-6 rounded-[2rem] border p-6 sm:p-8 lg:col-span-5 lg:h-fit lg:self-start lg:max-h-none">
+          <div className="space-y-6">
+            <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline text-on-surface text-xl font-bold">
                 {dictionary.settings.extension.title}
               </h2>
@@ -405,41 +469,125 @@ export default function SettingsPage() {
                 </span>
               </div>
             </div>
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-surface-container-highest flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                  <Puzzle className="text-secondary h-5 w-5" strokeWidth={2} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-on-surface-variant text-xs font-bold tracking-widest uppercase">
-                    {dictionary.settings.extension.extensionId}
-                  </p>
-                  <code className="text-secondary font-mono text-sm">
-                    {EXTENSION_ID}
-                  </code>
-                </div>
+            <div className="flex items-center gap-4">
+              <div className="bg-surface-container-highest flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                <Puzzle className="text-secondary h-5 w-5" strokeWidth={2} />
               </div>
-              <p className="text-on-surface-variant text-sm leading-relaxed">
-                {dictionary.settings.extension.description}
-              </p>
+              <div className="min-w-0">
+                <p className="text-on-surface-variant text-xs font-bold tracking-widest uppercase">
+                  {dictionary.settings.extension.extensionId}
+                </p>
+                <code className="text-secondary font-mono text-sm">
+                  {EXTENSION_ID}
+                </code>
+              </div>
             </div>
+            <p className="text-on-surface-variant text-sm leading-relaxed">
+              {dictionary.settings.extension.description}
+            </p>
+            <div className="border-outline-variant/10 space-y-2 rounded-xl border bg-surface-container-lowest/80 p-4">
+              <p className="text-on-surface-variant text-[10px] font-bold tracking-widest uppercase">
+                {dictionary.settings.extension.packagedVersionLabel}
+              </p>
+              <p className="text-on-surface font-mono text-sm font-semibold">
+                v{EXTENSION_PACKAGE_VERSION}
+              </p>
+              <p className="text-on-surface-variant mt-2 text-xs">
+                {t("settings.extension.latestBuildLine", {
+                  version: extensionVersionProbe.latest,
+                })}
+              </p>
+              {extensionVersionProbe.installed ? (
+                <p className="text-on-surface-variant text-xs">
+                  {t("settings.extension.installedBuildLine", {
+                    version: extensionVersionProbe.installed,
+                  })}
+                </p>
+              ) : (
+                <p className="text-on-surface-variant text-xs italic">
+                  {dictionary.settings.extension.extensionNotDetectedHint}
+                </p>
+              )}
+              {extensionVersionProbe.outdated ? (
+                <p className="text-error mt-2 text-sm font-medium">
+                  {dictionary.settings.extension.updateAvailableNotice}
+                </p>
+              ) : null}
+            </div>
+            {!isDesktop ? (
+              <p className="text-on-surface-variant text-xs leading-relaxed">
+                {dictionary.settings.extension.mobileExtensionNote}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"
-            className="border-secondary/20 from-secondary/10 to-primary/10 text-secondary hover:brightness-125 mt-8 flex w-full items-center justify-center gap-2 rounded-xl border bg-gradient-to-r py-4 text-sm font-bold transition-all"
+            disabled={!isDesktop || ecosystemResyncing || loading}
+            aria-disabled={!isDesktop || ecosystemResyncing}
+            title={
+              !isDesktop
+                ? dictionary.settings.extension.mobileExtensionNote
+                : undefined
+            }
+            onClick={() => void handleEcosystemResync()}
+            className="border-secondary/20 from-secondary/10 to-primary/10 text-secondary flex w-full items-center justify-center gap-2 rounded-xl border bg-gradient-to-r py-4 text-sm font-bold transition-all enabled:hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <RefreshCw className="h-5 w-5" strokeWidth={2} aria-hidden />
-            {dictionary.settings.extension.resyncButton}
+            <RefreshCw
+              className={`h-5 w-5 ${ecosystemResyncing ? "animate-spin" : ""}`}
+              strokeWidth={2}
+              aria-hidden
+            />
+            {ecosystemResyncing
+              ? dictionary.settings.extension.resyncWebInProgress
+              : dictionary.settings.extension.resyncButton}
           </button>
-          {EXTENSION_INSTALL_URL ? (
+          {extensionSyncMessage ? (
+            <p
+              role="status"
+              className={
+                extensionSyncMessage.type === "ok"
+                  ? "text-tertiary text-sm font-medium"
+                  : "text-error text-sm font-medium"
+              }
+            >
+              {extensionSyncMessage.text}
+            </p>
+          ) : null}
+          {isDesktop && EXTENSION_INSTALL_URL ? (
             <a
               href={EXTENSION_INSTALL_URL}
               download
-              className="bg-secondary text-on-secondary-fixed hover:brightness-110 focus-visible:ring-secondary/50 mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-secondary text-on-secondary-fixed hover:brightness-110 focus-visible:ring-secondary/50 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:outline-none"
             >
               <Download className="h-5 w-5" strokeWidth={2} aria-hidden />
               {dictionary.settings.extension.downloadButton}
             </a>
+          ) : null}
+          {isIos ? (
+            <button
+              type="button"
+              className="flex w-full cursor-default items-center justify-center gap-3 rounded-xl border border-black/10 bg-white py-4 text-sm font-bold text-black shadow-sm transition-opacity hover:opacity-95 dark:border-white/20 dark:bg-zinc-100 dark:text-black"
+              aria-label={dictionary.settings.extension.appStoreButtonAria}
+              onClick={() => {
+                /* Yerel uygulama bağlantısı yakında */
+              }}
+            >
+              <AppleLogoMark className="h-6 w-6 shrink-0" />
+              {dictionary.settings.extension.appStoreCta}
+            </button>
+          ) : null}
+          {isAndroid ? (
+            <button
+              type="button"
+              disabled
+              className="border-outline-variant/25 flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border bg-surface-container-highest py-4 pr-5 pl-4 text-left text-sm font-bold opacity-75"
+              aria-label={dictionary.settings.extension.googlePlayButtonAria}
+            >
+              <GooglePlayBadgeMark />
+              <span className="text-on-surface min-w-0 flex-1">
+                {dictionary.settings.extension.googlePlayComingSoon}
+              </span>
+            </button>
           ) : null}
         </section>
 

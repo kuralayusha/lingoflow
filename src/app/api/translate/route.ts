@@ -80,6 +80,14 @@ const MAX_TEXT_LEN = 50000;
 const TOKENS_PER_MILLION = 1_000_000;
 const FALLBACK_LANG_CHAIN = ["en", "de", "tr", "fr", "es"];
 
+/** Ham Gemini JSON çıktısı log satırı için üst sınır (env ile 0–500000 arası). */
+function maxAiResponseLogChars(): number {
+  const raw = process.env.TRANSLATE_AI_RESPONSE_LOG_MAX_CHARS;
+  const n = raw === undefined ? 8192 : Number(raw);
+  if (!Number.isFinite(n) || n < 0) return 8192;
+  return Math.min(Math.floor(n), 500_000);
+}
+
 type GeminiUsageMetadata = {
   promptTokenCount?: unknown;
   candidatesTokenCount?: unknown;
@@ -336,18 +344,45 @@ export async function POST(request: Request) {
       if (hit.kind === "word" && isDictionaryAnalysisPayload(payload)) {
         const term = normalizeTerm(text);
         const slHit = normalizeSourceLangCode(hit.sourceLang);
-        const waRow =
-          admin && term
-            ? await getWordAnalysisV0Row(admin, term, slHit, targetLang)
-            : null;
-        const wordAnalysisId =
-          waRow?.meaningJson.inputType === "word" ? waRow.id : null;
+        /** Parmak izi kaydı dictionary satırından gelir; tek dildeki v0 araması başarısız olunca `wordAnalysisId` eksik kalıyordu (yer imi düğmesi yoktu). Global kelime önbelleği ile aynı çözümleme sırasını kullan. */
+        let wordAnalysisId: string | null = null;
+        let trackSourceLang = slHit;
+        if (admin && term) {
+          let waRow = await getWordAnalysisV0Row(admin, term, slHit, targetLang);
+          if (waRow?.meaningJson.inputType === "word") {
+            wordAnalysisId = waRow.id;
+            trackSourceLang = normalizeSourceLangCode(waRow.sourceLang);
+          } else {
+            const wordProbeOrder = preferredSourceLang
+              ? [preferredSourceLang]
+              : probeOrder;
+            for (const slTry of wordProbeOrder) {
+              const row = await getWordAnalysisV0Row(admin, term, slTry, targetLang);
+              if (row?.meaningJson.inputType === "word") {
+                wordAnalysisId = row.id;
+                trackSourceLang = normalizeSourceLangCode(row.sourceLang);
+                break;
+              }
+            }
+            if (!wordAnalysisId && !preferredSourceLang) {
+              const uniqueFallback = await getWordAnalysisV0RowIfUniqueForTermAndTarget(
+                admin,
+                term,
+                targetLang,
+              );
+              if (uniqueFallback?.meaningJson.inputType === "word") {
+                wordAnalysisId = uniqueFallback.id;
+                trackSourceLang = normalizeSourceLangCode(uniqueFallback.sourceLang);
+              }
+            }
+          }
+        }
         if (wordAnalysisId && autoAddToLibrary) {
           const tr = await ensureUserTracksWordAnalysis(
             admin!,
             user.id,
             wordAnalysisId,
-            slHit,
+            trackSourceLang,
           );
           if (!tr.ok) {
             log.warn("translate_track_word_insert_fail", { message: tr.message });
@@ -469,6 +504,24 @@ export async function POST(request: Request) {
     } catch (e) {
       log.error("translate_json_parse_fail", e, { snippet: out?.slice(0, 200) });
       throw new Error("parse");
+    }
+    const maxLog = maxAiResponseLogChars();
+    if (maxLog > 0) {
+      const truncated = out.length > maxLog;
+      log.info("translate_gemini_ai_response", {
+        schemaLabel,
+        responseCharLength: out.length,
+        truncated,
+        ...(truncated
+          ? { responsePreview: out.slice(0, maxLog) }
+          : { responseParsed: parsed }),
+      });
+    } else {
+      log.info("translate_gemini_ai_response", {
+        schemaLabel,
+        responseCharLength: out.length,
+        bodyOmitted: true,
+      });
     }
     return { parsed, usage: usageMetadata };
   }

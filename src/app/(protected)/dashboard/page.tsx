@@ -5,7 +5,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useProtectedPageRefresh } from "@/components/providers/ProtectedPageRefreshProvider";
 import { useAnimatedInteger } from "@/hooks/use-animated-integer";
+import { useExtensionVersionProbe } from "@/hooks/use-extension-version-probe";
 import { getDashboard } from "@/lib/client-api";
+import { getExtensionInstallUrl } from "@/lib/extension-install-url";
+import { EXTENSION_PACKAGE_VERSION } from "@/lib/extension-version";
 import { queryKeys } from "@/lib/query-keys";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -13,10 +16,12 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  Download,
   Flame,
   Medal,
   Plus,
   PlusCircle,
+  Puzzle,
   Search,
   Zap,
 } from "lucide-react";
@@ -49,6 +54,8 @@ function formatNumber(value: number, locale: string): string {
 export default function DashboardPage() {
   const { dictionary, locale, t } = useI18n();
   const { refreshNonce } = useProtectedPageRefresh();
+  const extensionInstallUrl = getExtensionInstallUrl();
+  const extensionVersionProbe = useExtensionVersionProbe();
   const dashboardQuery = useQuery<DashboardData>({
     queryKey: queryKeys.dashboard(refreshNonce),
     queryFn: getDashboard,
@@ -321,6 +328,61 @@ export default function DashboardPage() {
             </>
           )}
         </div>
+      </div>
+
+      <div className="border-outline-variant/15 bg-surface-container-low mb-6 flex h-fit max-h-none flex-col gap-4 rounded-[1.5rem] border p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:p-6">
+        <div className="flex min-w-0 flex-1 gap-4">
+          <div className="bg-secondary/15 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+            <Puzzle className="text-secondary h-6 w-6" strokeWidth={2} aria-hidden />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-headline text-on-surface text-lg font-bold">
+              {dictionary.dashboard.extension.title}
+            </h3>
+            <p className="text-on-surface-variant mt-1 text-sm leading-relaxed">
+              {dictionary.dashboard.extension.subtitle}
+            </p>
+            <div className="border-outline-variant/10 mt-4 space-y-1 rounded-xl border bg-surface-container-highest/40 p-3">
+              <p className="text-on-surface-variant text-[10px] font-bold tracking-widest uppercase">
+                {dictionary.settings.extension.packagedVersionLabel}
+              </p>
+              <p className="text-on-surface font-mono text-sm font-semibold">
+                v{EXTENSION_PACKAGE_VERSION}
+              </p>
+              <p className="text-on-surface-variant text-xs">
+                {t("settings.extension.latestBuildLine", {
+                  version: extensionVersionProbe.latest,
+                })}
+              </p>
+              {extensionVersionProbe.installed ? (
+                <p className="text-on-surface-variant text-xs">
+                  {t("settings.extension.installedBuildLine", {
+                    version: extensionVersionProbe.installed,
+                  })}
+                </p>
+              ) : (
+                <p className="text-on-surface-variant text-xs italic">
+                  {dictionary.settings.extension.extensionNotDetectedHint}
+                </p>
+              )}
+              {extensionVersionProbe.outdated ? (
+                <p className="text-error mt-2 text-sm font-medium">
+                  {dictionary.settings.extension.updateAvailableNotice}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+        {extensionInstallUrl ? (
+          <a
+            href={extensionInstallUrl}
+            download
+            className="bg-secondary text-on-secondary-fixed hover:brightness-110 focus-visible:ring-secondary/50 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:outline-none sm:w-auto sm:self-center"
+          >
+            <Download className="h-5 w-5" strokeWidth={2} aria-hidden />
+            {dictionary.settings.extension.downloadButton}
+          </a>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-12 gap-6 lg:gap-8">

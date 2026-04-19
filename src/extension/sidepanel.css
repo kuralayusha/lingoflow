@@ -279,6 +279,23 @@ body {
   display: block;
 }
 
+/* Boş/idle: analiz ekranındaki sağ üst aksiyon hizası */
+.extension-chrome-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.extension-chrome-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 /* Split view: analysis (main) ↔ library history */
 .panel.panel--split {
   display: flex;
@@ -308,6 +325,7 @@ body {
   transform: translateX(-50%);
 }
 
+/* Split sütunları: translate (main) ile history/settings (library) aynı yatay iç boşluk — üst aksiyonlar hizalı */
 .panel-plane {
   flex: 0 0 50%;
   width: 50%;
@@ -315,12 +333,15 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
-  padding-right: 10px;
+  padding-left: 6px;
+  padding-right: 2px;
 }
 
 .panel-plane--library {
-  padding-left: 6px;
-  padding-right: 2px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
 }
 
 /* Analysis column: restore vertical spacing between stacked cards (split view has only one root child, so .content-shell gap no longer applies). */
@@ -373,6 +394,82 @@ body {
   }
 }
 
+/* Geri stack: mevcut analiz sağa çıkar (bekleme süresi = MAIN_DRILL_SLIDE_MS) */
+.extension-nav-back-exit {
+  animation: lf-main-slide-nav-back-exit 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes lf-main-slide-nav-back-exit {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extension-nav-back-exit {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Derin analiz: iki tam genişlik panel + ara boşluk — şerit genişliği (2 × sütun) + gap */
+.main-drill-planes {
+  --main-drill-gap: 12px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--main-drill-gap);
+  width: calc(200% + var(--main-drill-gap));
+  flex: 1;
+  min-height: 0;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(0);
+}
+
+/*
+ * Açık: iki eşit panel + ortada gap → kaydırma = ilk panel + gap = %50 şeritte + gap/2.
+ * Ek -1px alt piksel sızdırmasını bastırır.
+ */
+.main-drill-planes--open {
+  transform: translate3d(
+    calc(-50% - calc(var(--main-drill-gap) / 2) - 1px),
+    0,
+    0
+  );
+}
+
+/* Deep dive geri: geçiş bitene kadar çift düzlemde etkileşim yok */
+.main-drill-planes[data-main-drill-nav-back="1"] {
+  pointer-events: none;
+}
+
+.main-drill-plane {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-x: hidden;
+}
+
+.main-drill-plane--prev {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-drill-planes {
+    transition: none !important;
+  }
+}
+
 .library-panel {
   display: flex;
   flex-direction: column;
@@ -386,6 +483,306 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.library-panel__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Geçmiş sütunu: liste ↔ ayarlar (sağdan giriş) */
+.library-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+.library-stack-planes {
+  display: flex;
+  flex-flow: row nowrap;
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 200%;
+  box-sizing: border-box;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.library-stack-planes--settings {
+  /* %50 bazen alt piksel yuvarlamasıyla solda liste sızdırır; tam yarım genişlik kaydır */
+  transform: translate3d(-50%, 0, 0);
+}
+
+.library-stack-plane {
+  flex: 0 0 50%;
+  flex-basis: 50%;
+  width: 50%;
+  max-width: 50%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.library-stack-plane--settings {
+  padding-left: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-stack-planes {
+    transition: none !important;
+  }
+}
+
+.extension-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding-bottom: 8px;
+}
+
+.extension-settings__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.extension-settings__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--fg-heading);
+  letter-spacing: -0.02em;
+}
+
+.extension-settings__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.extension-settings__card {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+}
+
+.extension-settings__name {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fg-heading);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.extension-settings__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.extension-settings__version-block {
+  margin: 0;
+  padding: 0 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.extension-settings__version-line {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.extension-settings__update-banner {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  border: 1px solid color-mix(in srgb, var(--err) 45%, var(--border));
+  background: color-mix(in srgb, var(--err) 12%, var(--surface-strong));
+  color: var(--fg);
+}
+
+.extension-settings__update-banner--hidden {
+  display: none;
+}
+
+.extension-settings__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.extension-settings__label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.extension-settings__select {
+  margin: 0;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--fg);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.extension-settings__switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  margin: 0;
+}
+
+.extension-settings__switch-row .extension-settings__label {
+  flex: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.extension-settings__switch {
+  width: 44px;
+  height: 26px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.extension-settings__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.extension-settings-resync {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 14px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.extension-settings-resync:hover {
+  filter: brightness(1.05);
+}
+
+.extension-settings-resync:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.extension-settings-visit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.extension-settings-visit--primary {
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.extension-settings-visit--primary:hover {
+  filter: brightness(1.06);
+}
+
+.extension-settings-open-svg,
+.extension-settings-back-svg {
+  display: block;
+}
+
+/* Tam panel — extension resync */
+.extension-resync-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.extension-resync-spinner {
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: extension-resync-spin 0.75s linear infinite;
+}
+
+@keyframes extension-resync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extension-resync-spinner {
+    animation: none;
+    border-top-color: var(--border);
+    opacity: 0.85;
+  }
 }
 
 .library-panel__title {

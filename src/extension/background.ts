@@ -13,6 +13,20 @@ import {
 const fetchExt = (url: string, init?: RequestInit) =>
   fetch(url, { ...init, credentials: "include" });
 
+/** Re-analyze / refresh bittiğinde yan panel drill kaydırmasını tekrar tetiklemesin */
+function clearExtensionTranslateSkipDrillSlide(): void {
+  void chrome.storage.local.remove("extensionTranslateSkipDrillSlide");
+}
+
+/** Hızlı ardışık TRANSLATE: yalnızca en son istek paneli günceller; eski tamamlanırsa yalnızca geçmiş yenilenir */
+let latestTranslateRequestId = 0;
+
+function skipIfTranslateSuperseded(requestId: number): boolean {
+  if (requestId === latestTranslateRequestId) return false;
+  void fetchTranslateHistory();
+  return true;
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.storage.local.get("apiOrigin").then((data) => {
     if (typeof data.apiOrigin !== "string" || !data.apiOrigin) {
@@ -133,6 +147,75 @@ type HistoryRecentItem = {
   createdAt: string;
 };
 
+/** Side panel ayarları — history ile senkron; açılışta titremesin */
+async function refreshExtensionSettingsPanelCache(): Promise<void> {
+  const { extensionAuthenticated } = await chrome.storage.local.get(
+    "extensionAuthenticated",
+  );
+  if (extensionAuthenticated !== true) {
+    await chrome.storage.local.remove("extensionSettingsPanelCache");
+    return;
+  }
+  const origin = await getApiOrigin();
+  try {
+    const res = await fetchExt(`${origin}/api/settings`);
+    const j = (await res.json()) as {
+      ok?: boolean;
+      authenticated?: boolean;
+      name?: string;
+      email?: string;
+      sourceLanguage?: string | null;
+      targetLanguage?: string;
+      autoAddToLibrary?: boolean;
+    };
+    if (!j.ok) return;
+    if (j.authenticated !== true) {
+      await chrome.storage.local.remove("extensionSettingsPanelCache");
+      return;
+    }
+    const display =
+      (j.name && String(j.name).trim()) ||
+      (j.email && String(j.email).trim()) ||
+      "—";
+    const srcRaw = j.sourceLanguage;
+    const sourceLanguage =
+      srcRaw == null || String(srcRaw).trim() === ""
+        ? null
+        : String(srcRaw).trim();
+    const targetLanguage = (j.targetLanguage ?? "en").trim() || "en";
+    await chrome.storage.local.set({
+      extensionSettingsPanelCache: {
+        authenticated: true as const,
+        displayName: display,
+        sourceLanguage,
+        targetLanguage,
+        autoAddToLibrary: j.autoAddToLibrary !== false,
+        fetchedAt: Date.now(),
+      },
+    });
+  } catch {
+    /* önceki önbellek kalsın */
+  }
+}
+
+/** Çeviri alanı boş + sunucudan ayarlar, geçmiş, ayar önbelleği yeniden */
+async function fullExtensionResync(): Promise<void> {
+  await chrome.storage.local.set({
+    translateUi: { status: "idle" },
+    extensionTranslateNavStack: [],
+    extensionPanelSurface: "translate",
+    extensionLibrarySubView: "list",
+  });
+  await chrome.storage.local.remove([
+    "extensionTranslateMainSlide",
+    "extensionTranslateNavBackOutgoing",
+    "extensionTranslateSkipDrillSlide",
+    "extensionLastMetaBadgeLabel",
+  ]);
+  await syncSettingsFromServer();
+  await fetchTranslateHistory();
+}
+
 async function fetchTranslateHistory(): Promise<void> {
   const { extensionAuthenticated } = await chrome.storage.local.get(
     "extensionAuthenticated",
@@ -145,6 +228,7 @@ async function fetchTranslateHistory(): Promise<void> {
         fetchedAt: Date.now(),
       },
     });
+    await chrome.storage.local.remove("extensionSettingsPanelCache");
     return;
   }
 
@@ -175,6 +259,7 @@ async function fetchTranslateHistory(): Promise<void> {
           fetchedAt: Date.now(),
         },
       });
+      await chrome.storage.local.remove("extensionSettingsPanelCache");
       return;
     }
     const data = (await res.json()) as {
@@ -198,6 +283,7 @@ async function fetchTranslateHistory(): Promise<void> {
           fetchedAt: Date.now(),
         },
       });
+      await refreshExtensionSettingsPanelCache();
     } else {
       await chrome.storage.local.set({
         extensionLibraryRecent: {
@@ -207,6 +293,7 @@ async function fetchTranslateHistory(): Promise<void> {
           fetchedAt: Date.now(),
         },
       });
+      await refreshExtensionSettingsPanelCache();
     }
   } catch {
     await chrome.storage.local.set({
@@ -217,12 +304,26 @@ async function fetchTranslateHistory(): Promise<void> {
         fetchedAt: Date.now(),
       },
     });
+    await refreshExtensionSettingsPanelCache();
   }
 }
 
 function envelopeFromHistoryDetailPayload(
   raw: Record<string, unknown>,
 ): TranslateSuccessEnvelope | null {
+  const waRaw = raw.wordAnalysisId;
+  const waStr = typeof waRaw === "string" ? waRaw.trim() : "";
+
+  let libraryTrackedEntryIdField: string | null | undefined = undefined;
+  if ("libraryTrackedEntryId" in raw) {
+    const lib = raw.libraryTrackedEntryId;
+    if (lib === null) libraryTrackedEntryIdField = null;
+    else if (typeof lib === "string") {
+      const t = lib.trim();
+      libraryTrackedEntryIdField = t.length > 0 ? t : null;
+    }
+  }
+
   const envelope: TranslateSuccessEnvelope = {
     ok: true,
     kind: raw.kind as TranslateSuccessEnvelope["kind"],
@@ -232,6 +333,10 @@ function envelopeFromHistoryDetailPayload(
     isPrivate: raw.isPrivate === true,
     data: raw.data as object,
     fromCache: true,
+    ...(waStr.length > 0 ? { wordAnalysisId: waStr } : {}),
+    ...(libraryTrackedEntryIdField !== undefined
+      ? { libraryTrackedEntryId: libraryTrackedEntryIdField }
+      : {}),
   };
   return isTranslateSuccessEnvelope(envelope) ? envelope : null;
 }
@@ -447,6 +552,9 @@ async function runTranslate(
   const trimmed = text.trim();
   if (!trimmed) return;
 
+  latestTranslateRequestId += 1;
+  const requestId = latestTranslateRequestId;
+
   lf.info("bg", "Çeviri başlatıldı", {
     tabId: context.tabId ?? null,
     windowId: context.windowId,
@@ -490,11 +598,16 @@ async function runTranslate(
     ...(badgeFromPrev
       ? { extensionLastMetaBadgeLabel: badgeFromPrev }
       : {}),
+    ...(opts?.refresh === true ? { extensionTranslateSkipDrillSlide: true as const } : {}),
   };
   if (nextStack !== undefined) {
     patch.extensionTranslateNavStack = nextStack;
   }
+  if (skipIfTranslateSuperseded(requestId)) return;
   await chrome.storage.local.set(patch);
+  if (opts?.refresh !== true) {
+    await chrome.storage.local.remove("extensionTranslateSkipDrillSlide");
+  }
   lf.info("bg", "Arayüz: yükleme durumu kaydedildi", {
     panelYüzeyi: "translate",
   });
@@ -503,8 +616,10 @@ async function runTranslate(
 
   // Auth + UI dizesi; SW çerezsiz false dönebilir — çeviri isteğini yine de dene (401 → content tab köprüsü).
   await syncSettingsFromServer();
+  if (skipIfTranslateSuperseded(requestId)) return;
 
   const origin = await getApiOrigin();
+  if (skipIfTranslateSuperseded(requestId)) return;
   const url = `${origin}/api/translate`;
 
   lf.info("bg", "Ayarlar senkronu bitti — çeviri POST isteği", {
@@ -525,6 +640,8 @@ async function runTranslate(
       }),
     });
 
+    if (skipIfTranslateSuperseded(requestId)) return;
+
     lf.info("bg", "Çeviri HTTP yanıtı", {
       durum: res.status,
       durumMetni: res.statusText,
@@ -541,6 +658,7 @@ async function runTranslate(
         opts?.parentSentence,
         opts?.drillDown,
       );
+      if (skipIfTranslateSuperseded(requestId)) return;
       if (via) {
         const done: TranslateUiState = {
           status: "done",
@@ -550,14 +668,16 @@ async function runTranslate(
           parentSentence: via.parentSentence,
           fromCache: via.fromCache,
         };
+        if (skipIfTranslateSuperseded(requestId)) return;
         await chrome.storage.local.set({
           translateUi: done,
           extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
           extensionAuthenticated: true,
-          ...(opts?.drillDown === true
+          ...(opts?.drillDown === true && opts?.refresh !== true
             ? { extensionTranslateMainSlide: "forward" as const }
             : {}),
         });
+        clearExtensionTranslateSkipDrillSlide();
         void fetchTranslateHistory();
         lf.info("bg", "Çeviri bitti (köprü, oturum sekmesiyle)", {
           tür: via.envelope.kind,
@@ -567,15 +687,18 @@ async function runTranslate(
         });
         return;
       }
+      if (skipIfTranslateSuperseded(requestId)) return;
       await chrome.storage.local.set({
         extensionAuthenticated: false,
         translateUi: { status: "logged_out" },
       });
+      clearExtensionTranslateSkipDrillSlide();
       lf.warn("bg", "Çeviri iptal: oturum yok ve köprü başarısız", { origin });
       return;
     }
 
     const data = (await res.json()) as Record<string, unknown>;
+    if (skipIfTranslateSuperseded(requestId)) return;
 
     if (res.status === 422) {
       const msg =
@@ -586,7 +709,9 @@ async function runTranslate(
         status: "error",
         message: msg,
       };
+      if (skipIfTranslateSuperseded(requestId)) return;
       await chrome.storage.local.set({ translateUi: err });
+      clearExtensionTranslateSkipDrillSlide();
       lf.warn("bg", "422 Doğrulama — seçim reddedildi", { mesaj: lfPreview(msg, 200) });
       return;
     }
@@ -600,14 +725,16 @@ async function runTranslate(
         parentSentence: opts?.parentSentence?.trim(),
         fromCache: data.fromCache === true,
       };
+      if (skipIfTranslateSuperseded(requestId)) return;
       await chrome.storage.local.set({
         translateUi: done,
         extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(data),
         extensionAuthenticated: true,
-        ...(opts?.drillDown === true
+        ...(opts?.drillDown === true && opts?.refresh !== true
           ? { extensionTranslateMainSlide: "forward" as const }
           : {}),
       });
+      clearExtensionTranslateSkipDrillSlide();
       void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (çok adımlı yanıt)", {
         tür: data.kind,
@@ -623,11 +750,13 @@ async function runTranslate(
         result: data.data,
         fromCache: data.fromCache === true,
       };
+      if (skipIfTranslateSuperseded(requestId)) return;
       await chrome.storage.local.set({
         translateUi: done,
         extensionLastMetaBadgeLabel: metaBadgeFromLearner(data.data),
         extensionAuthenticated: true,
       });
+      clearExtensionTranslateSkipDrillSlide();
       void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (klasik kelime analizi)", {
         önbellek: data.fromCache === true,
@@ -641,7 +770,9 @@ async function runTranslate(
             ? data.error
             : "Could not load analysis.",
       };
+      if (skipIfTranslateSuperseded(requestId)) return;
       await chrome.storage.local.set({ translateUi: err });
+      clearExtensionTranslateSkipDrillSlide();
       lf.warn("bg", "API gövdesi tanınmadı — hata durumu yazıldı", {
         httpDurum: res.status,
         okAlan: data.ok,
@@ -661,6 +792,7 @@ async function runTranslate(
       opts?.parentSentence,
       opts?.drillDown,
     );
+    if (skipIfTranslateSuperseded(requestId)) return;
     if (via) {
       const done: TranslateUiState = {
         status: "done",
@@ -670,14 +802,16 @@ async function runTranslate(
         parentSentence: via.parentSentence,
         fromCache: via.fromCache,
       };
+      if (skipIfTranslateSuperseded(requestId)) return;
       await chrome.storage.local.set({
         translateUi: done,
         extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
         extensionAuthenticated: true,
-        ...(opts?.drillDown === true
+        ...(opts?.drillDown === true && opts?.refresh !== true
           ? { extensionTranslateMainSlide: "forward" as const }
           : {}),
       });
+      clearExtensionTranslateSkipDrillSlide();
       void fetchTranslateHistory();
       lf.info("bg", "Çeviri bitti (köprü, ağ hatası sonrası)", {
         tür: via.envelope.kind,
@@ -690,7 +824,9 @@ async function runTranslate(
       message:
         "Could not reach the server. Is Next.js running (npm run dev) and is the API URL correct?",
     };
+    if (skipIfTranslateSuperseded(requestId)) return;
     await chrome.storage.local.set({ translateUi: err });
+    clearExtensionTranslateSkipDrillSlide();
     lf.error("bg", "Çeviri başarısız: sunucuya ulaşılamadı", {
       hata: String(ilk),
       origin,
@@ -701,13 +837,21 @@ async function runTranslate(
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "TRANSLATE_NAV_BACK") {
     void (async () => {
-      const snap = await chrome.storage.local.get("extensionTranslateNavStack");
+      const snap = await chrome.storage.local.get([
+        "extensionTranslateNavStack",
+        "translateUi",
+      ]);
       const stack =
         (snap.extensionTranslateNavStack as TranslateUiState[] | undefined) ?? [];
       if (stack.length === 0) {
         sendResponse({ ok: false });
         return;
       }
+      const outgoingUi = snap.translateUi as TranslateUiState | undefined;
+      const outgoingSnapshot =
+        outgoingUi !== undefined
+          ? (JSON.parse(JSON.stringify(outgoingUi)) as TranslateUiState)
+          : undefined;
       const restored = stack[stack.length - 1]!;
       const nextStack = stack.slice(0, -1);
       const badge = metaBadgeFromDoneUi(restored);
@@ -717,6 +861,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         ...(badge ? { extensionLastMetaBadgeLabel: badge } : {}),
         extensionPanelSurface: "translate",
         extensionTranslateMainSlide: "back" as const,
+        ...(outgoingSnapshot ? { extensionTranslateNavBackOutgoing: outgoingSnapshot } : {}),
       });
       sendResponse({ ok: true });
     })();
@@ -781,6 +926,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message?.type === "REQUEST_AUTH_REFRESH") {
     void syncSettingsFromServer().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (message?.type === "RESYNC_EXTENSION") {
+    void (async () => {
+      try {
+        await fullExtensionResync();
+        sendResponse({ ok: true });
+      } catch {
+        sendResponse({ ok: false });
+      }
+    })();
     return true;
   }
   return undefined;

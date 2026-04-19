@@ -64,6 +64,10 @@
     },
     "errors": {
       "loadFailed": "Dashboard data could not be loaded."
+    },
+    "extension": {
+      "title": "Browser extension",
+      "subtitle": "Install or update from the same package the site advertises — compare versions below."
     }
   },
   "settings": {
@@ -100,7 +104,20 @@
       "extensionId": "Extension ID",
       "description": "Your browser extension is currently synchronizing neural context and vocabulary maps in real-time across all devices.",
       "resyncButton": "Re-sync Ecosystem",
-      "downloadButton": "Download extension (.zip)"
+      "downloadButton": "Download extension (.zip)",
+      "packagedVersionLabel": "Current web package",
+      "latestBuildLine": "Latest build on this site: v{version}",
+      "installedBuildLine": "Extension in this browser: v{version}",
+      "extensionNotDetectedHint": "Open this site with the Chrome extension enabled to detect your installed build.",
+      "updateAvailableNotice": "Your extension is older than the package here. Download the latest .zip below and reinstall.",
+      "mobileExtensionNote": "The .zip extension is for desktop Chrome. On this device, use the web app; native apps are coming soon.",
+      "appStoreCta": "Download app",
+      "appStoreButtonAria": "App Store — coming soon, not yet available",
+      "googlePlayComingSoon": "Google Play — Coming soon",
+      "googlePlayButtonAria": "Google Play — coming soon, not yet available",
+      "resyncWebInProgress": "Syncing…",
+      "resyncWebSuccess": "Synced: settings refreshed from the server.",
+      "resyncWebError": "Could not refresh settings. Check your connection and try again."
     },
     "billing": {
       "title": "Billing & Premium",

@@ -64,6 +64,10 @@
     },
     "errors": {
       "loadFailed": "Panel verileri yüklenemedi."
+    },
+    "extension": {
+      "title": "Tarayıcı uzantısı",
+      "subtitle": "İndirme paketiyle aşağıdaki sürümü karşılaştır — güncel .zip’i buradan al."
     }
   },
   "settings": {
@@ -100,7 +104,20 @@
       "extensionId": "Uzantı Kimliği",
       "description": "Tarayıcı uzantın şu anda tüm cihazlarda nöral bağlamı ve kelime haritalarını gerçek zamanlı olarak senkronize ediyor.",
       "resyncButton": "Ekosistemi tekrar senkronize et",
-      "downloadButton": "Uzantıyı indir (.zip)"
+      "downloadButton": "Uzantıyı indir (.zip)",
+      "packagedVersionLabel": "Web’deki güncel paket",
+      "latestBuildLine": "Bu sitedeki güncel sürüm: v{version}",
+      "installedBuildLine": "Bu tarayıcıdaki uzantı: v{version}",
+      "extensionNotDetectedHint": "Yüklü sürümü görmek için Chrome uzantısıyla bu siteyi aç.",
+      "updateAvailableNotice": "Uzantın buradaki paketten eski. Aşağıdan en son .zip’i indirip yeniden kur.",
+      "mobileExtensionNote": ".zip uzantı paketi masaüstü Chrome içindir. Bu cihazda web uygulamasını kullanın; yerel uygulamalar yakında.",
+      "appStoreCta": "Uygulamayı indir",
+      "appStoreButtonAria": "App Store — çok yakında, henüz yayında değil",
+      "googlePlayComingSoon": "Google Play — Çok yakında",
+      "googlePlayButtonAria": "Google Play — çok yakında, henüz yayında değil",
+      "resyncWebInProgress": "Senkronize ediliyor…",
+      "resyncWebSuccess": "Senkronize edildi: ayarlar sunucudan yenilendi.",
+      "resyncWebError": "Ayarlar yenilenemedi. Bağlantını kontrol edip tekrar dene."
     },
     "billing": {
       "title": "Faturalandırma ve Premium",

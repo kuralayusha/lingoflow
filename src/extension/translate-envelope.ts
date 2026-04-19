@@ -10,6 +10,8 @@ export type TranslateSuccessEnvelope = {
   wordAnalysisId?: string;
   /** translate_user_tracked_words id — takipte dolu yer imi */
   libraryTrackedEntryId?: string | null;
+  /** Uzantı: POST tamamlanmadan yer imi görünümü (sunucudan gelmez) */
+  libraryTrackedOptimistic?: boolean;
   sourceLang: string;
   targetLang: string;
   isPrivate: boolean;
@@ -81,12 +83,15 @@ export function langBadgeLabel(sourceCode: string, targetCode: string): string {
   }
 }
 
+/** Uzantı rozeti — geliştirici için içerik türü parantez içinde (kind / API ile uyumlu). */
 export function metaBadgeFromEnvelope(e: TranslateSuccessEnvelope): string {
-  return langBadgeLabel(e.sourceLang, e.targetLang);
+  return `${langBadgeLabel(e.sourceLang, e.targetLang)} (${e.kind})`;
 }
 
 export function metaBadgeFromLearner(r: LearnerAnalysisJson): string {
-  return `${r.sourceLanguageName} → ${r.targetLanguageName}`;
+  const sl = r.sourceLanguage.trim().toLowerCase().slice(0, 8);
+  const tl = r.targetLanguage.trim().toLowerCase().slice(0, 8);
+  return `${langBadgeLabel(sl.length >= 2 ? sl : "en", tl.length >= 2 ? tl : "en")} (${r.inputType})`;
 }
 
 /**

@@ -1,6 +1,18 @@
 import { DEFAULT_APP_ORIGIN } from "./config";
 import { lf, lfPreview } from "./ext-logger";
 
+/** Web uygulaması (aynı sekmede) yüklü uzantı sürümünü DOM üzerinden okuyabilsin */
+function publishInstalledExtensionVersion(): void {
+  try {
+    const v = chrome.runtime.getManifest().version;
+    document.documentElement.setAttribute("data-lf-extension-version", v);
+  } catch {
+    /* ignore */
+  }
+}
+
+publishInstalledExtensionVersion();
+
 const CHIP_ID = "lingoflow-ext-chip";
 const LEGACY_CHIP_ID = "translate-ext-chip";
 /** Eski uzantı sürümlerinin bıraktığı #translate-ext-chip-style ile çakışmayı önler */
@@ -145,8 +157,8 @@ function showChip(rect: DOMRect, text: string): void {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "lingoflow-ext-chip__btn";
-  btn.setAttribute("aria-label", "Seçimi analiz et");
-  btn.setAttribute("title", "LingoFlow — analiz");
+  btn.setAttribute("aria-label", "Analyze selection");
+  btn.setAttribute("title", "LingoFlow — analyze");
   btn.innerHTML = CHIP_ICON_SVG;
 
   btn.addEventListener("click", (e) => {

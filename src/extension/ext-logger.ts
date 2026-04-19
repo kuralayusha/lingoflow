@@ -16,15 +16,15 @@ const SCOPE: Record<
 > = {
   bg: {
     style: "color:#7dd3fc;font-weight:600",
-    label: "Arka plan",
+    label: "Background",
   },
   content: {
     style: "color:#86efac;font-weight:600",
-    label: "İçerik",
+    label: "Content",
   },
   panel: {
     style: "color:#fcd34d;font-weight:600",
-    label: "Yan panel",
+    label: "Side panel",
   },
 };
 

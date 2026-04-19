@@ -19,13 +19,34 @@ const envLocalPath = join(root, ".env.local");
 if (existsSync(envPath)) loadEnvFile(envPath);
 if (existsSync(envLocalPath)) loadEnvFile(envLocalPath);
 
-const buildAppOrigin = (process.env.NEXT_PUBLIC_APP_URL ?? "")
-  .trim()
-  .replace(/\/$/, "");
+/** `npm run build:extension-zip` → gömülü varsayılan origin için prod URL kullan */
+const embedProd = process.argv.includes("--embed-prod");
+
+function normalizeOrigin(value) {
+  return (value ?? "").trim().replace(/\/$/, "");
+}
+
+let buildAppOrigin = "";
+if (embedProd) {
+  buildAppOrigin = normalizeOrigin(process.env.NEXT_PUBLIC_PROD_APP_URL);
+  if (!buildAppOrigin) {
+    console.error(
+      "NEXT_PUBLIC_PROD_APP_URL tanımlı değil; zip paketi için .env / .env.local içinde prod kök URL gerekli.",
+    );
+    process.exit(1);
+  }
+} else {
+  buildAppOrigin = normalizeOrigin(process.env.NEXT_PUBLIC_APP_URL);
+}
+
 const defaultAppOrigin = buildAppOrigin || "http://localhost:3000";
 const define = {
   __LINGOFLOW_APP_ORIGIN__: JSON.stringify(defaultAppOrigin),
 };
+
+if (embedProd) {
+  console.log("Gömülü origin:", defaultAppOrigin);
+}
 
 mkdirSync(out, { recursive: true });
 

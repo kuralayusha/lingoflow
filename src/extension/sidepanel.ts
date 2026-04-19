@@ -1,8 +1,8 @@
 import {
   DEFAULT_EXTENSION_UI,
-  mergeExtensionUi,
   type ExtensionUiLabels,
 } from "../lib/extension-ui";
+import { LANGUAGE_OPTIONS } from "../lib/languages";
 import { DEFAULT_APP_ORIGIN } from "./config";
 import {
   renderResultMetaRow,
@@ -11,6 +11,8 @@ import {
 } from "./render-translate-html";
 import {
   libraryLearnerToSuccessEnvelope,
+  metaBadgeFromEnvelope,
+  metaBadgeFromLearner,
   normalizeTranslateUiFromStorage,
   type LearnerAnalysisJson,
   type TranslateUiState,
@@ -18,8 +20,131 @@ import {
 
 const BD_SEG_MOD = 6;
 
+/** `lf-main-slide-enter-*` ile sidepanel.css — geri boyamayı bu süre erteleriz */
+const MAIN_DRILL_SLIDE_MS = 320;
+
+/** Panel chrome: section titles, tooltips, language names in dropdowns, history dates — always English. */
+const EXTENSION_PANEL_LOCALE = "en";
+
+let deferredNavBackPaintTimer: ReturnType<typeof setTimeout> | null = null;
+/** Drill geri finalize (transition fallback); paint() girişinde iptal edilmez — ara storage ile takılı kalmayı önler */
+let deferredNavBackCleanupTimer: ReturnType<typeof setTimeout> | null = null;
+/** Geçiş bitişinde finalize — yeni geri navigasyon veya tam cancel ile geçersiz kılınır */
+let navBackDrillFinalizeSession = 0;
+
+function cancelDeferredNavBackSlideDelay(): void {
+  if (deferredNavBackPaintTimer !== null) {
+    clearTimeout(deferredNavBackPaintTimer);
+    deferredNavBackPaintTimer = null;
+  }
+}
+
+function cancelDeferredNavBackDrillCleanupTimer(): void {
+  if (deferredNavBackCleanupTimer !== null) {
+    clearTimeout(deferredNavBackCleanupTimer);
+    deferredNavBackCleanupTimer = null;
+  }
+}
+
+/** Eski tek sütun slide gecikmesi + drill finalize’i birlikte keser (yeni geri basışı vb.) */
+function cancelDeferredNavBackPaint(): void {
+  cancelDeferredNavBackSlideDelay();
+  cancelDeferredNavBackDrillCleanupTimer();
+  navBackDrillFinalizeSession += 1;
+}
+
+function finalizeNavBackDrillToSinglePane(): void {
+  void chrome.storage.local.remove("extensionTranslateNavBackOutgoing").then(() =>
+    chrome.storage.local.get("translateUi").then((data) => {
+      render(data.translateUi);
+    }),
+  );
+}
+
+/**
+ * Kapatma animasyonu bitince (transitionend veya fallback) outbound snapshot silinir ve tek düzlem boyanır.
+ * Böylece sağ panel DOM’da kalmaz ve pointer-events kilidi kalkar.
+ */
+function scheduleNavBackDrillFinalizeAfterClose(scope: HTMLElement): void {
+  const sessionAtSchedule = navBackDrillFinalizeSession;
+  const el = scope.querySelector("[data-main-drill-nav-back]");
+  if (!(el instanceof HTMLElement)) {
+    finalizeNavBackDrillToSinglePane();
+    return;
+  }
+
+  const reduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) {
+    finalizeNavBackDrillToSinglePane();
+    return;
+  }
+
+  cancelDeferredNavBackDrillCleanupTimer();
+
+  let done = false;
+  const finish = (): void => {
+    if (sessionAtSchedule !== navBackDrillFinalizeSession) return;
+    if (done) return;
+    done = true;
+    el.removeEventListener("transitionend", onEnd);
+    if (deferredNavBackCleanupTimer !== null) {
+      clearTimeout(deferredNavBackCleanupTimer);
+      deferredNavBackCleanupTimer = null;
+    }
+    finalizeNavBackDrillToSinglePane();
+  };
+
+  const onEnd = (e: TransitionEvent): void => {
+    if (e.target !== el || e.propertyName !== "transform") return;
+    finish();
+  };
+
+  el.addEventListener("transitionend", onEnd);
+  deferredNavBackCleanupTimer = setTimeout(finish, MAIN_DRILL_SLIDE_MS + 120);
+
+  closeMainDrillNavBackAnimated(scope);
+}
+
+function badgeLabelFromDoneState(state: TranslateUiState): string {
+  if (state.status !== "done") return "—";
+  return state.source === "library"
+    ? metaBadgeFromLearner(state.result)
+    : metaBadgeFromEnvelope(state.envelope);
+}
+
+/** Geri beklerken üstteki içerik henüz boyanmadan mevcut analizi sağa kaydırır */
+function attachNavBackExitAnimation(): void {
+  const main = root.querySelector(".panel-plane--main");
+  if (!(main instanceof HTMLElement)) return;
+  const slideRoot = main.querySelector(".main-slide-root");
+  if (slideRoot instanceof HTMLElement) {
+    slideRoot.classList.add("extension-nav-back-exit");
+    return;
+  }
+  const first = main.firstElementChild;
+  if (first instanceof HTMLElement) {
+    first.classList.add("extension-nav-back-exit");
+  }
+}
+
+/** Lucide history — translate meta ile aynı (boş/idle çubukta) */
+const HISTORY_OPEN_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
+
 /** Lucide `languages` — çeviri / çözümleme görünümüne dön (içerik çipiyle aynı sembol) */
 const HISTORY_BACK_ICON_SVG = `<svg class="history-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
+
+/** Lucide `settings` — uzantı ayarları */
+const EXTENSION_SETTINGS_ICON_SVG = `<svg class="extension-settings-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+/** Geri — history listesine */
+const EXTENSION_SETTINGS_BACK_ICON_SVG = `<svg class="extension-settings-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
+
+type ExtensionLibrarySubView = "list" | "settings";
+
+/** openLibrarySettingsPanel: ilk boyamada --settings sınıfını atlama (sonra RAF ile eklenir) */
+let deferLibrarySettingsSlideClassOnce = false;
 
 type ExtensionLibraryRecentState = {
   items: Array<{
@@ -35,6 +160,122 @@ type ExtensionLibraryRecentState = {
   errorMessage?: string;
   fetchedAt?: number;
 };
+
+/** Background history senkronunda doldurulur — ayarlar paneli ilk boyamada titremesin */
+type ExtensionSettingsPanelCache = {
+  authenticated: boolean;
+  displayName: string;
+  sourceLanguage: string | null;
+  targetLanguage: string;
+  autoAddToLibrary: boolean;
+  fetchedAt: number;
+};
+
+function normalizeTargetLangCode(code: string): string {
+  let t = code.trim() || "en";
+  if (!LANGUAGE_OPTIONS.some((o) => o.code === t)) t = "en";
+  return t;
+}
+
+function languageSourceOptionsHtml(
+  uiLocale: string,
+  ui: ExtensionUiLabels,
+  selectedCode: string | null,
+): string {
+  const optAutoSel = selectedCode == null || selectedCode === "" ? " selected" : "";
+  const parts = [
+    `<option value=""${optAutoSel}>${escapeHtml(ui.extensionSettingsSourceAuto)}</option>`,
+  ];
+  for (const { code } of LANGUAGE_OPTIONS) {
+    const label = languageLabelDisplay(code, uiLocale);
+    const sel = selectedCode != null && selectedCode !== "" && selectedCode === code ? " selected" : "";
+    parts.push(`<option value="${escapeAttr(code)}"${sel}>${escapeHtml(label)}</option>`);
+  }
+  return parts.join("");
+}
+
+function languageTargetOptionsHtml(uiLocale: string, selectedCode: string): string {
+  const t = normalizeTargetLangCode(selectedCode);
+  return LANGUAGE_OPTIONS.map(({ code }) => {
+    const label = languageLabelDisplay(code, uiLocale);
+    const sel = t === code ? " selected" : "";
+    return `<option value="${escapeAttr(code)}"${sel}>${escapeHtml(label)}</option>`;
+  }).join("");
+}
+
+function settingsCacheMatchesPayload(
+  cache: ExtensionSettingsPanelCache | undefined,
+  display: string,
+  sourceLanguage: string | null,
+  targetLanguage: string,
+  autoAddToLibrary: boolean,
+): boolean {
+  if (!cache?.authenticated) return false;
+  return (
+    cache.displayName === display &&
+    cache.sourceLanguage === sourceLanguage &&
+    normalizeTargetLangCode(cache.targetLanguage) === normalizeTargetLangCode(targetLanguage) &&
+    cache.autoAddToLibrary === autoAddToLibrary
+  );
+}
+
+function panelCacheFromSettingsGet(j: {
+  name?: string;
+  email?: string;
+  sourceLanguage?: string | null;
+  targetLanguage?: string;
+  autoAddToLibrary?: boolean;
+}): ExtensionSettingsPanelCache {
+  const display =
+    (j.name && String(j.name).trim()) ||
+    (j.email && String(j.email).trim()) ||
+    "—";
+  const srcRaw = j.sourceLanguage;
+  const sourceLanguage =
+    srcRaw == null || String(srcRaw).trim() === ""
+      ? null
+      : String(srcRaw).trim();
+  return {
+    authenticated: true,
+    displayName: display,
+    sourceLanguage,
+    targetLanguage: normalizeTargetLangCode((j.targetLanguage ?? "en").trim() || "en"),
+    autoAddToLibrary: j.autoAddToLibrary !== false,
+    fetchedAt: Date.now(),
+  };
+}
+
+function showExtensionResyncOverlay(ui: ExtensionUiLabels): void {
+  document.getElementById("extension-resync-overlay")?.remove();
+  const wrap = document.createElement("div");
+  wrap.id = "extension-resync-overlay";
+  wrap.className = "extension-resync-overlay";
+  wrap.setAttribute("role", "status");
+  wrap.setAttribute("aria-live", "polite");
+  wrap.innerHTML = `
+    <div class="extension-resync-spinner" aria-hidden="true"></div>
+    <span class="sr-only">${escapeHtml(ui.extensionSettingsResyncing)}</span>`;
+  document.body.appendChild(wrap);
+}
+
+function removeExtensionResyncOverlay(): void {
+  document.getElementById("extension-resync-overlay")?.remove();
+}
+
+async function mergeExtensionSettingsPanelCache(
+  partial: Partial<ExtensionSettingsPanelCache>,
+): Promise<void> {
+  const snap = await chrome.storage.local.get("extensionSettingsPanelCache");
+  const prev = snap.extensionSettingsPanelCache as ExtensionSettingsPanelCache | undefined;
+  if (!prev?.authenticated) return;
+  await chrome.storage.local.set({
+    extensionSettingsPanelCache: {
+      ...prev,
+      ...partial,
+      fetchedAt: Date.now(),
+    },
+  });
+}
 
 const panelRoot = document.getElementById("root");
 if (!panelRoot) throw new Error("root missing");
@@ -88,51 +329,47 @@ async function getLabelsForRender(state: unknown): Promise<ExtensionUiLabels> {
     "apiOrigin",
   ]);
 
-  if (
+  const cacheOk =
     stored.extensionUiLang === desired &&
     stored.extensionUi &&
-    typeof stored.extensionUi === "object"
-  ) {
-    return mergeExtensionUi(stored.extensionUi);
-  }
+    typeof stored.extensionUi === "object";
 
-  const origin =
-    typeof stored.apiOrigin === "string" && stored.apiOrigin.length > 0
-      ? stored.apiOrigin.replace(/\/$/, "")
-      : DEFAULT_APP_ORIGIN;
+  if (!cacheOk) {
+    const origin =
+      typeof stored.apiOrigin === "string" && stored.apiOrigin.length > 0
+        ? stored.apiOrigin.replace(/\/$/, "")
+        : DEFAULT_APP_ORIGIN;
 
-  try {
-    const res = await fetch(`${origin}/api/settings`, {
-      credentials: "include",
-    });
-    const j = (await res.json()) as {
-      ok?: boolean;
-      authenticated?: boolean;
-      targetLanguage?: string;
-      extensionUi?: unknown;
-      autoAddToLibrary?: boolean;
-    };
-    if (j.ok) {
-      const patch: Record<string, unknown> = {};
-      if (j.authenticated === true) {
-        patch.extensionAuthenticated = true;
+    try {
+      const res = await fetch(`${origin}/api/settings`, {
+        credentials: "include",
+      });
+      const j = (await res.json()) as {
+        ok?: boolean;
+        authenticated?: boolean;
+        targetLanguage?: string;
+        extensionUi?: unknown;
+        autoAddToLibrary?: boolean;
+      };
+      if (j.ok) {
+        const patch: Record<string, unknown> = {};
+        if (j.authenticated === true) {
+          patch.extensionAuthenticated = true;
+        }
+        if (j.extensionUi && typeof j.extensionUi === "object") {
+          patch.extensionUi = j.extensionUi;
+          patch.extensionUiLang = j.targetLanguage ?? "en";
+        }
+        if (typeof j.autoAddToLibrary === "boolean") {
+          patch.extensionAutoAddToLibrary = j.autoAddToLibrary;
+        }
+        if (Object.keys(patch).length > 0) {
+          await chrome.storage.local.set(patch);
+        }
       }
-      if (j.extensionUi && typeof j.extensionUi === "object") {
-        patch.extensionUi = j.extensionUi;
-        patch.extensionUiLang = j.targetLanguage ?? "en";
-      }
-      if (typeof j.autoAddToLibrary === "boolean") {
-        patch.extensionAutoAddToLibrary = j.autoAddToLibrary;
-      }
-      if (Object.keys(patch).length > 0) {
-        await chrome.storage.local.set(patch);
-      }
-      if (j.extensionUi && typeof j.extensionUi === "object") {
-        return mergeExtensionUi(j.extensionUi);
-      }
+    } catch {
+      /* ignore */
     }
-  } catch {
-    /* use defaults */
   }
 
   return { ...DEFAULT_EXTENSION_UI };
@@ -494,7 +731,127 @@ function formatHistoryWhen(iso: string, uiLocale: string): string {
   }
 }
 
-function renderLibraryPanel(
+async function patchExtensionVersionUi(
+  scope: HTMLElement,
+  ui: ExtensionUiLabels,
+): Promise<void> {
+  const lineEl = scope.querySelector("#ext-settings-version-line");
+  const bannerEl = scope.querySelector("#ext-settings-update-banner");
+  if (!(lineEl instanceof HTMLElement) || !(bannerEl instanceof HTMLElement)) {
+    return;
+  }
+
+  const installed = chrome.runtime.getManifest().version;
+  lineEl.textContent = ui.extensionSettingsVersionChecking;
+  bannerEl.textContent = "";
+  bannerEl.classList.add("extension-settings__update-banner--hidden");
+
+  const stored = await chrome.storage.local.get("apiOrigin");
+  const origin =
+    typeof stored.apiOrigin === "string" && stored.apiOrigin.length > 0
+      ? stored.apiOrigin.replace(/\/$/, "")
+      : DEFAULT_APP_ORIGIN;
+
+  try {
+    const res = await fetch(`${origin}/api/extension/version`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clientVersion: installed }),
+      credentials: "include",
+    });
+    const j = (await res.json()) as {
+      latestVersion?: string;
+      outdated?: boolean;
+    };
+    const latest =
+      typeof j.latestVersion === "string" && j.latestVersion.trim()
+        ? j.latestVersion.trim()
+        : installed;
+    lineEl.textContent = ui.extensionSettingsVersionLine
+      .replace("{installed}", installed)
+      .replace("{latest}", latest);
+    if (j.outdated === true) {
+      bannerEl.textContent = ui.extensionSettingsUpdateAvailable;
+      bannerEl.classList.remove("extension-settings__update-banner--hidden");
+    }
+  } catch {
+    lineEl.textContent = ui.extensionSettingsVersionLine
+      .replace("{installed}", installed)
+      .replace("{latest}", "—");
+  }
+}
+
+function renderExtensionSettingsPanel(
+  ui: ExtensionUiLabels,
+  uiLocale: string,
+  settingsPageHref: string,
+  settingsCache: ExtensionSettingsPanelCache | undefined,
+): string {
+  const nameText = (() => {
+    if (!settingsCache) return ui.extensionSettingsLoading;
+    if (!settingsCache.authenticated) return "—";
+    return settingsCache.displayName || "—";
+  })();
+  const hintText = (() => {
+    if (!settingsCache) return ui.extensionSettingsAccountHint;
+    if (!settingsCache.authenticated) return ui.idleLoggedOutHint;
+    return ui.extensionSettingsAccountHint;
+  })();
+
+  const srcSel =
+    settingsCache?.authenticated === true ? settingsCache.sourceLanguage : null;
+  const tgtSel =
+    settingsCache?.authenticated === true
+      ? normalizeTargetLangCode(settingsCache.targetLanguage)
+      : "en";
+
+  const sourceOpts = languageSourceOptionsHtml(uiLocale, ui, srcSel);
+  const targetOpts = languageTargetOptionsHtml(uiLocale, tgtSel);
+
+  const autoChecked =
+    settingsCache?.authenticated === true && settingsCache.autoAddToLibrary !== false;
+  const autoAttr = autoChecked ? " checked" : "";
+
+  return `
+    <div class="extension-settings">
+      <div class="extension-settings__top">
+        <h2 class="extension-settings__title">${escapeHtml(ui.extensionSettingsTitle)}</h2>
+        <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="library-settings-back-btn" title="${escapeAttr(ui.extensionSettingsBackTitle)}" aria-label="${escapeAttr(ui.extensionSettingsBackTitle)}">${EXTENSION_SETTINGS_BACK_ICON_SVG}</button>
+      </div>
+      <div class="extension-settings__body">
+        <section class="extension-settings__card">
+          <p class="extension-settings__name" id="ext-settings-display-name">${escapeHtml(nameText)}</p>
+          <p class="muted extension-settings__hint" id="ext-settings-account-hint">${escapeHtml(hintText)}</p>
+        </section>
+        <label class="extension-settings__field">
+          <span class="extension-settings__label">${escapeHtml(ui.extensionSettingsSourceLabel)}</span>
+          <select id="ext-settings-source" class="extension-settings__select" autocomplete="off">
+            ${sourceOpts}
+          </select>
+        </label>
+        <label class="extension-settings__field">
+          <span class="extension-settings__label">${escapeHtml(ui.extensionSettingsTargetLabel)}</span>
+          <select id="ext-settings-target" class="extension-settings__select" autocomplete="off">
+            ${targetOpts}
+          </select>
+        </label>
+        <label class="extension-settings__switch-row">
+          <span class="extension-settings__label">${escapeHtml(ui.extensionSettingsAutoLibrary)}</span>
+          <input type="checkbox" id="ext-settings-auto-library" class="extension-settings__switch"${autoAttr} />
+        </label>
+      </div>
+      <div class="extension-settings__version-block">
+        <p class="extension-settings__version-line muted" id="ext-settings-version-line"></p>
+        <div class="extension-settings__update-banner extension-settings__update-banner--hidden" id="ext-settings-update-banner" role="status"></div>
+      </div>
+      <div class="extension-settings__footer">
+        <button type="button" class="extension-settings-resync" id="ext-settings-resync" title="${escapeAttr(ui.extensionSettingsResyncTitle)}">${escapeHtml(ui.extensionSettingsResync)}</button>
+        <a class="extension-settings-visit extension-settings-visit--primary" href="${escapeAttr(settingsPageHref)}" target="_blank" rel="noopener noreferrer" id="ext-settings-visit">${escapeHtml(ui.extensionSettingsVisitWeb)}</a>
+      </div>
+    </div>`;
+}
+
+function renderLibraryListInner(
   ui: ExtensionUiLabels,
   cache: ExtensionLibraryRecentState | undefined,
   uiLocale: string,
@@ -538,10 +895,43 @@ function renderLibraryPanel(
     <div class="library-panel">
       <div class="library-panel__header">
         <h2 class="library-panel__title">${escapeHtml(ui.historyPanelTitle)}</h2>
-        <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-close-btn" title="${escapeAttr(ui.historyBackTitle)}" aria-label="${escapeAttr(ui.historyBack)}">${HISTORY_BACK_ICON_SVG}</button>
+        <div class="library-panel__header-actions">
+          <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="library-settings-open-btn" title="${escapeAttr(ui.extensionSettingsOpenTitle)}" aria-label="${escapeAttr(ui.extensionSettingsOpenTitle)}">${EXTENSION_SETTINGS_ICON_SVG}</button>
+          <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-close-btn" title="${escapeAttr(ui.historyBackTitle)}" aria-label="${escapeAttr(ui.historyBack)}">${HISTORY_BACK_ICON_SVG}</button>
+        </div>
       </div>
       <div class="library-panel__list">${listInner}</div>
       <a class="library-view-all" href="${escapeAttr(libraryHref)}" target="_blank" rel="noopener noreferrer" title="${escapeAttr(ui.historyViewAllTitle)}">${escapeHtml(ui.historyViewAll)}</a>
+    </div>`;
+}
+
+function renderLibraryColumn(
+  ui: ExtensionUiLabels,
+  cache: ExtensionLibraryRecentState | undefined,
+  uiLocale: string,
+  libraryHref: string,
+  settingsPageHref: string,
+  librarySubView: ExtensionLibrarySubView,
+  settingsCache: ExtensionSettingsPanelCache | undefined,
+): string {
+  const listHtml = renderLibraryListInner(ui, cache, uiLocale, libraryHref);
+  const settingsHtml = renderExtensionSettingsPanel(
+    ui,
+    uiLocale,
+    settingsPageHref,
+    settingsCache,
+  );
+  const includeSettingsSlideClass =
+    librarySubView === "settings" && !deferLibrarySettingsSlideClassOnce;
+  const planesClass = includeSettingsSlideClass
+    ? "library-stack-planes library-stack-planes--settings"
+    : "library-stack-planes";
+  return `
+    <div class="library-column">
+      <div class="${planesClass}">
+        <div class="library-stack-plane library-stack-plane--list">${listHtml}</div>
+        <div class="library-stack-plane library-stack-plane--settings">${settingsHtml}</div>
+      </div>
     </div>`;
 }
 
@@ -552,7 +942,7 @@ function renderDone(
   showNavBack = false,
 ): string {
   const a = r.analysis;
-  const badgeLabel = `${r.sourceLanguageName} → ${r.targetLanguageName}`;
+  const badgeLabel = metaBadgeFromLearner(r);
 
   const metaRow = renderResultMetaRow(ui, badgeLabel, fromCache, {
     showNavBack,
@@ -599,6 +989,78 @@ function renderDone(
     ${examplesBlock(r.examples, ui)}`;
 }
 
+/** Tamamlanmış çeviri / kütüphane sonucu için ana kolon HTML (meta satırı dahil) — drill geçişinde anlık görüntü için */
+function renderDoneMainHtml(
+  state: TranslateUiState,
+  ui: ExtensionUiLabels,
+  showNavBack: boolean,
+): string | null {
+  if (state.status !== "done") return null;
+  if (state.source === "library") {
+    const env = libraryLearnerToSuccessEnvelope(state.result);
+    if (env) {
+      return renderTranslateEnvelopeHtml(
+        env,
+        state.result.original,
+        undefined,
+        ui,
+        state.fromCache === true,
+        showNavBack,
+      );
+    }
+    return renderDone(state.result, ui, state.fromCache === true, showNavBack);
+  }
+  return renderTranslateEnvelopeHtml(
+    state.envelope,
+    state.selectionText,
+    state.parentSentence,
+    ui,
+    state.fromCache === true,
+    showNavBack,
+  );
+}
+
+function openMainDrillPlanesAnimated(scope: HTMLElement): void {
+  const el = scope.querySelector("[data-main-drill-planes]");
+  if (!(el instanceof HTMLElement)) return;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.classList.add("main-drill-planes--open");
+    });
+  });
+}
+
+/** Üstte tek meta satırı kullanıldığı için soldaki anlık görüntüdeki iki kopyayı kaldırır (aynı id ve çift araç çubuğu önlenir). */
+function stripDuplicateMetaFromDrillPrev(scope: HTMLElement): void {
+  scope.querySelectorAll(".main-drill-plane--prev .result-meta-row").forEach((el) => {
+    el.remove();
+  });
+  scope.querySelectorAll(".main-drill-plane--prev .translate-selection-anchor").forEach((el) => {
+    el.remove();
+  });
+}
+
+/** Geri drill geçişi: üst meta tek — her iki düzlemdeki yinelenen şerit ve köprü anchor kaldırılır */
+function stripDuplicateMetaFromDrillNavBackPlanes(scope: HTMLElement): void {
+  scope.querySelectorAll(".main-drill-plane .result-meta-row").forEach((el) => {
+    el.remove();
+  });
+  scope.querySelectorAll(".main-drill-plane .translate-selection-anchor").forEach((el) => {
+    el.remove();
+  });
+}
+
+/** Outbound sağ panel, inbound sol: --open ile sağ görünür; kapatınca üst çeviri alanı kayar */
+function closeMainDrillNavBackAnimated(scope: HTMLElement): void {
+  const el = scope.querySelector("[data-main-drill-nav-back]");
+  if (!(el instanceof HTMLElement)) return;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.classList.remove("main-drill-planes--open");
+    });
+  });
+}
+
 function wireRefreshAnalyzeButton(scope: HTMLElement, original: string): void {
   const btn = scope.querySelector("#refresh-analyze-btn");
   if (!(btn instanceof HTMLButtonElement)) return;
@@ -619,10 +1081,261 @@ function setPanelSurfaceAnimated(target: "translate" | "library"): void {
       planes.classList.toggle("panel-planes--library", toLibrary);
     });
   }
-  void chrome.storage.local.set({ extensionPanelSurface: target });
+  void chrome.storage.local.set({
+    extensionPanelSurface: target,
+    extensionLibrarySubView: "list",
+  });
 }
 
-function wireHistoryPanel(scope: HTMLElement): void {
+async function openLibrarySettingsPanel(): Promise<void> {
+  await chrome.storage.local.set({
+    extensionLibrarySubView: "settings",
+    extensionPanelSurface: "library",
+  });
+  deferLibrarySettingsSlideClassOnce = true;
+  try {
+    const { translateUi } = await chrome.storage.local.get("translateUi");
+    await renderAndAwaitPaint(translateUi);
+  } finally {
+    deferLibrarySettingsSlideClassOnce = false;
+  }
+  const stack = root.querySelector(".library-stack-planes");
+  if (!(stack instanceof HTMLElement)) return;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      stack.classList.add("library-stack-planes--settings");
+    });
+  });
+}
+
+async function closeLibrarySettingsPanel(): Promise<void> {
+  const stack = root.querySelector(".library-stack-planes");
+  if (stack instanceof HTMLElement && stack.classList.contains("library-stack-planes--settings")) {
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      stack.classList.remove("library-stack-planes--settings");
+    } else {
+      await new Promise<void>((resolve) => {
+        let done = false;
+        const finish = (): void => {
+          if (done) return;
+          done = true;
+          stack.removeEventListener("transitionend", onEnd);
+          window.clearTimeout(tid);
+          resolve();
+        };
+        const onEnd = (e: TransitionEvent): void => {
+          if (e.target !== stack || e.propertyName !== "transform") return;
+          finish();
+        };
+        stack.addEventListener("transitionend", onEnd);
+        const tid = window.setTimeout(finish, 450);
+        stack.classList.remove("library-stack-planes--settings");
+      });
+    }
+  }
+  await chrome.storage.local.set({ extensionLibrarySubView: "list" });
+}
+
+function wireExtensionSettingsPanel(scope: HTMLElement, ui: ExtensionUiLabels): void {
+  scope.querySelector("#library-settings-open-btn")?.addEventListener("click", () => {
+    void openLibrarySettingsPanel();
+  });
+  scope.querySelector("#library-settings-back-btn")?.addEventListener("click", () => {
+    void closeLibrarySettingsPanel();
+  });
+  scope.querySelector("#ext-settings-resync")?.addEventListener("click", () => {
+    void (async () => {
+      showExtensionResyncOverlay(ui);
+      try {
+        await chrome.runtime.sendMessage({ type: "RESYNC_EXTENSION" });
+      } finally {
+        removeExtensionResyncOverlay();
+        const { translateUi } = await chrome.storage.local.get("translateUi");
+        await renderAndAwaitPaint(translateUi);
+      }
+    })();
+  });
+
+  void (async () => {
+    const { extensionLibrarySubView } = await chrome.storage.local.get(
+      "extensionLibrarySubView",
+    );
+    if (extensionLibrarySubView !== "settings") return;
+
+    const stored = await chrome.storage.local.get(["apiOrigin"]);
+    const origin =
+      typeof stored.apiOrigin === "string" && stored.apiOrigin.length > 0
+        ? stored.apiOrigin.replace(/\/$/, "")
+        : DEFAULT_APP_ORIGIN;
+
+    const nameEl = scope.querySelector("#ext-settings-display-name");
+    const hintEl = scope.querySelector("#ext-settings-account-hint");
+    const sourceSel = scope.querySelector("#ext-settings-source");
+    const targetSel = scope.querySelector("#ext-settings-target");
+    const autoSw = scope.querySelector("#ext-settings-auto-library");
+    const visit = scope.querySelector("#ext-settings-visit");
+
+    if (visit instanceof HTMLAnchorElement) {
+      visit.href = `${origin}/settings`;
+    }
+
+    async function patchJson(body: Record<string, unknown>): Promise<boolean> {
+      try {
+        const res = await fetch(`${origin}/api/settings`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const j = (await res.json()) as { ok?: boolean };
+        return j.ok === true;
+      } catch {
+        return false;
+      }
+    }
+
+    function restoreHint(): void {
+      if (hintEl instanceof HTMLElement) {
+        hintEl.textContent = ui.extensionSettingsAccountHint;
+      }
+    }
+
+    try {
+      const res = await fetch(`${origin}/api/settings`, { credentials: "include" });
+      const j = (await res.json()) as {
+        ok?: boolean;
+        authenticated?: boolean;
+        name?: string;
+        email?: string;
+        sourceLanguage?: string | null;
+        targetLanguage?: string;
+        autoAddToLibrary?: boolean;
+        extensionUi?: unknown;
+      };
+      if (!j.ok) throw new Error("bad");
+      if (j.authenticated !== true) {
+        if (nameEl instanceof HTMLElement) nameEl.textContent = "—";
+        if (hintEl instanceof HTMLElement) hintEl.textContent = ui.idleLoggedOutHint;
+        await chrome.storage.local.remove("extensionSettingsPanelCache");
+        return;
+      }
+
+      const nextCache = panelCacheFromSettingsGet(j);
+      const snap = await chrome.storage.local.get("extensionSettingsPanelCache");
+      const prevCache = snap.extensionSettingsPanelCache as
+        | ExtensionSettingsPanelCache
+        | undefined;
+
+      const uiPatch: Record<string, unknown> = {};
+      if (j.extensionUi && typeof j.extensionUi === "object") {
+        uiPatch.extensionUi = j.extensionUi;
+        uiPatch.extensionUiLang = j.targetLanguage ?? "en";
+      }
+      if (typeof j.autoAddToLibrary === "boolean") {
+        uiPatch.extensionAutoAddToLibrary = j.autoAddToLibrary;
+      }
+
+      const skipDom = settingsCacheMatchesPayload(
+        prevCache,
+        nextCache.displayName,
+        nextCache.sourceLanguage,
+        nextCache.targetLanguage,
+        nextCache.autoAddToLibrary,
+      );
+
+      if (skipDom) {
+        await chrome.storage.local.set({
+          ...uiPatch,
+          extensionSettingsPanelCache: nextCache,
+        });
+      } else {
+        const display =
+          (j.name && String(j.name).trim()) ||
+          (j.email && String(j.email).trim()) ||
+          "—";
+        if (nameEl instanceof HTMLElement) nameEl.textContent = display;
+        restoreHint();
+        if (sourceSel instanceof HTMLSelectElement) {
+          const s = j.sourceLanguage;
+          sourceSel.value = s == null || String(s).trim() === "" ? "" : String(s).trim();
+        }
+        if (targetSel instanceof HTMLSelectElement) {
+          let t = (j.targetLanguage ?? "en").trim() || "en";
+          if (!LANGUAGE_OPTIONS.some((o) => o.code === t)) t = "en";
+          targetSel.value = t;
+        }
+        if (autoSw instanceof HTMLInputElement) {
+          autoSw.checked = j.autoAddToLibrary !== false;
+        }
+        await chrome.storage.local.set({
+          ...uiPatch,
+          extensionSettingsPanelCache: nextCache,
+        });
+      }
+    } catch {
+      if (hintEl instanceof HTMLElement) {
+        hintEl.textContent = ui.extensionSettingsSyncError;
+      }
+    }
+
+    sourceSel?.addEventListener("change", () => {
+      if (!(sourceSel instanceof HTMLSelectElement)) return;
+      const v = sourceSel.value.trim();
+      void patchJson({ sourceLanguage: v === "" ? null : v }).then((ok) => {
+        if (!ok && hintEl instanceof HTMLElement) {
+          hintEl.textContent = ui.extensionSettingsSyncError;
+        } else {
+          restoreHint();
+          if (ok) {
+            void mergeExtensionSettingsPanelCache({
+              sourceLanguage: v === "" ? null : v,
+            });
+          }
+        }
+      });
+    });
+
+    targetSel?.addEventListener("change", () => {
+      if (!(targetSel instanceof HTMLSelectElement)) return;
+      const v = targetSel.value.trim() || "en";
+      void patchJson({ targetLanguage: v }).then((ok) => {
+        if (!ok && hintEl instanceof HTMLElement) {
+          hintEl.textContent = ui.extensionSettingsSyncError;
+        } else {
+          restoreHint();
+          if (ok) {
+            void mergeExtensionSettingsPanelCache({
+              targetLanguage: normalizeTargetLangCode(v),
+            });
+          }
+        }
+      });
+    });
+
+    autoSw?.addEventListener("change", () => {
+      if (!(autoSw instanceof HTMLInputElement)) return;
+      void patchJson({ autoAddToLibrary: autoSw.checked }).then((ok) => {
+        if (!ok && hintEl instanceof HTMLElement) {
+          hintEl.textContent = ui.extensionSettingsSyncError;
+        } else {
+          restoreHint();
+          if (ok) {
+            void mergeExtensionSettingsPanelCache({
+              autoAddToLibrary: autoSw.checked,
+            });
+          }
+        }
+      });
+    });
+  })();
+
+  void patchExtensionVersionUi(scope, ui);
+}
+
+function wireHistoryPanel(scope: HTMLElement, ui: ExtensionUiLabels): void {
   scope.querySelector("#nav-back-btn")?.addEventListener("click", () => {
     void chrome.runtime.sendMessage({ type: "TRANSLATE_NAV_BACK" });
   });
@@ -667,6 +1380,8 @@ async function paint(
   state: TranslateUiState | undefined,
   ui: ExtensionUiLabels,
 ): Promise<void> {
+  /** Drill geri finalize zamanlayıcısı korunur; ara boyamalar geçişi koparmasın */
+  cancelDeferredNavBackSlideDelay();
   document.title = ui.pageTitle;
 
   if (bdTipEl) {
@@ -694,28 +1409,18 @@ async function paint(
   }
 
   if (!state || state.status === "idle") {
-    root.className = "panel content-shell card-scroll";
-    root.innerHTML = `
-      <div class="card state-card">
-        <div class="card-inner">
-          <p class="muted center">${escapeHtml(ui.idleHintBefore)}<strong>${escapeHtml(ui.idleHintStrong)}</strong>${escapeHtml(ui.idleHintMiddle)}<kbd class="kbd">Alt+Shift+T</kbd>${escapeHtml(ui.idleHintAfterKbd)}</p>
-        </div>
-      </div>`;
-    return;
-  }
-
-  if (state.status === "loading") {
-    const loadingWord = state.sourceText.trim().slice(0, 80);
     const extra = await chrome.storage.local.get([
       "extensionPanelSurface",
       "extensionLibraryRecent",
+      "extensionLibrarySubView",
+      "extensionSettingsPanelCache",
       "apiOrigin",
       "extensionUiLang",
-      "extensionLastMetaBadgeLabel",
-      "extensionTranslateNavStack",
     ]);
     const panelSurface =
       extra.extensionPanelSurface === "library" ? "library" : "translate";
+    const librarySubView: ExtensionLibrarySubView =
+      extra.extensionLibrarySubView === "settings" ? "settings" : "list";
     const libraryRecent = extra.extensionLibraryRecent as
       | ExtensionLibraryRecentState
       | undefined;
@@ -728,21 +1433,92 @@ async function paint(
       extra.extensionUiLang.length > 0
         ? extra.extensionUiLang
         : "en";
+    const settingsPanelCache = extra.extensionSettingsPanelCache as
+      | ExtensionSettingsPanelCache
+      | undefined;
+
+    const libraryHtml = renderLibraryColumn(
+      ui,
+      libraryRecent,
+      uiLocale,
+      `${apiOrigin}/library`,
+      `${apiOrigin}/settings`,
+      librarySubView,
+      settingsPanelCache,
+    );
+
+    const idleChromeRow = `
+      <div class="extension-chrome-row">
+        <div class="extension-chrome-actions">
+          <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_OPEN_ICON_SVG}</button>
+        </div>
+      </div>`;
+
+    root.className =
+      "panel content-shell card-scroll panel--split panel--idle-shell";
+    root.innerHTML = `
+      <div class="panel-shell">
+        <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
+          <div class="panel-plane panel-plane--main">
+            ${idleChromeRow}
+            <div class="card state-card">
+              <div class="card-inner">
+                <p class="muted center">${escapeHtml(ui.idleHintBefore)}<strong>${escapeHtml(ui.idleHintStrong)}</strong>${escapeHtml(ui.idleHintMiddle)}<kbd class="kbd">Alt+Shift+T</kbd>${escapeHtml(ui.idleHintAfterKbd)}</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel-plane panel-plane--library">${libraryHtml}</div>
+        </div>
+      </div>`;
+    wireHistoryPanel(root, ui);
+    wireExtensionSettingsPanel(root, ui);
+    return;
+  }
+
+  if (state.status === "loading") {
+    const loadingWord = state.sourceText.trim().slice(0, 80);
+    const extra = await chrome.storage.local.get([
+      "extensionPanelSurface",
+      "extensionLibraryRecent",
+      "extensionLibrarySubView",
+      "extensionSettingsPanelCache",
+      "apiOrigin",
+      "extensionLastMetaBadgeLabel",
+      "extensionTranslateNavStack",
+      "extensionTranslateSkipDrillSlide",
+    ]);
+    const panelSurface =
+      extra.extensionPanelSurface === "library" ? "library" : "translate";
+    const librarySubView: ExtensionLibrarySubView =
+      extra.extensionLibrarySubView === "settings" ? "settings" : "list";
+    const libraryRecent = extra.extensionLibraryRecent as
+      | ExtensionLibraryRecentState
+      | undefined;
+    const settingsPanelCache = extra.extensionSettingsPanelCache as
+      | ExtensionSettingsPanelCache
+      | undefined;
+    const apiOrigin =
+      typeof extra.apiOrigin === "string" && extra.apiOrigin.length > 0
+        ? extra.apiOrigin.replace(/\/$/, "")
+        : DEFAULT_APP_ORIGIN;
+    const uiLocale = EXTENSION_PANEL_LOCALE;
     const rawBadge = extra.extensionLastMetaBadgeLabel;
     const badgeLabel =
       typeof rawBadge === "string" && rawBadge.trim().length > 0
         ? rawBadge.trim()
         : "—";
-    const navStack = extra.extensionTranslateNavStack as
-      | unknown[]
-      | undefined;
-    const showNavBack = (navStack?.length ?? 0) > 0;
+    const navStackRaw = extra.extensionTranslateNavStack as unknown[] | undefined;
+    const navStackArr = Array.isArray(navStackRaw) ? navStackRaw : [];
+    const showNavBack = navStackArr.length > 0;
     const metaRow = renderResultMetaRow(ui, badgeLabel, false, { showNavBack });
-    const libraryHtml = renderLibraryPanel(
+    const libraryHtml = renderLibraryColumn(
       ui,
       libraryRecent,
       uiLocale,
       `${apiOrigin}/library`,
+      `${apiOrigin}/settings`,
+      librarySubView,
+      settingsPanelCache,
     );
     const loadingHero = `
       <div class="source-hero source-hero--word source-hero--loading">
@@ -750,9 +1526,21 @@ async function paint(
       </div>
       <p class="sr-only">${escapeHtml(ui.loadingStatus)}</p>`;
 
-    const heroWordEl = root.querySelector(
-      ".source-hero--loading .source-hero__word",
-    );
+    const rawPrevForDrill =
+      navStackArr.length > 0 ? navStackArr[navStackArr.length - 1] : undefined;
+    const prevForDrill = normalizeTranslateUiFromStorage(rawPrevForDrill);
+    const skipDrillForRefresh = extra.extensionTranslateSkipDrillSlide === true;
+    const useDrillSlide =
+      !skipDrillForRefresh &&
+      panelSurface === "translate" &&
+      navStackArr.length > 0 &&
+      prevForDrill?.status === "done";
+
+    const heroWordEl = useDrillSlide
+      ? root.querySelector(
+          ".main-drill-plane--next .source-hero--loading .source-hero__word",
+        )
+      : root.querySelector(".source-hero--loading .source-hero__word");
     const currentHeroText = (heroWordEl?.textContent ?? "").trim();
     const planesEl = root.querySelector(".panel-planes");
     const wantsLibraryPlane = panelSurface === "library";
@@ -760,17 +1548,41 @@ async function paint(
       planesEl !== null &&
       planesEl.classList.contains("panel-planes--library") ===
         wantsLibraryPlane;
+    const drillLayoutMatches =
+      useDrillSlide === Boolean(root.querySelector("[data-main-drill-planes]"));
     if (
       panelClassMatches &&
+      drillLayoutMatches &&
       heroWordEl !== null &&
       currentHeroText === loadingWord
     ) {
       const libPlane = root.querySelector(".panel-plane--library");
       if (libPlane) {
         libPlane.innerHTML = libraryHtml;
-        wireHistoryPanel(root);
+        wireHistoryPanel(root, ui);
+        wireExtensionSettingsPanel(root, ui);
       }
       return;
+    }
+
+    let mainPlaneBody: string;
+    if (useDrillSlide && prevForDrill.status === "done") {
+      const showNavBackPrev = navStackArr.length > 1;
+      const prevHtml = renderDoneMainHtml(prevForDrill, ui, showNavBackPrev);
+      mainPlaneBody =
+        prevHtml !== null
+          ? `${metaRow}
+      <div class="main-drill-planes" data-main-drill-planes="1">
+        <div class="main-drill-plane main-drill-plane--prev">${prevHtml}</div>
+        <div class="main-drill-plane main-drill-plane--next">
+          ${loadingHero}
+        </div>
+      </div>`
+          : `${metaRow}
+          ${loadingHero}`;
+    } else {
+      mainPlaneBody = `${metaRow}
+          ${loadingHero}`;
     }
 
     root.className = `panel content-shell card-scroll panel--split${showNavBack ? " panel--has-nav-back" : ""}`;
@@ -778,13 +1590,19 @@ async function paint(
       <div class="panel-shell">
         <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
           <div class="panel-plane panel-plane--main">
-            ${metaRow}
-            ${loadingHero}
+            ${mainPlaneBody}
           </div>
           <div class="panel-plane panel-plane--library">${libraryHtml}</div>
         </div>
       </div>`;
-    wireHistoryPanel(root);
+    if (root.querySelector(".main-drill-plane--prev")) {
+      stripDuplicateMetaFromDrillPrev(root);
+    }
+    wireHistoryPanel(root, ui);
+    wireExtensionSettingsPanel(root, ui);
+    if (useDrillSlide && root.querySelector("[data-main-drill-planes]")) {
+      openMainDrillPlanesAnimated(root);
+    }
     return;
   }
 
@@ -802,27 +1620,32 @@ async function paint(
   const extra = await chrome.storage.local.get([
     "extensionPanelSurface",
     "extensionLibraryRecent",
+    "extensionLibrarySubView",
+    "extensionSettingsPanelCache",
     "apiOrigin",
-    "extensionUiLang",
     "extensionTranslateNavStack",
     "extensionTranslateMainSlide",
+    "extensionTranslateNavBackOutgoing",
   ]);
   const panelSurface =
     extra.extensionPanelSurface === "library" ? "library" : "translate";
+  const librarySubView: ExtensionLibrarySubView =
+    extra.extensionLibrarySubView === "settings" ? "settings" : "list";
   const libraryRecent = extra.extensionLibraryRecent as
     | ExtensionLibraryRecentState
+    | undefined;
+  const settingsPanelCache = extra.extensionSettingsPanelCache as
+    | ExtensionSettingsPanelCache
     | undefined;
   const apiOrigin =
     typeof extra.apiOrigin === "string" && extra.apiOrigin.length > 0
       ? extra.apiOrigin.replace(/\/$/, "")
       : DEFAULT_APP_ORIGIN;
-  const uiLocale =
-    typeof extra.extensionUiLang === "string" && extra.extensionUiLang.length > 0
-      ? extra.extensionUiLang
-      : "en";
+  const uiLocale = EXTENSION_PANEL_LOCALE;
 
   const navStack = extra.extensionTranslateNavStack as unknown[] | undefined;
-  const showNavBack = (navStack?.length ?? 0) > 0;
+  const navStackLen = navStack?.length ?? 0;
+  const showNavBack = navStackLen > 0;
 
   const mainHtml =
     state.source === "library"
@@ -853,27 +1676,75 @@ async function paint(
     typeof extra.extensionTranslateMainSlide === "string"
       ? extra.extensionTranslateMainSlide.trim()
       : "";
+  /** Drill yükleme sırasında zaten yatay kaydırma yapıldı; çift animasyonu önle */
+  const skipForwardEnterAnim =
+    mainSlideRaw === "forward" &&
+    navStackLen > 0 &&
+    state.source === "translate" &&
+    state.status === "done";
+  const outgoingForNavBack = normalizeTranslateUiFromStorage(
+    extra.extensionTranslateNavBackOutgoing,
+  );
+  const useNavBackDrill =
+    mainSlideRaw === "back" &&
+    outgoingForNavBack?.status === "done" &&
+    state.status === "done";
+  if (extra.extensionTranslateNavBackOutgoing !== undefined && !useNavBackDrill) {
+    void chrome.storage.local.remove("extensionTranslateNavBackOutgoing");
+  }
   const mainSlideClass =
     state.source === "translate" && state.status === "done"
-      ? mainSlideRaw === "forward"
-        ? "main-slide-root--enter-forward"
-        : mainSlideRaw === "back"
-          ? "main-slide-root--enter-back"
-          : ""
+      ? skipForwardEnterAnim
+        ? ""
+        : mainSlideRaw === "forward"
+          ? "main-slide-root--enter-forward"
+          : mainSlideRaw === "back"
+            ? "main-slide-root--enter-back"
+            : ""
       : "";
   if (mainSlideRaw.length > 0) {
     void chrome.storage.local.remove("extensionTranslateMainSlide");
   }
-  const mainPlaneInner =
-    mainSlideClass.length > 0
+  /** Çok kök düğüm (meta + mode-grid) olmasın: sarıcı yokken exit animasyonu yalnız ilk çocuğa (üst şerit) uygulanırdı. */
+  let paintedNavBackDrill = false;
+  let mainPlaneInner: string;
+  if (useNavBackDrill) {
+    const parentHtml = renderDoneMainHtml(state, ui, navStackLen > 0);
+    const childHtml = renderDoneMainHtml(outgoingForNavBack!, ui, true);
+    const badgeLabel = badgeLabelFromDoneState(state);
+    const metaRowNavBack = renderResultMetaRow(ui, badgeLabel, state.fromCache === true, {
+      showNavBack: navStackLen > 0,
+    });
+    if (parentHtml !== null && childHtml !== null) {
+      paintedNavBackDrill = true;
+      mainPlaneInner = `${metaRowNavBack}
+      <div class="main-drill-planes main-drill-planes--open" data-main-drill-nav-back="1">
+        <div class="main-drill-plane main-drill-plane--prev">${parentHtml}</div>
+        <div class="main-drill-plane main-drill-plane--next">${childHtml}</div>
+      </div>`;
+    } else {
+      const needsMainSlideRoot =
+        state.source === "translate" && state.status === "done";
+      mainPlaneInner = needsMainSlideRoot
+        ? `<div class="main-slide-root ${mainSlideClass}">${mainHtml}</div>`
+        : mainHtml;
+    }
+  } else {
+    const needsMainSlideRoot =
+      state.source === "translate" && state.status === "done";
+    mainPlaneInner = needsMainSlideRoot
       ? `<div class="main-slide-root ${mainSlideClass}">${mainHtml}</div>`
       : mainHtml;
+  }
 
-  const libraryHtml = renderLibraryPanel(
+  const libraryHtml = renderLibraryColumn(
     ui,
     libraryRecent,
     uiLocale,
     `${apiOrigin}/library`,
+    `${apiOrigin}/settings`,
+    librarySubView,
+    settingsPanelCache,
   );
   root.className = `panel content-shell card-scroll panel--split${showNavBack ? " panel--has-nav-back" : ""}`;
   root.innerHTML = `
@@ -883,6 +1754,13 @@ async function paint(
           <div class="panel-plane panel-plane--library">${libraryHtml}</div>
         </div>
       </div>`;
+  if (paintedNavBackDrill) {
+    stripDuplicateMetaFromDrillNavBackPlanes(root);
+    wireHistoryPanel(root, ui);
+    wireExtensionSettingsPanel(root, ui);
+    scheduleNavBackDrillFinalizeAfterClose(root);
+    return;
+  }
   wireBreakdownSpans(root);
   if (state.source === "library") {
     const env = libraryLearnerToSuccessEnvelope(state.result);
@@ -900,7 +1778,8 @@ async function paint(
       parentSentence: state.parentSentence,
     });
   }
-  wireHistoryPanel(root);
+  wireHistoryPanel(root, ui);
+  wireExtensionSettingsPanel(root, ui);
 }
 
 async function renderAndAwaitPaint(raw: unknown): Promise<void> {
@@ -932,6 +1811,48 @@ void chrome.storage.local.get("translateUi").then((data) => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
+
+  const slideCh = changes.extensionTranslateMainSlide;
+  const slideNew =
+    slideCh?.newValue === undefined
+      ? undefined
+      : typeof slideCh.newValue === "string"
+        ? slideCh.newValue.trim()
+        : String(slideCh.newValue);
+  const isNavBackSlide = slideNew === "back";
+
+  /** Geri: iki düzlem (deep dive snapshot + üst çeviri) ile kaydırma; yoksa overflow’un kestiği tek sütun exit + gecikmeli boya. */
+  if (isNavBackSlide && changes.translateUi !== undefined) {
+    cancelDeferredNavBackPaint();
+    void chrome.storage.local
+      .get(["translateUi", "extensionTranslateNavBackOutgoing"])
+      .then((snap) => {
+        const outgoing = normalizeTranslateUiFromStorage(snap.extensionTranslateNavBackOutgoing);
+        const incoming = normalizeTranslateUiFromStorage(snap.translateUi);
+        const useDual =
+          outgoing?.status === "done" && incoming?.status === "done";
+        if (useDual) {
+          render(snap.translateUi);
+          return;
+        }
+        attachNavBackExitAnimation();
+        deferredNavBackPaintTimer = setTimeout(() => {
+          deferredNavBackPaintTimer = null;
+          void chrome.storage.local
+            .remove("extensionTranslateMainSlide")
+            .then(() =>
+              chrome.storage.local.get("translateUi").then((data) => {
+                render(data.translateUi);
+              }),
+            );
+        }, MAIN_DRILL_SLIDE_MS);
+      });
+    return;
+  }
+
+  /** Drill geri finalize’ini geçmiş senkronu vb. iptal etmesin */
+  cancelDeferredNavBackSlideDelay();
+
   if (
     changes.translateUi ||
     changes.extensionAuthenticated ||
@@ -942,6 +1863,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
       render(data.translateUi);
     });
   }
+  /* extensionPanelSurface / extensionLibrarySubView ile paint() tetiklenmez: tam DOM
+   * yeniden çizimi .panel-planes kaydırmasını ve diğer geçişleri kırar. Panel yüzeyi
+   * yalnızca class toggle; ayarlar alt görünümü open/close fonksiyonlarında yeniden çizilir. */
 });
 
 export {};

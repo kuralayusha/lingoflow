@@ -1,8 +1,41 @@
 import type { ExtensionUiLabels } from "../lib/extension-ui";
 
-import type { TranslateSuccessEnvelope, TranslateUiState } from "./translate-envelope";
+import {
+  metaBadgeFromEnvelope,
+  type TranslateSuccessEnvelope,
+  type TranslateUiState,
+} from "./translate-envelope";
 
 const BD_SEG_MOD = 6;
+
+/** Aynı kelime yer imi: yeni tıklama önceki fetch’i iptal eder */
+const bookmarkToggleAbortByWordAnalysisId = new Map<string, AbortController>();
+
+function cloneTranslateUiForRollback(prev: TranslateUiState): TranslateUiState {
+  return typeof structuredClone === "function"
+    ? structuredClone(prev)
+    : (JSON.parse(JSON.stringify(prev)) as TranslateUiState);
+}
+
+async function patchTranslateWordEnvelope(
+  partial: Partial<TranslateSuccessEnvelope>,
+): Promise<void> {
+  const snap = await chrome.storage.local.get("translateUi");
+  const cur = snap.translateUi as TranslateUiState | undefined;
+  if (
+    cur?.status !== "done" ||
+    cur.source !== "translate" ||
+    cur.envelope.kind !== "word"
+  ) {
+    return;
+  }
+  await chrome.storage.local.set({
+    translateUi: {
+      ...cur,
+      envelope: { ...cur.envelope, ...partial },
+    },
+  });
+}
 
 function escapeHtml(s: string): string {
   return s
@@ -149,6 +182,8 @@ export function renderResultMetaRow(
     libraryBookmark?: {
       wordAnalysisId: string;
       trackedEntryId: string | null;
+      /** Sunucu id’si yokken POST beklerken dolu yer imi görünümü */
+      optimisticTracked?: boolean;
       trackTitle: string;
       untrackTitle: string;
     };
@@ -159,7 +194,9 @@ export function renderResultMetaRow(
     ? `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}" aria-label="${escapeAttr(ui.refreshAnalyzeTitle)}">${REFRESH_ANALYZE_ICON_SVG}</button>`
     : "";
   const bm = opts.libraryBookmark;
-  const tracked = Boolean(bm?.trackedEntryId && bm.trackedEntryId.length > 0);
+  const tracked =
+    bm?.optimisticTracked === true ||
+    Boolean(bm?.trackedEntryId && bm.trackedEntryId.length > 0);
   const bookmarkBtn =
     bm && bm.wordAnalysisId.length > 0
       ? `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon library-bookmark-btn${tracked ? " library-bookmark-btn--tracked" : ""}" id="library-bookmark-btn" data-word-analysis-id="${escapeAttr(bm.wordAnalysisId)}" data-tracked-entry-id="${escapeAttr(bm.trackedEntryId ?? "")}" title="${escapeAttr(tracked ? bm.untrackTitle : bm.trackTitle)}" aria-label="${escapeAttr(tracked ? bm.untrackTitle : bm.trackTitle)}" aria-pressed="${tracked ? "true" : "false"}">${BOOKMARK_ICON_SVG}</button>`
@@ -194,16 +231,7 @@ export function renderTranslateEnvelopeHtml(
   fromCache: boolean,
   showNavBack = false,
 ): string {
-  const badge = (() => {
-    try {
-      const dn = new Intl.DisplayNames(["en"], { type: "language" });
-      const s = dn.of(envelope.sourceLang) ?? envelope.sourceLang;
-      const t = dn.of(envelope.targetLang) ?? envelope.targetLang;
-      return `${s} → ${t}`;
-    } catch {
-      return `${envelope.sourceLang} → ${envelope.targetLang}`;
-    }
-  })();
+  const badge = metaBadgeFromEnvelope(envelope);
 
   const d = envelope.data as Record<string, unknown>;
 
@@ -427,8 +455,17 @@ export function renderTranslateEnvelopeHtml(
       ? sectionCard(ui.sectionLemma, lemma)
       : "";
 
-  const waId =
+  const rawWa =
     typeof envelope.wordAnalysisId === "string" ? envelope.wordAnalysisId.trim() : "";
+  const rawRecord =
+    typeof envelope.recordId === "string" ? envelope.recordId.trim() : "";
+  /** Global kelime önbelleği yanıtlarında recordId ile wordAnalysisId aynı v0 satırıdır; bazı istemcilerde yalnız biri gelebilir. */
+  const waId =
+    rawWa.length > 0
+      ? rawWa
+      : envelope.legacyWordCache === true && rawRecord.length > 0
+        ? rawRecord
+        : "";
   const libTrack =
     envelope.libraryTrackedEntryId !== undefined && envelope.libraryTrackedEntryId !== null
       ? String(envelope.libraryTrackedEntryId).trim()
@@ -438,6 +475,7 @@ export function renderTranslateEnvelopeHtml(
       ? {
           wordAnalysisId: waId,
           trackedEntryId: libTrack.length > 0 ? libTrack : null,
+          optimisticTracked: envelope.libraryTrackedOptimistic === true,
           trackTitle: ui.libraryBookmarkTrackTitle,
           untrackTitle: ui.libraryBookmarkUntrackTitle,
         }
@@ -573,69 +611,134 @@ export function wireTranslateEnvelopeInteractions(
 
   root.querySelector("#library-bookmark-btn")?.addEventListener("click", (e) => {
     e.preventDefault();
-    void (async () => {
-      const btn = root.querySelector("#library-bookmark-btn");
-      if (!(btn instanceof HTMLButtonElement)) return;
-      const wa = btn.dataset.wordAnalysisId?.trim() ?? "";
-      if (!wa) return;
-      const { apiOrigin, extensionAuthenticated } = await chrome.storage.local.get([
-        "apiOrigin",
-        "extensionAuthenticated",
-      ]);
-      if (extensionAuthenticated !== true) return;
-      const origin =
-        typeof apiOrigin === "string" && apiOrigin.length > 0
-          ? apiOrigin.replace(/\/$/, "")
-          : "";
-      if (!origin) return;
-      const trackedId = btn.dataset.trackedEntryId?.trim() ?? "";
-      let nextLibraryTrackedEntryId: string | null = null;
-      try {
-        if (trackedId) {
-          const res = await fetch(
-            `${origin}/api/library/entries/${encodeURIComponent(trackedId)}`,
-            { method: "DELETE", credentials: "include" },
-          );
-          if (!res.ok) return;
-          nextLibraryTrackedEntryId = null;
-        } else {
-          const res = await fetch(`${origin}/api/community`, {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ wordAnalysisId: wa }),
-          });
-          if (!res.ok) return;
-          const j = (await res.json()) as {
-            ok?: boolean;
-            data?: { trackedEntryId?: string | null };
-          };
-          if (j.ok !== true || !j.data) return;
-          nextLibraryTrackedEntryId = j.data.trackedEntryId
-            ? String(j.data.trackedEntryId)
-            : null;
-        }
-
-        const snap = await chrome.storage.local.get("translateUi");
-        const prev = snap.translateUi as TranslateUiState | undefined;
-        if (
-          prev?.status === "done" &&
-          prev.source === "translate" &&
-          prev.envelope.kind === "word"
-        ) {
-          await chrome.storage.local.set({
-            translateUi: {
-              ...prev,
-              envelope: {
-                ...prev.envelope,
-                libraryTrackedEntryId: nextLibraryTrackedEntryId,
-              },
-            },
-          });
-        }
-      } catch {
-        // ignore
-      }
-    })();
+    void handleLibraryBookmarkToggle(root);
   });
+}
+
+async function handleLibraryBookmarkToggle(root: HTMLElement): Promise<void> {
+  const btn = root.querySelector("#library-bookmark-btn");
+  if (!(btn instanceof HTMLButtonElement)) return;
+  const wa = btn.dataset.wordAnalysisId?.trim() ?? "";
+  if (!wa) return;
+
+  const { apiOrigin, extensionAuthenticated, translateUi } =
+    await chrome.storage.local.get([
+      "apiOrigin",
+      "extensionAuthenticated",
+      "translateUi",
+    ]);
+  if (extensionAuthenticated !== true) return;
+  const origin =
+    typeof apiOrigin === "string" && apiOrigin.length > 0
+      ? apiOrigin.replace(/\/$/, "")
+      : "";
+  if (!origin) return;
+
+  const prev = translateUi as TranslateUiState | undefined;
+  if (
+    prev?.status !== "done" ||
+    prev.source !== "translate" ||
+    prev.envelope.kind !== "word"
+  ) {
+    return;
+  }
+
+  const env = prev.envelope;
+  const realIdRaw =
+    typeof env.libraryTrackedEntryId === "string"
+      ? env.libraryTrackedEntryId.trim()
+      : "";
+  const realId = realIdRaw.length > 0 ? realIdRaw : "";
+  const optimistic = env.libraryTrackedOptimistic === true;
+
+  /** POST beklerken ikinci tıklama: sadece beklemede kaldır, fetch’i iptal et */
+  if (optimistic && !realId) {
+    bookmarkToggleAbortByWordAnalysisId.get(wa)?.abort();
+    bookmarkToggleAbortByWordAnalysisId.delete(wa);
+    await patchTranslateWordEnvelope({ libraryTrackedOptimistic: false });
+    return;
+  }
+
+  bookmarkToggleAbortByWordAnalysisId.get(wa)?.abort();
+  const ac = new AbortController();
+  bookmarkToggleAbortByWordAnalysisId.set(wa, ac);
+
+  const rollback = cloneTranslateUiForRollback(prev);
+
+  const controllerStillCurrent = (): boolean =>
+    bookmarkToggleAbortByWordAnalysisId.get(wa) === ac;
+
+  try {
+    if (realId && !optimistic) {
+      await patchTranslateWordEnvelope({
+        libraryTrackedEntryId: null,
+        libraryTrackedOptimistic: false,
+      });
+      const res = await fetch(
+        `${origin}/api/library/entries/${encodeURIComponent(realId)}`,
+        { method: "DELETE", credentials: "include", signal: ac.signal },
+      );
+      if (!controllerStillCurrent()) return;
+      if (!res.ok) {
+        await chrome.storage.local.set({ translateUi: rollback });
+      } else {
+        void chrome.runtime.sendMessage({ type: "FETCH_LIBRARY_RECENT" });
+      }
+      if (bookmarkToggleAbortByWordAnalysisId.get(wa) === ac) {
+        bookmarkToggleAbortByWordAnalysisId.delete(wa);
+      }
+      return;
+    }
+
+    if (!realId && !optimistic) {
+      await patchTranslateWordEnvelope({ libraryTrackedOptimistic: true });
+      const res = await fetch(`${origin}/api/community`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wordAnalysisId: wa }),
+        signal: ac.signal,
+      });
+      if (!controllerStillCurrent()) return;
+      if (!res.ok) {
+        await chrome.storage.local.set({ translateUi: rollback });
+        if (bookmarkToggleAbortByWordAnalysisId.get(wa) === ac) {
+          bookmarkToggleAbortByWordAnalysisId.delete(wa);
+        }
+        return;
+      }
+      const j = (await res.json()) as {
+        ok?: boolean;
+        data?: { trackedEntryId?: string | null };
+      };
+      if (!controllerStillCurrent()) return;
+      if (j.ok !== true || !j.data) {
+        await chrome.storage.local.set({ translateUi: rollback });
+        if (bookmarkToggleAbortByWordAnalysisId.get(wa) === ac) {
+          bookmarkToggleAbortByWordAnalysisId.delete(wa);
+        }
+        return;
+      }
+      const nextLibraryTrackedEntryId = j.data.trackedEntryId
+        ? String(j.data.trackedEntryId)
+        : null;
+      await patchTranslateWordEnvelope({
+        libraryTrackedEntryId: nextLibraryTrackedEntryId,
+        libraryTrackedOptimistic: false,
+      });
+      if (bookmarkToggleAbortByWordAnalysisId.get(wa) === ac) {
+        bookmarkToggleAbortByWordAnalysisId.delete(wa);
+      }
+      void chrome.runtime.sendMessage({ type: "FETCH_LIBRARY_RECENT" });
+      return;
+    }
+  } catch (err: unknown) {
+    const aborted = err instanceof DOMException && err.name === "AbortError";
+    if (!aborted) {
+      await chrome.storage.local.set({ translateUi: rollback });
+    }
+    if (bookmarkToggleAbortByWordAnalysisId.get(wa) === ac) {
+      bookmarkToggleAbortByWordAnalysisId.delete(wa);
+    }
+  }
 }

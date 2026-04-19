@@ -54,6 +54,23 @@ export const EXTENSION_UI_KEYS = [
   "historyKindPhrase",
   "libraryBookmarkTrackTitle",
   "libraryBookmarkUntrackTitle",
+  "extensionSettingsTitle",
+  "extensionSettingsAccountHint",
+  "extensionSettingsSourceLabel",
+  "extensionSettingsTargetLabel",
+  "extensionSettingsSourceAuto",
+  "extensionSettingsAutoLibrary",
+  "extensionSettingsVisitWeb",
+  "extensionSettingsResync",
+  "extensionSettingsResyncTitle",
+  "extensionSettingsResyncing",
+  "extensionSettingsOpenTitle",
+  "extensionSettingsBackTitle",
+  "extensionSettingsLoading",
+  "extensionSettingsSyncError",
+  "extensionSettingsVersionChecking",
+  "extensionSettingsVersionLine",
+  "extensionSettingsUpdateAvailable",
 ] as const;
 
 export type ExtensionUiKey = (typeof EXTENSION_UI_KEYS)[number];
@@ -117,6 +134,26 @@ export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
   historyKindPhrase: "Phrase",
   libraryBookmarkTrackTitle: "Add to your study list",
   libraryBookmarkUntrackTitle: "Remove from your study list",
+  extensionSettingsTitle: "Extension settings",
+  extensionSettingsAccountHint:
+    "You are signed in as this account for this browser session.",
+  extensionSettingsSourceLabel: "Default source language",
+  extensionSettingsTargetLabel: "Default target language",
+  extensionSettingsSourceAuto: "Detect automatically",
+  extensionSettingsAutoLibrary: "Add new words to the library automatically",
+  extensionSettingsVisitWeb: "Web settings",
+  extensionSettingsResync: "Resync extension",
+  extensionSettingsResyncTitle:
+    "Reload session, settings, and history from the server",
+  extensionSettingsResyncing: "Syncing extension…",
+  extensionSettingsOpenTitle: "Extension settings",
+  extensionSettingsBackTitle: "Back to history",
+  extensionSettingsLoading: "Loading…",
+  extensionSettingsSyncError: "Could not sync settings.",
+  extensionSettingsVersionChecking: "Checking latest version…",
+  extensionSettingsVersionLine: "Installed v{installed} · Latest v{latest}",
+  extensionSettingsUpdateAvailable:
+    "A newer build is available. Download the .zip from Web settings and reinstall.",
 };
 
 /**

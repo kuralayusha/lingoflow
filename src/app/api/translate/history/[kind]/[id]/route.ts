@@ -18,7 +18,14 @@ import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
 import { isUdType } from "@/lib/translate-prompts/ud-codes";
 import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
-import { normalizeSourceLangCode } from "@/lib/word-analysis-store";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { getTrackedEntryIdForWordAnalysis } from "@/lib/user-tracked-words";
+import {
+  getWordAnalysisV0Row,
+  getWordAnalysisV0RowIfUniqueForTermAndTarget,
+  normalizeSourceLangCode,
+  normalizeTerm,
+} from "@/lib/word-analysis-store";
 import { NextResponse } from "next/server";
 
 const KINDS = ["paragraph", "sentence", "phrase", "word"] as const;
@@ -204,6 +211,32 @@ export async function GET(
     ...dictNorm,
     udHeadCategory: isUdType(dictNorm.udHeadCategory) ? dictNorm.udHeadCategory : "X",
   };
+
+  /** Yer imi / kütüphane takibi translate_word_analyses id ister; geçmiş satırı dictionary kaydıdır. */
+  let wordAnalysisId: string | null = null;
+  const admin = getAdminClient();
+  const term = normalizeTerm(originalText);
+  if (admin && term.length > 0) {
+    let waRow = await getWordAnalysisV0Row(admin, term, sourceLang, targetLang);
+    if (waRow?.meaningJson.inputType === "word") {
+      wordAnalysisId = waRow.id;
+    } else {
+      const uniqueFallback = await getWordAnalysisV0RowIfUniqueForTermAndTarget(
+        admin,
+        term,
+        targetLang,
+      );
+      if (uniqueFallback?.meaningJson.inputType === "word") {
+        wordAnalysisId = uniqueFallback.id;
+      }
+    }
+  }
+
+  const libraryTrackedEntryId =
+    wordAnalysisId && admin
+      ? await getTrackedEntryIdForWordAnalysis(admin, user.id, wordAnalysisId)
+      : null;
+
   log.info("translate_history_detail_ok", { kind, id });
   return NextResponse.json(
     {
@@ -216,6 +249,12 @@ export async function GET(
       data: dictPayload,
       fromCache: true,
       selectionText,
+      ...(wordAnalysisId
+        ? {
+            wordAnalysisId,
+            libraryTrackedEntryId,
+          }
+        : {}),
     },
     { headers: getCorsHeaders(request) },
   );
