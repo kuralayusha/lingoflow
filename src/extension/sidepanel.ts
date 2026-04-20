@@ -938,13 +938,12 @@ function renderLibraryColumn(
 function renderDone(
   r: LearnerAnalysisJson,
   ui: ExtensionUiLabels,
-  fromCache: boolean,
   showNavBack = false,
 ): string {
   const a = r.analysis;
   const badgeLabel = metaBadgeFromLearner(r);
 
-  const metaRow = renderResultMetaRow(ui, badgeLabel, fromCache, {
+  const metaRow = renderResultMetaRow(ui, badgeLabel, {
     showNavBack,
   });
 
@@ -1004,18 +1003,16 @@ function renderDoneMainHtml(
         state.result.original,
         undefined,
         ui,
-        state.fromCache === true,
         showNavBack,
       );
     }
-    return renderDone(state.result, ui, state.fromCache === true, showNavBack);
+    return renderDone(state.result, ui, showNavBack);
   }
   return renderTranslateEnvelopeHtml(
     state.envelope,
     state.selectionText,
     state.parentSentence,
     ui,
-    state.fromCache === true,
     showNavBack,
   );
 }
@@ -1510,7 +1507,10 @@ async function paint(
     const navStackRaw = extra.extensionTranslateNavStack as unknown[] | undefined;
     const navStackArr = Array.isArray(navStackRaw) ? navStackRaw : [];
     const showNavBack = navStackArr.length > 0;
-    const metaRow = renderResultMetaRow(ui, badgeLabel, false, { showNavBack });
+    const metaRow = renderResultMetaRow(ui, badgeLabel, {
+      showNavBack,
+      showRefreshAnalyze: false,
+    });
     const libraryHtml = renderLibraryColumn(
       ui,
       libraryRecent,
@@ -1562,6 +1562,14 @@ async function paint(
         wireHistoryPanel(root, ui);
         wireExtensionSettingsPanel(root, ui);
       }
+      const bSnap = await chrome.storage.local.get("extensionLastMetaBadgeLabel");
+      const rawB = bSnap.extensionLastMetaBadgeLabel;
+      const nextLabel =
+        typeof rawB === "string" && rawB.trim().length > 0 ? rawB.trim() : "—";
+      const badgeWrap = root.querySelector(".badge.badge--lang");
+      if (badgeWrap instanceof HTMLElement) {
+        badgeWrap.innerHTML = `<span class="badge__icon" aria-hidden="true">✦</span>${escapeHtml(nextLabel)}`;
+      }
       return;
     }
 
@@ -1607,13 +1615,69 @@ async function paint(
   }
 
   if (state.status === "error") {
-    root.className = "panel content-shell card-scroll";
-    root.innerHTML = `
-      <div class="card state-card">
-        <div class="card-inner">
-          <p class="err">${escapeHtml(state.message)}</p>
+    const extra = await chrome.storage.local.get([
+      "extensionPanelSurface",
+      "extensionLibraryRecent",
+      "extensionLibrarySubView",
+      "extensionSettingsPanelCache",
+      "apiOrigin",
+      "extensionUiLang",
+    ]);
+    const panelSurface =
+      extra.extensionPanelSurface === "library" ? "library" : "translate";
+    const librarySubView: ExtensionLibrarySubView =
+      extra.extensionLibrarySubView === "settings" ? "settings" : "list";
+    const libraryRecent = extra.extensionLibraryRecent as
+      | ExtensionLibraryRecentState
+      | undefined;
+    const apiOrigin =
+      typeof extra.apiOrigin === "string" && extra.apiOrigin.length > 0
+        ? extra.apiOrigin.replace(/\/$/, "")
+        : DEFAULT_APP_ORIGIN;
+    const uiLocale =
+      typeof extra.extensionUiLang === "string" &&
+      extra.extensionUiLang.length > 0
+        ? extra.extensionUiLang
+        : "en";
+    const settingsPanelCache = extra.extensionSettingsPanelCache as
+      | ExtensionSettingsPanelCache
+      | undefined;
+
+    const libraryHtml = renderLibraryColumn(
+      ui,
+      libraryRecent,
+      uiLocale,
+      `${apiOrigin}/library`,
+      `${apiOrigin}/settings`,
+      librarySubView,
+      settingsPanelCache,
+    );
+
+    const errorChromeRow = `
+      <div class="extension-chrome-row">
+        <div class="extension-chrome-actions">
+          <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_OPEN_ICON_SVG}</button>
         </div>
       </div>`;
+
+    root.className =
+      "panel content-shell card-scroll panel--split panel--idle-shell";
+    root.innerHTML = `
+      <div class="panel-shell">
+        <div class="panel-planes ${panelSurface === "library" ? "panel-planes--library" : ""}">
+          <div class="panel-plane panel-plane--main">
+            ${errorChromeRow}
+            <div class="card state-card">
+              <div class="card-inner">
+                <p class="err">${escapeHtml(state.message)}</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel-plane panel-plane--library">${libraryHtml}</div>
+        </div>
+      </div>`;
+    wireHistoryPanel(root, ui);
+    wireExtensionSettingsPanel(root, ui);
     return;
   }
 
@@ -1657,18 +1721,16 @@ async function paint(
               state.result.original,
               undefined,
               ui,
-              state.fromCache === true,
               showNavBack,
             );
           }
-          return renderDone(state.result, ui, state.fromCache === true, false);
+          return renderDone(state.result, ui, false);
         })()
       : renderTranslateEnvelopeHtml(
           state.envelope,
           state.selectionText,
           state.parentSentence,
           ui,
-          state.fromCache === true,
           showNavBack,
         );
 
@@ -1712,7 +1774,7 @@ async function paint(
     const parentHtml = renderDoneMainHtml(state, ui, navStackLen > 0);
     const childHtml = renderDoneMainHtml(outgoingForNavBack!, ui, true);
     const badgeLabel = badgeLabelFromDoneState(state);
-    const metaRowNavBack = renderResultMetaRow(ui, badgeLabel, state.fromCache === true, {
+    const metaRowNavBack = renderResultMetaRow(ui, badgeLabel, {
       showNavBack: navStackLen > 0,
     });
     if (parentHtml !== null && childHtml !== null) {
@@ -1857,7 +1919,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
     changes.translateUi ||
     changes.extensionAuthenticated ||
     changes.extensionLibraryRecent ||
-    changes.extensionTranslateNavStack
+    changes.extensionTranslateNavStack ||
+    changes.extensionLastMetaBadgeLabel
   ) {
     void chrome.storage.local.get("translateUi").then((data) => {
       render(data.translateUi);

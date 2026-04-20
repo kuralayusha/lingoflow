@@ -1,5 +1,3 @@
-import { franc } from "franc";
-import { iso6393To1 } from "iso-639-3/iso6393-to-1";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
@@ -17,29 +15,6 @@ export function isLikelySingleWordForCache(text: string): boolean {
   if (t.length === 0 || t.length > TERM_MAX_LEN) return false;
   if (/\s/.test(t)) return false;
   return true;
-}
-
-/** franc çıktısı + ISO 639-1 eşlemesi (log / teşhis için tek kaynak). */
-export type SourceLangDetectionDebug = {
-  franc6393: string;
-  iso6391: string | null;
-};
-
-export function getSourceLangDetectionDebug(text: string): SourceLangDetectionDebug {
-  const franc6393 = franc(text, { minLength: 1 });
-  if (franc6393 === "und") {
-    return { franc6393, iso6391: null };
-  }
-  const one = iso6393To1[franc6393];
-  if (!one || one.length < 2) {
-    return { franc6393, iso6391: null };
-  }
-  return { franc6393, iso6391: one.toLowerCase().slice(0, 2) };
-}
-
-/** franc (ISO 639-3) → ISO 639-1; yoksa null. */
-export function detectSourceLangIso6391(text: string): string | null {
-  return getSourceLangDetectionDebug(text).iso6391;
 }
 
 export function normalizeSourceLangCode(iso: string): string {
@@ -69,8 +44,7 @@ export function selectionAllowsProfileSourceLock(text: string): boolean {
 
 /**
  * Tek kelime + yalnızca temel Latin ASCII (a–z, tire, kesme).
- * franc bu durumda neredeyse güvenilmez: "bank"→rn, "catch"→vie, "get"→nl vb.
- * Kaynak dil için sınıflandırıcı (model) kullanılır.
+ * Bu biçimde sınıflandırıcı (Gemini) kullanılır; çok anlamlı ek sinyal yok.
  */
 function isAsciiOnlySingleLatinToken(original: string): boolean {
   const t = original.normalize("NFKC").trim();
@@ -79,9 +53,8 @@ function isAsciiOnlySingleLatinToken(original: string): boolean {
 }
 
 /**
- * DB / API kaynak dili: uzun metinde veya aksanlı tek kelimede önce franc; yoksa model.
- * ASCII tek kelimede franc kullanılmaz (rastgele ISO 639-1).
- * Profilde sabit kaynak dil varken model bu dil ile uyumluysa franc farklı bir koda yazmasın.
+ * DB / API kaynak dili: yalnızca çeviri sınıflandırıcısının (Gemini `classify`) `source_lang`
+ * çıktısı (+ route tarafında profil kaynak kilidi). franc veya başka n-gram dedektörü kullanılmaz.
  */
 export function resolveSourceLangForStorage(
   original: string,
@@ -97,11 +70,11 @@ export function resolveSourceLangForStorage(
     return model;
   }
 
-  const detected = detectSourceLangIso6391(original);
-  if (pref && pref === model && detected !== null && detected !== model) {
-    return model;
+  if (!model || model.length < 2) {
+    return pref.length >= 2 ? pref : "en";
   }
-  return detected ?? model;
+
+  return model;
 }
 
 export type WordAnalysisV0Row = {

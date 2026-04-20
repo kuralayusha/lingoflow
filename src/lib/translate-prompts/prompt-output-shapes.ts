@@ -27,7 +27,7 @@ interface SentenceSlice {
 }
 
 interface Root {
-  translation: string;       // full paragraph in target language
+  translation: string;       // full paragraph in target language; no dropped clauses; keep same referents (mess vs job)
   sentences: SentenceSlice[]; // ordered, non-overlapping, cover entire original
 }
 `.trim();
@@ -39,19 +39,19 @@ type UdType = ${UD_UNION};
 interface BreakdownPart {
   udType: UdType;
   originalSpan: string;      // parts together must cover the full sentence with no gaps
-  segmentTranslations: string[]; // at least one; target language
-  gloss: string;             // non-empty; target language
+  segmentTranslations: string[]; // at least one; target language; match source rudeness (no mild-only euphemisms for profane spans)
+  gloss: string;             // non-empty; target language; grammar/register — not a substitute polite translation
   isEmphasis: boolean;
   roleLabel: string;         // may be "" if none
 }
 
 interface FixedPhraseInSentence {
   sourceSpan: string;        // exact substring from the source sentence
-  meaningInTarget: string;   // idiom/collocation sense in target language
+  meaningInTarget: string;   // idiom/collocation sense in target language; preserve vulgarity if source phrase is vulgar
 }
 
 interface Root {
-  translation: string;
+  translation: string;  // full content + tone; do not omit "before…" tails or swap mess→job
   falseFriendsWarning: string;  // "" if none
   breakdown: {
     parts: BreakdownPart[];
@@ -67,8 +67,8 @@ type UdType = ${UD_UNION};
 interface BreakdownPart {
   udType: UdType;
   originalSpan: string;
-  segmentTranslations: string[];
-  gloss: string;
+  segmentTranslations: string[]; // match source taboo level per span
+  gloss: string;                 // grammar/register note; not polite replacement for rude spans
   isEmphasis: boolean;
 }
 
@@ -94,24 +94,31 @@ export const DICTIONARY_JSON_SHAPE = `
 type UdType = ${UD_UNION};
 
 interface Inflection {
-  form: string;              // inflected surface in SOURCE language (same script as headword)
-  meaningInTarget: string;   // TARGET: "<translation of form> (<short grammar label in TARGET>)" — label in parentheses only
+  form: string;               // SOURCE: natural surface including articles/clitics/helpers if needed for that pattern
+  glossInTarget: string;      // TARGET only: dominant lexical gloss of that form row — no parentheses, no context-only senses
+  grammarNoteSource: string; // SOURCE only: tense/mood name etc.; add regular/irregular if conventional in that language; empty string if none
 }
 
 interface ExamplePair {
   source: string;
-  target: string;
+  target: string;            // same register as source (including profanity)
+}
+
+interface SenseAlternativesSection {
+  pos: UdType;               // part of speech for this bucket in SOURCE (same codes as udHeadCategory)
+  glossesInTarget: string[]; // TARGET: each item one short gloss on its own UI line; see dictionary prompt ordering rules
 }
 
 interface Root {
   pronunciationRule: string;
   udHeadCategory: UdType;
   directTranslation: string;   // TARGET: one short lexical gloss (dictionary head line) — primary equivalent for this sense, not a full definition
-  meaningExplanationTarget: string;  // TARGET: register, nuance, usage notes only — never repeat the whole gloss of directTranslation as a sentence substitute
+  meaningExplanationTarget: string;  // TARGET: with parent sentence — teaching prose. With NO parent — "" (empty); use senseAlternativesByPos instead
+  senseAlternativesByPos: SenseAlternativesSection[];  // NO parent: grouped alternate senses by POS. With parent: []
   isLemmaSurface: boolean;
   lemma: string;
   inflections: Inflection[];
-  synonyms: string[];
+  synonyms: string[];          // SOURCE: near-synonyms (close meanings), max 5
   antonyms: string[];
   examples: ExamplePair[];
   falseFriendsWarning: string;  // "" if none

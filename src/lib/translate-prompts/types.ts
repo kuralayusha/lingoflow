@@ -73,12 +73,20 @@ export type PhraseAnalysisPayload = {
   falseFriendsWarning?: string;
 };
 
-/** Sözlük çekim satırı: kaynak yüzey + hedef çeviri ve parantez içinde hedef dilde kısa dilbilgisi etiketi */
+/** Sözlük çekim satırı: kaynak yüzey (gerekirse artikel/ek ile) + hedef karşılık + kaynak dilde çekim notu */
 export type DictionaryInflection = {
-  /** Kaynak dilde o çekime ait yüzey biçimi */
+  /**
+   * Kaynak dilde doğal yüzey: yalnızca tek kelime değil, dilde o yapı için gereken
+   * artikel, yardımcı fiil, ek, kısa kolokasyon vb. burada birlikte.
+   */
   form: string;
-  /** Hedef dilde çeviri + boşluk + parantez içinde kısa etiket (ör. `başladı (geçmiş zaman)`) */
-  meaningInTarget: string;
+  /** Hedef dilde yalnızca `form` için en yaygın karşılık; parantez / bağlam yok */
+  glossInTarget: string;
+  /**
+   * Kaynak dilde çekim adı (örn. past simple, present perfect) ve varsa regular/irregular vb.;
+   * UI parantez içinde gösterir.
+   */
+  grammarNoteSource: string;
 };
 
 export type DictionaryExample = {
@@ -86,17 +94,32 @@ export type DictionaryExample = {
   target: string;
 };
 
+/** Bağlam yokken: kelimenin farklı sözcük türlerindeki / ek anlamlarındaki hedef dil karşılıkları (UI’da bölüm bölüm). */
+export type DictionarySenseAlternativesSection = {
+  pos: UdType;
+  glossesInTarget: string[];
+};
+
 export type DictionaryAnalysisPayload = {
   pronunciationRule: string;
   udHeadCategory: UdType;
   /** Hedef dilde kısa ana karşılık (sözlük başlık satırı; doğrudan anlam) */
   directTranslation: string;
-  /** Ton, kayıt, nüans, kullanım — uzun “ikinci çeviri” veya directTranslation tekrarı değil */
+  /**
+   * Üst cümle bağlamı varken: ton, kayıt, nüans (öğretici metin).
+   * Bağlam yokken: boş string — ayrıntılar `senseAlternativesByPos` içindedir.
+   */
   meaningExplanationTarget: string;
+  /**
+   * Bağlam yokken: `udHeadCategory` dışındaki sözcük türleri önce (VERB, NOUN, …),
+   * ardından aynı türdeki ek anlamlar için son bölüm; bağlam varken `[]`.
+   */
+  senseAlternativesByPos: DictionarySenseAlternativesSection[];
   isLemmaSurface: boolean;
   lemma: string;
   /** Yüzey çekimliyse diğer çekimler; kök ise yaygın çekimler */
   inflections: DictionaryInflection[];
+  /** SOURCE: words/phrases close in meaning to the headword (near-synonyms; JSON field name stays `synonyms`) */
   synonyms: string[];
   antonyms: string[];
   examples: DictionaryExample[];

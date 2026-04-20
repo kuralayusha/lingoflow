@@ -34,7 +34,7 @@ LingoFlow AI bu boşluğu doldurur: **tek tıkla derin analiz**, **bulutta senkr
 | Web uygulaması | Next.js 16 (App Router, React 19, TypeScript), Tailwind CSS 4 |
 | Veri & auth | Supabase (Postgres, SSR cookie oturumu, RLS, RPC fonksiyonları) |
 | Yapay zeka | Google Gemini — `application/json` response schema ile tipli “dil öğretmeni” çıktısı |
-| Kaynak dil sezgisi | `franc` (n-gram tabanlı sezgi) + Gemini `classify` + kullanıcı diline göre ağırlıklandırma |
+| Kaynak dil sezgisi | Gemini `classify` (+ profil kaynak dili kilidi); kullanıcı `source_lang_mix` sırası yalnızca classify prompt tie-breaker’ında |
 | Durum yönetimi | React Query (sorgu/mutation, sayfa yenileme, infinite list) |
 | Tarayıcı entegrasyonu | Chrome Extension (MV3 service worker + side panel + content script) |
 | Çok dillilik | Arayüz i18n (TR/EN, cookie ile kalıcı); Gemini çıktısının dili profilden seçilebilir |

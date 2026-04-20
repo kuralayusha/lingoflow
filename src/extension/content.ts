@@ -295,7 +295,10 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
       try {
         const res = await fetch(`${origin}/api/translate`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json, application/x-ndjson",
+          },
           credentials: "include",
           body: JSON.stringify({
             text: msg.text,
@@ -305,11 +308,17 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
               : {}),
           }),
         });
-        const json = (await res.json()) as unknown;
+        const ct = (res.headers.get("content-type") ?? "").toLowerCase();
         lf.info("content", "Köprü çeviri: yanıt", {
           httpDurum: res.status,
         });
-        sendResponse({ ok: true, status: res.status, json });
+        if (ct.includes("ndjson")) {
+          const ndjsonText = await res.text();
+          sendResponse({ ok: true, status: res.status, ndjsonText });
+        } else {
+          const json = (await res.json()) as unknown;
+          sendResponse({ ok: true, status: res.status, json });
+        }
       } catch (e) {
         lf.error("content", "Köprü çeviri: ağ veya ayrıştırma hatası", {
           hata: e instanceof Error ? e.message : String(e),

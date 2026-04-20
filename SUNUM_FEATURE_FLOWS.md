@@ -103,7 +103,7 @@ Supabase erişimi iki şekilde yapılır:
 2. **Gövde doğrulaması**: `text` 1–50.000 karakter, opsiyonel `refresh`, opsiyonel `parentSentence` (drill-down: bir cümlenin parçasını daha derin analiz için), opsiyonel `targetLanguage` override.
 3. **Profil okuma**: `fetchTranslateProfileRow` ile kullanıcının `preferred_language`, `source_language`, `auto_add_to_library` değerleri alınır.
 4. **Stats ensure**: `fetchTranslateProfileStatsWithEnsure` ile `translate_profile_stats` satırı yoksa oluşturulur (lang mix, view sayaçları için).
-5. **Kaynak dil adayları**: `getSourceLangDetectionDebug(text)` franc ile ISO-639-1 önerir; `buildSourceLangProbeOrder` franc + kullanıcının tarihsel `source_lang_mix` dağılımı ile **sırayla denenecek dilleri** belirler (performans için).
+5. **Kaynak dil adayları**: `buildSourceLangProbeOrder` kullanıcının tarihsel `source_lang_percentage` / `source_lang_mix` dağılımı + yedek dil zinciri ile **sırayla denenecek dilleri** belirler (Gemini classify ile birleştirilir; franc kullanılmaz).
 6. **Fingerprint**: `contentFingerprint(text, targetLang)` — aynı metin + aynı hedef dilin tekrar tekrar AI’a gitmemesi için.
 
 **Önbellek 1 — v2 fingerprint cache** (`!refresh` ise): `findCachedAnalysisByFingerprint` `translate_{paragraph,sentence,phrase,word}_analyses` tablolarında arar. Kullanıcının tercih ettiği kaynak dille uyuşuyorsa ve kind uygunsa yanıt **doğrudan** JSON ile döner. Word ise ayrıca takip kaydı ensure edilir.
@@ -117,7 +117,7 @@ Supabase erişimi iki şekilde yapılır:
 
 1. **Classify** — `buildClassifyPrompt` + schema ile Gemini’ye metnin `content_type`’ı (`word | phrase | sentence | paragraph`), kaynak dil, özel/gizli olup olmadığı sorulur. Geçerli metin değilse 422 “geçerli ifade değil” döner.
 2. Kullanıcının `preferred source` ayarı varsa ve metin tek token’dan fazlaysa classify sonucunun üstüne yazılır.
-3. `resolveSourceLangForStorage` franc + classify’ı harmanlayarak **nihai kaynak dili** belirler.
+3. `resolveSourceLangForStorage` yalnızca classify çıktısı (+ ASCII tek kelime kuralı) ile **nihai kaynak dili** belirler.
 4. `incrementSourceLangUsage` kullanıcının kaynak dil karışımını günceller (bir sonraki metin için sıralamayı iyileştirir).
 5. **İçerik tipine göre ikinci çağrı**:
    - `word` → `buildDictionaryWordPrompt` + schema (sözlük analizi).

@@ -54,14 +54,44 @@ function escapeAttr(s: string): string {
     .replace(/\r?\n/g, " ");
 }
 
-/** meaningInTarget: `çeviri (dilbilgisi)` — parantezli kısmı hafifçe ayırır */
-function formatInflectionMeaningHtml(raw: string): string {
-  const t = raw.trim();
-  const m = t.match(/\s+(\([^)]+\))\s*$/);
-  if (!m || m.index === undefined || m.index === 0) return escapeHtml(t);
-  const before = t.slice(0, m.index).trim();
-  const gram = m[1];
-  return `${escapeHtml(before)} <span class="lf-inflection__gram">${escapeHtml(gram)}</span>`;
+/** Sözlük çekimleri: hedef `glossInTarget` + kaynak dilde `grammarNoteSource` (parantez). */
+function formatDictionaryInflectionTargetHtml(
+  glossInTarget: string,
+  grammarNoteSource: string,
+): string {
+  const g = glossInTarget.trim();
+  if (!g) return "";
+  let n = grammarNoteSource.trim();
+  if (n.startsWith("(") && n.endsWith(")")) {
+    n = n.slice(1, -1).trim();
+  }
+  if (!n) return escapeHtml(g);
+  return `${escapeHtml(g)} <span class="lf-inflection__gram">(${escapeHtml(n)})</span>`;
+}
+
+function buildWordSenseAlternativesHtml(raw: unknown): string {
+  if (!Array.isArray(raw) || raw.length === 0) return "";
+  const blocks: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "object" || item === null) continue;
+    const x = item as Record<string, unknown>;
+    const pos = String(x.pos ?? "").trim().toUpperCase();
+    const glosses = Array.isArray(x.glossesInTarget)
+      ? x.glossesInTarget
+          .filter((g): g is string => typeof g === "string")
+          .map((g) => g.trim())
+          .filter((g) => g.length > 0)
+      : [];
+    if (!pos || glosses.length === 0) continue;
+    const glossLine = glosses.map((g) => escapeHtml(g)).join(" - ");
+    blocks.push(`
+      <div class="translation-card__sense-section">
+        <p class="translation-card__sense-pos muted small">${escapeHtml(pos)}</p>
+        <p class="translation-card__sense-gloss">${glossLine}</p>
+      </div>`);
+  }
+  if (!blocks.length) return "";
+  return `<div class="translation-card__senses">${blocks.join("")}</div>`;
 }
 
 function primaryTranslationCard(
@@ -69,6 +99,7 @@ function primaryTranslationCard(
   value: string,
   descriptionLine?: string,
   descriptionExtraClass?: string,
+  senseSectionsBlock?: string,
 ): string {
   const v = value.trim();
   if (!v) return "";
@@ -76,6 +107,7 @@ function primaryTranslationCard(
   const descClass = ["surface-card__desc", "translation-card__desc", descriptionExtraClass?.trim() ?? ""]
     .filter(Boolean)
     .join(" ");
+  const senses = senseSectionsBlock?.trim() ?? "";
   return `
     <section class="surface-card surface-card--translation translation-card">
       <div class="translation-sparkles" aria-hidden="true">
@@ -86,6 +118,7 @@ function primaryTranslationCard(
       <h2 class="surface-card__title translation-card__label">${escapeHtml(title)}</h2>
       <p class="translation-card__value">${escapeHtml(v)}</p>
       ${desc ? `<p class="${escapeAttr(descClass)}">${escapeHtml(desc)}</p>` : ""}
+      ${senses}
     </section>`;
 }
 
@@ -164,7 +197,7 @@ function buildUdAnnotatedHtml(
 /** HISTORY_ICON same as sidepanel — refresh row */
 const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
 
-/** Lucide refresh-cw — önbellekten gelince “yeniden analiz” */
+/** Lucide refresh-cw — tamamlanmış çeviri görünürken “yeniden analiz” (önbellekten veya taze) */
 const REFRESH_ANALYZE_ICON_SVG = `<svg class="refresh-analyze-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>`;
 
 const NAV_BACK_ICON_SVG = `<svg class="nav-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
@@ -175,9 +208,10 @@ const BOOKMARK_ICON_SVG = `<svg class="library-bookmark-svg" xmlns="http://www.w
 export function renderResultMetaRow(
   ui: ExtensionUiLabels,
   badgeLabel: string,
-  fromCache: boolean,
   opts: {
     showNavBack?: boolean;
+    /** false: yükleme gibi çeviri yokken meta satırında yenile düğmesini gizle (varsayılan: göster) */
+    showRefreshAnalyze?: boolean;
     anchor?: { selectionText: string; parentSentence?: string };
     libraryBookmark?: {
       wordAnalysisId: string;
@@ -190,7 +224,8 @@ export function renderResultMetaRow(
   } = {},
 ): string {
   const showNavBack = opts.showNavBack === true;
-  const refreshBtn = fromCache
+  const showRefresh = opts.showRefreshAnalyze !== false;
+  const refreshBtn = showRefresh
     ? `<button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="refresh-analyze-btn" title="${escapeAttr(ui.refreshAnalyzeTitle)}" aria-label="${escapeAttr(ui.refreshAnalyzeTitle)}">${REFRESH_ANALYZE_ICON_SVG}</button>`
     : "";
   const bm = opts.libraryBookmark;
@@ -228,7 +263,6 @@ export function renderTranslateEnvelopeHtml(
   selectionText: string,
   parentSentence: string | undefined,
   ui: ExtensionUiLabels,
-  fromCache: boolean,
   showNavBack = false,
 ): string {
   const badge = metaBadgeFromEnvelope(envelope);
@@ -252,7 +286,7 @@ export function renderTranslateEnvelopeHtml(
       })
       .join(" ");
     return `
-      ${renderResultMetaRow(ui, badge, fromCache, {
+      ${renderResultMetaRow(ui, badge, {
         showNavBack,
         anchor: { selectionText, parentSentence },
       })}
@@ -306,7 +340,7 @@ export function renderTranslateEnvelopeHtml(
           </div>
         </section>`;
     return `
-      ${renderResultMetaRow(ui, badge, fromCache, {
+      ${renderResultMetaRow(ui, badge, {
         showNavBack,
         anchor: { selectionText, parentSentence },
       })}
@@ -348,7 +382,7 @@ export function renderTranslateEnvelopeHtml(
     });
     const ff = String((d as { falseFriendsWarning?: string }).falseFriendsWarning ?? "");
     return `
-      ${renderResultMetaRow(ui, badge, fromCache, {
+      ${renderResultMetaRow(ui, badge, {
         showNavBack,
         anchor: { selectionText, parentSentence },
       })}
@@ -361,6 +395,7 @@ export function renderTranslateEnvelopeHtml(
           idiomatic,
           literal.trim() || undefined,
           literal.trim() ? "translation-card__literal-gloss" : undefined,
+          undefined,
         )}
         ${warningBox(ff)}
         ${sectionCard(ui.sectionPhraseTense, breakdown?.tenseAndConjugation ?? "")}
@@ -377,10 +412,15 @@ export function renderTranslateEnvelopeHtml(
   const udHead = String((d as { udHeadCategory?: string }).udHeadCategory ?? "");
   const direct = String((d as { directTranslation?: string }).directTranslation ?? "");
   const meaning = String((d as { meaningExplanationTarget?: string }).meaningExplanationTarget ?? "");
+  const senseRaw = (d as { senseAlternativesByPos?: unknown }).senseAlternativesByPos;
+  const senseBlock = buildWordSenseAlternativesHtml(senseRaw);
+  const meaningForCard = senseBlock.trim().length > 0 ? undefined : meaning.trim() || undefined;
   const isLemma = Boolean((d as { isLemmaSurface?: boolean }).isLemmaSurface);
   const lemma = String((d as { lemma?: string }).lemma ?? "");
   const infl = Array.isArray((d as { inflections?: unknown[] }).inflections)
-    ? ((d as { inflections: { form: string; meaningInTarget: string }[] }).inflections)
+    ? ((d as {
+        inflections: { form: string; glossInTarget: string; grammarNoteSource: string }[];
+      }).inflections)
     : [];
   const syn = Array.isArray((d as { synonyms?: string[] }).synonyms)
     ? (d as { synonyms: string[] }).synonyms
@@ -397,11 +437,13 @@ export function renderTranslateEnvelopeHtml(
   const inflRows = infl
     .map((x) => {
       const form = String(x.form ?? "").trim();
-      const gloss = String(x.meaningInTarget ?? "");
+      const gloss = String(x.glossInTarget ?? "");
+      const gram = String(x.grammarNoteSource ?? "");
+      const targetCell = formatDictionaryInflectionTargetHtml(gloss, gram);
       if (!form) {
-        return `<tr><td></td><td class="lf-inflection__target">${formatInflectionMeaningHtml(gloss)}</td></tr>`;
+        return `<tr><td></td><td class="lf-inflection__target">${targetCell}</td></tr>`;
       }
-      return `<tr><td class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(form)}">${escapeHtml(form)}</td><td class="lf-inflection__target">${formatInflectionMeaningHtml(gloss)}</td></tr>`;
+      return `<tr><td class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(form)}">${escapeHtml(form)}</td><td class="lf-inflection__target">${targetCell}</td></tr>`;
     })
     .join("");
   const inflTable =
@@ -450,9 +492,12 @@ export function renderTranslateEnvelopeHtml(
     ? `<section class="content-block"><h2 class="section-title">${escapeHtml(ui.sectionExamples)}</h2><ul class="list list-plain">${exLis}</ul></section>`
     : "";
 
-  const lemmaBlock =
-    !isLemma && lemma.trim().length > 0
-      ? sectionCard(ui.sectionLemma, lemma)
+  const lemmaTrim = lemma.trim();
+  const lemmaInline =
+    !isLemma &&
+    lemmaTrim.length > 0 &&
+    lemmaTrim.toLowerCase() !== selectionText.trim().toLowerCase()
+      ? `<span class="source-hero__lemma-suffix muted"> (${escapeHtml(lemmaTrim)})</span>`
       : "";
 
   const rawWa =
@@ -482,19 +527,18 @@ export function renderTranslateEnvelopeHtml(
       : undefined;
 
   return `
-    ${renderResultMetaRow(ui, badge, fromCache, {
+    ${renderResultMetaRow(ui, badge, {
       showNavBack,
       anchor: { selectionText, parentSentence },
       libraryBookmark,
     })}
     <div class="mode-grid mode-grid--word lf-word-grid">
       <div class="source-hero source-hero--word">
-        <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+        <p class="source-hero__word">${escapeHtml(selectionText)}${lemmaInline}</p>
         <p class="source-hero__pron muted small">${escapeHtml(pronunciationRule)} · <span class="ud-tag">${escapeHtml(udHead)}</span></p>
       </div>
-      ${primaryTranslationCard(ui.quickGlossTitle, direct, meaning)}
+      ${primaryTranslationCard(ui.quickGlossTitle, direct, meaningForCard, undefined, senseBlock)}
       ${warningBox(ff)}
-      ${lemmaBlock}
       ${inflTable}
       ${synSection}
       ${antSection}

@@ -59,7 +59,6 @@ import {
 } from "@/lib/user-tracked-words";
 import {
   getMaxVersion,
-  getSourceLangDetectionDebug,
   getWordAnalysisV0Row,
   getWordAnalysisV0RowIfUniqueForTermAndTarget,
   hasWordAnalysisV0,
@@ -74,6 +73,7 @@ import {
 import type { Schema } from "@google/generative-ai";
 import { isUdType } from "@/lib/translate-prompts/ud-codes";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import type { User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 const MAX_TEXT_LEN = 50000;
@@ -184,6 +184,9 @@ export async function POST(request: Request) {
       ? (body as { parentSentence: string }).parentSentence.trim()
       : "";
 
+  const acceptHdr = request.headers.get("accept")?.toLowerCase() ?? "";
+  const translateNdjsonRequested = acceptHdr.includes("application/x-ndjson");
+
   if (!text) {
     return NextResponse.json(
       { ok: false, error: "Text is required." },
@@ -274,11 +277,9 @@ export async function POST(request: Request) {
   const statsRes = await fetchTranslateProfileStatsWithEnsure(supabase, user.id);
   const stats = statsRes.data;
 
-  const franc = getSourceLangDetectionDebug(text).iso6391;
   const probeOrder = buildSourceLangProbeOrder({
     sourceLangPercentage: stats?.source_lang_percentage,
     sourceLangMix: stats?.source_lang_mix,
-    francIso6391: franc,
     fallbackChain: FALLBACK_LANG_CHAIN,
   });
 
@@ -526,13 +527,18 @@ export async function POST(request: Request) {
     return { parsed, usage: usageMetadata };
   }
 
+  async function executeTranslateGeminiPipeline(
+    pText: string,
+    pUser: User,
+    onClassified?: (payload: unknown) => void,
+  ): Promise<{ next: NextResponse } | { body: Record<string, unknown> }> {
   try {
     const ranking = rankingForClassifyPrompt(
       stats?.source_lang_percentage,
       stats?.source_lang_mix,
     );
     const classifyPrompt = buildClassifyPrompt({
-      selectedText: text,
+      selectedText: pText,
       targetLangCode: targetLang,
       sourceLangRanking: ranking,
       preferredSourceLang,
@@ -544,37 +550,63 @@ export async function POST(request: Request) {
     );
     const classified = normalizeClassifyPayload(classifyRaw.parsed);
     if (!isClassifyResult(classified)) {
-      return NextResponse.json(
-        { ok: false, error: "Invalid classification response." },
-        { status: 502, headers: getCorsHeaders(request) },
-      );
+      return {
+        next: NextResponse.json(
+          { ok: false, error: "Invalid classification response." },
+          { status: 502, headers: getCorsHeaders(request) },
+        ),
+      };
     }
 
     if (!classified.isValid) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Seçilen metin anlamlı bir ifade olarak sınıflandırılamadı. Lütfen başka bir metin deneyin.",
-          code: "invalid_selection",
-        },
-        { status: 422, headers: getCorsHeaders(request) },
-      );
+      return {
+        next: NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Seçilen metin anlamlı bir ifade olarak sınıflandırılamadı. Lütfen başka bir metin deneyin.",
+            code: "invalid_selection",
+          },
+          { status: 422, headers: getCorsHeaders(request) },
+        ),
+      };
     }
 
-    let classifiedSourceLang = normalizeSourceLangCode(classified.source_lang);
+    /** Sınıflandırıcının ham kaynak kodu — rozet / API gövdesi için (profil kilidi uygulanmaz). */
+    const classifierSourceLang = normalizeSourceLangCode(classified.source_lang);
+
+    let classifiedSourceLang = classifierSourceLang;
     if (
       preferredSourceLang &&
-      selectionAllowsProfileSourceLock(text)
+      selectionAllowsProfileSourceLock(pText)
     ) {
       classifiedSourceLang = preferredSourceLang;
     }
-    /** franc önce: kısa İngilizce kelimelerde sınıflandırıcı+öğrenen önceliği yüzünden vi/en karışması önlenir */
-    const sourceLang = resolveSourceLangForStorage(text, classifiedSourceLang, {
+    /** Kaynak dil: yalnızca Gemini classify (+ profil kaynak kilidi); franc kullanılmaz */
+    const sourceLang = resolveSourceLangForStorage(pText, classifiedSourceLang, {
       preferredSource: preferredSourceLang,
     });
+    /** İstemci rozeti ve JSON `sourceLang`: her zaman sınıflandırıcının algıladığı dil. */
+    const displaySourceLang =
+      classifierSourceLang.length >= 2 ? classifierSourceLang : sourceLang;
     if (admin) {
-      await incrementSourceLangUsage(admin, user.id, sourceLang);
+      await incrementSourceLangUsage(admin, pUser.id, sourceLang);
+    }
+
+    const ct = classified.content_type;
+    if (
+      ct === "paragraph" ||
+      ct === "sentence" ||
+      ct === "phrase" ||
+      ct === "word"
+    ) {
+      onClassified?.({
+        ok: true,
+        phase: "classified",
+        sourceLang: displaySourceLang,
+        targetLang,
+        kind: ct,
+      });
     }
 
     const sourceLangName = displayLangName(sourceLang);
@@ -587,7 +619,7 @@ export async function POST(request: Request) {
     switch (classified.content_type) {
       case "paragraph": {
         const prompt = buildParagraphPrompt({
-          original: text,
+          original: pText,
           sourceLang,
           targetLang,
           sourceLangName,
@@ -600,60 +632,71 @@ export async function POST(request: Request) {
         );
         const pNorm = normalizeParagraphPayload(r.parsed);
         if (!isParagraphAnalysisPayload(pNorm)) {
-          return NextResponse.json(
-            { ok: false, error: "Invalid paragraph analysis." },
-            { status: 502, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Invalid paragraph analysis." },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         let p: ParagraphAnalysisPayload = pNorm;
-        if (!validateParagraphAgainstOriginal(text, p)) {
-          const repaired = repairParagraphPayload(text, p);
+        if (!validateParagraphAgainstOriginal(pText, p)) {
+          const repaired = repairParagraphPayload(pText, p);
           if (repaired) {
             p = repaired;
             log.info("translate_paragraph_indices_repaired", {
               sentences: p.sentences.length,
-              n: text.length,
+              n: pText.length,
             });
           }
         }
-        if (!validateParagraphAgainstOriginal(text, p)) {
+        if (!validateParagraphAgainstOriginal(pText, p)) {
           log.warn("translate_paragraph_index_mismatch", {
-            n: text.length,
+            n: pText.length,
             sentences: p.sentences.length,
           });
-          return NextResponse.json(
-            { ok: false, error: "Paragraph segmentation did not match the original text." },
-            { status: 502, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error: "Paragraph segmentation did not match the original text.",
+              },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         if (!admin) {
-          return NextResponse.json(
-            { ok: false, error: "Server configuration is incomplete." },
-            { status: 503, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Server configuration is incomplete." },
+              { status: 503, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         const ins = await insertParagraphAnalysis(admin, {
-          userId: user.id,
+          userId: pUser.id,
           sourceLang,
           targetLang,
-          originalText: text,
+          originalText: pText,
           fingerprint,
           isPrivate,
           aiPayload: p,
         });
         if (!ins.ok) {
           log.error("translate_paragraph_insert_fail", ins.error);
-          return NextResponse.json(
-            { ok: false, error: "Could not save analysis." },
-            { status: 500, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Could not save analysis." },
+              { status: 500, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         recordId = ins.id;
         responseBody = {
           ok: true,
           kind: "paragraph",
           recordId,
-          sourceLang,
+          sourceLang: displaySourceLang,
           targetLang,
           isPrivate,
           data: p,
@@ -663,7 +706,7 @@ export async function POST(request: Request) {
       }
       case "sentence": {
         const prompt = buildSentencePrompt({
-          sentence: text,
+          sentence: pText,
           sourceLang,
           targetLang,
           sourceLangName,
@@ -676,40 +719,46 @@ export async function POST(request: Request) {
         );
         let p = normalizeSentencePayload(r.parsed);
         if (!isSentenceAnalysisPayload(p)) {
-          return NextResponse.json(
-            { ok: false, error: "Invalid sentence analysis." },
-            { status: 502, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Invalid sentence analysis." },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         p = clampUdPartsSentence(p);
         if (!admin) {
-          return NextResponse.json(
-            { ok: false, error: "Server configuration is incomplete." },
-            { status: 503, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Server configuration is incomplete." },
+              { status: 503, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         const ins = await insertSentenceAnalysis(admin, {
-          userId: user.id,
+          userId: pUser.id,
           sourceLang,
           targetLang,
-          originalText: text,
+          originalText: pText,
           fingerprint,
           isPrivate,
           aiPayload: p,
         });
         if (!ins.ok) {
           log.error("translate_sentence_insert_fail", ins.error);
-          return NextResponse.json(
-            { ok: false, error: "Could not save analysis." },
-            { status: 500, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Could not save analysis." },
+              { status: 500, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         recordId = ins.id;
         responseBody = {
           ok: true,
           kind: "sentence",
           recordId,
-          sourceLang,
+          sourceLang: displaySourceLang,
           targetLang,
           isPrivate,
           data: p,
@@ -719,7 +768,7 @@ export async function POST(request: Request) {
       }
       case "phrase": {
         const prompt = buildPhrasePrompt({
-          phrase: text,
+          phrase: pText,
           sourceLang,
           targetLang,
           sourceLangName,
@@ -732,40 +781,46 @@ export async function POST(request: Request) {
         );
         let p = normalizePhrasePayload(r.parsed);
         if (!isPhraseAnalysisPayload(p)) {
-          return NextResponse.json(
-            { ok: false, error: "Invalid phrase analysis." },
-            { status: 502, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Invalid phrase analysis." },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         p = clampUdPartsPhrase(p);
         if (!admin) {
-          return NextResponse.json(
-            { ok: false, error: "Server configuration is incomplete." },
-            { status: 503, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Server configuration is incomplete." },
+              { status: 503, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         const ins = await insertPhraseAnalysis(admin, {
-          userId: user.id,
+          userId: pUser.id,
           sourceLang,
           targetLang,
-          originalText: text,
+          originalText: pText,
           fingerprint,
           isPrivate,
           aiPayload: p,
         });
         if (!ins.ok) {
           log.error("translate_phrase_insert_fail", ins.error);
-          return NextResponse.json(
-            { ok: false, error: "Could not save analysis." },
-            { status: 500, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Could not save analysis." },
+              { status: 500, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         recordId = ins.id;
         responseBody = {
           ok: true,
           kind: "phrase",
           recordId,
-          sourceLang,
+          sourceLang: displaySourceLang,
           targetLang,
           isPrivate,
           data: p,
@@ -775,7 +830,7 @@ export async function POST(request: Request) {
       }
       case "word": {
         const prompt = buildDictionaryWordPrompt({
-          word: text,
+          word: pText,
           sourceLang,
           targetLang,
           sourceLangName,
@@ -789,10 +844,12 @@ export async function POST(request: Request) {
         );
         const dictNorm = normalizeDictionaryPayload(r.parsed);
         if (!isDictionaryAnalysisPayload(dictNorm)) {
-          return NextResponse.json(
-            { ok: false, error: "Invalid dictionary analysis." },
-            { status: 502, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Invalid dictionary analysis." },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         const dictPayload: DictionaryAnalysisPayload = {
           ...dictNorm,
@@ -801,34 +858,38 @@ export async function POST(request: Request) {
             : "X",
         };
         if (!admin) {
-          return NextResponse.json(
-            { ok: false, error: "Server configuration is incomplete." },
-            { status: 503, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Server configuration is incomplete." },
+              { status: 503, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         const ins = await insertDictionaryEntry(admin, {
-          userId: user.id,
+          userId: pUser.id,
           sourceLang,
           targetLang,
-          originalText: text,
+          originalText: pText,
           fingerprint,
           isPrivate,
           aiPayload: dictPayload,
         });
         if (!ins.ok) {
           log.error("translate_dictionary_insert_fail", ins.error);
-          return NextResponse.json(
-            { ok: false, error: "Could not save analysis." },
-            { status: 500, headers: getCorsHeaders(request) },
-          );
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Could not save analysis." },
+              { status: 500, headers: getCorsHeaders(request) },
+            ),
+          };
         }
         recordId = ins.id;
 
-        const term = normalizeTerm(text);
+        const term = normalizeTerm(pText);
         const sl = sourceLang;
         const tl = targetLang;
         const learner = dictionaryPayloadToLearnerAnalysis(dictPayload, {
-          original: text,
+          original: pText,
           targetLanguage: tl,
           sourceLanguage: sl,
         });
@@ -871,7 +932,7 @@ export async function POST(request: Request) {
         if (v0 && autoAddToLibrary) {
           const tr = await ensureUserTracksWordAnalysis(
             admin,
-            user.id,
+            pUser.id,
             v0.id,
             v0.sourceLang,
           );
@@ -885,7 +946,7 @@ export async function POST(request: Request) {
         }
 
         const libraryTrackedEntryId = v0
-          ? await getTrackedEntryIdForWordAnalysis(admin, user.id, v0.id)
+          ? await getTrackedEntryIdForWordAnalysis(admin, pUser.id, v0.id)
           : null;
 
         responseBody = {
@@ -898,7 +959,7 @@ export async function POST(request: Request) {
                 libraryTrackedEntryId,
               }
             : {}),
-          sourceLang: sl,
+          sourceLang: displaySourceLang,
           targetLang: tl,
           isPrivate,
           data: dictPayload,
@@ -907,10 +968,12 @@ export async function POST(request: Request) {
         break;
       }
       default:
-        return NextResponse.json(
-          { ok: false, error: "Unsupported content type." },
-          { status: 502, headers: getCorsHeaders(request) },
-        );
+        return {
+          next: NextResponse.json(
+            { ok: false, error: "Unsupported content type." },
+            { status: 502, headers: getCorsHeaders(request) },
+          ),
+        };
     }
 
     const totalTokenCount = totalPromptTokens + totalCandidateTokens;
@@ -936,18 +999,79 @@ export async function POST(request: Request) {
       kind: responseBody.kind,
     });
 
-    return NextResponse.json(responseBody, { headers: getCorsHeaders(request) });
+    return { body: responseBody };
   } catch (e) {
     if ((e as Error)?.message === "parse") {
-      return NextResponse.json(
-        { ok: false, error: "Could not parse the response." },
-        { status: 502, headers: getCorsHeaders(request) },
-      );
+      return {
+        next: NextResponse.json(
+          { ok: false, error: "Could not parse the response." },
+          { status: 502, headers: getCorsHeaders(request) },
+        ),
+      };
     }
     log.error("translate_gemini_fail", e);
-    return NextResponse.json(
-      { ok: false, error: "Analysis service is unavailable." },
-      { status: 502, headers: getCorsHeaders(request) },
+    return {
+      next: NextResponse.json(
+        { ok: false, error: "Analysis service is unavailable." },
+        { status: 502, headers: getCorsHeaders(request) },
+      ),
+    };
+  }
+  }
+
+  const corsGemini = getCorsHeaders(request);
+  if (translateNdjsonRequested) {
+    return new Response(
+      new ReadableStream({
+        async start(controller) {
+          const enc = new TextEncoder();
+          const pushLine = (o: unknown) => {
+            controller.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
+          };
+          try {
+            const out = await executeTranslateGeminiPipeline(text, user, pushLine);
+            if ("next" in out) {
+              const r = out.next;
+              const txt = await r.text();
+              let parsed: unknown = { ok: false, error: "Bad response." };
+              try {
+                parsed = JSON.parse(txt) as unknown;
+              } catch {
+                parsed = { ok: false, error: txt.slice(0, 240) };
+              }
+              const body =
+                typeof parsed === "object" &&
+                parsed !== null &&
+                !Array.isArray(parsed)
+                  ? (parsed as Record<string, unknown>)
+                  : { ok: false, error: String(parsed) };
+              pushLine({ ...body, _httpStatus: r.status });
+            } else {
+              pushLine(out.body);
+            }
+          } catch (e) {
+            log.error("translate_ndjson_stream_fail", e);
+            pushLine({
+              ok: false,
+              error: "Stream failed.",
+              _httpStatus: 502,
+            });
+          } finally {
+            controller.close();
+          }
+        },
+      }),
+      {
+        headers: {
+          ...corsGemini,
+          "Content-Type": "application/x-ndjson; charset=utf-8",
+        },
+      },
     );
   }
+
+  const geminiOut = await executeTranslateGeminiPipeline(text, user, undefined);
+  return "next" in geminiOut
+    ? geminiOut.next
+    : NextResponse.json(geminiOut.body, { headers: corsGemini });
 }

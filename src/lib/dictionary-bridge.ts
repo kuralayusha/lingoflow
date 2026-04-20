@@ -1,5 +1,21 @@
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
-import type { DictionaryAnalysisPayload } from "@/lib/translate-prompts/types";
+import type {
+  DictionaryAnalysisPayload,
+  DictionarySenseAlternativesSection,
+} from "@/lib/translate-prompts/types";
+
+/** Kütüphane / eski UI için düz metin yedek. */
+export function formatDictionarySenseAlternativesPlain(
+  sections: DictionarySenseAlternativesSection[],
+): string {
+  if (!sections.length) return "";
+  return sections
+    .map((s) => {
+      const line = s.glossesInTarget.join(" - ");
+      return `${s.pos}\n${line}`;
+    })
+    .join("\n\n");
+}
 
 function langDisplay(code: string, uiLocale: string): string {
   const c = code.trim().toLowerCase().slice(0, 8);
@@ -25,6 +41,7 @@ export function learnerWordToDictionaryPayload(
     udHeadCategory: "X",
     directTranslation: learner.translation?.trim() || meaning,
     meaningExplanationTarget: meaning,
+    senseAlternativesByPos: [],
     isLemmaSurface: true,
     lemma: learner.original?.trim() ?? "",
     inflections: [],
@@ -56,7 +73,9 @@ export function dictionaryPayloadToLearnerAnalysis(
     sourceLanguageName: langDisplay(input.sourceLanguage, uiLocale),
     targetLanguageName: langDisplay(input.targetLanguage, uiLocale),
     analysis: {
-      meaning: dict.meaningExplanationTarget,
+      meaning:
+        dict.meaningExplanationTarget.trim() ||
+        formatDictionarySenseAlternativesPlain(dict.senseAlternativesByPos),
       grammar: `${dict.udHeadCategory}${dict.isLemmaSurface ? "" : " · inflected"}`,
       synonyms: dict.synonyms,
       collocations: [],

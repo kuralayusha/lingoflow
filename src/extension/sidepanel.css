@@ -994,6 +994,14 @@ body {
   font-size: 1rem;
 }
 
+/* Kelime başlığı: lemma aynı satırda, IPA satırıyla aynı tip boyutunda gri */
+.source-hero--word .source-hero__lemma-suffix {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
 /* Loading: soft opacity pulse only (no gradient sweep). */
 .source-hero--loading .source-hero__word {
   direction: ltr;
@@ -1065,6 +1073,33 @@ body {
   font-weight: 450;
   line-height: 1.45;
   color: var(--muted);
+}
+
+.translation-card__senses {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.translation-card__sense-section {
+  margin: 0;
+}
+
+.translation-card__sense-pos {
+  margin: 0 0 4px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.translation-card__sense-gloss {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 480;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .translation-sparkles {

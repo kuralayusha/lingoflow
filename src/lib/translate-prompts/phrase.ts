@@ -3,7 +3,12 @@ import { SchemaType } from "@google/generative-ai";
 
 import { ALLOWED_UD_TYPES } from "./ud-codes";
 import { appendJsonShapeBlock, PHRASE_JSON_SHAPE } from "./prompt-output-shapes";
-import { strictTargetLanguageInstructionLines } from "./target-lang-instruction";
+import {
+  contentCompletenessInstructionLines,
+  internalConsistencyInstructionLines,
+  registerFidelityInstructionLines,
+  strictTargetLanguageInstructionLines,
+} from "./target-lang-instruction";
 import type { PhraseAnalysisPayload } from "./types";
 
 /**
@@ -84,12 +89,14 @@ const phrasePartSchema: Schema = {
       type: SchemaType.ARRAY,
       items: {
         type: SchemaType.STRING,
-        description: "Rendering in TARGET language per schema",
+        description:
+          "Rendering in TARGET for this span — match source rudeness/profanity (no polite softening)",
       },
     },
     gloss: {
       type: SchemaType.STRING,
-      description: "Brief grammatical note in TARGET language only",
+      description:
+        "Brief grammatical/register note in TARGET only — must not substitute mild meaning for a harsh span",
     },
     isEmphasis: { type: SchemaType.BOOLEAN },
   },
@@ -109,12 +116,12 @@ export function buildPhraseResponseSchema(): Schema {
       literalTranslation: {
         type: SchemaType.STRING,
         description:
-          "Single coherent literal gloss in TARGET language; no stuttering or repeating the same word (e.g. not \"sanki, sanki sanki\")",
+          "Single coherent literal gloss in TARGET language; preserve coarse register if source is coarse; no stuttering or repeating the same word (e.g. not \"sanki, sanki sanki\")",
       },
       idiomaticTranslation: {
         type: SchemaType.STRING,
         description:
-          "ONE natural equivalent in TARGET language only; no redundant repetition of synonyms or duplicate commas",
+          "ONE natural equivalent in TARGET only; match vulgarity/tone of source — no polite sanitizing; no redundant lexical repetition or duplicate commas",
       },
       meta: {
         type: SchemaType.OBJECT,
@@ -179,11 +186,15 @@ export function buildPhrasePrompt(input: {
     appendJsonShapeBlock(PHRASE_JSON_SHAPE),
     `Source (${input.sourceLang} / ${input.sourceLangName}), target (${input.targetLang} / ${input.targetLangName}).`,
     ...strictTargetLanguageInstructionLines(input.targetLang, input.targetLangName),
+    ...registerFidelityInstructionLines(),
+    ...contentCompletenessInstructionLines(),
+    ...internalConsistencyInstructionLines(),
     "",
     "literalTranslation: one coherent string in the target language (may be deliberately clumsy for pedagogy). Do NOT repeat the same word or near-duplicate glosses (no stuttering like \"X, X X\" or \"sanki, sanki sanki\"). No meaningless comma chains.",
-    "idiomaticTranslation: ONE best natural equivalent in the target language — concise, idiomatic, human. Same anti-repetition rule: never output the same lemma twice in a row or comma-separated duplicates. If unsure, prefer a single short phrase.",
+    "idiomaticTranslation: ONE best natural equivalent in the target language — concise, idiomatic, human; **same rudeness/profanity level as the source** (no bowdlerizing). If the phrase embeds a whole clause, do not drop participants or purpose (CONTENT COVERAGE). Same anti-repetition rule: never output the same lemma twice in a row or comma-separated duplicates. If unsure, prefer a single short phrase that is still complete in sense.",
     "meta.* and breakdown prose must be ONLY in the target language — never English unless target is en.",
     "breakdown.parts use ONLY allowed udType enum values; originalSpan copied exactly from the phrase (source language).",
+    "Each part's segmentTranslations must obey register fidelity **and** correct sense (vulgar intensifier in source → vulgar intensifier in target, not an unrelated personal slur with different semantics).",
     "",
     "breakdown.tenseAndConjugation: ONLY if there is a real pattern to teach (tense, agreement, auxiliaries, separable verb, etc.). If the expression is invariable, has no verb inflection to explain, or would only get a useless note like \"not conjugated\", return exactly \"\" (empty string). Never output filler sentences stating that conjugation does not apply — empty is correct.",
     "breakdown.prepositionsOrCases: same rule — substantive notes only, else \"\".",

@@ -131,7 +131,7 @@ const analysisObjectSchema: Schema = {
       type: SchemaType.ARRAY,
       items: { type: SchemaType.STRING },
       description:
-        "TYPE word: synonym words/phrases written in SOURCE language only (same script/lang as original), never learner-language glosses; else []",
+        "TYPE word: **near-synonyms** — SOURCE-language words/phrases close in meaning to the headword in this sense (overlapping use; not required to be strict interchangeable synonyms). Same script as original; never learner-language glosses; else []",
     },
     collocations: {
       type: SchemaType.ARRAY,

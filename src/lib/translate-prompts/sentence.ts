@@ -3,7 +3,12 @@ import { SchemaType } from "@google/generative-ai";
 
 import { ALLOWED_UD_TYPES } from "./ud-codes";
 import { appendJsonShapeBlock, SENTENCE_JSON_SHAPE } from "./prompt-output-shapes";
-import { strictTargetLanguageInstructionLines } from "./target-lang-instruction";
+import {
+  contentCompletenessInstructionLines,
+  internalConsistencyInstructionLines,
+  registerFidelityInstructionLines,
+  strictTargetLanguageInstructionLines,
+} from "./target-lang-instruction";
 import type { SentenceAnalysisPayload } from "./types";
 
 const udEnum: Schema = {
@@ -23,7 +28,7 @@ const fixedPhraseInSentenceSchema: Schema = {
     meaningInTarget: {
       type: SchemaType.STRING,
       description:
-        "Brief gloss in TARGET language: idiomatic meaning, register, or usage note",
+        "Brief gloss in TARGET: idiomatic meaning with same vulgarity/register as source phrase — not a polite rewrite",
     },
   },
   required: ["sourceSpan", "meaningInTarget"],
@@ -40,12 +45,13 @@ const sentencePartSchema: Schema = {
     segmentTranslations: {
       type: SchemaType.ARRAY,
       items: { type: SchemaType.STRING },
-      description: "Short natural renderings in target language for this span",
+      description:
+        "Short contextual renderings in TARGET for this span — same role and rough taboo level as in the sentence (intensifier vs directed insult); do not swap unrelated strong slurs",
     },
     gloss: {
       type: SchemaType.STRING,
       description:
-        "Non-empty brief grammatical/semantic note in TARGET language (never leave empty)",
+        "Non-empty brief grammatical/semantic/register note in TARGET (never empty). Must not replace segmentTranslations with a watered-down meaning",
     },
     isEmphasis: {
       type: SchemaType.BOOLEAN,
@@ -72,7 +78,8 @@ export function buildSentenceResponseSchema(): Schema {
     properties: {
       translation: {
         type: SchemaType.STRING,
-        description: "Natural translation of the whole sentence in target language",
+        description:
+          "Natural translation: full content; tone matches breakdown spans — no field contradicts another in the same JSON",
       },
       falseFriendsWarning: {
         type: SchemaType.STRING,
@@ -114,17 +121,22 @@ export function buildSentencePrompt(input: {
     appendJsonShapeBlock(SENTENCE_JSON_SHAPE),
     `Source (${input.sourceLang} / ${input.sourceLangName}), target (${input.targetLang} / ${input.targetLangName}).`,
     ...strictTargetLanguageInstructionLines(input.targetLang, input.targetLangName),
+    ...registerFidelityInstructionLines(),
+    ...contentCompletenessInstructionLines(),
+    ...internalConsistencyInstructionLines(),
     "",
-    "translation: natural full sentence in target language.",
+    "translation: natural full sentence in target language; match source rudeness/vulgarity (no softening) AND full propositional content (see CONTENT COVERAGE above). Opening exclamations like \"Oh, fuck!\" must stay **exclamatory profanity** in the target — never replace with unrelated \"fool/stupid\" phrasing (see REGISTER: exclamatory interjections).",
     "falseFriendsWarning: mention risky pairs (e.g. English actual vs German aktuell) in target language, or empty string.",
     "",
     "breakdown.parts (CRITICAL — full coverage, not sparse):",
     "- The parts array MUST be a complete PARTITION of the sentence string: concatenate originalSpan values in order with NO gaps and NO overlaps; every character of the sentence must appear in exactly one part.",
     "- Do NOT return only a handful of scattered function words while skipping main content (verbs, nouns, adjectives, idioms). Learners must see the whole sentence analyzed.",
     "- Multi-word units that belong together MUST be one span: subordinate clause openers (e.g. \"Auch wenn\"), separable-verb pieces, and idioms such as \"einen kühlen Kopf bewahren\" as ONE originalSpan when it is one semantic predicate.",
+    "- English vulgar **degree intensifiers** with adjectives/adverbs: keep \"as fuck\", \"as shit\", \"as hell\" (when paired with prior \"as\"), \"so fucking\", \"fucking\" immediately modifying the next adjective/adverb, etc. as **one originalSpan** with the word they intensify when needed for a correct gloss — so you do not output a standalone wrong translation for an isolated \"fuck\" that reads like an unrelated personal slur in the target language.",
     "- Typical medium sentences: expect many parts (rough guide: at least one part per content word cluster; often 10+ segments for long sentences). Very short sentences may have fewer.",
     "- Attach commas and sentence-final punctuation to the span they grammatically belong to (usually the preceding clause or word).",
     "- For EVERY part: gloss MUST be non-empty (brief role/meaning in target language); segmentTranslations MUST have at least one string; udType from enum only.",
+    "- segmentTranslations for a rude/taboo originalSpan: match strength **and** the correct semantic role (intensifier vs insult vs verb); never a random strong curse with different meaning (see REGISTER AND TONE FIDELITY).",
     "- roleLabel may be \"\" if none; isEmphasis as appropriate.",
     "",
     "isEmphasis: mark emphatic or contrastive stress.",

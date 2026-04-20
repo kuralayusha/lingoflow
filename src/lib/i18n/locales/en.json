@@ -394,12 +394,12 @@
     "sectionTranslation": "Translation",
     "sectionMeaning": "Meaning",
     "sectionGrammar": "Grammar",
-    "sectionSynonyms": "Synonyms",
+    "sectionSynonyms": "Near-synonyms",
     "sectionAntonyms": "Antonyms",
     "sectionCollocations": "Collocations",
     "sectionExamples": "Examples",
     "sectionPronunciation": "Pronunciation",
-    "quickGlossTitle": "Quick gloss"
+    "quickGlossTitle": "Translation"
   },
   "workspacePage": {
     "title": "Text desk",

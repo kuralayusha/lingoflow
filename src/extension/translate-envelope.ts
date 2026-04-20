@@ -83,9 +83,56 @@ export function langBadgeLabel(sourceCode: string, targetCode: string): string {
   }
 }
 
+/**
+ * Çeviri yüklenirken: hedef dil ayarlardan; kaynak ayarlarda sabit dil veya dil algılama.
+ * Parantez / kind gösterilmez (sınıflandırma sonrası `metaBadgeFromClassifiedProgress` ile gelir).
+ */
+export function metaBadgeLoadingPlaceholder(
+  settingsSource: string | null | undefined,
+  targetLang: string,
+): string {
+  const t = targetLang.trim().toLowerCase().slice(0, 8);
+  const tgt = t.length >= 2 ? t : "en";
+  const raw =
+    typeof settingsSource === "string" ? settingsSource.trim().toLowerCase().slice(0, 8) : "";
+  const isAutoDetect =
+    raw.length < 2 ||
+    raw === "root" ||
+    raw === "auto" ||
+    raw === "und" ||
+    raw === "mul";
+  const sourceLabel = isAutoDetect
+    ? "Dil Algıla"
+    : (() => {
+        try {
+          const dn = new Intl.DisplayNames(["en"], { type: "language" });
+          return dn.of(raw.slice(0, 8)) ?? raw;
+        } catch {
+          return raw;
+        }
+      })();
+  let targetLabel: string;
+  try {
+    const dn = new Intl.DisplayNames(["en"], { type: "language" });
+    targetLabel = dn.of(tgt) ?? tgt;
+  } catch {
+    targetLabel = tgt;
+  }
+  return `${sourceLabel} → ${targetLabel}`;
+}
+
 /** Uzantı rozeti — geliştirici için içerik türü parantez içinde (kind / API ile uyumlu). */
 export function metaBadgeFromEnvelope(e: TranslateSuccessEnvelope): string {
   return `${langBadgeLabel(e.sourceLang, e.targetLang)} (${e.kind})`;
+}
+
+/** Sınıflandırma tamamlandı; tam çeviri gövdesi henüz yok (uzantı NDJSON ara satırı). */
+export function metaBadgeFromClassifiedProgress(
+  sourceLang: string,
+  targetLang: string,
+  kind: TranslateSuccessEnvelope["kind"],
+): string {
+  return `${langBadgeLabel(sourceLang, targetLang)} (${kind})`;
 }
 
 export function metaBadgeFromLearner(r: LearnerAnalysisJson): string {

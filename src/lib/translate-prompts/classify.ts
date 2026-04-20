@@ -19,18 +19,18 @@ export function buildClassifyResponseSchema(): Schema {
       isValid: {
         type: SchemaType.BOOLEAN,
         description:
-          "false if selection is empty noise, random characters, or not a meaningful linguistic unit",
+          "true for any real word/phrase in a natural language (including a single dictionary token, inflected form, proper name, acronym, or technical term). false only for empty/whitespace-only, pure punctuation/symbols, keyboard gibberish, or repeated nonsense with no readable lexical item",
       },
       source_lang: {
         type: SchemaType.STRING,
         description:
-          "ISO 639-1 lowercase: language the selection is actually written in (script/vocabulary), not the learner's most-used language unless truly ambiguous",
+          "ISO 639-1 lowercase: language the selection is actually written in (script/vocabulary), not the learner's most-used language unless truly ambiguous; do not label Latin-only English rants as nb/nl/sv/da without clear markers of those languages",
       },
       content_type: CONTENT_TYPE_ENUM,
       isPrivate: {
         type: SchemaType.BOOLEAN,
         description:
-          "true if content contains severe profanity, credentials, card/bank numbers, government IDs, or personally identifying address",
+          "true only for highly sensitive non-translation risks: live credentials, payment/bank data, government IDs, full street address + identifiable person, credible violent threat. Ordinary profanity, insults, or angry rants are NOT private — set false so learners can study them.",
       },
     },
     required: ["isValid", "source_lang", "content_type", "isPrivate"],
@@ -74,6 +74,9 @@ export function buildClassifyPrompt(input: {
     "- Decide source_lang from the ACTUAL orthography and wording of the selection, not from the learner's habits.",
     "- Vietnamese (vi) uses Latin letters with distinctive diacritics (ă â đ ê ô ơ ư and tone marks). Plain ASCII words like \"catch\" or \"hello\" are not Vietnamese unless the whole selection is unmistakably Vietnamese in context.",
     "- If the selection is unambiguously in one language, output that code even if it is not first in the learner priority list.",
+    "- English vs Scandinavian/Dutch (nb, nn, no, sv, da, nl): do NOT output nb/nn/no/sv/da/nl unless the vocabulary and grammar clearly match that language (e.g. Norwegian \"jeg\", \"og\", \"ikke\", \"på\"; Dutch \"het\", \"niet\", \"jij\").",
+    "- Global English colloquial, profanity, or UI strings using English contractions (it's, don't), pronoun I, articles the/a, and common verbs like forgot/remember/keys are **en** — not Norwegian Bokmål.",
+    "- Examples that MUST be source_lang \"en\": \"Oh, fuck! I forgot my keys.\", \"It's slow as hell\", \"What the hell happened?\"",
     "",
   ].join("\n");
 
@@ -94,13 +97,17 @@ export function buildClassifyPrompt(input: {
     "",
     pref.length >= 2 ? sourceLangRulesWhenLocked : sourceLangRulesWhenUnlocked,
     "Tasks:",
-    "1) isValid: Is this a meaningful phrase/sentence/word/paragraph for study, or nonsense/noise?",
+    "1) isValid: Can a learner study this selection as language content?",
+    "   - Set TRUE for: normal words (even one token), short fragments, idioms, full sentences, paragraphs, numbers mixed with words, hashtags/handles if they contain a clear lexical word, and any text that a translator could render in another language.",
+    "   - Examples that MUST be TRUE: \"texts\", \"hello\", \"a\", \"OK\", \"DNA\", \"résumé\", \"こんにちは\" (with script), \"2024 budget\".",
+    "   - Set FALSE only for: blank/whitespace; lone punctuation with no letters; random keysmash (\"asdfgh\"); unreadable noise; strings that are clearly not language (e.g. only \"###\" or \"...\" with no words).",
+    "   - Do NOT reject short or common English (or other) words as \"not meaningful enough\" — if it is a real lexical item, it is valid.",
     "2) source_lang: ISO 639-1 two-letter code for the language the selection is written in.",
     `3) content_type: "paragraph" if multiple sentences or clearly a block of prose (even without perfect punctuation).`,
     '"sentence" if roughly one sentence or main clause.',
     '"phrase" if fixed expression / idiom / short non-sentential chunk.',
     '"word" if a single lexical item (possibly hyphenated compound).',
-    "4) isPrivate: true only for highly sensitive content (credentials, explicit threats, full street address + person, etc.).",
+    "4) isPrivate: true only for highly sensitive risks (live credentials, payment/bank data, government IDs, full street address + identifiable person, credible violent threat). Ordinary profanity or insults in a rant → false.",
     "",
     "UD reminder (for your own reasoning only): allowed coarse POS tags if needed later: " +
       udTypesConstraintText(),

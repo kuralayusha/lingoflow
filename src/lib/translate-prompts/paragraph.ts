@@ -2,7 +2,12 @@ import type { Schema } from "@google/generative-ai";
 import { SchemaType } from "@google/generative-ai";
 
 import { appendJsonShapeBlock, PARAGRAPH_JSON_SHAPE } from "./prompt-output-shapes";
-import { strictTargetLanguageInstructionLines } from "./target-lang-instruction";
+import {
+  contentCompletenessInstructionLines,
+  internalConsistencyInstructionLines,
+  registerFidelityInstructionLines,
+  strictTargetLanguageInstructionLines,
+} from "./target-lang-instruction";
 import type { ParagraphAnalysisPayload, ParagraphSentenceSlice } from "./types";
 
 export function buildParagraphResponseSchema(): Schema {
@@ -12,7 +17,7 @@ export function buildParagraphResponseSchema(): Schema {
       translation: {
         type: SchemaType.STRING,
         description:
-          "Full natural translation of the whole selection into the target language; preserve tone and register",
+          "Full natural translation: preserve tone and profanity AND every clause/participant — no omitted tails or wrong referent (e.g. mess vs job)",
       },
       sentences: {
         type: SchemaType.ARRAY,
@@ -56,8 +61,11 @@ export function buildParagraphPrompt(input: {
     `Source language (${input.sourceLang}): ${input.sourceLangName}`,
     `Target language (${input.targetLang}): ${input.targetLangName}`,
     ...strictTargetLanguageInstructionLines(input.targetLang, input.targetLangName),
+    ...registerFidelityInstructionLines(),
+    ...contentCompletenessInstructionLines(),
+    ...internalConsistencyInstructionLines(),
     "",
-    "translation: stable, natural full translation of the entire selection into the target language.",
+    "translation: stable, natural full translation of the entire selection into the target language — same register as the source (including vulgarity); never polite-rewrite. Preserve **exclamatory interjections** (e.g. \"Oh, fuck!\") as profane exclamations in the target, not as unrelated \"fool\" insults (see shared REGISTER rules).",
     "sentences: split the ORIGINAL into consecutive sentence units.",
     "Each item: text MUST equal original.slice(startIndex, endIndex) exactly (same characters, casing, punctuation).",
     "Indices use UTF-16 code units like JavaScript string indices.",

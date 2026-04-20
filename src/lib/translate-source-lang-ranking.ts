@@ -27,7 +27,6 @@ function parsePercentageJson(raw: unknown): SourceLangRankEntry[] {
 export function buildSourceLangProbeOrder(input: {
   sourceLangPercentage: unknown;
   sourceLangMix: unknown;
-  francIso6391: string | null;
   fallbackChain: string[];
 }): string[] {
   const fromPct = parsePercentageJson(input.sourceLangPercentage);
@@ -40,13 +39,6 @@ export function buildSourceLangProbeOrder(input: {
     if (!lang || seen.has(lang)) continue;
     seen.add(lang);
     out.push(lang);
-  }
-  if (input.francIso6391) {
-    const f = input.francIso6391.trim().toLowerCase().slice(0, 8);
-    if (f && !seen.has(f)) {
-      seen.add(f);
-      out.push(f);
-    }
   }
   for (const lang of input.fallbackChain) {
     const l = lang.trim().toLowerCase().slice(0, 8);
