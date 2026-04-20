@@ -53,7 +53,7 @@ function isAsciiOnlySingleLatinToken(original: string): boolean {
 }
 
 /**
- * DB / API kaynak dili: yalnızca çeviri sınıflandırıcısının (Gemini `classify`) `source_lang`
+ * DB / API kaynak dili: yalnızca çeviri Gemini birleşik yanıtındaki `source_lang`
  * çıktısı (+ route tarafında profil kaynak kilidi). franc veya başka n-gram dedektörü kullanılmaz.
  */
 export function resolveSourceLangForStorage(

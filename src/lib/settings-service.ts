@@ -20,7 +20,12 @@ export class SupabaseNotConfiguredError extends Error {
   }
 }
 
-/** Service role ile global satır (extension / translate API yedek dil kaynağı). */
+/**
+ * Son çare hedef dil (`app_settings.target_language`).
+ *
+ * `app_settings` tablosu **deprecated** — oturumlu kullanıcılar için önce
+ * `translate_profiles.preferred_language` kullanın; bu fonksiyon yalnızca yedek zincir için kalmalıdır.
+ */
 export async function getTargetLanguage(): Promise<string | null> {
   const supabase = getAdminClient();
   if (!supabase) return null;
@@ -35,6 +40,7 @@ export async function getTargetLanguage(): Promise<string | null> {
   return data?.target_language ?? null;
 }
 
+/** Yazar `app_settings` (deprecated). Yeni mantık profil `preferred_language` üzerinden olmalıdır. */
 export async function setTargetLanguage(targetLanguage: string): Promise<void> {
   const supabase = getAdminClient();
   if (!supabase) throw new SupabaseNotConfiguredError();

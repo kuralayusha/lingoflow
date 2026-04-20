@@ -37,14 +37,19 @@ export function buildClassifyResponseSchema(): Schema {
   } satisfies Schema;
 }
 
-export function buildClassifyPrompt(input: {
+export type ClassifyPromptInput = {
   selectedText: string;
   targetLangCode: string;
   /** Azalan öncelik sırası (yüzde ile); boşsa talimat yok */
   sourceLangRanking: { lang: string; percent: number }[];
   /** Profilde sabit kaynak dil; null/undefined = otomatik (ek blok yok) */
   preferredSourceLang?: string | null;
-}): string {
+};
+
+/**
+ * Şekil banner'ı (CLASSIFY_JSON_SHAPE) hariç classifys gövdesi — tek adımlı unified çeviri promptunda yeniden kullanılır.
+ */
+export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): string {
   const rankingBlock =
     input.sourceLangRanking.length > 0
       ? [
@@ -88,9 +93,6 @@ export function buildClassifyPrompt(input: {
   ].join("\n");
 
   return [
-    "You are a strict JSON classifier for a language-learning assistant.",
-    "Return exactly ONE JSON object matching the schema. No markdown.",
-    appendJsonShapeBlock(CLASSIFY_JSON_SHAPE),
     preferredBlock,
     rankingBlock,
     `Learner target (explanation) language code: "${input.targetLangCode}".`,
@@ -116,6 +118,15 @@ export function buildClassifyPrompt(input: {
     '"""',
     input.selectedText,
     '"""',
+  ].join("\n");
+}
+
+export function buildClassifyPrompt(input: ClassifyPromptInput): string {
+  return [
+    "You are a strict JSON classifier for a language-learning assistant.",
+    "Return exactly ONE JSON object matching the schema. No markdown.",
+    appendJsonShapeBlock(CLASSIFY_JSON_SHAPE),
+    buildClassifyPromptBodyAfterShape(input),
   ].join("\n");
 }
 

@@ -8,18 +8,11 @@ import {
   getTargetLanguage,
 } from "@/lib/settings-service";
 import {
-  buildClassifyPrompt,
-  buildClassifyResponseSchema,
-  buildDictionaryWordPrompt,
-  buildDictionaryWordResponseSchema,
-  buildParagraphPrompt,
-  buildParagraphResponseSchema,
-  buildPhrasePrompt,
-  buildPhraseResponseSchema,
-  buildSentencePrompt,
-  buildSentenceResponseSchema,
+  buildUnifiedTranslatePrompt,
+  buildUnifiedTranslateResponseSchema,
   clampUdPartsPhrase,
   clampUdPartsSentence,
+  extractAnalysisNested,
   isClassifyResult,
   isDictionaryAnalysisPayload,
   isParagraphAnalysisPayload,
@@ -537,18 +530,22 @@ export async function POST(request: Request) {
       stats?.source_lang_percentage,
       stats?.source_lang_mix,
     );
-    const classifyPrompt = buildClassifyPrompt({
+    const unifiedPrompt = buildUnifiedTranslatePrompt({
       selectedText: pText,
       targetLangCode: targetLang,
       sourceLangRanking: ranking,
       preferredSourceLang,
+      targetLangName: displayLangName(targetLang),
+      ...(parentSentence.trim().length > 0
+        ? { parentSentence: parentSentence.trim() }
+        : {}),
     });
-    const classifyRaw = await generateJsonOnce(
-      "classify",
-      buildClassifyResponseSchema(),
-      classifyPrompt,
+    const unifiedRaw = await generateJsonOnce(
+      "unified",
+      buildUnifiedTranslateResponseSchema(),
+      unifiedPrompt,
     );
-    const classified = normalizeClassifyPayload(classifyRaw.parsed);
+    const classified = normalizeClassifyPayload(unifiedRaw.parsed);
     if (!isClassifyResult(classified)) {
       return {
         next: NextResponse.json(
@@ -572,6 +569,26 @@ export async function POST(request: Request) {
       };
     }
 
+    const nested = extractAnalysisNested(
+      unifiedRaw.parsed,
+      classified.content_type,
+    );
+    if (
+      nested === undefined ||
+      nested === null ||
+      typeof nested !== "object"
+    ) {
+      return {
+        next: NextResponse.json(
+          {
+            ok: false,
+            error: "Invalid analysis response (missing nested payload).",
+          },
+          { status: 502, headers: getCorsHeaders(request) },
+        ),
+      };
+    }
+
     /** Sınıflandırıcının ham kaynak kodu — rozet / API gövdesi için (profil kilidi uygulanmaz). */
     const classifierSourceLang = normalizeSourceLangCode(classified.source_lang);
 
@@ -582,7 +599,7 @@ export async function POST(request: Request) {
     ) {
       classifiedSourceLang = preferredSourceLang;
     }
-    /** Kaynak dil: yalnızca Gemini classify (+ profil kaynak kilidi); franc kullanılmaz */
+    /** Kaynak dil: yalnızca birleşik Gemini yanıtındaki sınıflandırma (+ profil kaynak kilidi); franc kullanılmaz */
     const sourceLang = resolveSourceLangForStorage(pText, classifiedSourceLang, {
       preferredSource: preferredSourceLang,
     });
@@ -609,8 +626,6 @@ export async function POST(request: Request) {
       });
     }
 
-    const sourceLangName = displayLangName(sourceLang);
-    const targetLangName = displayLangName(targetLang);
     const isPrivate = classified.isPrivate;
 
     let recordId: string;
@@ -618,19 +633,7 @@ export async function POST(request: Request) {
 
     switch (classified.content_type) {
       case "paragraph": {
-        const prompt = buildParagraphPrompt({
-          original: pText,
-          sourceLang,
-          targetLang,
-          sourceLangName,
-          targetLangName,
-        });
-        const r = await generateJsonOnce(
-          "paragraph",
-          buildParagraphResponseSchema(),
-          prompt,
-        );
-        const pNorm = normalizeParagraphPayload(r.parsed);
+        const pNorm = normalizeParagraphPayload(nested);
         if (!isParagraphAnalysisPayload(pNorm)) {
           return {
             next: NextResponse.json(
@@ -705,19 +708,7 @@ export async function POST(request: Request) {
         break;
       }
       case "sentence": {
-        const prompt = buildSentencePrompt({
-          sentence: pText,
-          sourceLang,
-          targetLang,
-          sourceLangName,
-          targetLangName,
-        });
-        const r = await generateJsonOnce(
-          "sentence",
-          buildSentenceResponseSchema(),
-          prompt,
-        );
-        let p = normalizeSentencePayload(r.parsed);
+        let p = normalizeSentencePayload(nested);
         if (!isSentenceAnalysisPayload(p)) {
           return {
             next: NextResponse.json(
@@ -767,19 +758,7 @@ export async function POST(request: Request) {
         break;
       }
       case "phrase": {
-        const prompt = buildPhrasePrompt({
-          phrase: pText,
-          sourceLang,
-          targetLang,
-          sourceLangName,
-          targetLangName,
-        });
-        const r = await generateJsonOnce(
-          "phrase",
-          buildPhraseResponseSchema(),
-          prompt,
-        );
-        let p = normalizePhrasePayload(r.parsed);
+        let p = normalizePhrasePayload(nested);
         if (!isPhraseAnalysisPayload(p)) {
           return {
             next: NextResponse.json(
@@ -829,20 +808,7 @@ export async function POST(request: Request) {
         break;
       }
       case "word": {
-        const prompt = buildDictionaryWordPrompt({
-          word: pText,
-          sourceLang,
-          targetLang,
-          sourceLangName,
-          targetLangName,
-          parentSentence: parentSentence || undefined,
-        });
-        const r = await generateJsonOnce(
-          "dictionary",
-          buildDictionaryWordResponseSchema(),
-          prompt,
-        );
-        const dictNorm = normalizeDictionaryPayload(r.parsed);
+        const dictNorm = normalizeDictionaryPayload(nested);
         if (!isDictionaryAnalysisPayload(dictNorm)) {
           return {
             next: NextResponse.json(

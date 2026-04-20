@@ -18,6 +18,24 @@ interface Root {
 }
 `.trim();
 
+/** Tek Gemini yanıtı: sınıflandırma + iç içe analiz (yalnızca biri dolu). */
+export const UNIFIED_TRANSLATE_ROOT_SHAPE = `
+type ContentType = "paragraph" | "sentence" | "word" | "phrase";
+
+interface Root {
+  isValid: boolean;
+  source_lang: string;
+  content_type: ContentType;
+  isPrivate: boolean;
+  // If isValid is false: omit paragraph, sentence, phrase, word entirely.
+  // If isValid is true: include exactly ONE nested object — key MUST match content_type:
+  paragraph?: { translation: string; sentences: { text: string; startIndex: number; endIndex: number }[] };
+  sentence?: { translation: string; falseFriendsWarning: string; breakdown: object; fixedPhrases: object[] };
+  phrase?: { literalTranslation: string; idiomaticTranslation: string; meta: object; breakdown: object; falseFriendsWarning: string };
+  word?: { pronunciationRule: string; udHeadCategory: string; directTranslation: string; /* … full dictionary row … */ };
+}
+`.trim();
+
 /** Paragraf çevirisi + cümle dilimleri. */
 export const PARAGRAPH_JSON_SHAPE = `
 interface SentenceSlice {

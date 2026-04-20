@@ -6,5 +6,6 @@ export * from "./phrase";
 export * from "./sentence";
 export * from "./target-lang-instruction";
 export * from "./types";
+export * from "./unified-translate";
 export * from "./ud-codes";
 export * from "./validate-ud-parts";
