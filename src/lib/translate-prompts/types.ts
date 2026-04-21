@@ -1,3 +1,4 @@
+import type { UniversalWordContract } from "./grammar-contract";
 import type { UdType } from "./ud-codes";
 
 export type TranslateContentType = "paragraph" | "sentence" | "word" | "phrase";
@@ -164,6 +165,6 @@ export type TranslateApiResponse =
       sourceLang: string;
       targetLang: string;
       isPrivate: boolean;
-      data: DictionaryAnalysisPayload;
+      data: UniversalWordContract;
       fromCache: boolean;
     };

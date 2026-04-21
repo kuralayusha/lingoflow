@@ -6,7 +6,7 @@ Bu belge, projede **Gemini’ye giden metinlerin** nasıl kurulduğunu ve **hang
 
 ## Özet: Üretimde kaç tür “AI çağrısı” var?
 
-**Çeviri analizi için tek yol**: Oturum açılmış kullanıcı, önbellekten düşmediyse sunucu **bir kez** `model.generateContent` çağırır. Prompt **`buildUnifiedTranslatePrompt`** ile üretilir; yanıt şeması **`buildUnifiedTranslateResponseSchema`** ile Gemini’ye “structured output” olarak verilir (`responseMimeType: application/json`).
+**Çeviri analizi için tek yol**: Oturum açılmış kullanıcı, önbellekten düşmediyse sunucu **bir kez** `model.generateContent` çağırır. Prompt **`buildUnifiedTranslatePrompt`** ile üretilir; önce **`BASE_INSTRUCTIONS_LINES`** ve modüler bloklar (`parts/`), kelime dalında **`GRAMMAR_CONTRACT_JSON_SHAPE`** özeti ve **`buildUniversalWordBranchSchema`** ile tam şema; kök **`buildUnifiedTranslateResponseSchema`** ile Gemini’ye “structured output” olarak verilir (`responseMimeType: application/json`).
 
 `buildClassifyPrompt` (`classify.ts`) **ayrı bir tam prompt** olarak da tanımlıdır; fakat repo içinde şu an **yalnızca birleşik akışta** `buildClassifyPromptBodyAfterShape` yeniden kullanılıyor — yani sınıflandırma metni **unified prompt’un parçası** olarak gidiyor, ikinci bir round-trip yok.
 
@@ -31,17 +31,18 @@ Kaynak: `unified-translate.ts` içindeki `buildUnifiedTranslatePrompt`.
 
 | Sıra | Blok | İçerik / amaç |
 | --- | --- | --- |
-| 1 | Rol + dil | “You are a language-learning assistant…”, tek JSON nesnesi, markdown yok. |
-| 2 | Kök şema özeti | `appendJsonShapeBlock(UNIFIED_TRANSLATE_ROOT_SHAPE)` — TypeScript-benzeri özet: `isValid`, `source_lang`, `content_type`, `isPrivate` + hangi dalların nested geleceği. |
-| 3 | Dört dal şekli | Sırayla `PARAGRAPH_JSON_SHAPE`, `SENTENCE_JSON_SHAPE`, `PHRASE_JSON_SHAPE`, `DICTIONARY_JSON_SHAPE` — model hem sınıflandırma hem dal detayını **aynı şema ailesinde** görsün diye prompt metnine gömülür (`prompt-output-shapes.ts`). |
-| 4 | **Sınıflandırma gövdesi** | `buildClassifyPromptBodyAfterShape` — **birebir kullanıcı seçimi** üç tırnak içinde: `Selected text: """ … """`. Ek olarak dil sıralaması, `isValid` kuralları, `content_type` tanımları, `isPrivate` politikası. |
-| 5 | Birleşik analiz kuralları | `isValid === true` iken **tam olarak bir** dal anahtarı (`paragraph` \| `sentence` \| `phrase` \| `word`); diğerleri **omit**. `false` iken dört dal da omit. |
-| 6 | Hedef dil | `Learner TARGET (UI) language: ISO … (Display name)` + `strictTargetLanguageInstructionLines` — öğrenciye dönük tüm metinlerin hedef dilde olması. |
-| 7 | Kayıt sadakati | `registerFidelityInstructionLines` — küfür / ton / vulgerlık yumuşatılmaması; segment çevirileri ile üst çeviri uyumu. |
-| 8 | İçerik tamlığı | `contentCompletenessInstructionLines` — cümlenin kuyruğunun düşürülmemesi (ör. “before…” ile biten şikayetler). |
-| 9 | İç tutarlılık | `internalConsistencyInstructionLines` — tek JSON içinde alanların birbirini çürütmemesi. |
-| 10 | Dal özetleri | Paragraf: çeviri + UTF-16 cümle dilimleri. Cümle: çeviri + UD breakdown partition. Öbek: literal / idiomatic / meta / breakdown. Kelime: tam sözlük satırı; kaynak tarafı `source_lang` ile uyumlu. |
-| 11 | İsteğe bağlı **üst cümle** | İstemci `parentSentence` gönderdiyse: kelime için bağlam (ör. bank nehri vs banka); **kelime dalında** `directTranslation` vs `meaningExplanationTarget` ve `senseAlternativesByPos` kuralları buna göre değişir. Gönderilmediyse kelime dalı “parent yok” kurallarına geçer. |
+| 1 | Çekirdek rol (kelime dalı odaklı) | `BASE_INSTRUCTIONS_LINES` (`parts/base-instructions.ts`): LingoFlow evrensel işlemci, yalnızca şemaya uygun tek JSON; kelime dalında **grammarSchemaVersion 2** Universal Grammar Contract; tipoloji önce, UD kaba POS, yoksa `null` (sahte `"N/A"` yok); CONTRACT PILLARS’a atıf. |
+| 2 | Birleşik rol + çıktı | Ardından: “You are **also** a language-learning assistant…”, tek nesnede sınıflandırma + geçerliyse tam analiz, markdown yok (`unified-translate.ts`). |
+| 3 | Kök şema özeti | `appendJsonShapeBlock(UNIFIED_TRANSLATE_ROOT_SHAPE)` — `isValid`, `source_lang`, `content_type`, `isPrivate` + nested dalların özeti (`word` altında `UniversalWord` / v2). |
+| 4 | Dört iç şekil | Sırayla `PARAGRAPH_JSON_SHAPE`, `SENTENCE_JSON_SHAPE`, `PHRASE_JSON_SHAPE`, **`GRAMMAR_CONTRACT_JSON_SHAPE`** — birleşik akışta kelime dalı **artık düz `DICTIONARY_JSON_SHAPE` değil**; Evrensel Dilbilgisi Sözleşmesi özeti (`prompt-output-shapes.ts`). |
+| 5 | **Sınıflandırma gövdesi** | `buildClassifyPromptBodyAfterShape` — seçim üç tırnakta, dil sıralaması, `isValid` / `content_type` / `isPrivate`, `source_lang` kuralları. |
+| 6 | Tipoloji kuralları | `buildTypologyRulesLines` (`parts/typology-rules.ts`): AGGLUTINATIVE / FUSIONAL / ISOLATING / INTROFLEXIVE kelime dalı üretim kuralları; tercih edilen kaynak dil `tr`/`de`/… ise ek “focused hints”. |
+| 7 | Sözleşme sütunları | `WORD_CONTRACT_PILLAR_LINES` (`parts/word-contract-pillars.ts`): lemma bütünlüğü, atomik segmentler, fusional paradigm tamlığı, introflexive derinlik. |
+| 8 | Birleşik analiz kuralları | `isValid === true` iken **tam bir** dal anahtarı; diğerleri omit. |
+| 9–12 | Hedef dil, kayıt, tamlık, iç tutarlılık | `strictTargetLanguageInstructionLines`, `registerFidelityInstructionLines`, `contentCompletenessInstructionLines`, `internalConsistencyInstructionLines` (`target-lang-instruction.ts`). Kelime için şema alan adları birleşik yapıda `word.semantics.*` (aşağıda); talimat metninde yer yer eski “dictionary” düz alan adları kavramsal olarak geçebilir. |
+| 13 | Dal özetleri + tekrarlar | Paragraf / cümle / öbek özetleri; kelime: **grammarSchemaVersion 2** — `lemma.term`, `metadata.pos`, `morphology`, `semantics`, `pronunciation`. |
+| 14 | Üst cümle (kelime) | `parentSentence` varsa bağlam; **kelime dalı anlambilim** — `semantics.directTranslation`, `semantics.explanationTarget`, `semantics.senseAlternativesByPos` kuralları (`unified-translate.ts` içindeki “Word branch — semantics” bloğu). |
+| 15 | Sert kısıtlar | `HARD_CONSTRAINT_LINES` (`parts/hard-constraint.ts`): şema dışına çıkma, kelime dalında uygulanmayan özellikler için `null`, kayıt sadakati. |
 
 ### Modele **dinamik olarak enjekte edilen** veriler
 
@@ -57,7 +58,7 @@ Bu sayede “AI’ya birebir ne gidiyor?” sorusunun cevabı: **sabit İngilizc
 
 ## Gemini’den ne istiyoruz? (çıktı şeması)
 
-`buildUnifiedTranslateResponseSchema()` kökte `buildClassifyResponseSchema` alanlarını birleştirir ve köke dört dal için tam **nested schema** ekler (`paragraph`, `sentence`, `phrase`, `word` — her biri ilgili `build*ResponseSchema`).
+`buildUnifiedTranslateResponseSchema()` kökte `buildClassifyResponseSchema` alanlarını birleştirir ve köke dört dal için tam **nested schema** ekler: `paragraph` / `sentence` / `phrase` için ilgili `buildParagraphResponseSchema` vb.; **`word`** için **`buildUniversalWordBranchSchema()`** (`universal-word.ts`).
 
 ### Kök alanlar (her zaman)
 
@@ -77,7 +78,7 @@ Bu sayede “AI’ya birebir ne gidiyor?” sorusunun cevabı: **sabit İngilizc
 | **paragraph** | Tam paragraf çevirisi + `sentences[]` ile orijinal seçimin **UTF-16 indeksleriyle** dilimlenmesi (boşluk bırakmadan tüm seçim kapsanır). |
 | **sentence** | Tam cümle çevirisi + `breakdown.parts[]` seçilen metni **partition** eder (UD tipi, span çevirileri, gloss, emphasis). `fixedPhrases` yalnız gerçek deyimler için. |
 | **phrase** | Literal + idiomatic çeviri + meta (register, ton, bağlam) + breakdown + öbek için tense/case notları; “stuttering” yasağı. |
-| **word** | Tam sözlük satırı: telaffuz kuralı, UD başlık kategorisi, `directTranslation`, isteğe bağlı `meaningExplanationTarget` veya `senseAlternativesByPos`, lemma, çekimler, eş/zıt, örnek çiftleri, yanlış arkadaş uyarısı (`dictionary-word.ts` şeması detaylı field açıklamalarıyla). |
+| **word** | **grammarSchemaVersion 2** Universal Grammar Contract: `metadata` (typologyTag, scriptDirection, pos), `lemma.term` / `isLemma`, `morphology` (parts, inflections, genderInfo, tone, rootSystem), `semantics` (`directTranslation`, `explanationTarget`, `register`, `senseAlternativesByPos`, `collocations`), `pronunciation` (ipa), `synonyms` / `antonyms`, `examples`, `falseFriendsWarning`. Gemini şeması: `buildUniversalWordBranchSchema()` (`universal-word.ts`). Eski düz sözlük şekli `DICTIONARY_JSON_SHAPE` yalnızca `dictionary-word.ts` içindeki ayrı isteğe bağlı prompt için dosyada duruyor; üretimdeki birleşik akış **`GRAMMAR_CONTRACT_JSON_SHAPE` + `buildUniversalWordBranchSchema`**. |
 
 ### `isValid === false` ise
 
@@ -87,9 +88,9 @@ Dal anahtarları hiç gelmemeli. Route bunu **422** ile kullanıcıya “anlaml�
 
 ## Prompt ile çıktının tutarlılığı
 
-- **Şema**: Gemini `responseSchema` ile kısıtlanır; parse sonrası kod `normalize*` ve `is*Payload` ile tekrar doğrular (ör. paragraf indeksleri `validateParagraphAgainstOriginal`).
+- **Şema**: Gemini `responseSchema` ile kısıtlanır; parse sonrası kod `normalize*` ve `is*Payload` / kelime için `normalizeUniversalWordPayload` ve `isUniversalWordContract` ile tekrar doğrular (ör. paragraf indeksleri `validateParagraphAgainstOriginal`).
 - **Kaynak dil kilidi**: Modelden gelen `source_lang` rozette gösterilir; veritabanına yazılan kaynak dil `resolveSourceLangForStorage` ile birleştirilir (ASCII tek Latin token vs profil tercihi — `route.ts`).
-- **Analiz içeriği**: `extractAnalysisNested` ile kök JSON’dan doğru dal çekilir; kelime için ek olarak `dictionaryPayloadToLearnerAnalysis` ile önbellek şekline dönüşüm yapılır.
+- **Analiz içeriği**: `extractAnalysisNested` ile kökten dal çekilir; kelime yükü tipi `UniversalWordContract` (`grammar-contract.ts`). Önbellek / eski kayıtlar için `learnerJsonToUniversalWordContract` ve `coerceWordAnalysisPayload` (`dictionary-bridge.ts`); gerekirse eski düz sözlük gövdesi `dictionaryPayloadToLearnerAnalysis` ile işlenir.
 
 ---
 
@@ -97,19 +98,24 @@ Dal anahtarları hiç gelmemeli. Route bunu **422** ile kullanıcıya “anlaml�
 
 | Dosya | Rol |
 | --- | --- |
-| `unified-translate.ts` | Birleşik prompt metni + kök şema birleştirme + nested çıkarım |
-| `classify.ts` | Sınıflandırma gövdesi (`buildClassifyPromptBodyAfterShape`), kök classify şeması |
-| `prompt-output-shapes.ts` | Prompt içine yapıştırılan TypeScript-benzeri şekil metinleri |
-| `paragraph.ts` / `sentence.ts` / `phrase.ts` / `dictionary-word.ts` | Her dal için Gemini **JSON Schema** (`build*ResponseSchema`) |
-| `target-lang-instruction.ts` | Hedef dil, ton sadakati, tamlık, iç tutarlılık — ortak İngilizce kurallar |
-| `types.ts` | TypeScript tipleri (payload’lar) |
-| `src/app/api/translate/route.ts` | Model adı (`GEMINI_MODEL`), tek `generateJsonOnce` çağrısı |
+| `unified-translate.ts` | Birleşik prompt metni + `buildUnifiedTranslateResponseSchema` + `extractAnalysisNested` |
+| `classify.ts` | Sınıflandırma gövdesi (`buildClassifyPromptBodyAfterShape`), `buildClassifyResponseSchema` |
+| `prompt-output-shapes.ts` | `UNIFIED_TRANSLATE_ROOT_SHAPE`, `GRAMMAR_CONTRACT_JSON_SHAPE`, paragraf/cümle/öbek şekilleri; `DICTIONARY_JSON_SHAPE` (legacy ayrı prompt) |
+| `paragraph.ts` / `sentence.ts` / `phrase.ts` | İlgili dal için `build*ResponseSchema` |
+| `universal-word.ts` | Kelime dalı tam JSON Schema + `normalizeUniversalWordContract` / `isUniversalWordContract` |
+| `grammar-contract.ts` | `UniversalWordContract` TypeScript tipi ve sabit enum’lar (tipoloji, kayıt, morfem türleri) |
+| `parts/base-instructions.ts`, `parts/hard-constraint.ts`, `parts/typology-rules.ts`, `parts/word-contract-pillars.ts` | Birleşik promptun modüler İngilizce blokları |
+| `dictionary-word.ts` | Eski/alternatif kelime promptu (`DICTIONARY_JSON_SHAPE`); ana hat birleşik akışta kullanılmaz |
+| `target-lang-instruction.ts` | Hedef dil, kayıt sadakati, tamlık, iç tutarlılık |
+| `types.ts` | API yanıt tipleri; `word` verisi `UniversalWordContract` |
+| `dictionary-bridge.ts` | Evrensel sözlük gövdesi birleştirme / eski forma koersiyon |
+| `src/app/api/translate/route.ts` | `generateContent` hattı, önbellek, normalizasyon |
 
 ---
 
 ## Bakım notu
 
-Yeni bir dal veya alan eklerken sırayla güncellenmesi gerekenler: ilgili `*_JSON_SHAPE` metni (prompt okunabilirliği), `build*ResponseSchema` (Gerçek şema), sunucudaki normalizasyon ve doğrulama (`normalize*` / `is*Payload`), istemci tipleri. Bu belge davranışı özetler; tek doğruluk kaynağı her zaman kod ve şema dosyalarıdır.
+Yeni bir dal veya alan eklerken sırayla güncellenmesi gerekenler: ilgili `*_JSON_SHAPE` metni (prompt okunabilirliği), `build*ResponseSchema` veya kelime için `grammar-contract.ts` + `universal-word.ts`, `parts/*` sabit blokları (gerekirse), sunucudaki normalizasyon ve doğrulama (`normalize*` / `normalizeUniversalWordPayload` / `isUniversalWordContract`), `dictionary-bridge` dönüşümleri, istemci tipleri. Bu belge davranışı özetler; tek doğruluk kaynağı her zaman kod ve şema dosyalarıdır.
 
 ---
 
@@ -119,7 +125,7 @@ Aşağıdaki metinler `src/lib/translate-prompts/` içeriğinin **aynısıdır**
 
 `NOUN | VERB | ADJ | ADV | PRON | DET | ADP | AUX | CONJ | SCONJ | PART | PUNCT | SYM | X`
 
-**Birleşim** (`unified-translate.ts` → `buildUnifiedTranslatePrompt` → `.join("\n")`): önce giriş cümleleri, sonra `appendJsonShapeBlock(UNIFIED_TRANSLATE_ROOT_SHAPE)`, ardından `Nested shapes` satırı ve dört dal şekli (her biri kendi `appendJsonShapeBlock` ile), boş satır, `=== Classification...` + `buildClassifyPromptBodyAfterShape` (yukarıdaki tüm sınıflandırma metni), `=== Combined analysis rules ===` ve hedef dil / talimat dizileri, en sonda paragraf cümleleri + isteğe bağlı `parent` / kelime varyantı + kapanış cümleleri.
+**Birleşim** (`unified-translate.ts` → `buildUnifiedTranslatePrompt` → `.join("\n")`): `BASE_INSTRUCTIONS_LINES` → birleşik rol satırları → `appendJsonShapeBlock(UNIFIED_TRANSLATE_ROOT_SHAPE)` → “Nested shapes” + dört blok (`PARAGRAPH`, `SENTENCE`, `PHRASE`, **`GRAMMAR_CONTRACT`**) → `=== Classification + selection ===` + `buildClassifyPromptBodyAfterShape` → `buildTypologyRulesLines` → `WORD_CONTRACT_PILLAR_LINES` → `=== Combined analysis rules ===` + hedef dil satırı + `strictTargetLanguageInstructionLines` … → dal özetleri → isteğe bağlı `parentSentence` / kelime anlambilim kuralları → fusional `grammarNoteSource` notu + `HARD_CONSTRAINT_LINES`.
 
 **Dinamik parçalar** (istek başına değişir):
 
@@ -157,8 +163,52 @@ interface Root {
   paragraph?: { translation: string; sentences: { text: string; startIndex: number; endIndex: number }[] };
   sentence?: { translation: string; falseFriendsWarning: string; breakdown: object; fixedPhrases: object[] };
   phrase?: { literalTranslation: string; idiomaticTranslation: string; meta: object; breakdown: object; falseFriendsWarning: string };
-  word?: { pronunciationRule: string; udHeadCategory: string; directTranslation: string; /* … full dictionary row … */ };
+  word?: UniversalWord; // grammarSchemaVersion 2 — GRAMMAR_CONTRACT_JSON_SHAPE ile aynı aile
 }
+```
+
+---
+
+### `GRAMMAR_CONTRACT_JSON_SHAPE` (`prompt-output-shapes.ts`)
+
+Birleşik çeviri promptunda kelime dalının metin özeti budur (tam şema `universal-word.ts` içinde):
+
+```
+type UdType = NOUN | VERB | ADJ | ADV | PRON | DET | ADP | AUX | CONJ | SCONJ | PART | PUNCT | SYM | X;
+type TypologyTag = "AGGLUTINATIVE" | "FUSIONAL" | "ISOLATING" | "INTROFLEXIVE";
+type Register = "FORMAL" | "INFORMAL" | "SLANG" | "VULGAR";
+type MorphemeKind = "ROOT" | "INFLECTIONAL" | "DERIVATIONAL";
+
+interface UniversalWord {
+  grammarSchemaVersion: 2;
+  metadata: {
+    typologyTag: TypologyTag;
+    scriptDirection: "ltr" | "rtl";
+    pos: UdType;
+  };
+  lemma: { term: string; isLemma: boolean };
+  morphology: {
+    parts: { segment: string; type: MorphemeKind; function: string }[] | null;
+    inflections: { form: string; label: string; isIrregular: boolean; aspect: string | null; glossInTarget: string; grammarNoteSource: string }[] | null;
+    genderInfo: { article: string; gender: "MASCULINE" | "FEMININE" | "NEUTER" } | null;
+    tone: { mark: string; description: string } | null;
+    rootSystem: { root: string; pattern: string } | null;
+  };
+  semantics: {
+    directTranslation: string;
+    explanationTarget: string;
+    register: Register;
+    senseAlternativesByPos: { pos: UdType; translation: string }[];
+    collocations: string[];
+  };
+  pronunciation: { ipa: string };
+  synonyms: string[];
+  antonyms: string[];
+  examples: { source: string; target: string }[];
+  falseFriendsWarning: string;
+}
+
+interface Root extends UniversalWord {}
 ```
 
 ---
@@ -243,42 +293,9 @@ interface Root {
 
 ---
 
-### `DICTIONARY_JSON_SHAPE` (`prompt-output-shapes.ts`, `UdType` genişletilmiş)
+### `DICTIONARY_JSON_SHAPE` (`prompt-output-shapes.ts`) — birleşik akışta kullanılmıyor
 
-```
-type UdType = NOUN | VERB | ADJ | ADV | PRON | DET | ADP | AUX | CONJ | SCONJ | PART | PUNCT | SYM | X;
-
-interface Inflection {
-  form: string;               // SOURCE: natural surface including articles/clitics/helpers if needed for that pattern
-  glossInTarget: string;      // TARGET only: dominant lexical gloss of that form row — no parentheses, no context-only senses
-  grammarNoteSource: string; // SOURCE only: tense/mood name etc.; add regular/irregular if conventional in that language; empty string if none
-}
-
-interface ExamplePair {
-  source: string;
-  target: string;            // same register as source (including profanity)
-}
-
-interface SenseAlternativesSection {
-  pos: UdType;               // part of speech for this bucket in SOURCE (same codes as udHeadCategory)
-  glossesInTarget: string[]; // TARGET: each item one short gloss on its own UI line; see dictionary prompt ordering rules
-}
-
-interface Root {
-  pronunciationRule: string;
-  udHeadCategory: UdType;
-  directTranslation: string;   // TARGET: one short lexical gloss (dictionary head line) — primary equivalent for this sense, not a full definition
-  meaningExplanationTarget: string;  // TARGET: with parent sentence — teaching prose. With NO parent — "" (empty); use senseAlternativesByPos instead
-  senseAlternativesByPos: SenseAlternativesSection[];  // NO parent: grouped alternate senses by POS. With parent: []
-  isLemmaSurface: boolean;
-  lemma: string;
-  inflections: Inflection[];
-  synonyms: string[];          // SOURCE: near-synonyms (close meanings), max 5
-  antonyms: string[];
-  examples: ExamplePair[];
-  falseFriendsWarning: string;  // "" if none
-}
-```
+Bu şekil hâlâ dosyada tanımlı ve **`dictionary-word.ts`** ile üretilen ayrı kelime promptunda kullanılabilir; **`buildUnifiedTranslatePrompt`** ise kelime dalı için **`GRAMMAR_CONTRACT_JSON_SHAPE`** gösterir ve yanıt şeması **`buildUniversalWordBranchSchema`** ile üretilir. Alan adları düz `udHeadCategory` / `meaningExplanationTarget` vb. iken v2 sözleşmede `metadata.pos`, `semantics.explanationTarget` vb. altında gruplanmıştır.
 
 ---
 
@@ -365,7 +382,7 @@ SELECTED_TEXT
 
 ```
 CRITICAL — learner output language: TARGET_LANG_NAME (ISO 639-1: TARGET_LANG_CODE).
-Every explanation, gloss, translation line, warning, meta note, dictionary inflection `glossInTarget`, per-span segment translation, and fixed-phrase gloss meant for the learner MUST be written ONLY in TARGET_LANG_NAME. (Dictionary `grammarNoteSource` is an exception: it stays in the SOURCE language — see dictionary prompt.)
+Every explanation, gloss, translation line, warning, meta note, dictionary inflection `glossInTarget`, per-span segment translation, and fixed-phrase gloss meant for the learner MUST be written ONLY in TARGET_LANG_NAME. (Kelime dalında `morphology.inflections[].grammarNoteSource` kaynak dilde kalır; düz sözlük şemasındaki `grammarNoteSource` ile aynı rol.)
 ```
 
 Sonraki satır:
@@ -399,7 +416,9 @@ REGISTER AND TONE FIDELITY (mandatory — every learner-facing string that conve
 - `meaningExplanationTarget` and similar meta-only fields may describe taboo level for teaching, but any field that is itself a translation of source material must still match that level, not contradict it with polite wording.
 ```
 
-*(Not: Dosyada `registerFidelityInstructionLines` dizisinin ilk elemanı boş string; birleştirilmiş promptta `\n\n` ile ayrılmış görünür.)*
+*(Birleşik kelime dalında öğretici üslup alanı `word.semantics.explanationTarget`; `meaningExplanationTarget` satırı eski düz sözlük adına gönderme yapıyor.)*
+
+*(Not: `registerFidelityInstructionLines` dizisinin ilk elemanı `""`; birleştirilmiş promptta fazladan satır aralığı yaratır.)*
 
 ---
 
@@ -427,76 +446,73 @@ SINGLE-RESPONSE INTERNAL CONSISTENCY (mandatory — you emit ONE JSON object; ev
 - **Self-check before returning:** Scan for internal clashes (register up vs down, different insult type, omitted nuance in one field only). Fix clashes — never ship contradictory sibling strings.
 ```
 
+**Eşleme (kelime dalı):** Yukarıdaki “Dictionary mode” maddesi hâlâ düz alan adlarını kullanır; birleşik yanıtta bunlar `word.semantics.directTranslation`, `word.semantics.explanationTarget`, `word.semantics.senseAlternativesByPos` ve baskın POS için `word.metadata.pos` altındadır (`udHeadCategory` yerine).
+
 ---
 
 ### `buildUnifiedTranslatePrompt` sabit gövdesi (`unified-translate.ts`)
 
-Aşağısı, şekil blokları ve sınıflandırma gövdesi **hariç** tutulduğunda birleşen sabit sıra — araya `appendJsonShapeBlock(...)` çıktıları ve `buildClassifyPromptBodyAfterShape` eklenir; sonunda `Learner TARGET (UI) language: ISO ${targetLangCode} (${targetLangName}).` satırı ve `target-lang-instruction` dizileri gelir.
+Şekil blokları (`appendJsonShapeBlock`), `buildClassifyPromptBodyAfterShape`, `buildTypologyRulesLines`, `Learner TARGET…` satırı ve `target-lang-instruction` dizileri **hariç**, sabit sıra şöyledir (`src/lib/translate-prompts/unified-translate.ts`):
+
+**`BASE_INSTRUCTIONS_LINES` (`parts/base-instructions.ts`):**
 
 ```
-You are a language-learning assistant. In ONE JSON object you MUST (1) classify the selection AND (2) when isValid is true, produce the full learner analysis in the nested branch matching content_type.
+ROLE (word branch within unified JSON): You are the LingoFlow AI Universal Linguistic Processor for dictionary-sized selections.
+You do not produce free prose outside JSON. Output ONLY one JSON object matching the response schema.
+For content_type "word", you dissect the headword into the Universal Grammar Contract (grammarSchemaVersion 2): typology-first, UD coarse POS only, null for absent features — never invent placeholders like "N/A".
+Identify metadata.typologyTag before filling morphology: AGGLUTINATIVE | FUSIONAL | ISOLATING | INTROFLEXIVE — choose by the SOURCE language's dominant morphological strategy for this lexeme.
+Follow the CONTRACT PILLARS block later in this prompt (lemma integrity, atomic agglutinative parts, fusional completeness, introflexive semantic depth).
+```
+
+**Hemen ardından (her zaman):**
+
+```
+You are also a language-learning assistant. In ONE JSON object you MUST (1) classify the selection AND (2) when isValid is true, produce the full learner analysis in the nested branch matching content_type.
 English instructions here; learner-facing strings follow the global TARGET-language rules below.
 Return exactly ONE JSON object matching the schema. No markdown.
-
-Nested shapes (embed under the matching key only):
-
-=== Classification + selection (same tasks as below) ===
-
-=== Combined analysis rules ===
-When isValid is TRUE:
-- Include exactly ONE of: `paragraph`, `sentence`, `phrase`, `word` — the key MUST equal content_type.
-- Omit the other three branch keys entirely (no empty objects, no null).
-- Apply shared TARGET-language and register rules once — below.
-When isValid is FALSE:
-- Omit `paragraph`, `sentence`, `phrase`, and `word` entirely.
-
-Learner TARGET (UI) language: ISO TARGET_LANG_CODE (TARGET_LANG_NAME).
 ```
 
-Ardından: `strictTargetLanguageInstructionLines` + `registerFidelityInstructionLines` + `contentCompletenessInstructionLines` + `internalConsistencyInstructionLines` (her biri kendi içinde `\n` ile birleştirilir; `join("\n")` ile tek stringe dönüşür).
+**Şemaların ardından** (`Nested shapes…` ve dört `appendJsonShapeBlock`), sınıflandırma gövdesi, `=== TYPOLOGY-SPECIFIC WORD RULES ===` bloğu, `=== CONTRACT PILLARS (word branch) ===`, boş satır, `=== Combined analysis rules ===` …
+
+**Dal özetleri + hedef dil + `strict*` … `internal*’den sonra:**
 
 ```
 Paragraph branch (`paragraph` key): full paragraph translation plus sentences[] slicing the ORIGINAL selection (UTF-16 indices; slices cover entire selection with no gaps). Same register as source.
 Sentence branch (`sentence` key): translation + breakdown.parts MUST partition the Selected text exactly (full coverage, not sparse). fixedPhrases only for non-compositional idioms — else [].
 Phrase branch (`phrase` key): literalTranslation + idiomaticTranslation + meta + breakdown; anti-stuttering rules apply.
-Word branch (`word` key): full dictionary row; lemma/synonyms/examples.source must match the true SOURCE language you inferred (source_lang).
+Word branch (`word` key): grammarSchemaVersion 2 Universal Grammar Contract — lemma.term / metadata.pos / morphology / semantics / pronunciation; synonyms/antonyms/examples.source must match source_lang.
 ```
 
-**`parentSentence` doluysa ek blok:**
+**`parentSentence` doluysa** — bağlam üç tırnakta +:
 
 ```
-Parent sentence (for word branch disambiguation only — e.g. bank river vs bank money):
-"""
-PARENT_SENTENCE
-"""
-
-Word branch — directTranslation vs meaningExplanationTarget (critical):
-- `directTranslation` = short lexical equivalent in TARGET for this headword in the sense supported by the parent sentence.
-- `meaningExplanationTarget` = teaching prose (register, nuance) — NOT a second full translation.
-- `senseAlternativesByPos` MUST be exactly [].
-
+Word branch — semantics (critical):
+- `semantics.directTranslation` = short lexical equivalent in TARGET for this sense from the parent sentence.
+- `semantics.explanationTarget` = teaching prose (register, nuance) — NOT a second full translation.
+- `semantics.senseAlternativesByPos` MUST be exactly [].
 ```
 
-**`parentSentence` boşsa kelime varyantı:**
+**`parentSentence` boşsa:**
 
 ```
 Word branch — no parent sentence:
-- `meaningExplanationTarget` MUST be exactly "".
-- Use `senseAlternativesByPos` for alternate senses per POS — see dictionary shape.
-
+- `semantics.explanationTarget` MUST be exactly "".
+- Use `semantics.senseAlternativesByPos` for alternate senses per POS — see grammar contract shape.
 ```
 
-**Her iki durumda devam:**
+**Kapanış (her zaman):**
 
 ```
-Dictionary-only exception: inflections[].grammarNoteSource is always in the SOURCE metalanguage.
+Fusional rows: morphology.inflections[].grammarNoteSource is always in the SOURCE metalanguage when present.
 
 Sentence breakdown coverage (repeat): breakdown.parts must PARTITION the Selected text string with no gaps/overlaps; typical medium sentences need many parts; vulgar intensifiers stay with what they modify.
 
 Phrase breakdown.tenseAndConjugation / prepositionsOrCases: substantive notes only — else "".
 
-Consistency: After you choose source_lang, every source-side field (lemma, synonyms, examples.source, inflections.form) must match that language's script and vocabulary.
+Consistency: After you choose source_lang, every source-side field (lemma.term, synonyms, examples.source, morphology.parts/morphology.inflections[].form) must match that language's script and vocabulary.
 ```
+
+Ve sonunda **`HARD_CONSTRAINT_LINES`** (`parts/hard-constraint.ts`) — şema içi kalma, kelime dalında uyumsuz yuvalar için `null`, `metadata.pos` enum, UTF-16, kayıt sadakati.
 
 ---
 

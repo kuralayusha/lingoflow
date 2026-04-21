@@ -32,8 +32,52 @@ interface Root {
   paragraph?: { translation: string; sentences: { text: string; startIndex: number; endIndex: number }[] };
   sentence?: { translation: string; falseFriendsWarning: string; breakdown: object; fixedPhrases: object[] };
   phrase?: { literalTranslation: string; idiomaticTranslation: string; meta: object; breakdown: object; falseFriendsWarning: string };
-  word?: { pronunciationRule: string; udHeadCategory: string; directTranslation: string; /* … full dictionary row … */ };
+  word?: UniversalWord; // grammarSchemaVersion 2 — see GRAMMAR_CONTRACT_JSON_SHAPE
 }
+`.trim();
+
+/** Kelime dalı — Universal Grammar Contract (v2). */
+export const GRAMMAR_CONTRACT_JSON_SHAPE = `
+type UdType = ${UD_UNION};
+type TypologyTag = "AGGLUTINATIVE" | "FUSIONAL" | "ISOLATING" | "INTROFLEXIVE";
+type Register = "FORMAL" | "INFORMAL" | "SLANG" | "VULGAR";
+type MorphemeKind = "ROOT" | "INFLECTIONAL" | "DERIVATIONAL";
+
+// Field language: SOURCE = study language (source_lang). TARGET = learner UI language.
+// lemma.term, inflections.form, grammarNoteSource, collocations, synonyms/antonyms, examples.source = SOURCE.
+// parts.function, glossInTarget, semantics.* learner strings, tone.description, examples.target = TARGET.
+
+interface UniversalWord {
+  grammarSchemaVersion: 2;
+  metadata: {
+    typologyTag: TypologyTag;
+    scriptDirection: "ltr" | "rtl";
+    pos: UdType;
+  };
+  lemma: { term: string; isLemma: boolean };
+  morphology: {
+    parts: { segment: string; type: MorphemeKind; function: string }[] | null;
+    inflections: { form: string; label: string; isIrregular: boolean; aspect: string | null; glossInTarget: string; grammarNoteSource: string }[] | null;
+    genderInfo: { article: string; gender: "MASCULINE" | "FEMININE" | "NEUTER" } | null;
+    tone: { mark: string; description: string } | null;
+    rootSystem: { root: string; pattern: string } | null;
+  };
+  semantics: {
+    directTranslation: string; // dominant gloss; no parent: polysemy fills senseAlternativesByPos
+    explanationTarget: string;
+    register: Register;
+    // No parent: one row per distinct sense; ≥3 total glosses (direct + rows) when lemma is highly polysemous
+    senseAlternativesByPos: { pos: UdType; translation: string }[];
+    collocations: string[];
+  };
+  pronunciation: { ipa: string };
+  synonyms: string[];
+  antonyms: string[];
+  examples: { source: string; target: string }[];
+  falseFriendsWarning: string;
+}
+
+interface Root extends UniversalWord {}
 `.trim();
 
 /** Paragraf çevirisi + cümle dilimleri. */

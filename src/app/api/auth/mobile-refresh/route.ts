@@ -1,3 +1,4 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
 import {
   isSupabaseEnvError,
@@ -19,11 +20,11 @@ function getSupabaseUrlAndKey(): { url: string; key: string } {
   return { url: url.trim(), key: key.trim() };
 }
 
-export async function OPTIONS(request: Request) {
+async function handleMobileRefreshOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function POST(request: Request) {
+async function handleMobileRefresh(request: Request) {
   const cors = getCorsHeaders(request);
 
   const parsed = await parseJsonBody(request);
@@ -93,3 +94,12 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/auth/mobile-refresh",
+  handleMobileRefreshOptions,
+);
+export const POST = withApiAccessLog(
+  "/api/auth/mobile-refresh",
+  handleMobileRefresh,
+);

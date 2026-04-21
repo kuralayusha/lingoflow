@@ -13,6 +13,8 @@ export const EXTENSION_UI_KEYS = [
   "sectionPhrasePrep",
   "sectionWordForms",
   "sectionLemma",
+  /** Introflexive root + pattern kartı */
+  "sectionRootPattern",
   "analyzeSegmentTitle",
   "analyzePhraseTitle",
   "breakdownSubhint",
@@ -71,6 +73,14 @@ export const EXTENSION_UI_KEYS = [
   "extensionSettingsVersionChecking",
   "extensionSettingsVersionLine",
   "extensionSettingsUpdateAvailable",
+  "photoModeButtonTitle",
+  "photoModePanelTitle",
+  "photoModeInstruction",
+  "photoModeCancelTitle",
+  "photoModeCapturedHint",
+  "photoModeLoadingHero",
+  "photoModeNoTextError",
+  "photoModeGenericError",
 ] as const;
 
 export type ExtensionUiKey = (typeof EXTENSION_UI_KEYS)[number];
@@ -91,6 +101,7 @@ export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
   sectionPhrasePrep: "Prepositions & cases",
   sectionWordForms: "Forms",
   sectionLemma: "Lemma",
+  sectionRootPattern: "Root & pattern",
   analyzeSegmentTitle: "Look up this segment",
   analyzePhraseTitle: "Look up this phrase",
   breakdownSubhint:
@@ -154,6 +165,16 @@ export const DEFAULT_EXTENSION_UI: ExtensionUiLabels = {
   extensionSettingsVersionLine: "Installed v{installed} · Latest v{latest}",
   extensionSettingsUpdateAvailable:
     "A newer build is available. Download the .zip from Web settings and reinstall.",
+  photoModeButtonTitle: "Translate from screenshot",
+  photoModePanelTitle: "Photo translate",
+  photoModeInstruction:
+    "Drag a rectangle on the page to capture text from a screenshot. The selected area will be sent for AI analysis. Press Esc or close to cancel.",
+  photoModeCancelTitle: "Exit photo mode",
+  photoModeCapturedHint: "Analyzing screenshot…",
+  photoModeLoadingHero: "Reading image",
+  photoModeNoTextError:
+    "No readable text found in the selected area. Try selecting a region that clearly contains text.",
+  photoModeGenericError: "Photo translation failed. Please try again.",
 };
 
 /**

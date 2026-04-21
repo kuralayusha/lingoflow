@@ -177,9 +177,13 @@ function showChip(rect: DOMRect, text: string): void {
       chrome.runtime.sendMessage(payload, (response) => {
         const err = chrome.runtime.lastError;
         if (err) {
-          lf.error("content", "Chip: mesaj gönderilemedi (SW kapalı veya uzantı hatası)", {
-            mesaj: err.message,
-          });
+          lf.error(
+            "content",
+            "Chip: mesaj gönderilemedi (SW kapalı veya uzantı hatası)",
+            {
+              mesaj: err.message,
+            },
+          );
           return;
         }
         lf.info("content", "Chip: arka plan yanıtı alındı", {
@@ -260,7 +264,389 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 
+/* ---------- Photo capture mode ---------- */
+
+const PHOTO_OVERLAY_ID = "lingoflow-photo-capture";
+const PHOTO_STYLE_ID = "lingoflow-photo-capture-style-v1";
+
+type PhotoSelectionState = {
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  active: boolean;
+};
+
+let photoState: PhotoSelectionState | null = null;
+
+function ensurePhotoStyles(): void {
+  if (document.getElementById(PHOTO_STYLE_ID)) return;
+  const st = document.createElement("style");
+  st.id = PHOTO_STYLE_ID;
+  st.textContent = `
+#${PHOTO_OVERLAY_ID}{
+  position:fixed;inset:0;z-index:2147483646;cursor:crosshair;
+  user-select:none;-webkit-user-select:none;color-scheme:dark;
+}
+#${PHOTO_OVERLAY_ID} .lingoflow-photo-dim{
+  position:absolute;inset:0;background:rgba(0,0,0,0.42);
+  transition:clip-path 0s;
+}
+#${PHOTO_OVERLAY_ID} .lingoflow-photo-rect{
+  position:absolute;border:2px solid #d2bbff;
+  background:rgba(210,187,255,0.06);
+  pointer-events:none;display:none;
+}
+#${PHOTO_OVERLAY_ID} .lingoflow-photo-hint{
+  position:fixed;left:50%;top:24px;transform:translateX(-50%);
+  font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:#ece8ff;background:linear-gradient(180deg,#171f33 0%,#121829 100%);
+  border:1px solid color-mix(in srgb,#d2bbff 38%,#2f3855);
+  border-radius:9999px;padding:8px 14px;
+  box-shadow:0 6px 22px rgba(0,0,0,.55);
+  pointer-events:none;letter-spacing:.01em;
+}
+`.trim();
+  document.documentElement.appendChild(st);
+}
+
+function removePhotoOverlay(): void {
+  document.getElementById(PHOTO_OVERLAY_ID)?.remove();
+  photoState = null;
+}
+
+function applyDimClipPath(
+  dim: HTMLDivElement,
+  rect: { left: number; top: number; right: number; bottom: number } | null,
+): void {
+  if (!rect) {
+    dim.style.clipPath = "";
+    return;
+  }
+  const { left, top, right, bottom } = rect;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  /* "delik" efekti: dış polygon - iç dikdörtgen (evenodd) */
+  dim.style.clipPath = `polygon(
+    0 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px, 0 0,
+    ${left}px ${top}px, ${left}px ${bottom}px,
+    ${right}px ${bottom}px, ${right}px ${top}px,
+    ${left}px ${top}px
+  )`;
+}
+
+function updatePhotoSelectionRect(
+  rectEl: HTMLDivElement,
+  dimEl: HTMLDivElement,
+): void {
+  if (!photoState) return;
+  const left = Math.min(photoState.startX, photoState.endX);
+  const top = Math.min(photoState.startY, photoState.endY);
+  const right = Math.max(photoState.startX, photoState.endX);
+  const bottom = Math.max(photoState.startY, photoState.endY);
+  const width = right - left;
+  const height = bottom - top;
+  if (width < 1 || height < 1) {
+    rectEl.style.display = "none";
+    applyDimClipPath(dimEl, null);
+    return;
+  }
+  rectEl.style.display = "block";
+  rectEl.style.left = `${left}px`;
+  rectEl.style.top = `${top}px`;
+  rectEl.style.width = `${width}px`;
+  rectEl.style.height = `${height}px`;
+  applyDimClipPath(dimEl, { left, top, right, bottom });
+}
+
+type CaptureCropResult =
+  | { ok: true; dataUrl: string }
+  | { ok: false; error: string };
+
+async function captureAndCropSelection(rect: {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}): Promise<CaptureCropResult> {
+  const dpr = window.devicePixelRatio || 1;
+
+  /** Overlay gizlenmesi bir karede boyansın — aksi halde ss'de dim görülür. */
+  await new Promise<void>((r) => requestAnimationFrame(() => r()));
+  await new Promise<void>((r) => requestAnimationFrame(() => r()));
+
+  let dataUrl: string;
+  try {
+    const res = (await chrome.runtime.sendMessage({
+      type: "CAPTURE_VISIBLE_TAB_FOR_CROP",
+    })) as { ok?: boolean; dataUrl?: string; error?: string } | undefined;
+    if (!res) {
+      return { ok: false, error: "no_response_from_background" };
+    }
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: res.error ?? "capture_failed",
+      };
+    }
+    if (typeof res.dataUrl !== "string" || !res.dataUrl.startsWith("data:")) {
+      return { ok: false, error: "empty_dataurl" };
+    }
+    dataUrl = res.dataUrl;
+  } catch (e) {
+    return {
+      ok: false,
+      error: `sendMessage_failed: ${e instanceof Error ? e.message : String(e)}`,
+    };
+  }
+
+  let bitmap: ImageBitmap;
+  try {
+    /* createImageBitmap + blob, canvas taint'ini engeller ve Safari/Chromium'da
+     * data URL Image() yüklemesinden daha güvenilirdir. */
+    const blob = await (await fetch(dataUrl)).blob();
+    bitmap = await createImageBitmap(blob);
+  } catch (e) {
+    return {
+      ok: false,
+      error: `decode_failed: ${e instanceof Error ? e.message : String(e)}`,
+    };
+  }
+
+  try {
+    if (!bitmap.width || !bitmap.height) {
+      return { ok: false, error: "zero_sized_bitmap" };
+    }
+    const sx = Math.max(0, Math.round(rect.left * dpr));
+    const sy = Math.max(0, Math.round(rect.top * dpr));
+    const sw = Math.max(1, Math.round(rect.width * dpr));
+    const sh = Math.max(1, Math.round(rect.height * dpr));
+    const clampedW = Math.min(sw, bitmap.width - sx);
+    const clampedH = Math.min(sh, bitmap.height - sy);
+    if (clampedW < 1 || clampedH < 1) {
+      return { ok: false, error: "crop_out_of_bounds" };
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = clampedW;
+    canvas.height = clampedH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      return { ok: false, error: "no_2d_context" };
+    }
+    ctx.drawImage(bitmap, sx, sy, clampedW, clampedH, 0, 0, clampedW, clampedH);
+
+    try {
+      return { ok: true, dataUrl: canvas.toDataURL("image/png") };
+    } catch (e) {
+      return {
+        ok: false,
+        error: `toDataURL_failed: ${e instanceof Error ? e.message : String(e)}`,
+      };
+    }
+  } finally {
+    try {
+      bitmap.close();
+    } catch {
+      /* no-op */
+    }
+  }
+}
+
+function startPhotoSelectMode(): void {
+  if (document.getElementById(PHOTO_OVERLAY_ID)) return;
+  ensurePhotoStyles();
+  removeChip();
+
+  const overlay = document.createElement("div");
+  overlay.id = PHOTO_OVERLAY_ID;
+
+  const dim = document.createElement("div");
+  dim.className = "lingoflow-photo-dim";
+
+  const rect = document.createElement("div");
+  rect.className = "lingoflow-photo-rect";
+
+  const hint = document.createElement("div");
+  hint.className = "lingoflow-photo-hint";
+  hint.textContent = "Drag to select an area · Esc or right-click to cancel";
+
+  overlay.appendChild(dim);
+  overlay.appendChild(rect);
+  overlay.appendChild(hint);
+  document.documentElement.appendChild(overlay);
+
+  let dragging = false;
+
+  const onMouseDown = (e: MouseEvent) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragging = true;
+    photoState = {
+      startX: e.clientX,
+      startY: e.clientY,
+      endX: e.clientX,
+      endY: e.clientY,
+      active: true,
+    };
+    updatePhotoSelectionRect(rect, dim);
+  };
+
+  const onMouseMove = (e: MouseEvent) => {
+    if (!dragging || !photoState) return;
+    e.preventDefault();
+    photoState.endX = e.clientX;
+    photoState.endY = e.clientY;
+    updatePhotoSelectionRect(rect, dim);
+  };
+
+  const cancel = (reason: string) => {
+    lf.info("content", "Foto modu iptal", { sebep: reason });
+    cleanup();
+    void chrome.runtime.sendMessage({ type: "EXIT_PHOTO_MODE" });
+  };
+
+  const onMouseUp = (e: MouseEvent) => {
+    if (!dragging || !photoState) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragging = false;
+    photoState.endX = e.clientX;
+    photoState.endY = e.clientY;
+    const left = Math.min(photoState.startX, photoState.endX);
+    const top = Math.min(photoState.startY, photoState.endY);
+    const right = Math.max(photoState.startX, photoState.endX);
+    const bottom = Math.max(photoState.startY, photoState.endY);
+    const width = right - left;
+    const height = bottom - top;
+    if (width < 6 || height < 6) {
+      photoState = null;
+      rect.style.display = "none";
+      applyDimClipPath(dim, null);
+      return;
+    }
+    /* Yakalama öncesi overlay'i gizle ki ekran görüntüsünde dim görünmesin */
+    overlay.style.display = "none";
+    void (async () => {
+      try {
+        const cropped = await captureAndCropSelection({
+          left,
+          top,
+          width,
+          height,
+        });
+        cleanup();
+        if (!cropped.ok) {
+          lf.warn("content", "Foto modu: yakalama/kırpma başarısız", {
+            hata: cropped.error,
+          });
+          await chrome.runtime.sendMessage({
+            type: "PHOTO_CAPTURE_ERROR",
+            error: cropped.error,
+          });
+          return;
+        }
+        lf.info("content", "Foto modu: kırpılmış PNG SW'ye gönderiliyor", {
+          uzunluk: cropped.dataUrl.length,
+        });
+        await chrome.runtime.sendMessage({
+          type: "PHOTO_CAPTURE_RESULT",
+          dataUrl: cropped.dataUrl,
+        });
+      } catch (err) {
+        lf.error("content", "Foto modu: yakalama akışı hatası", {
+          hata: err instanceof Error ? err.message : String(err),
+        });
+        cleanup();
+        await chrome.runtime.sendMessage({
+          type: "PHOTO_CAPTURE_ERROR",
+          error: err instanceof Error ? err.message : "unknown",
+        });
+      }
+    })();
+  };
+
+  const onContextMenu = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cancel("right_click");
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      cancel("escape");
+    }
+  };
+
+  function cleanup(): void {
+    overlay.removeEventListener("mousedown", onMouseDown, true);
+    overlay.removeEventListener("mousemove", onMouseMove, true);
+    overlay.removeEventListener("mouseup", onMouseUp, true);
+    overlay.removeEventListener("contextmenu", onContextMenu, true);
+    document.removeEventListener("keydown", onKeyDown, true);
+    removePhotoOverlay();
+  }
+
+  overlay.addEventListener("mousedown", onMouseDown, true);
+  overlay.addEventListener("mousemove", onMouseMove, true);
+  overlay.addEventListener("mouseup", onMouseUp, true);
+  overlay.addEventListener("contextmenu", onContextMenu, true);
+  document.addEventListener("keydown", onKeyDown, true);
+  lf.info("content", "Foto modu başlatıldı (overlay aktif)", {});
+}
+
+function cancelPhotoSelectMode(): void {
+  removePhotoOverlay();
+}
+
 chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
+  if (msg?.type === "START_PHOTO_SELECT") {
+    startPhotoSelectMode();
+    sendResponse({ ok: true });
+    return true;
+  }
+  if (msg?.type === "CANCEL_PHOTO_SELECT") {
+    cancelPhotoSelectMode();
+    sendResponse({ ok: true });
+    return true;
+  }
+  if (msg?.type === "TRANSLATE_PHOTO_FETCH" && typeof msg.image === "string") {
+    void (async () => {
+      const origin = await getApiOrigin();
+      if (window.location.origin !== origin) {
+        sendResponse({ ok: false, error: "wrong_origin" });
+        return;
+      }
+      try {
+        const res = await fetch(`${origin}/api/translate-photo`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json, application/x-ndjson",
+          },
+          credentials: "include",
+          body: JSON.stringify({ image: msg.image }),
+        });
+        const ct = (res.headers.get("content-type") ?? "").toLowerCase();
+        if (ct.includes("ndjson")) {
+          const ndjsonText = await res.text();
+          sendResponse({ ok: true, status: res.status, ndjsonText });
+        } else {
+          const json = (await res.json()) as unknown;
+          sendResponse({ ok: true, status: res.status, json });
+        }
+      } catch (e) {
+        sendResponse({
+          ok: false,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    })();
+    return true;
+  }
   if (msg?.type === "REQUEST_SELECTION") {
     const text = window.getSelection()?.toString().trim() ?? "";
     sendResponse({ text: text || null });
@@ -303,7 +689,8 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
           body: JSON.stringify({
             text: msg.text,
             refresh: msg.refresh === true,
-            ...(typeof msg.parentSentence === "string" && msg.parentSentence.trim().length > 0
+            ...(typeof msg.parentSentence === "string" &&
+            msg.parentSentence.trim().length > 0
               ? { parentSentence: msg.parentSentence.trim() }
               : {}),
           }),

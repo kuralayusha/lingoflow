@@ -1,0 +1,832 @@
+import {
+  logAiPromptFull,
+  logAiResponseFull,
+  logAiUsageTotals,
+  logTranslateSelectedText,
+  withApiAccessLog,
+} from "@/lib/api-access-log";
+import { getCorsHeaders } from "@/lib/cors";
+import {
+  coerceWordAnalysisPayload,
+  wordPayloadToLearnerAnalysis,
+} from "@/lib/dictionary-bridge";
+import { isAllowedLanguage } from "@/lib/languages";
+import {
+  fetchTranslateProfileRow,
+  fetchTranslateProfileStatsWithEnsure,
+  getTargetLanguage,
+} from "@/lib/settings-service";
+import {
+  buildUnifiedTranslatePhotoPrompt,
+  buildUnifiedTranslatePhotoResponseSchema,
+  clampUdPartsPhrase,
+  clampUdPartsSentence,
+  extractAnalysisNested,
+  extractExtractedSourceText,
+  isClassifyResult,
+  isParagraphAnalysisPayload,
+  isPhraseAnalysisPayload,
+  isSentenceAnalysisPayload,
+  normalizeClassifyPayload,
+  normalizeParagraphPayload,
+  normalizePhrasePayload,
+  normalizeSentencePayload,
+  repairParagraphPayload,
+  validateParagraphAgainstOriginal,
+} from "@/lib/translate-prompts";
+import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
+import {
+  buildSourceLangProbeOrder,
+  rankingForClassifyPrompt,
+} from "@/lib/translate-source-lang-ranking";
+import {
+  contentFingerprint,
+  incrementSourceLangUsage,
+  insertDictionaryEntry,
+  insertParagraphAnalysis,
+  insertPhraseAnalysis,
+  insertSentenceAnalysis,
+} from "@/lib/translate-analysis-store";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { resolveRequestAuth } from "@/lib/supabase/server";
+import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
+import {
+  ensureUserTracksWordAnalysis,
+  getTrackedEntryIdForWordAnalysis,
+} from "@/lib/user-tracked-words";
+import {
+  getMaxVersion,
+  getWordAnalysisV0Row,
+  hasWordAnalysisV0,
+  insertWordAnalysisRow,
+  normalizeSourceLangCode,
+  normalizeTerm,
+  resolveSourceLangForStorage,
+  selectionAllowsProfileSourceLock,
+} from "@/lib/word-analysis-store";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import type { User } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+
+const MAX_TEXT_LEN = 50_000;
+/** Inline image cap (base64 decoded). Gemini inline limit is much higher; keep ~6 MB to bound payload size. */
+const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+const TOKENS_PER_MILLION = 1_000_000;
+const FALLBACK_LANG_CHAIN = ["en", "de", "tr", "fr", "es"];
+const ALLOWED_IMAGE_MIME = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
+
+type GeminiUsageMetadata = {
+  promptTokenCount?: unknown;
+  candidatesTokenCount?: unknown;
+  totalTokenCount?: unknown;
+};
+
+function parsePricePer1M(raw: string | undefined): {
+  value: number;
+  valid: boolean;
+} {
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return { value: 0, valid: false };
+  }
+  return { value: parsed, valid: true };
+}
+
+function toTokenCount(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0)
+    return 0;
+  return Math.floor(value);
+}
+
+function displayLangName(code: string): string {
+  const c = code.trim().toLowerCase().slice(0, 8);
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(c) ?? c;
+  } catch {
+    return c;
+  }
+}
+
+/**
+ * Accepts either a data URL ("data:image/png;base64,...") or
+ * a structured `{ mimeType, data }` object. Returns parsed parts or null.
+ */
+function parseImageInput(value: unknown): {
+  mimeType: string;
+  base64: string;
+  bytes: number;
+} | null {
+  if (typeof value === "string") {
+    const m = /^data:([a-zA-Z0-9.+/-]+);base64,([A-Za-z0-9+/=]+)$/.exec(
+      value.trim(),
+    );
+    if (!m) return null;
+    const mimeType = m[1]!.toLowerCase();
+    const base64 = m[2]!;
+    if (!ALLOWED_IMAGE_MIME.has(mimeType)) return null;
+    const bytes = Math.floor((base64.length * 3) / 4);
+    return { mimeType, base64, bytes };
+  }
+  if (typeof value === "object" && value !== null) {
+    const o = value as Record<string, unknown>;
+    const mimeType =
+      typeof o.mimeType === "string" ? o.mimeType.toLowerCase() : "";
+    const base64 = typeof o.data === "string" ? o.data : "";
+    if (!ALLOWED_IMAGE_MIME.has(mimeType) || !base64) return null;
+    const bytes = Math.floor((base64.length * 3) / 4);
+    return { mimeType, base64, bytes };
+  }
+  return null;
+}
+
+async function handleTranslatePhotoOptions(request: Request) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request),
+  });
+}
+
+async function handleTranslatePhotoPost(request: Request) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  const modelName = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
+  const inputPrice = parsePricePer1M(process.env.GEMINI_INPUT_PRICE_PER_1M_USD);
+  const outputPrice = parsePricePer1M(
+    process.env.GEMINI_OUTPUT_PRICE_PER_1M_USD,
+  );
+  const inputPricePer1MUsd = inputPrice.value;
+  const outputPricePer1MUsd = outputPrice.value;
+  const pricingConfigured = inputPrice.valid && outputPrice.valid;
+
+  if (!apiKey) {
+    return NextResponse.json(
+      { ok: false, error: "Server configuration is incomplete." },
+      { status: 500, headers: getCorsHeaders(request) },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Invalid JSON body." },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const imgRaw =
+    typeof body === "object" && body !== null && "image" in body
+      ? (body as { image: unknown }).image
+      : null;
+  const image = parseImageInput(imgRaw);
+  if (!image) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Image is required. Send `image` as a data URL (image/png, image/jpeg, or image/webp).",
+      },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+  if (image.bytes > MAX_IMAGE_BYTES) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Image must be at most ${Math.floor(MAX_IMAGE_BYTES / (1024 * 1024))} MB.`,
+      },
+      { status: 413, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const acceptHdr = request.headers.get("accept")?.toLowerCase() ?? "";
+  const translateNdjsonRequested = acceptHdr.includes("application/x-ndjson");
+
+  let auth: Awaited<ReturnType<typeof resolveRequestAuth>> | null = null;
+  try {
+    auth = await resolveRequestAuth(request);
+  } catch (e) {
+    if (!isSupabaseEnvError(e)) throw e;
+  }
+
+  if (!auth) {
+    return NextResponse.json(
+      { ok: false, error: "Authentication is not configured." },
+      { status: 503, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const { supabase, user } = auth;
+  if (!user) {
+    return NextResponse.json(
+      { ok: false, error: "Please sign in to use translation." },
+      { status: 401, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const bodyTargetRaw =
+    typeof body === "object" &&
+    body !== null &&
+    "targetLanguage" in body &&
+    typeof (body as { targetLanguage: unknown }).targetLanguage === "string"
+      ? (body as { targetLanguage: string }).targetLanguage.trim()
+      : "";
+
+  if (bodyTargetRaw !== "" && !isAllowedLanguage(bodyTargetRaw)) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid target language." },
+      { status: 400, headers: getCorsHeaders(request) },
+    );
+  }
+
+  let targetLanguage: string;
+  let translateProfile: Awaited<
+    ReturnType<typeof fetchTranslateProfileRow>
+  >["data"] = null;
+  try {
+    const { data: profile } = await fetchTranslateProfileRow(supabase, user.id);
+    translateProfile = profile;
+    if (bodyTargetRaw !== "") {
+      targetLanguage = bodyTargetRaw;
+    } else {
+      let resolved: string | null = profile?.preferred_language ?? null;
+      if (!resolved) {
+        resolved = await getTargetLanguage();
+      }
+      targetLanguage = resolved ?? "en";
+    }
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Could not read language setting." },
+      { status: 500, headers: getCorsHeaders(request) },
+    );
+  }
+
+  const preferredSourceLangRaw = translateProfile?.source_language?.trim() ?? "";
+  const preferredSourceLang =
+    preferredSourceLangRaw.length >= 2
+      ? normalizeSourceLangCode(preferredSourceLangRaw)
+      : null;
+
+  const autoAddToLibrary = translateProfile?.auto_add_to_library !== false;
+
+  const targetLang = normalizeSourceLangCode(targetLanguage);
+  const admin = getAdminClient();
+
+  const statsRes = await fetchTranslateProfileStatsWithEnsure(supabase, user.id);
+  const stats = statsRes.data;
+
+  const probeOrder = buildSourceLangProbeOrder({
+    sourceLangPercentage: stats?.source_lang_percentage,
+    sourceLangMix: stats?.source_lang_mix,
+    fallbackChain: FALLBACK_LANG_CHAIN,
+  });
+
+  const genAI = new GoogleGenerativeAI(apiKey);
+  let totalPromptTokens = 0;
+  let totalCandidateTokens = 0;
+
+  async function generatePhotoJsonOnce(
+    prompt: string,
+  ): Promise<{ parsed: unknown; usage: GeminiUsageMetadata | undefined }> {
+    const model = genAI.getGenerativeModel({
+      model: modelName,
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: buildUnifiedTranslatePhotoResponseSchema(),
+      },
+    });
+    logAiPromptFull(prompt);
+    const result = await model.generateContent([
+      {
+        inlineData: {
+          mimeType: image!.mimeType,
+          data: image!.base64,
+        },
+      },
+      { text: prompt },
+    ]);
+    const usageMetadata = (
+      result.response as { usageMetadata?: GeminiUsageMetadata }
+    ).usageMetadata;
+    totalPromptTokens += toTokenCount(usageMetadata?.promptTokenCount);
+    totalCandidateTokens += toTokenCount(usageMetadata?.candidatesTokenCount);
+    const out = result.response.text();
+    logAiResponseFull(out);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(out);
+    } catch {
+      throw new Error("parse");
+    }
+    return { parsed, usage: usageMetadata };
+  }
+
+  async function executePhotoGeminiPipeline(
+    pUser: User,
+    onClassified?: (payload: unknown) => void,
+  ): Promise<{ next: NextResponse } | { body: Record<string, unknown> }> {
+    try {
+      const ranking = rankingForClassifyPrompt(
+        stats?.source_lang_percentage,
+        stats?.source_lang_mix,
+      );
+      const unifiedPrompt = buildUnifiedTranslatePhotoPrompt({
+        targetLangCode: targetLang,
+        sourceLangRanking: ranking,
+        preferredSourceLang,
+        targetLangName: displayLangName(targetLang),
+      });
+      const unifiedRaw = await generatePhotoJsonOnce(unifiedPrompt);
+
+      const classified = normalizeClassifyPayload(unifiedRaw.parsed);
+      if (!isClassifyResult(classified)) {
+        return {
+          next: NextResponse.json(
+            { ok: false, error: "Invalid classification response." },
+            { status: 502, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+
+      const extractedRaw = extractExtractedSourceText(unifiedRaw.parsed);
+      const extractedText = extractedRaw.trim();
+
+      if (!classified.isValid || extractedText.length === 0) {
+        return {
+          next: NextResponse.json(
+            {
+              ok: false,
+              error: "No readable text found in the selected region.",
+              code: "no_text_in_image",
+            },
+            { status: 422, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+
+      if (extractedText.length > MAX_TEXT_LEN) {
+        return {
+          next: NextResponse.json(
+            {
+              ok: false,
+              error: `Extracted text must be at most ${MAX_TEXT_LEN} characters.`,
+            },
+            { status: 413, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+
+      logTranslateSelectedText(extractedText);
+
+      const pText = extractedText;
+      const fingerprint = contentFingerprint(pText, targetLang);
+
+      const nested = extractAnalysisNested(
+        unifiedRaw.parsed,
+        classified.content_type,
+      );
+      if (
+        nested === undefined ||
+        nested === null ||
+        typeof nested !== "object"
+      ) {
+        return {
+          next: NextResponse.json(
+            {
+              ok: false,
+              error: "Invalid analysis response (missing nested payload).",
+            },
+            { status: 502, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+
+      const classifierSourceLang = normalizeSourceLangCode(
+        classified.source_lang,
+      );
+      let classifiedSourceLang = classifierSourceLang;
+      if (preferredSourceLang && selectionAllowsProfileSourceLock(pText)) {
+        classifiedSourceLang = preferredSourceLang;
+      }
+      const sourceLang = resolveSourceLangForStorage(
+        pText,
+        classifiedSourceLang,
+        { preferredSource: preferredSourceLang },
+      );
+      const displaySourceLang =
+        classifierSourceLang.length >= 2 ? classifierSourceLang : sourceLang;
+      if (admin) {
+        await incrementSourceLangUsage(admin, pUser.id, sourceLang);
+      }
+
+      const ct = classified.content_type;
+      if (
+        ct === "paragraph" ||
+        ct === "sentence" ||
+        ct === "phrase" ||
+        ct === "word"
+      ) {
+        onClassified?.({
+          ok: true,
+          phase: "classified",
+          sourceLang: displaySourceLang,
+          targetLang,
+          kind: ct,
+          extractedText,
+        });
+      }
+
+      const isPrivate = classified.isPrivate;
+      // probeOrder reserved for future word-cache lookup parity with /api/translate
+      void probeOrder;
+
+      let recordId: string;
+      let responseBody: Record<string, unknown>;
+
+      switch (classified.content_type) {
+        case "paragraph": {
+          const pNorm = normalizeParagraphPayload(nested);
+          if (!isParagraphAnalysisPayload(pNorm)) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Invalid paragraph analysis." },
+                { status: 502, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          let p: ParagraphAnalysisPayload = pNorm;
+          if (!validateParagraphAgainstOriginal(pText, p)) {
+            const repaired = repairParagraphPayload(pText, p);
+            if (repaired) p = repaired;
+          }
+          if (!validateParagraphAgainstOriginal(pText, p)) {
+            return {
+              next: NextResponse.json(
+                {
+                  ok: false,
+                  error:
+                    "Paragraph segmentation did not match the extracted text.",
+                },
+                { status: 502, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          if (!admin) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Server configuration is incomplete." },
+                { status: 503, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          const ins = await insertParagraphAnalysis(admin, {
+            userId: pUser.id,
+            sourceLang,
+            targetLang,
+            originalText: pText,
+            fingerprint,
+            isPrivate,
+            aiPayload: p,
+          });
+          if (!ins.ok) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Could not save analysis." },
+                { status: 500, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          recordId = ins.id;
+          responseBody = {
+            ok: true,
+            kind: "paragraph",
+            recordId,
+            sourceLang: displaySourceLang,
+            targetLang,
+            isPrivate,
+            data: p,
+            fromCache: false,
+            extractedText,
+          };
+          break;
+        }
+        case "sentence": {
+          let p = normalizeSentencePayload(nested);
+          if (!isSentenceAnalysisPayload(p)) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Invalid sentence analysis." },
+                { status: 502, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          p = clampUdPartsSentence(p);
+          if (!admin) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Server configuration is incomplete." },
+                { status: 503, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          const ins = await insertSentenceAnalysis(admin, {
+            userId: pUser.id,
+            sourceLang,
+            targetLang,
+            originalText: pText,
+            fingerprint,
+            isPrivate,
+            aiPayload: p,
+          });
+          if (!ins.ok) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Could not save analysis." },
+                { status: 500, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          recordId = ins.id;
+          responseBody = {
+            ok: true,
+            kind: "sentence",
+            recordId,
+            sourceLang: displaySourceLang,
+            targetLang,
+            isPrivate,
+            data: p,
+            fromCache: false,
+            extractedText,
+          };
+          break;
+        }
+        case "phrase": {
+          let p = normalizePhrasePayload(nested);
+          if (!isPhraseAnalysisPayload(p)) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Invalid phrase analysis." },
+                { status: 502, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          p = clampUdPartsPhrase(p);
+          if (!admin) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Server configuration is incomplete." },
+                { status: 503, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          const ins = await insertPhraseAnalysis(admin, {
+            userId: pUser.id,
+            sourceLang,
+            targetLang,
+            originalText: pText,
+            fingerprint,
+            isPrivate,
+            aiPayload: p,
+          });
+          if (!ins.ok) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Could not save analysis." },
+                { status: 500, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          recordId = ins.id;
+          responseBody = {
+            ok: true,
+            kind: "phrase",
+            recordId,
+            sourceLang: displaySourceLang,
+            targetLang,
+            isPrivate,
+            data: p,
+            fromCache: false,
+            extractedText,
+          };
+          break;
+        }
+        case "word": {
+          const wordPayload = coerceWordAnalysisPayload(nested);
+          if (!wordPayload) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Invalid word analysis." },
+                { status: 502, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          if (!admin) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Server configuration is incomplete." },
+                { status: 503, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          const ins = await insertDictionaryEntry(admin, {
+            userId: pUser.id,
+            sourceLang,
+            targetLang,
+            originalText: pText,
+            fingerprint,
+            isPrivate,
+            aiPayload: wordPayload,
+          });
+          if (!ins.ok) {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Could not save analysis." },
+                { status: 500, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          recordId = ins.id;
+
+          const term = normalizeTerm(pText);
+          const sl = sourceLang;
+          const tl = targetLang;
+          const learner = wordPayloadToLearnerAnalysis(wordPayload, {
+            original: pText,
+            targetLanguage: tl,
+            sourceLanguage: sl,
+          });
+
+          const v0Exists = await hasWordAnalysisV0(admin, term, sl, tl);
+          if (v0Exists) {
+            const maxV = await getMaxVersion(admin, term, sl, tl);
+            const nextV = maxV + 1;
+            await insertWordAnalysisRow(admin, {
+              term,
+              sourceLang: sl,
+              targetLang: tl,
+              meaningJson: learner,
+              version: nextV,
+              isPremium: true,
+            });
+          } else {
+            await insertWordAnalysisRow(admin, {
+              term,
+              sourceLang: sl,
+              targetLang: tl,
+              meaningJson: learner,
+              version: 0,
+              isPremium: false,
+            });
+          }
+
+          const v0 = await getWordAnalysisV0Row(admin, term, sl, tl);
+          if (v0 && autoAddToLibrary) {
+            const tr = await ensureUserTracksWordAnalysis(
+              admin,
+              pUser.id,
+              v0.id,
+              v0.sourceLang,
+            );
+            if (!tr.ok) {
+              // ignore tracking failures — analysis still returned
+            }
+          }
+          const libraryTrackedEntryId = v0
+            ? await getTrackedEntryIdForWordAnalysis(admin, pUser.id, v0.id)
+            : null;
+
+          responseBody = {
+            ok: true,
+            kind: "word",
+            recordId,
+            ...(v0
+              ? {
+                  wordAnalysisId: v0.id,
+                  libraryTrackedEntryId,
+                }
+              : {}),
+            sourceLang: displaySourceLang,
+            targetLang: tl,
+            isPrivate,
+            data: wordPayload,
+            fromCache: false,
+            extractedText,
+          };
+          break;
+        }
+        default:
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Unsupported content type." },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
+      }
+
+      const totalTokenCount = totalPromptTokens + totalCandidateTokens;
+      const inputCostUsd =
+        (totalPromptTokens / TOKENS_PER_MILLION) * inputPricePer1MUsd;
+      const outputCostUsd =
+        (totalCandidateTokens / TOKENS_PER_MILLION) * outputPricePer1MUsd;
+      logAiUsageTotals({
+        model: modelName,
+        fromCache: false,
+        pricingConfigured,
+        promptTokenCount: totalPromptTokens,
+        candidatesTokenCount: totalCandidateTokens,
+        totalTokenCount,
+        inputPricePer1MUsd,
+        outputPricePer1MUsd,
+        inputCostUsd,
+        outputCostUsd,
+        totalCostUsd: inputCostUsd + outputCostUsd,
+      });
+
+      return { body: responseBody };
+    } catch (e) {
+      if ((e as Error)?.message === "parse") {
+        return {
+          next: NextResponse.json(
+            { ok: false, error: "Could not parse the response." },
+            { status: 502, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+      return {
+        next: NextResponse.json(
+          { ok: false, error: "Analysis service is unavailable." },
+          { status: 502, headers: getCorsHeaders(request) },
+        ),
+      };
+    }
+  }
+
+  const corsGemini = getCorsHeaders(request);
+  if (translateNdjsonRequested) {
+    return new Response(
+      new ReadableStream({
+        async start(controller) {
+          const enc = new TextEncoder();
+          const pushLine = (o: unknown) => {
+            controller.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
+          };
+          try {
+            const out = await executePhotoGeminiPipeline(user, pushLine);
+            if ("next" in out) {
+              const r = out.next;
+              const txt = await r.text();
+              let parsed: unknown = { ok: false, error: "Bad response." };
+              try {
+                parsed = JSON.parse(txt) as unknown;
+              } catch {
+                parsed = { ok: false, error: txt.slice(0, 240) };
+              }
+              const responseBody =
+                typeof parsed === "object" &&
+                parsed !== null &&
+                !Array.isArray(parsed)
+                  ? (parsed as Record<string, unknown>)
+                  : { ok: false, error: String(parsed) };
+              pushLine({ ...responseBody, _httpStatus: r.status });
+            } else {
+              pushLine(out.body);
+            }
+          } catch {
+            pushLine({
+              ok: false,
+              error: "Stream failed.",
+              _httpStatus: 502,
+            });
+          } finally {
+            controller.close();
+          }
+        },
+      }),
+      {
+        headers: {
+          ...corsGemini,
+          "Content-Type": "application/x-ndjson; charset=utf-8",
+        },
+      },
+    );
+  }
+
+  const geminiOut = await executePhotoGeminiPipeline(user, undefined);
+  return "next" in geminiOut
+    ? geminiOut.next
+    : NextResponse.json(geminiOut.body, { headers: corsGemini });
+}
+
+export const OPTIONS = withApiAccessLog(
+  "/api/translate-photo",
+  handleTranslatePhotoOptions,
+);
+export const POST = withApiAccessLog(
+  "/api/translate-photo",
+  handleTranslatePhotoPost,
+);

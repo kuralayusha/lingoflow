@@ -1052,7 +1052,631 @@ async function runTranslate(
   }
 }
 
+/* ---------- Photo (screenshot) translate flow ---------- */
+
+const EXTENSION_PHOTO_MODE = "extensionPhotoMode" as const;
+const EXTENSION_PHOTO_CAPTURED_DATA_URL =
+  "extensionPhotoCapturedDataUrl" as const;
+/** Foto modu'nun aktif olduğu sekme / pencere; focus değişiminde otomatik çıkış için. */
+const EXTENSION_PHOTO_MODE_TAB_ID = "extensionPhotoModeTabId" as const;
+const EXTENSION_PHOTO_MODE_WINDOW_ID = "extensionPhotoModeWindowId" as const;
+
+async function clearPhotoModeStorage(): Promise<void> {
+  await chrome.storage.local.remove([
+    EXTENSION_PHOTO_MODE,
+    EXTENSION_PHOTO_CAPTURED_DATA_URL,
+    EXTENSION_PHOTO_MODE_TAB_ID,
+    EXTENSION_PHOTO_MODE_WINDOW_ID,
+  ]);
+}
+
+/**
+ * extensionUi içindeki foto-mod mesajlarını döndür; yoksa İngilizce varsayılan.
+ * extension-ui.ts DEFAULT_EXTENSION_UI ile eşleşen metinler.
+ */
+async function getPhotoErrorLabels(): Promise<{
+  noText: string;
+  generic: string;
+}> {
+  const fallback = {
+    noText:
+      "No readable text found in the selected area. Try selecting a region that clearly contains text.",
+    generic: "Photo translation failed. Please try again.",
+  };
+  try {
+    const snap = await chrome.storage.local.get("extensionUi");
+    const ui = snap.extensionUi as Record<string, string> | undefined;
+    if (!ui || typeof ui !== "object") return fallback;
+    return {
+      noText:
+        typeof ui.photoModeNoTextError === "string" &&
+        ui.photoModeNoTextError.trim().length > 0
+          ? ui.photoModeNoTextError
+          : fallback.noText,
+      generic:
+        typeof ui.photoModeGenericError === "string" &&
+        ui.photoModeGenericError.trim().length > 0
+          ? ui.photoModeGenericError
+          : fallback.generic,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+type PhotoBridgeResult =
+  | {
+      ok: true;
+      envelope: TranslateSuccessEnvelope;
+      fromCache?: boolean;
+    }
+  | {
+      ok: false;
+      status: number;
+      code?: string;
+      error?: string;
+    };
+
+async function translatePhotoViaContentTab(
+  origin: string,
+  imageDataUrl: string,
+  requestId: number,
+): Promise<PhotoBridgeResult | null> {
+  if (await isTranslateRequestAbandoned(requestId)) return null;
+  const tabs = await chrome.tabs.query({ url: tabUrlPatterns(origin) });
+  for (const tab of tabs) {
+    if (await isTranslateRequestAbandoned(requestId)) return null;
+    if (tab.id === undefined) continue;
+    try {
+      const r = (await chrome.tabs.sendMessage(tab.id, {
+        type: "TRANSLATE_PHOTO_FETCH",
+        image: imageDataUrl,
+      })) as
+        | {
+            ok?: boolean;
+            status?: number;
+            json?: unknown;
+            ndjsonText?: string;
+          }
+        | undefined;
+      if (!r?.ok) continue;
+      if (r.status === 401) {
+        await chrome.storage.local.set({
+          extensionAuthenticated: false,
+          translateUi: { status: "logged_out" },
+        });
+        return null;
+      }
+      if (r.status === 422) {
+        const j = (r.json as Record<string, unknown> | undefined) ?? {};
+        return {
+          ok: false,
+          status: 422,
+          code: typeof j.code === "string" ? j.code : undefined,
+          error: typeof j.error === "string" ? j.error : undefined,
+        };
+      }
+      if (typeof r.ndjsonText === "string") {
+        const fakeRes = new Response(r.ndjsonText, {
+          headers: { "Content-Type": "application/x-ndjson" },
+        });
+        const parsed = await consumeNdjsonTranslateResponse(fakeRes, requestId);
+        if (parsed && isTranslateSuccessEnvelope(parsed)) {
+          return {
+            ok: true,
+            envelope: parsed,
+            fromCache: parsed.fromCache === true,
+          };
+        }
+        continue;
+      }
+      if (r.json === undefined) continue;
+      const j = r.json;
+      if (isTranslateSuccessEnvelope(j)) {
+        return { ok: true, envelope: j, fromCache: j.fromCache === true };
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+async function runTranslatePhoto(
+  imageDataUrl: string,
+  context: { tabId?: number; windowId: number },
+): Promise<void> {
+  if (typeof imageDataUrl !== "string" || imageDataUrl.length < 32) return;
+
+  latestTranslateRequestId += 1;
+  const requestId = latestTranslateRequestId;
+
+  lf.info("bg", "Foto çeviri başlatıldı", {
+    tabId: context.tabId ?? null,
+    windowId: context.windowId,
+    görselUzunluk: imageDataUrl.length,
+  });
+
+  const loadingState: TranslateUiState = {
+    status: "loading",
+    sourceText: "",
+  };
+
+  const prevSnap = await chrome.storage.local.get([
+    "extensionSettingsPanelCache",
+  ]);
+  const panelCache = prevSnap.extensionSettingsPanelCache as
+    | { sourceLanguage?: string | null; targetLanguage?: string }
+    | undefined;
+  const tgt =
+    typeof panelCache?.targetLanguage === "string"
+      ? panelCache.targetLanguage.trim()
+      : "";
+  const initialLoadingBadge = metaBadgeLoadingPlaceholder(
+    panelCache?.sourceLanguage ?? null,
+    tgt.length > 0 ? tgt : "en",
+  );
+
+  await chrome.storage.local.set({
+    translateUi: loadingState,
+    [EXTENSION_TRANSLATE_INFLIGHT_REQUEST_ID]: requestId,
+    extensionPanelSurface: "translate",
+    extensionLastMetaBadgeLabel: initialLoadingBadge,
+    extensionTranslateNavStack: [],
+    [EXTENSION_PHOTO_MODE]: "captured",
+    [EXTENSION_PHOTO_CAPTURED_DATA_URL]: imageDataUrl,
+  });
+  await chrome.storage.local.remove("extensionTranslateSkipDrillSlide");
+
+  void openSidePanelBestEffort(context);
+
+  await syncSettingsFromServer();
+  if (skipIfTranslateSuperseded(requestId)) return;
+
+  const origin = await getApiOrigin();
+  const url = `${origin}/api/translate-photo`;
+
+  lf.info("bg", "Foto çeviri POST", {
+    apiOrigin: origin,
+    uçNokta: "/api/translate-photo",
+  });
+
+  try {
+    const res = await fetchExt(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: NDJSON_ACCEPT,
+      },
+      body: JSON.stringify({ image: imageDataUrl }),
+    });
+
+    if (skipIfTranslateSuperseded(requestId)) return;
+
+    lf.info("bg", "Foto çeviri HTTP yanıtı", {
+      durum: res.status,
+      durumMetni: res.statusText,
+    });
+
+    if (res.status === 401) {
+      lf.warn("bg", "Foto 401 — köprü deneniyor", { origin });
+      const via = await translatePhotoViaContentTab(
+        origin,
+        imageDataUrl,
+        requestId,
+      );
+      if (skipIfTranslateSuperseded(requestId)) return;
+      if (via && via.ok === true) {
+        const done: TranslateUiState = {
+          status: "done",
+          source: "translate",
+          envelope: via.envelope,
+          selectionText: via.envelope.extractedText ?? "",
+          fromCache: via.fromCache,
+        };
+        await chrome.storage.local.set({
+          translateUi: done,
+          extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
+          extensionAuthenticated: true,
+        });
+        await clearPhotoModeStorage();
+        void fetchTranslateHistory();
+        return;
+      }
+      if (via && via.ok === false && via.status === 422) {
+        const labels = await getPhotoErrorLabels();
+        const msg =
+          via.code === "no_text_in_image" ? labels.noText : labels.noText;
+        await chrome.storage.local.set({
+          translateUi: { status: "error", message: msg } as TranslateUiState,
+        });
+        await clearPhotoModeStorage();
+        return;
+      }
+      await chrome.storage.local.set({
+        extensionAuthenticated: false,
+        translateUi: { status: "logged_out" },
+      });
+      await clearPhotoModeStorage();
+      return;
+    }
+
+    const ct = (res.headers.get("content-type") ?? "").toLowerCase();
+    const data = ct.includes("ndjson")
+      ? await consumeNdjsonTranslateResponse(res, requestId)
+      : ((await res.json()) as Record<string, unknown>);
+    if (skipIfTranslateSuperseded(requestId)) return;
+
+    if (data === undefined) {
+      const err: TranslateUiState = {
+        status: "error",
+        message: "Could not read photo translation response.",
+      };
+      await chrome.storage.local.set({ translateUi: err });
+      await clearPhotoModeStorage();
+      return;
+    }
+
+    if (typeof data._httpStatus === "number") {
+      const status = data._httpStatus;
+      const labels = await getPhotoErrorLabels();
+      const code = typeof data.code === "string" ? data.code : null;
+      const isNoText = code === "no_text_in_image" || status === 422;
+      const msg = isNoText
+        ? labels.noText
+        : typeof data.error === "string"
+          ? data.error
+          : labels.generic;
+      const err: TranslateUiState = { status: "error", message: msg };
+      await chrome.storage.local.set({ translateUi: err });
+      await clearPhotoModeStorage();
+      lf.warn("bg", "Foto NDJSON hata satırı", { durum: status, code });
+      return;
+    }
+
+    if (res.status === 422) {
+      const labels = await getPhotoErrorLabels();
+      const code = typeof data.code === "string" ? data.code : null;
+      const msg =
+        code === "no_text_in_image"
+          ? labels.noText
+          : typeof data.error === "string"
+            ? data.error
+            : labels.noText;
+      const err: TranslateUiState = { status: "error", message: msg };
+      await chrome.storage.local.set({ translateUi: err });
+      await clearPhotoModeStorage();
+      lf.warn("bg", "Foto 422 — metin çıkarılamadı", { code });
+      return;
+    }
+
+    if (isTranslateSuccessEnvelope(data)) {
+      const done: TranslateUiState = {
+        status: "done",
+        source: "translate",
+        envelope: data,
+        selectionText: data.extractedText ?? "",
+        fromCache: data.fromCache === true,
+      };
+      await chrome.storage.local.set({
+        translateUi: done,
+        extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(data),
+        extensionAuthenticated: true,
+      });
+      await clearPhotoModeStorage();
+      void fetchTranslateHistory();
+      lf.info("bg", "Foto çeviri bitti", {
+        tür: data.kind,
+        kaynakDil: data.sourceLang,
+        hedefDil: data.targetLang,
+        çıkarılanUzunluk: (data.extractedText ?? "").length,
+      });
+      return;
+    }
+
+    const labels = await getPhotoErrorLabels();
+    const code = typeof data.code === "string" ? data.code : null;
+    const err: TranslateUiState = {
+      status: "error",
+      message:
+        code === "no_text_in_image"
+          ? labels.noText
+          : typeof data.error === "string"
+            ? data.error
+            : labels.generic,
+    };
+    await chrome.storage.local.set({ translateUi: err });
+    await clearPhotoModeStorage();
+  } catch (ilk) {
+    lf.warn("bg", "Foto çeviri ağ hatası — köprü deneniyor", {
+      hata: String(ilk),
+      origin,
+    });
+    const via = await translatePhotoViaContentTab(
+      origin,
+      imageDataUrl,
+      requestId,
+    );
+    if (skipIfTranslateSuperseded(requestId)) return;
+    if (via && via.ok === true) {
+      const done: TranslateUiState = {
+        status: "done",
+        source: "translate",
+        envelope: via.envelope,
+        selectionText: via.envelope.extractedText ?? "",
+        fromCache: via.fromCache,
+      };
+      await chrome.storage.local.set({
+        translateUi: done,
+        extensionLastMetaBadgeLabel: metaBadgeFromEnvelope(via.envelope),
+        extensionAuthenticated: true,
+      });
+      await clearPhotoModeStorage();
+      void fetchTranslateHistory();
+      return;
+    }
+    if (via && via.ok === false && via.status === 422) {
+      const labels = await getPhotoErrorLabels();
+      await chrome.storage.local.set({
+        translateUi: {
+          status: "error",
+          message: labels.noText,
+        } as TranslateUiState,
+      });
+      await clearPhotoModeStorage();
+      return;
+    }
+    const err: TranslateUiState = {
+      status: "error",
+      message:
+        "Could not reach the server. Is Next.js running (npm run dev) and is the API URL correct?",
+    };
+    await chrome.storage.local.set({ translateUi: err });
+    await clearPhotoModeStorage();
+  }
+}
+
+async function getActiveTabContext(): Promise<{
+  tabId?: number;
+  windowId: number;
+} | null> {
+  const [tab] = await chrome.tabs.query({
+    active: true,
+    currentWindow: true,
+  });
+  let windowId: number | undefined = tab?.windowId;
+  if (windowId === undefined) {
+    const w = await chrome.windows.getCurrent();
+    windowId = w.id;
+  }
+  if (windowId === undefined) return null;
+  return { tabId: tab?.id, windowId };
+}
+
+async function getPhotoModeOwner(): Promise<{
+  tabId: number | null;
+  windowId: number | null;
+  mode: unknown;
+}> {
+  const snap = await chrome.storage.local.get([
+    EXTENSION_PHOTO_MODE,
+    EXTENSION_PHOTO_MODE_TAB_ID,
+    EXTENSION_PHOTO_MODE_WINDOW_ID,
+  ]);
+  return {
+    tabId:
+      typeof snap[EXTENSION_PHOTO_MODE_TAB_ID] === "number"
+        ? (snap[EXTENSION_PHOTO_MODE_TAB_ID] as number)
+        : null,
+    windowId:
+      typeof snap[EXTENSION_PHOTO_MODE_WINDOW_ID] === "number"
+        ? (snap[EXTENSION_PHOTO_MODE_WINDOW_ID] as number)
+        : null,
+    mode: snap[EXTENSION_PHOTO_MODE],
+  };
+}
+
+async function enterPhotoMode(): Promise<{ ok: boolean; error?: string }> {
+  const ctx = await getActiveTabContext();
+  if (!ctx) return { ok: false, error: "no_window" };
+  if (ctx.tabId === undefined) return { ok: false, error: "no_tab" };
+
+  await chrome.storage.local.set({
+    [EXTENSION_PHOTO_MODE]: "prompt",
+    [EXTENSION_PHOTO_MODE_TAB_ID]: ctx.tabId,
+    [EXTENSION_PHOTO_MODE_WINDOW_ID]: ctx.windowId,
+  });
+  await chrome.storage.local.remove(EXTENSION_PHOTO_CAPTURED_DATA_URL);
+
+  void openSidePanelBestEffort(ctx);
+
+  try {
+    await chrome.tabs.sendMessage(ctx.tabId, { type: "START_PHOTO_SELECT" });
+    lf.info("bg", "Foto modu — content script'e START_PHOTO_SELECT iletildi", {
+      tabId: ctx.tabId,
+    });
+    return { ok: true };
+  } catch (e) {
+    lf.error("bg", "Foto modu — START_PHOTO_SELECT başarısız", {
+      hata: String(e),
+      tabId: ctx.tabId,
+    });
+    await clearPhotoModeStorage();
+    return { ok: false, error: "content_script_unreachable" };
+  }
+}
+
+async function exitPhotoMode(): Promise<void> {
+  /* CANCEL mesajını foto modu açıldığı sekmeye yolla, aktif sekmeye değil. */
+  const owner = await getPhotoModeOwner();
+  await clearPhotoModeStorage();
+  const ownerTabId = owner.tabId;
+  if (typeof ownerTabId === "number") {
+    try {
+      await chrome.tabs.sendMessage(ownerTabId, { type: "CANCEL_PHOTO_SELECT" });
+    } catch {
+      /* tab may have been closed */
+    }
+  }
+}
+
+/** Aktif sekme değişirse foto modunu kapat. */
+chrome.tabs.onActivated.addListener(async (info) => {
+  const owner = await getPhotoModeOwner();
+  if (owner.mode !== "prompt" && owner.mode !== "captured") return;
+  if (owner.tabId === null) return;
+  if (info.tabId === owner.tabId) return;
+  lf.info("bg", "Foto modu — sekme değişti, modu kapat", {
+    eskiTab: owner.tabId,
+    yeniTab: info.tabId,
+  });
+  await exitPhotoMode();
+});
+
+/** Pencere focus değişirse foto modunu kapat (windowId === NONE: tüm pencereler blur). */
+chrome.windows.onFocusChanged.addListener(async (windowId) => {
+  const owner = await getPhotoModeOwner();
+  if (owner.mode !== "prompt" && owner.mode !== "captured") return;
+  if (owner.windowId === null) return;
+  if (windowId === chrome.windows.WINDOW_ID_NONE) {
+    /* tüm pencereler blur (kullanıcı başka uygulamaya geçti) — sessizce bekle,
+     * aynı pencereye dönerse kullanıcı devam edebilir. */
+    return;
+  }
+  if (windowId === owner.windowId) return;
+  lf.info("bg", "Foto modu — pencere değişti, modu kapat", {
+    eskiWindow: owner.windowId,
+    yeniWindow: windowId,
+  });
+  await exitPhotoMode();
+});
+
+/** Foto modu sekmesi kapatılırsa storage'ı temizle. */
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const owner = await getPhotoModeOwner();
+  if (owner.mode !== "prompt" && owner.mode !== "captured") return;
+  if (owner.tabId !== tabId) return;
+  lf.info("bg", "Foto modu — sekme kapatıldı, storage temizleniyor", {
+    tabId,
+  });
+  await clearPhotoModeStorage();
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "ENTER_PHOTO_MODE") {
+    void (async () => {
+      const r = await enterPhotoMode();
+      sendResponse(r);
+    })();
+    return true;
+  }
+  if (message?.type === "EXIT_PHOTO_MODE") {
+    void (async () => {
+      await exitPhotoMode();
+      sendResponse({ ok: true });
+    })();
+    return true;
+  }
+  if (message?.type === "CAPTURE_VISIBLE_TAB_FOR_CROP") {
+    void (async () => {
+      try {
+        let windowId: number | undefined = sender.tab?.windowId;
+        if (windowId === undefined) {
+          const w = await chrome.windows.getCurrent();
+          windowId = w.id;
+        }
+        if (windowId === undefined) {
+          sendResponse({ ok: false, error: "no_window" });
+          return;
+        }
+        lf.info("bg", "captureVisibleTab çağrılıyor", {
+          windowId,
+          tabId: sender.tab?.id ?? null,
+          tabUrl: sender.tab?.url ?? null,
+        });
+        let dataUrl: string;
+        try {
+          dataUrl = await chrome.tabs.captureVisibleTab(windowId, {
+            format: "png",
+          });
+        } catch (err) {
+          /* Bazı durumlarda (sidepanel son etkileşim) activeTab kısıtlaması
+           * veya izin hatası; detaylı log + error bubbling yapalım. */
+          const msg = err instanceof Error ? err.message : String(err);
+          const lastErr = chrome.runtime.lastError?.message;
+          lf.error("bg", "captureVisibleTab fırlattı", {
+            hata: msg,
+            lastError: lastErr ?? null,
+            windowId,
+          });
+          sendResponse({
+            ok: false,
+            error: `captureVisibleTab_threw: ${lastErr ?? msg}`,
+          });
+          return;
+        }
+        if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image")) {
+          lf.warn("bg", "captureVisibleTab beklenmeyen çıktı", {
+            dataUrlTipi: typeof dataUrl,
+            başlangıç:
+              typeof dataUrl === "string" ? dataUrl.slice(0, 32) : null,
+          });
+          sendResponse({
+            ok: false,
+            error: "empty_or_invalid_dataurl_from_captureVisibleTab",
+          });
+          return;
+        }
+        lf.info("bg", "captureVisibleTab başarılı", {
+          dataUrlUzunluk: dataUrl.length,
+        });
+        sendResponse({ ok: true, dataUrl });
+      } catch (e) {
+        lf.error("bg", "CAPTURE_VISIBLE_TAB_FOR_CROP handler hatası", {
+          hata: e instanceof Error ? e.message : String(e),
+        });
+        sendResponse({
+          ok: false,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    })();
+    return true;
+  }
+  if (
+    message?.type === "PHOTO_CAPTURE_RESULT" &&
+    typeof message.dataUrl === "string"
+  ) {
+    void (async () => {
+      const tabId = sender.tab?.id;
+      let windowId = sender.tab?.windowId;
+      if (windowId === undefined) {
+        const w = await chrome.windows.getCurrent();
+        windowId = w.id;
+      }
+      if (windowId === undefined) {
+        sendResponse({ ok: false, error: "no_window" });
+        return;
+      }
+      void runTranslatePhoto(message.dataUrl, { tabId, windowId });
+      sendResponse({ ok: true });
+    })();
+    return true;
+  }
+  if (message?.type === "PHOTO_CAPTURE_ERROR") {
+    void (async () => {
+      await clearPhotoModeStorage();
+      const errMsg =
+        typeof message.error === "string" && message.error.length > 0
+          ? `Photo capture failed: ${message.error}`
+          : "Photo capture failed.";
+      await chrome.storage.local.set({
+        translateUi: { status: "error", message: errMsg },
+      });
+      sendResponse({ ok: true });
+    })();
+    return true;
+  }
   if (message?.type === "TRANSLATE_NAV_BACK") {
     void (async () => {
       const snap = await chrome.storage.local.get([

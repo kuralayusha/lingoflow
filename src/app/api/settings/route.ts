@@ -1,8 +1,8 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
 import { DEFAULT_EXTENSION_UI } from "@/lib/extension-ui";
 import { getExtensionUiStrings } from "@/lib/extension-ui-service";
 import { isAllowedLanguage } from "@/lib/languages";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import {
   defaultNameFromEmail,
   ensureTranslateProfileForUser,
@@ -20,28 +20,24 @@ import { NextResponse } from "next/server";
 
 const NAME_MAX = 80;
 
-export async function OPTIONS(request: Request) {
+async function handleSettingsOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-async function resolveExtensionUi(locale: string, log: ReturnType<typeof createRequestLogger>) {
+async function resolveExtensionUi(locale: string) {
   let extensionUi = { ...DEFAULT_EXTENSION_UI };
   try {
     extensionUi = await getExtensionUiStrings(locale);
-  } catch (e) {
-    log.warn("settings_extension_ui_fallback", {
-      locale,
-      message: e instanceof Error ? e.message : String(e),
-    });
+  } catch {
+    // log.warn("settings_extension_ui_fallback", {
+    //   locale,
+    //   message: e instanceof Error ? e.message : String(e),
+    // });
   }
   return extensionUi;
 }
 
-export async function GET(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-  const started = performance.now();
-
+async function handleSettingsGet(request: Request) {
   try {
     let auth:
       | Awaited<ReturnType<typeof resolveRequestAuth>>
@@ -61,17 +57,17 @@ export async function GET(request: Request) {
 
         if (profileErr) {
           if (isRecoverableTranslateTableError(profileErr)) {
-            log.warn("settings_profile_unavailable_degraded", {
-              message: profileErr.message,
-            });
+            // log.warn("settings_profile_unavailable_degraded", {
+            //   message: profileErr.message,
+            // });
             const resolved = "en";
-            const extensionUi = await resolveExtensionUi(resolved, log);
-            log.info("settings_get_ok", {
-              authenticated: true,
-              degraded: true,
-              targetLanguage: resolved,
-              ms: Math.round(performance.now() - started),
-            });
+            const extensionUi = await resolveExtensionUi(resolved);
+            // log.info("settings_get_ok", {
+            //   authenticated: true,
+            //   degraded: true,
+            //   targetLanguage: resolved,
+            //   ms: Math.round(performance.now() - started),
+            // });
             return NextResponse.json(
               {
                 ok: true,
@@ -98,11 +94,11 @@ export async function GET(request: Request) {
           const ensured = await ensureTranslateProfileForUser(supabase, user);
           if (ensured.error) {
             if (isRecoverableTranslateTableError(ensured.error)) {
-              log.warn("settings_profile_ensure_failed_degraded", {
-                message: ensured.error.message,
-              });
+              // log.warn("settings_profile_ensure_failed_degraded", {
+              //   message: ensured.error.message,
+              // });
               const resolved = "en";
-              const extensionUi = await resolveExtensionUi(resolved, log);
+              const extensionUi = await resolveExtensionUi(resolved);
               return NextResponse.json(
                 {
                   ok: true,
@@ -125,11 +121,11 @@ export async function GET(request: Request) {
           const again = await fetchTranslateProfileRow(supabase, user.id);
           if (again.error) {
             if (isRecoverableTranslateTableError(again.error)) {
-              log.warn("settings_profile_refetch_failed_degraded", {
-                message: again.error.message,
-              });
+              // log.warn("settings_profile_refetch_failed_degraded", {
+              //   message: again.error.message,
+              // });
               const resolved = "en";
-              const extensionUi = await resolveExtensionUi(resolved, log);
+              const extensionUi = await resolveExtensionUi(resolved);
               return NextResponse.json(
                 {
                   ok: true,
@@ -154,16 +150,16 @@ export async function GET(request: Request) {
 
         if (profile) {
           const resolved = profile.preferred_language || "en";
-          const extensionUi = await resolveExtensionUi(resolved, log);
+          const extensionUi = await resolveExtensionUi(resolved);
 
           const { data: stats, error: statsErr } =
             await fetchTranslateProfileStatsWithEnsure(supabase, user.id);
           let rankPoint = 0;
           if (statsErr) {
             if (isRecoverableTranslateTableError(statsErr)) {
-              log.warn("settings_stats_unavailable_degraded", {
-                message: statsErr.message,
-              });
+              // log.warn("settings_stats_unavailable_degraded", {
+              //   message: statsErr.message,
+              // });
             } else {
               throw statsErr;
             }
@@ -171,11 +167,11 @@ export async function GET(request: Request) {
             rankPoint = stats?.rank_point ?? 0;
           }
 
-          log.info("settings_get_ok", {
-            authenticated: true,
-            targetLanguage: resolved,
-            ms: Math.round(performance.now() - started),
-          });
+          // log.info("settings_get_ok", {
+          //   authenticated: true,
+          //   targetLanguage: resolved,
+          //   ms: Math.round(performance.now() - started),
+          // });
           return NextResponse.json(
             {
               ok: true,
@@ -198,17 +194,17 @@ export async function GET(request: Request) {
     let targetLanguage = "en";
     try {
       targetLanguage = (await getTargetLanguage()) ?? "en";
-    } catch (e) {
-      log.warn("settings_app_settings_unavailable", {
-        message: e instanceof Error ? e.message : String(e),
-      });
+    } catch {
+      // log.warn("settings_app_settings_unavailable", {
+      //   message: e instanceof Error ? e.message : String(e),
+      // });
     }
-    const extensionUi = await resolveExtensionUi(targetLanguage, log);
-    log.info("settings_get_ok", {
-      authenticated: false,
-      targetLanguage,
-      ms: Math.round(performance.now() - started),
-    });
+    const extensionUi = await resolveExtensionUi(targetLanguage);
+    // log.info("settings_get_ok", {
+    //   authenticated: false,
+    //   targetLanguage,
+    //   ms: Math.round(performance.now() - started),
+    // });
     return NextResponse.json(
       {
         ok: true,
@@ -219,7 +215,7 @@ export async function GET(request: Request) {
       { headers: getCorsHeaders(request) },
     );
   } catch (e) {
-    log.error("settings_get_fail", e);
+    // log.error("settings_get_fail", e);
     const error = isMissingTranslateTableError(e)
       ? "translate_profiles, translate_profile_stats veya app_settings tablosu eksik; supabase/migrations SQL dosyalarını uygulayın."
       : "Ayarlar yüklenemedi.";
@@ -275,16 +271,12 @@ function readPatchBody(body: unknown): {
   return out;
 }
 
-export async function PATCH(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-  const started = performance.now();
-
+async function handleSettingsPatch(request: Request) {
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    log.warn("settings_patch_invalid_json");
+    // log.warn("settings_patch_invalid_json");
     return NextResponse.json(
       { ok: false, error: "Geçersiz JSON gövdesi." },
       { status: 400, headers: getCorsHeaders(request) },
@@ -307,9 +299,9 @@ export async function PATCH(request: Request) {
     parsed.preferred_language !== undefined &&
     !isAllowedLanguage(parsed.preferred_language)
   ) {
-    log.warn("settings_patch_invalid_language", {
-      targetLanguagePreview: parsed.preferred_language.slice(0, 16),
-    });
+    // log.warn("settings_patch_invalid_language", {
+    //   targetLanguagePreview: parsed.preferred_language.slice(0, 16),
+    // });
     return NextResponse.json(
       { ok: false, error: "Geçersiz dil kodu." },
       { status: 400, headers: getCorsHeaders(request) },
@@ -321,9 +313,9 @@ export async function PATCH(request: Request) {
     parsed.source_language !== null &&
     !isAllowedLanguage(parsed.source_language)
   ) {
-    log.warn("settings_patch_invalid_source_language", {
-      sourceLanguagePreview: parsed.source_language.slice(0, 16),
-    });
+    // log.warn("settings_patch_invalid_source_language", {
+    //   sourceLanguagePreview: parsed.source_language.slice(0, 16),
+    // });
     return NextResponse.json(
       { ok: false, error: "Geçersiz kaynak dil kodu." },
       { status: 400, headers: getCorsHeaders(request) },
@@ -369,7 +361,7 @@ export async function PATCH(request: Request) {
   if (!profileRow) {
     const ensured = await ensureTranslateProfileForUser(supabase, user);
     if (ensured.error) {
-      log.error("settings_patch_ensure_profile_fail", ensured.error);
+      // log.error("settings_patch_ensure_profile_fail", ensured.error);
       return NextResponse.json(
         { ok: false, error: "Profil oluşturulamadı." },
         { status: 500, headers: getCorsHeaders(request) },
@@ -425,14 +417,14 @@ export async function PATCH(request: Request) {
     });
     if (error) throw error;
 
-    log.info("settings_patch_ok", {
-      targetLanguage: preferred_language,
-      timezone,
-      ms: Math.round(performance.now() - started),
-    });
+    // log.info("settings_patch_ok", {
+    //   targetLanguage: preferred_language,
+    //   timezone,
+    //   ms: Math.round(performance.now() - started),
+    // });
     return NextResponse.json({ ok: true }, { headers: getCorsHeaders(request) });
   } catch (e) {
-    log.error("settings_patch_fail", e);
+    // log.error("settings_patch_fail", e);
     const msg = isMissingTranslateTableError(e)
       ? "translate_profiles veya translate_profile_stats tablosu eksik; migration SQL dosyalarını Supabase’te çalıştırın."
       : "Kayıt başarısız.";
@@ -442,3 +434,7 @@ export async function PATCH(request: Request) {
     );
   }
 }
+
+export const OPTIONS = withApiAccessLog("/api/settings", handleSettingsOptions);
+export const GET = withApiAccessLog("/api/settings", handleSettingsGet);
+export const PATCH = withApiAccessLog("/api/settings", handleSettingsPatch);

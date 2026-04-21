@@ -1,3 +1,4 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { mapAuthError } from "@/lib/auth-errors";
 import { getCorsHeaders } from "@/lib/cors";
 import { ensureTranslateProfileForUser } from "@/lib/settings-service";
@@ -21,11 +22,11 @@ function getSupabaseUrlAndKey(): { url: string; key: string } {
   return { url: url.trim(), key: key.trim() };
 }
 
-export async function OPTIONS(request: Request) {
+async function handleMobileLoginOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function POST(request: Request) {
+async function handleMobileLogin(request: Request) {
   const cors = getCorsHeaders(request);
 
   const parsed = await parseJsonBody(request);
@@ -110,3 +111,9 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/auth/mobile-login",
+  handleMobileLoginOptions,
+);
+export const POST = withApiAccessLog("/api/auth/mobile-login", handleMobileLogin);

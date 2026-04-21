@@ -1,3 +1,4 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { createServerClient } from "@/lib/supabase/server";
 import {
   isSupabaseEnvError,
@@ -5,7 +6,8 @@ import {
 } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
-export async function POST() {
+async function handleLogout(request: Request) {
+  void request;
   try {
     const supabase = await createServerClient();
     const { error } = await supabase.auth.signOut();
@@ -24,3 +26,5 @@ export async function POST() {
     );
   }
 }
+
+export const POST = withApiAccessLog("/api/auth/logout", handleLogout);

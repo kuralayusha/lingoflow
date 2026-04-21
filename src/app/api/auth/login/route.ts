@@ -1,3 +1,4 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { mapAuthError } from "@/lib/auth-errors";
 import { ensureTranslateProfileForUser } from "@/lib/settings-service";
 import { createServerClient } from "@/lib/supabase/server";
@@ -9,7 +10,7 @@ import {
 } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
-export async function POST(request: Request) {
+async function handleLogin(request: Request) {
   const parsed = await parseJsonBody(request);
   if (!parsed.ok) return jsonInvalidBody();
 
@@ -63,3 +64,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withApiAccessLog("/api/auth/login", handleLogin);

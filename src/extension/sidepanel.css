@@ -1796,3 +1796,138 @@ body {
   font-size: 0.7rem;
   opacity: 0.9;
 }
+
+/* ========== Photo capture mode overlay (sidepanel) ========== */
+.photo-mode-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 12, 24, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: photoModeOverlayIn 0.18s ease-out;
+}
+
+@keyframes photoModeOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.photo-mode-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, #d2bbff 30%, #2f3855);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #d2bbff 12%, #171f33) 0%,
+    #121829 100%
+  );
+  color: #ece8ff;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  padding: 18px;
+  animation: photoModeCardIn 0.22s ease-out;
+}
+
+@keyframes photoModeCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.photo-mode-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.photo-mode-card__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ece8ff;
+  margin: 0;
+}
+
+.photo-mode-card__close {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #d2bbff 28%, #2f3855);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ece8ff;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.photo-mode-card__close:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.photo-mode-card__close:active {
+  transform: scale(0.96);
+}
+
+.photo-mode-card__close:focus-visible {
+  outline: 2px solid #d2bbff;
+  outline-offset: 2px;
+}
+
+.photo-mode-card__instruction {
+  margin: 8px 0 4px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, #ece8ff 88%, transparent);
+}
+
+.photo-mode-card__hint {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: color-mix(in srgb, #ece8ff 78%, transparent);
+}
+
+.photo-mode-preview {
+  margin-top: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, #d2bbff 22%, #2f3855);
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 240px;
+}
+
+.photo-mode-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  height: auto;
+  width: auto;
+  image-rendering: -webkit-optimize-contrast;
+}

@@ -1,5 +1,5 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow } from "@/lib/settings-service";
 import {
   normalizeLangParam,
@@ -29,13 +29,11 @@ function isSummaryItem(x: unknown): x is TrainingSessionSummaryItem {
   );
 }
 
-export async function OPTIONS(request: Request) {
+async function handleTrainingCompleteOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function POST(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
+async function handleTrainingComplete(request: Request) {
   const cors = getCorsHeaders(request);
 
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
@@ -134,7 +132,7 @@ export async function POST(request: Request) {
   });
 
   if (insErr) {
-    log.error("training_complete_insert", insErr);
+    // log.error("training_complete_insert", insErr);
     return NextResponse.json(
       { ok: false, error: "Etkinlik kaydedilemedi." },
       { status: 500, headers: cors },
@@ -146,17 +144,26 @@ export async function POST(request: Request) {
   });
 
   if (rankErr) {
-    log.error("training_complete_rank", rankErr);
+    // log.error("training_complete_rank", rankErr);
     return NextResponse.json(
       { ok: false, error: "Puan güncellenemedi." },
       { status: 500, headers: cors },
     );
   }
 
-  log.info("training_complete_ok", { poolSource, cards: summary.length });
+  // log.info("training_complete_ok", { poolSource, cards: summary.length });
 
   return NextResponse.json(
     { ok: true, data: { rankDelta: 1 } },
     { headers: cors },
   );
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/training/flashcard/complete",
+  handleTrainingCompleteOptions,
+);
+export const POST = withApiAccessLog(
+  "/api/training/flashcard/complete",
+  handleTrainingComplete,
+);

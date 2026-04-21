@@ -1,3 +1,4 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
 import {
   glossPreviewFromAiPayload,
@@ -5,7 +6,6 @@ import {
   type TranslateHistoryKind,
   type TranslateHistoryListItem,
 } from "@/lib/translate-history-api";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { normalizeSourceLangCode } from "@/lib/word-analysis-store";
@@ -38,14 +38,11 @@ function mapRow(kind: TranslateHistoryKind, r: Row): TranslateHistoryListItem {
   };
 }
 
-export async function OPTIONS(request: Request) {
+async function handleTranslateHistoryOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function GET(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-
+async function handleTranslateHistoryGet(request: Request) {
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
     auth = await resolveRequestAuth(request);
@@ -96,7 +93,7 @@ export async function GET(request: Request) {
 
   const errs = [pRes.error, sRes.error, phRes.error, wRes.error].filter(Boolean);
   if (errs.length > 0) {
-    log.error("translate_history_list_fail", errs[0]);
+    // log.error("translate_history_list_fail", errs[0]);
     return NextResponse.json(
       { ok: false, error: "Could not load history." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -118,10 +115,19 @@ export async function GET(request: Request) {
 
   const items = merged.slice(0, FINAL_LIMIT);
 
-  log.info("translate_history_list_ok", { count: items.length });
+  // log.info("translate_history_list_ok", { count: items.length });
 
   return NextResponse.json(
     { ok: true, data: { items } },
     { headers: getCorsHeaders(request) },
   );
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/translate/history",
+  handleTranslateHistoryOptions,
+);
+export const GET = withApiAccessLog(
+  "/api/translate/history",
+  handleTranslateHistoryGet,
+);

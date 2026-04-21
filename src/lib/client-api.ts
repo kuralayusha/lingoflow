@@ -99,6 +99,8 @@ export type WordAnalysisDetailPayload = {
   wordAnalysisId: string;
   term: string;
   analysis: LearnerAnalysisJson;
+  grammarSchemaVersion: 1 | 2;
+  needsGrammarUpgrade: boolean;
   canTrack: boolean;
   isTracking: boolean;
   trackedEntryId: string | null;

@@ -1,5 +1,5 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow } from "@/lib/settings-service";
 import {
   computeMasteryAfterAnswer,
@@ -19,13 +19,11 @@ type AnswerBody = {
   cardSourceLang?: string;
 };
 
-export async function OPTIONS(request: Request) {
+async function handleTrainingAnswerOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function POST(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
+async function handleTrainingAnswer(request: Request) {
   const cors = getCorsHeaders(request);
 
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
@@ -148,7 +146,7 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (tErr) {
-    log.error("training_answer_tracked", tErr);
+    // log.error("training_answer_tracked", tErr);
     return NextResponse.json(
       { ok: false, error: "Takip kaydı okunamadı." },
       { status: 500, headers: cors },
@@ -186,7 +184,7 @@ export async function POST(request: Request) {
     });
 
     if (insErr) {
-      log.error("training_answer_insert", insErr);
+      // log.error("training_answer_insert", insErr);
       return NextResponse.json(
         { ok: false, error: "Takip kaydı oluşturulamadı." },
         { status: 500, headers: cors },
@@ -211,7 +209,7 @@ export async function POST(request: Request) {
       .eq("user_id", user.id);
 
     if (upErr) {
-      log.error("training_answer_update", upErr);
+      // log.error("training_answer_update", upErr);
       return NextResponse.json(
         { ok: false, error: "Takip güncellenemedi." },
         { status: 500, headers: cors },
@@ -219,7 +217,7 @@ export async function POST(request: Request) {
     }
   }
 
-  log.info("training_answer_ok", { wordAnalysisId, answer, poolSource });
+  // log.info("training_answer_ok", { wordAnalysisId, answer, poolSource });
 
   return NextResponse.json(
     {
@@ -236,3 +234,12 @@ export async function POST(request: Request) {
     { headers: cors },
   );
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/training/flashcard/answer",
+  handleTrainingAnswerOptions,
+);
+export const POST = withApiAccessLog(
+  "/api/training/flashcard/answer",
+  handleTrainingAnswer,
+);

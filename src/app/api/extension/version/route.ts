@@ -1,12 +1,14 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { compareSemver } from "@/lib/extension-semver";
 import { EXTENSION_PACKAGE_VERSION } from "@/lib/extension-version";
 import type { NextRequest } from "next/server";
 
-export async function GET() {
+async function handleExtensionVersionGet(request: Request) {
+  void request;
   return Response.json({ latestVersion: EXTENSION_PACKAGE_VERSION });
 }
 
-export async function POST(req: NextRequest) {
+async function handleExtensionVersionPost(req: NextRequest) {
   let clientVersion: string | undefined;
   try {
     const body = (await req.json()) as { clientVersion?: unknown };
@@ -25,3 +27,12 @@ export async function POST(req: NextRequest) {
     outdated,
   });
 }
+
+export const GET = withApiAccessLog(
+  "/api/extension/version",
+  handleExtensionVersionGet,
+);
+export const POST = withApiAccessLog(
+  "/api/extension/version",
+  handleExtensionVersionPost,
+);

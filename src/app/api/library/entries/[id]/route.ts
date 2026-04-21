@@ -1,20 +1,18 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
 import { meaningJsonToLearnerAnalysis } from "@/lib/library-api";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
-export async function OPTIONS(request: Request) {
+async function handleLibraryEntryOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function GET(
+async function handleLibraryEntryGet(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
   const { id } = await context.params;
 
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
@@ -55,7 +53,7 @@ export async function GET(
     .maybeSingle();
 
   if (error) {
-    log.error("library_entry_get_fail", error);
+    // log.error("library_entry_get_fail", error);
     return NextResponse.json(
       { ok: false, error: "Could not load entry." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -84,7 +82,7 @@ export async function GET(
 
   const st = row.status === "mastered" ? "mastered" : "learning";
 
-  log.info("library_entry_get_ok", { id });
+  // log.info("library_entry_get_ok", { id });
 
   return NextResponse.json(
     {
@@ -109,12 +107,10 @@ export async function GET(
   );
 }
 
-export async function DELETE(
+async function handleLibraryEntryDelete(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
   const { id } = await context.params;
 
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
@@ -144,7 +140,7 @@ export async function DELETE(
     .select("id");
 
   if (error) {
-    log.error("library_entry_delete_fail", error);
+    // log.error("library_entry_delete_fail", error);
     return NextResponse.json(
       { ok: false, error: "Could not remove entry." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -158,6 +154,19 @@ export async function DELETE(
     );
   }
 
-  log.info("library_entry_delete_ok", { id });
+  // log.info("library_entry_delete_ok", { id });
   return NextResponse.json({ ok: true }, { headers: getCorsHeaders(request) });
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/library/entries/[id]",
+  handleLibraryEntryOptions,
+);
+export const GET = withApiAccessLog(
+  "/api/library/entries/[id]",
+  handleLibraryEntryGet,
+);
+export const DELETE = withApiAccessLog(
+  "/api/library/entries/[id]",
+  handleLibraryEntryDelete,
+);

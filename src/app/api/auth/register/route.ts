@@ -1,3 +1,4 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { mapAuthError } from "@/lib/auth-errors";
 import { getAppUrl } from "@/lib/app-url";
 import {
@@ -26,7 +27,7 @@ function readString(
   return typeof v === "string" ? v : null;
 }
 
-export async function POST(request: Request) {
+async function handleRegister(request: Request) {
   const parsed = await parseJsonBody(request);
   if (!parsed.ok) return jsonInvalidBody();
 
@@ -97,3 +98,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withApiAccessLog("/api/auth/register", handleRegister);

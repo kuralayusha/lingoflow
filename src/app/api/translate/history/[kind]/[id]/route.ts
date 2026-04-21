@@ -1,13 +1,12 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
+import { coerceWordAnalysisPayload } from "@/lib/dictionary-bridge";
 import {
   clampUdPartsPhrase,
   clampUdPartsSentence,
-  isDictionaryAnalysisPayload,
   isParagraphAnalysisPayload,
   isPhraseAnalysisPayload,
   isSentenceAnalysisPayload,
-  normalizeDictionaryPayload,
   normalizeParagraphPayload,
   normalizePhrasePayload,
   normalizeSentencePayload,
@@ -15,7 +14,6 @@ import {
   validateParagraphAgainstOriginal,
 } from "@/lib/translate-prompts";
 import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
-import { isUdType } from "@/lib/translate-prompts/ud-codes";
 import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { getAdminClient } from "@/lib/supabase/admin";
@@ -39,16 +37,14 @@ function tableForKind(kind: string): string | null {
   return null;
 }
 
-export async function OPTIONS(request: Request) {
+async function handleTranslateHistoryDetailOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function GET(
+async function handleTranslateHistoryDetailGet(
   request: Request,
   context: { params: Promise<{ kind: string; id: string }> },
 ) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
   const { kind: rawKind, id } = await context.params;
   const kind = rawKind.trim().toLowerCase() as Kind;
 
@@ -94,7 +90,7 @@ export async function GET(
     .maybeSingle();
 
   if (error) {
-    log.error("translate_history_detail_fail", error);
+    // log.error("translate_history_detail_fail", error);
     return NextResponse.json(
       { ok: false, error: "Could not load analysis." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -133,7 +129,7 @@ export async function GET(
         { status: 502, headers: getCorsHeaders(request) },
       );
     }
-    log.info("translate_history_detail_ok", { kind, id });
+    // log.info("translate_history_detail_ok", { kind, id });
     return NextResponse.json(
       {
         ok: true,
@@ -158,7 +154,7 @@ export async function GET(
         { status: 502, headers: getCorsHeaders(request) },
       );
     }
-    log.info("translate_history_detail_ok", { kind, id });
+    // log.info("translate_history_detail_ok", { kind, id });
     return NextResponse.json(
       {
         ok: true,
@@ -183,7 +179,7 @@ export async function GET(
         { status: 502, headers: getCorsHeaders(request) },
       );
     }
-    log.info("translate_history_detail_ok", { kind, id });
+    // log.info("translate_history_detail_ok", { kind, id });
     return NextResponse.json(
       {
         ok: true,
@@ -200,24 +196,20 @@ export async function GET(
     );
   }
 
-  const dictNorm = normalizeDictionaryPayload(row.ai_payload);
-  if (!isDictionaryAnalysisPayload(dictNorm)) {
+  const wordData = coerceWordAnalysisPayload(row.ai_payload);
+  if (!wordData) {
     return NextResponse.json(
       { ok: false, error: "Stored word analysis is invalid." },
       { status: 502, headers: getCorsHeaders(request) },
     );
   }
-  const dictPayload = {
-    ...dictNorm,
-    udHeadCategory: isUdType(dictNorm.udHeadCategory) ? dictNorm.udHeadCategory : "X",
-  };
 
   /** Yer imi / kütüphane takibi translate_word_analyses id ister; geçmiş satırı dictionary kaydıdır. */
   let wordAnalysisId: string | null = null;
   const admin = getAdminClient();
   const term = normalizeTerm(originalText);
   if (admin && term.length > 0) {
-    let waRow = await getWordAnalysisV0Row(admin, term, sourceLang, targetLang);
+    const waRow = await getWordAnalysisV0Row(admin, term, sourceLang, targetLang);
     if (waRow?.meaningJson.inputType === "word") {
       wordAnalysisId = waRow.id;
     } else {
@@ -237,7 +229,7 @@ export async function GET(
       ? await getTrackedEntryIdForWordAnalysis(admin, user.id, wordAnalysisId)
       : null;
 
-  log.info("translate_history_detail_ok", { kind, id });
+  // log.info("translate_history_detail_ok", { kind, id });
   return NextResponse.json(
     {
       ok: true,
@@ -246,7 +238,7 @@ export async function GET(
       sourceLang,
       targetLang,
       isPrivate,
-      data: dictPayload,
+      data: wordData,
       fromCache: true,
       selectionText,
       ...(wordAnalysisId
@@ -259,3 +251,12 @@ export async function GET(
     { headers: getCorsHeaders(request) },
   );
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/translate/history/[kind]/[id]",
+  handleTranslateHistoryDetailOptions,
+);
+export const GET = withApiAccessLog(
+  "/api/translate/history/[kind]/[id]",
+  handleTranslateHistoryDetailGet,
+);

@@ -1,5 +1,5 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { fetchTranslateProfileRow } from "@/lib/settings-service";
 import {
   FLASHCARD_POOL_SIZE,
@@ -21,13 +21,11 @@ type PoolBody = {
   cardSourceLang?: string;
 };
 
-export async function OPTIONS(request: Request) {
+async function handleTrainingPoolOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-export async function POST(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
+async function handleTrainingPool(request: Request) {
   const cors = getCorsHeaders(request);
 
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
@@ -83,7 +81,7 @@ export async function POST(request: Request) {
     user.id,
   );
   if (profileErr || !profile) {
-    log.error("training_pool_profile", profileErr);
+    // log.error("training_pool_profile", profileErr);
     return NextResponse.json(
       { ok: false, error: "Profil okunamadı." },
       { status: 500, headers: cors },
@@ -112,7 +110,7 @@ export async function POST(request: Request) {
     );
 
     if (rpcErr) {
-      log.error("training_pool_global_rpc", rpcErr);
+      // log.error("training_pool_global_rpc", rpcErr);
       return NextResponse.json(
         { ok: false, error: "Havuz oluşturulamadı." },
         { status: 500, headers: cors },
@@ -162,7 +160,7 @@ export async function POST(request: Request) {
       .eq("source_lang", cardSourceLang);
 
     if (libErr) {
-      log.error("training_pool_library", libErr);
+      // log.error("training_pool_library", libErr);
       return NextResponse.json(
         { ok: false, error: "Kütüphane okunamadı." },
         { status: 500, headers: cors },
@@ -240,12 +238,12 @@ export async function POST(request: Request) {
     }
   }
 
-  log.info("training_pool_ok", {
-    poolSource,
-    cardSourceLang,
-    targetLang,
-    count: cards.length,
-  });
+  // log.info("training_pool_ok", {
+  //   poolSource,
+  //   cardSourceLang,
+  //   targetLang,
+  //   count: cards.length,
+  // });
 
   return NextResponse.json(
     {
@@ -261,3 +259,12 @@ export async function POST(request: Request) {
     { headers: cors },
   );
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/training/flashcard/pool",
+  handleTrainingPoolOptions,
+);
+export const POST = withApiAccessLog(
+  "/api/training/flashcard/pool",
+  handleTrainingPool,
+);

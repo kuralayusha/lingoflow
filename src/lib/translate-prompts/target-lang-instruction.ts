@@ -20,6 +20,32 @@ export function strictTargetLanguageInstructionLines(
 }
 
 /**
+ * Universal word (grammar contract) alanlarının hangi dilde olacağı — modelin `glossInTarget` / `function` / `grammarNoteSource` karıştırmasını önler.
+ */
+export function wordBranchFieldLanguageInstructionLines(): string[] {
+  return [
+    "",
+    "=== WORD BRANCH — FIELD LANGUAGE (Universal Grammar Contract) ===",
+    "Apply only when content_type is `word`. Each string field is either SOURCE-language (study language) or TARGET-language (learner UI language):",
+    "- `source_lang`: ISO 639-1 lowercase — detected SOURCE identity.",
+    "- `lemma.term`: SOURCE — dictionary citation form.",
+    "- `morphology.parts[].segment`: SOURCE surface.",
+    "- `morphology.parts[].function`: TARGET — explain what each morpheme means/does in the learner’s language (e.g. “plural suffix”), not SOURCE metalanguage.",
+    "- `morphology.inflections[].form` / `label`: SOURCE-oriented surface + UD-style labels (abbreviations acceptable).",
+    "- `morphology.inflections[].glossInTarget`: TARGET — what that inflected form means for the learner.",
+    "- `morphology.inflections[].grammarNoteSource`: SOURCE metalanguage — case/tense/aspect names as conventionally taught for that SOURCE language (e.g. Genitive / Dativ).",
+    "- `semantics.directTranslation`, `semantics.explanationTarget`, `semantics.senseAlternativesByPos[].translation`: TARGET.",
+    "- `semantics.collocations`: SOURCE — authentic multi-word phrases containing this lemma (study language).",
+    "- `pronunciation.ipa`: SOURCE-oriented notation (IPA or conventional slashes).",
+    "- `morphology.tone.description`: TARGET prose explaining the tone for the learner.",
+    "- `synonyms`, `antonyms`: SOURCE — vocabulary expansions in the study language.",
+    "- `examples[].source`: SOURCE sentence.",
+    "- `examples[].target`: TARGET translation.",
+    "- `falseFriendsWarning`: TARGET warning text when relevant.",
+  ];
+}
+
+/**
  * Modeller sıkça küfürlü/agresif metni hedef dilde yumuşatır; çeviri sadakati için tüm aşamalara eklenir.
  */
 export function registerFidelityInstructionLines(): string[] {
@@ -66,6 +92,7 @@ export function internalConsistencyInstructionLines(): string[] {
     "- **Sentence mode:** After drafting the full-sentence `translation`, align each `originalSpan`'s `segmentTranslations` so that, read together, they **do not contradict** the main translation for that span (no \"fool\" in a chip if the main line says a profane exclamation, etc.). If you change your mind about a polysemous word, update **both** the top line and the affected parts.",
     "- **Phrase mode:** `literalTranslation`, `idiomaticTranslation`, and `breakdown.parts[].segmentTranslations` must describe **one coherent reading** of the phrase — not two incompatible paraphrases.",
     "- **Dictionary mode:** When a **parent sentence** is included in the prompt, `directTranslation`, `meaningExplanationTarget` (teaching prose), and `examples[].target` must reflect the **same context-supported sense**, and `senseAlternativesByPos` must be []. When **no** parent sentence is given, `directTranslation` + `udHeadCategory` are the **dominant** sense/POS, `meaningExplanationTarget` must be \"\", alternates live in `senseAlternativesByPos` (see dictionary prompt), and `examples` should chiefly illustrate the dominant sense.",
+    "- **Universal word (no parent):** `semantics.senseAlternativesByPos` must carry **all major extra senses** for polysemous/homonymous lemmas — not a single alternate. Across `semantics.directTranslation` + that array, aim for **≥3 distinct TARGET glosses** when that many real senses exist (see unified MULTIPLE SENSES ENFORCEMENT).",
     "- **Paragraph mode:** Only `translation` carries target prose — it must stay coherent from first clause to last (no mixed contradictory readings inside the same paragraph string).",
     "- **Self-check before returning:** Scan for internal clashes (register up vs down, different insult type, omitted nuance in one field only). Fix clashes — never ship contradictory sibling strings.",
   ];

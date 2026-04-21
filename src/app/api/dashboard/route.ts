@@ -1,5 +1,5 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import {
   fetchTranslateProfileRow,
   fetchTranslateProfileStatsWithEnsure,
@@ -16,7 +16,7 @@ import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
-export async function OPTIONS(request: Request) {
+async function handleDashboardOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
@@ -67,10 +67,7 @@ function calculateLast7DaysLibraryAdditions(rows: TrackedWordRow[], timeZone: st
   });
 }
 
-export async function GET(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-  const started = performance.now();
+async function handleDashboardGet(request: Request) {
   const cors = getCorsHeaders(request);
   const headerTz = request.headers.get("x-user-timezone")?.trim() ?? "";
 
@@ -117,7 +114,7 @@ export async function GET(request: Request) {
   const { data: statsData, error: statsErr } = statsRes;
 
   if (trackedError) {
-    log.error("dashboard_tracked_words_read_fail", trackedError);
+    // log.error("dashboard_tracked_words_read_fail", trackedError);
     return NextResponse.json(
       { ok: false, error: "Dashboard verileri okunamadı." },
       { status: 500, headers: cors },
@@ -125,7 +122,7 @@ export async function GET(request: Request) {
   }
 
   if (statsErr && !isRecoverableTranslateTableError(statsErr)) {
-    log.error("dashboard_tracked_stats_read_fail", statsErr);
+    // log.error("dashboard_tracked_stats_read_fail", statsErr);
     return NextResponse.json(
       { ok: false, error: "Dashboard verileri okunamadı." },
       { status: 500, headers: cors },
@@ -155,9 +152,9 @@ export async function GET(request: Request) {
         (analysisRows as WordAnalysisRow[]).map((row) => [row.id, row.term]),
       );
     } else if (analysisError) {
-      log.warn("dashboard_word_analyses_read_warn", {
-        message: analysisError.message,
-      });
+      // log.warn("dashboard_word_analyses_read_warn", {
+      //   message: analysisError.message,
+      // });
     }
   }
 
@@ -207,12 +204,12 @@ export async function GET(request: Request) {
     };
   });
 
-  log.info("dashboard_get_ok", {
-    trackedWords: totalTrackedWords,
-    masteredWords,
-    streakDays,
-    ms: Math.round(performance.now() - started),
-  });
+  // log.info("dashboard_get_ok", {
+  //   trackedWords: totalTrackedWords,
+  //   masteredWords,
+  //   streakDays,
+  //   ms: Math.round(performance.now() - started),
+  // });
 
   return NextResponse.json(
     {
@@ -237,3 +234,6 @@ export async function GET(request: Request) {
     { headers: cors },
   );
 }
+
+export const OPTIONS = withApiAccessLog("/api/dashboard", handleDashboardOptions);
+export const GET = withApiAccessLog("/api/dashboard", handleDashboardGet);

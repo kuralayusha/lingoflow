@@ -15,6 +15,7 @@ import {
   metaBadgeFromLearner,
   normalizeTranslateUiFromStorage,
   type LearnerAnalysisJson,
+  type TranslateSuccessEnvelope,
   type TranslateUiState,
 } from "./translate-envelope";
 
@@ -132,6 +133,12 @@ function attachNavBackExitAnimation(): void {
 /** Lucide history — translate meta ile aynı (boş/idle çubukta) */
 const HISTORY_OPEN_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
 
+/** Lucide camera — foto modu (history butonunun solunda) */
+const PHOTO_MODE_ICON_SVG = `<svg class="photo-mode-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
+
+/** Lucide x — foto modu kapatma butonu */
+const PHOTO_MODE_CLOSE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+
 /** Lucide `languages` — çeviri / çözümleme görünümüne dön (içerik çipiyle aynı sembol) */
 const HISTORY_BACK_ICON_SVG = `<svg class="history-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
 
@@ -170,6 +177,18 @@ type ExtensionSettingsPanelCache = {
   autoAddToLibrary: boolean;
   fetchedAt: number;
 };
+
+/** Forms / morfoloji mapper dilini API rozetindeki hedef yerine ayarlardaki öğrenen dilinden al */
+function morphologyUiTargetLangFromSettings(
+  settings: ExtensionSettingsPanelCache | undefined,
+  envelope: TranslateSuccessEnvelope,
+): string {
+  if (settings?.authenticated === true) {
+    const t = String(settings.targetLanguage ?? "").trim();
+    if (t.length > 0) return normalizeTargetLangCode(t);
+  }
+  return normalizeTargetLangCode(envelope.targetLang);
+}
 
 function normalizeTargetLangCode(code: string): string {
   let t = code.trim() || "en";
@@ -993,6 +1012,7 @@ function renderDoneMainHtml(
   state: TranslateUiState,
   ui: ExtensionUiLabels,
   showNavBack: boolean,
+  settingsPanelCache?: ExtensionSettingsPanelCache | undefined,
 ): string | null {
   if (state.status !== "done") return null;
   if (state.source === "library") {
@@ -1004,6 +1024,7 @@ function renderDoneMainHtml(
         undefined,
         ui,
         showNavBack,
+        morphologyUiTargetLangFromSettings(settingsPanelCache, env),
       );
     }
     return renderDone(state.result, ui, showNavBack);
@@ -1014,6 +1035,7 @@ function renderDoneMainHtml(
     state.parentSentence,
     ui,
     showNavBack,
+    morphologyUiTargetLangFromSettings(settingsPanelCache, state.envelope),
   );
 }
 
@@ -1339,6 +1361,18 @@ function wireHistoryPanel(scope: HTMLElement, ui: ExtensionUiLabels): void {
   scope.querySelector("#history-open-btn")?.addEventListener("click", () => {
     setPanelSurfaceAnimated("library");
   });
+  scope
+    .querySelectorAll<HTMLButtonElement>("#photo-mode-btn")
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.disabled = true;
+        void chrome.runtime
+          .sendMessage({ type: "ENTER_PHOTO_MODE" })
+          .finally(() => {
+            btn.disabled = false;
+          });
+      });
+    });
   scope.querySelector("#history-close-btn")?.addEventListener("click", () => {
     setPanelSurfaceAnimated("translate");
   });
@@ -1447,6 +1481,7 @@ async function paint(
     const idleChromeRow = `
       <div class="extension-chrome-row">
         <div class="extension-chrome-actions">
+          <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="photo-mode-btn" title="${escapeAttr(ui.photoModeButtonTitle)}" aria-label="${escapeAttr(ui.photoModeButtonTitle)}">${PHOTO_MODE_ICON_SVG}</button>
           <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_OPEN_ICON_SVG}</button>
         </div>
       </div>`;
@@ -1576,7 +1611,12 @@ async function paint(
     let mainPlaneBody: string;
     if (useDrillSlide && prevForDrill.status === "done") {
       const showNavBackPrev = navStackArr.length > 1;
-      const prevHtml = renderDoneMainHtml(prevForDrill, ui, showNavBackPrev);
+      const prevHtml = renderDoneMainHtml(
+        prevForDrill,
+        ui,
+        showNavBackPrev,
+        settingsPanelCache,
+      );
       mainPlaneBody =
         prevHtml !== null
           ? `${metaRow}
@@ -1656,6 +1696,7 @@ async function paint(
     const errorChromeRow = `
       <div class="extension-chrome-row">
         <div class="extension-chrome-actions">
+          <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="photo-mode-btn" title="${escapeAttr(ui.photoModeButtonTitle)}" aria-label="${escapeAttr(ui.photoModeButtonTitle)}">${PHOTO_MODE_ICON_SVG}</button>
           <button type="button" class="refresh-analyze-btn refresh-analyze-btn--icon" id="history-open-btn" title="${escapeAttr(ui.historyOpenTitle)}" aria-label="${escapeAttr(ui.historyOpenTitle)}">${HISTORY_OPEN_ICON_SVG}</button>
         </div>
       </div>`;
@@ -1722,6 +1763,7 @@ async function paint(
               undefined,
               ui,
               showNavBack,
+              morphologyUiTargetLangFromSettings(settingsPanelCache, env),
             );
           }
           return renderDone(state.result, ui, false);
@@ -1732,6 +1774,7 @@ async function paint(
           state.parentSentence,
           ui,
           showNavBack,
+          morphologyUiTargetLangFromSettings(settingsPanelCache, state.envelope),
         );
 
   const mainSlideRaw =
@@ -1771,8 +1814,18 @@ async function paint(
   let paintedNavBackDrill = false;
   let mainPlaneInner: string;
   if (useNavBackDrill) {
-    const parentHtml = renderDoneMainHtml(state, ui, navStackLen > 0);
-    const childHtml = renderDoneMainHtml(outgoingForNavBack!, ui, true);
+    const parentHtml = renderDoneMainHtml(
+      state,
+      ui,
+      navStackLen > 0,
+      settingsPanelCache,
+    );
+    const childHtml = renderDoneMainHtml(
+      outgoingForNavBack!,
+      ui,
+      true,
+      settingsPanelCache,
+    );
     const badgeLabel = badgeLabelFromDoneState(state);
     const metaRowNavBack = renderResultMetaRow(ui, badgeLabel, {
       showNavBack: navStackLen > 0,
@@ -1856,10 +1909,115 @@ async function renderAndAwaitPaint(raw: unknown): Promise<void> {
       norm.status === "logged_out")
   ) {
     await paint({ status: "logged_out" }, ui);
+    await applyPhotoOverlay(ui);
     return;
   }
   await paint(norm, ui);
+  await applyPhotoOverlay(ui);
 }
+
+const PHOTO_OVERLAY_ID = "extension-photo-overlay";
+
+/**
+ * İdempotent overlay kurucu — aynı mantıksal state'te DOM'a dokunma
+ * (aksi halde her paint'te CSS animasyonları baştan çalıp "flicker" yaratıyor).
+ */
+async function applyPhotoOverlay(ui: ExtensionUiLabels): Promise<void> {
+  const snap = await chrome.storage.local.get([
+    "extensionPhotoMode",
+    "extensionPhotoCapturedDataUrl",
+  ]);
+  const mode = snap.extensionPhotoMode;
+  const dataUrl =
+    typeof snap.extensionPhotoCapturedDataUrl === "string"
+      ? snap.extensionPhotoCapturedDataUrl
+      : "";
+
+  const existing = document.getElementById(PHOTO_OVERLAY_ID);
+
+  if (mode !== "prompt" && mode !== "captured") {
+    existing?.remove();
+    return;
+  }
+
+  const variant: "prompt" | "captured" =
+    mode === "captured" && dataUrl.length > 0 ? "captured" : "prompt";
+  const desiredVariant = `${variant}`;
+
+  if (existing && existing.dataset.photoVariant === desiredVariant) {
+    /* Aynı varyant → sadece içerik alanını güncelle (örn. dataUrl değişmişse) */
+    if (variant === "captured") {
+      const img = existing.querySelector<HTMLImageElement>(
+        ".photo-mode-preview img",
+      );
+      if (img && img.getAttribute("src") !== dataUrl) {
+        img.setAttribute("src", dataUrl);
+      }
+    }
+    return;
+  }
+
+  const cardBody =
+    variant === "captured"
+      ? `
+        <div class="photo-mode-preview">
+          <img src="${escapeAttr(dataUrl)}" alt="Captured screenshot" />
+        </div>
+        <p class="photo-mode-card__hint">${escapeHtml(ui.photoModeCapturedHint)}</p>`
+      : `<p class="photo-mode-card__instruction">${escapeHtml(ui.photoModeInstruction)}</p>`;
+
+  const cardHtml = `
+    <div class="photo-mode-card" role="dialog" aria-modal="true" aria-label="${escapeAttr(ui.photoModePanelTitle)}">
+      <div class="photo-mode-card__header">
+        <h2 class="photo-mode-card__title">${escapeHtml(ui.photoModePanelTitle)}</h2>
+        <button type="button" class="photo-mode-card__close" id="photo-mode-close-btn" title="${escapeAttr(ui.photoModeCancelTitle)}" aria-label="${escapeAttr(ui.photoModeCancelTitle)}">${PHOTO_MODE_CLOSE_ICON_SVG}</button>
+      </div>
+      ${cardBody}
+    </div>`;
+
+  if (existing) {
+    /* Farklı varyant — DOM'u tutarak sadece içeriği değiştir, overlay fade-in
+     * animasyonu tekrar oynamasın. */
+    existing.dataset.photoVariant = desiredVariant;
+    existing.innerHTML = cardHtml;
+    wirePhotoOverlayCloseBtn(existing);
+    return;
+  }
+
+  const overlay = document.createElement("div");
+  overlay.id = PHOTO_OVERLAY_ID;
+  overlay.className = "photo-mode-overlay";
+  overlay.dataset.photoVariant = desiredVariant;
+  overlay.innerHTML = cardHtml;
+  document.body.appendChild(overlay);
+  wirePhotoOverlayCloseBtn(overlay);
+}
+
+function wirePhotoOverlayCloseBtn(scope: HTMLElement): void {
+  scope
+    .querySelector<HTMLButtonElement>("#photo-mode-close-btn")
+    ?.addEventListener("click", () => {
+      void chrome.runtime.sendMessage({ type: "EXIT_PHOTO_MODE" });
+    });
+}
+
+/**
+ * Side panel global Esc: foto modu overlay'i açıkken (prompt veya captured)
+ * Esc tuşuna basılırsa modu kapat. Content script'teki Esc handler ancak
+ * sayfada focus varken çalışabiliyor — kullanıcı kamera butonuna bastıktan
+ * sonra focus genelde side panel'de kalıyor.
+ */
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.key !== "Escape") return;
+    if (!document.getElementById(PHOTO_OVERLAY_ID)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void chrome.runtime.sendMessage({ type: "EXIT_PHOTO_MODE" });
+  },
+  true,
+);
 
 function render(raw: unknown): void {
   void renderAndAwaitPaint(raw);
@@ -1924,6 +2082,18 @@ chrome.storage.onChanged.addListener((changes, area) => {
   ) {
     void chrome.storage.local.get("translateUi").then((data) => {
       render(data.translateUi);
+    });
+    return;
+  }
+
+  /** Foto modu overlay'i tek başına değiştiğinde tam re-render yerine sadece overlay'i güncelle */
+  if (
+    changes.extensionPhotoMode ||
+    changes.extensionPhotoCapturedDataUrl
+  ) {
+    void chrome.storage.local.get("translateUi").then(async (data) => {
+      const ui = await getLabelsForRender(data.translateUi);
+      await applyPhotoOverlay(ui);
     });
   }
   /* extensionPanelSurface / extensionLibrarySubView ile paint() tetiklenmez: tam DOM

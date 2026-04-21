@@ -1,4 +1,4 @@
-import { learnerWordToDictionaryPayload } from "../lib/dictionary-bridge";
+import { learnerJsonToUniversalWordContract } from "../lib/dictionary-bridge";
 import type { LearnerAnalysisJson as StoredLearnerAnalysis } from "../lib/learner-analysis";
 
 /** /api/translate başarı gövdesi (LearnerAnalysisJson dışı yeni sözleşme) */
@@ -18,6 +18,8 @@ export type TranslateSuccessEnvelope = {
   data: unknown;
   fromCache?: boolean;
   legacyWordCache?: boolean;
+  /** Foto modu (/api/translate-photo): görselden çıkarılan kaynak metin */
+  extractedText?: string;
 };
 
 export type LearnerAnalysisJson = {
@@ -149,9 +151,11 @@ export function libraryLearnerToSuccessEnvelope(
   r: LearnerAnalysisJson,
 ): TranslateSuccessEnvelope | null {
   if (r.inputType !== "word") return null;
-  const data = learnerWordToDictionaryPayload(r as unknown as StoredLearnerAnalysis, "en");
+  const stored = r as unknown as StoredLearnerAnalysis;
+  const data = learnerJsonToUniversalWordContract(stored);
   const sl = r.sourceLanguage.trim().toLowerCase().slice(0, 8);
   const tl = r.targetLanguage.trim().toLowerCase().slice(0, 8);
+  const gv = (stored as { grammarSchemaVersion?: number }).grammarSchemaVersion;
   return {
     ok: true,
     kind: "word",
@@ -160,7 +164,7 @@ export function libraryLearnerToSuccessEnvelope(
     isPrivate: false,
     data,
     fromCache: true,
-    legacyWordCache: true,
+    legacyWordCache: gv !== 2,
   };
 }
 

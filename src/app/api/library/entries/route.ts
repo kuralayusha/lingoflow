@@ -1,3 +1,4 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
 import {
   decodeLibraryOffsetCursor,
@@ -8,12 +9,11 @@ import {
   type LibraryListSort,
   type LibraryListStatus,
 } from "@/lib/library-api";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
-export async function OPTIONS(request: Request) {
+async function handleLibraryEntriesOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
@@ -25,11 +25,7 @@ function languageLabelEn(code: string): string {
   }
 }
 
-export async function GET(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-  log.info("library_entries_get_start", { path: "/api/library/entries" });
-
+async function handleLibraryEntriesGet(request: Request) {
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
     auth = await resolveRequestAuth(request);
@@ -83,7 +79,7 @@ export async function GET(request: Request) {
 
   const { count: totalCount, error: countErr } = await countQ;
   if (countErr) {
-    log.error("library_entries_count_fail", countErr);
+    // log.error("library_entries_count_fail", countErr);
     return NextResponse.json(
       { ok: false, error: "Could not load library." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -122,7 +118,7 @@ export async function GET(request: Request) {
   const { data: rows, error: listErr } = await listQ;
 
   if (listErr) {
-    log.error("library_entries_list_fail", listErr);
+    // log.error("library_entries_list_fail", listErr);
     return NextResponse.json(
       { ok: false, error: "Could not load library." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -135,7 +131,7 @@ export async function GET(request: Request) {
     .eq("user_id", user.id);
 
   if (langErr) {
-    log.warn("library_entries_langs_fail", { message: langErr.message });
+    // log.warn("library_entries_langs_fail", { message: langErr.message });
   }
   const langSet = new Set<string>();
   for (const r of langRows ?? []) {
@@ -176,11 +172,11 @@ export async function GET(request: Request) {
   const hasMore = offset + items.length < (totalCount ?? 0);
   const nextCursor = hasMore ? encodeLibraryOffsetCursor(offset + limit) : null;
 
-  log.info("library_entries_get_ok", {
-    n: items.length,
-    offset,
-    totalCount,
-  });
+  // log.info("library_entries_get_ok", {
+  //   n: items.length,
+  //   offset,
+  //   totalCount,
+  // });
 
   return NextResponse.json(
     {
@@ -196,3 +192,12 @@ export async function GET(request: Request) {
     { headers: getCorsHeaders(request) },
   );
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/library/entries",
+  handleLibraryEntriesOptions,
+);
+export const GET = withApiAccessLog(
+  "/api/library/entries",
+  handleLibraryEntriesGet,
+);

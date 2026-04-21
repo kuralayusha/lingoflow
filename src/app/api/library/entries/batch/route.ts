@@ -1,19 +1,14 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import { NextResponse } from "next/server";
 
-export async function OPTIONS(request: Request) {
+async function handleLibraryBatchOptions(request: Request) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
-type BatchAction = "mastered" | "learning" | "untrack";
-
-export async function PATCH(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-
+async function handleLibraryBatchPatch(request: Request) {
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
     auth = await resolveRequestAuth(request);
@@ -91,7 +86,7 @@ export async function PATCH(request: Request) {
       .select("id");
 
     if (error) {
-      log.error("library_batch_delete_fail", error);
+      // log.error("library_batch_delete_fail", error);
       return NextResponse.json(
         { ok: false, error: "Could not remove entries." },
         { status: 500, headers: getCorsHeaders(request) },
@@ -99,7 +94,7 @@ export async function PATCH(request: Request) {
     }
 
     const deleted = data?.length ?? 0;
-    log.info("library_batch_untrack_ok", { deleted });
+    // log.info("library_batch_untrack_ok", { deleted });
 
     return NextResponse.json(
       { ok: true, data: { deleted } },
@@ -123,7 +118,7 @@ export async function PATCH(request: Request) {
     .select("id");
 
   if (error) {
-    log.error("library_batch_patch_fail", error);
+    // log.error("library_batch_patch_fail", error);
     return NextResponse.json(
       { ok: false, error: "Could not update entries." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -131,10 +126,19 @@ export async function PATCH(request: Request) {
   }
 
   const updated = data?.length ?? 0;
-  log.info("library_batch_patch_ok", { action: action as BatchAction, updated });
+  // log.info("library_batch_patch_ok", { action, updated });
 
   return NextResponse.json(
     { ok: true, data: { updated } },
     { headers: getCorsHeaders(request) },
   );
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/library/entries/batch",
+  handleLibraryBatchOptions,
+);
+export const PATCH = withApiAccessLog(
+  "/api/library/entries/batch",
+  handleLibraryBatchPatch,
+);

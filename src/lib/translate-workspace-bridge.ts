@@ -1,4 +1,4 @@
-import { dictionaryPayloadToLearnerAnalysis } from "@/lib/dictionary-bridge";
+import { wordPayloadToLearnerAnalysis } from "@/lib/dictionary-bridge";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 import type { TranslateApiResponse } from "@/lib/translate-prompts/types";
 
@@ -59,7 +59,7 @@ export function translateApiResponseToLearner(
   };
 
   if (res.kind === "word") {
-    return dictionaryPayloadToLearnerAnalysis(res.data, {
+    return wordPayloadToLearnerAnalysis(res.data, {
       original: selectedText,
       targetLanguage: res.targetLang,
       sourceLanguage: res.sourceLang,

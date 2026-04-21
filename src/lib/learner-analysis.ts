@@ -1,7 +1,12 @@
 import type { Schema } from "@google/generative-ai";
 import { SchemaType } from "@google/generative-ai";
 
+import type { UniversalWordContract } from "@/lib/translate-prompts/grammar-contract";
+
 export type TutorInputType = "word" | "sentence" | "multiple";
+
+/** v1 = yalnız düz LearnerAnalysisJson; v2 = grammarContract ile birlikte saklanır */
+export type GrammarSchemaVersion = 1 | 2;
 
 export type BreakdownPart = {
   label: string;
@@ -43,6 +48,9 @@ export type LearnerAnalysisJson = {
    */
   sourcePronunciation: string;
   examples: { source: string; target: string }[];
+  /** Kelime önbelleği v2 tam sözleşme — yoksa anlam çıkarımı düz alanlardan */
+  grammarSchemaVersion?: GrammarSchemaVersion;
+  grammarContract?: UniversalWordContract;
 };
 
 const INPUT_TYPE_ENUM: Schema = {
@@ -312,6 +320,14 @@ export function normalizeLearnerAnalysisPayload(input: unknown): unknown {
       target: toStr(e.target),
     };
   });
+
+  const gsv = o.grammarSchemaVersion;
+  if (gsv === 1 || gsv === 2) {
+    out.grammarSchemaVersion = gsv;
+  }
+  if (o.grammarContract !== undefined && typeof o.grammarContract === "object") {
+    out.grammarContract = o.grammarContract as UniversalWordContract;
+  }
 
   return out;
 }

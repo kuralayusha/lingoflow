@@ -1,6 +1,6 @@
+import { withApiAccessLog } from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
 import { meaningJsonToLearnerAnalysis } from "@/lib/library-api";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import {
   fetchTranslateProfileRow,
   fetchTranslateProfileStatsRow,
@@ -83,18 +83,14 @@ function buildWordPayload(
   };
 }
 
-export async function OPTIONS(request: Request) {
+async function handleCommunityOptions(request: Request) {
   return new NextResponse(null, {
     status: 204,
     headers: getCorsHeaders(request),
   });
 }
 
-export async function GET(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-  log.info("community_get_start", { path: "/api/community" });
-
+async function handleCommunityGet(request: Request) {
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
     auth = await resolveRequestAuth(request);
@@ -128,7 +124,7 @@ export async function GET(request: Request) {
   );
 
   if (leadersErr) {
-    log.error("community_featured_leaders_fail", leadersErr);
+    // log.error("community_featured_leaders_fail", leadersErr);
     return NextResponse.json(
       { ok: false, error: "Could not load community data." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -151,7 +147,7 @@ export async function GET(request: Request) {
     .limit(200);
 
   if (trendErr) {
-    log.warn("community_trending_read_warn", { message: trendErr.message });
+    // log.warn("community_trending_read_warn", { message: trendErr.message });
   }
 
   const trending: CommunityTrendingWord[] = [];
@@ -292,10 +288,7 @@ export async function GET(request: Request) {
   );
 }
 
-export async function POST(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-
+async function handleCommunityPost(request: Request) {
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>>;
   try {
     auth = await resolveRequestAuth(request);
@@ -378,7 +371,7 @@ export async function POST(request: Request) {
   );
 
   if (!r.ok) {
-    log.warn("community_track_word_fail", { message: r.message });
+    // log.warn("community_track_word_fail", { message: r.message });
     return NextResponse.json(
       { ok: false, error: r.message },
       { status: 500, headers: getCorsHeaders(request) },
@@ -406,3 +399,7 @@ export async function POST(request: Request) {
     { headers: getCorsHeaders(request) },
   );
 }
+
+export const OPTIONS = withApiAccessLog("/api/community", handleCommunityOptions);
+export const GET = withApiAccessLog("/api/community", handleCommunityGet);
+export const POST = withApiAccessLog("/api/community", handleCommunityPost);

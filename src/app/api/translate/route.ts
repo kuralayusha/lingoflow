@@ -1,7 +1,17 @@
+import {
+  logAiPromptFull,
+  logAiResponseFull,
+  logAiUsageTotals,
+  logTranslateSelectedText,
+  withApiAccessLog,
+} from "@/lib/api-access-log";
 import { getCorsHeaders } from "@/lib/cors";
-import { dictionaryPayloadToLearnerAnalysis, learnerWordToDictionaryPayload } from "@/lib/dictionary-bridge";
+import {
+  coerceWordAnalysisPayload,
+  learnerJsonToUniversalWordContract,
+  wordPayloadToLearnerAnalysis,
+} from "@/lib/dictionary-bridge";
 import { isAllowedLanguage } from "@/lib/languages";
-import { createRequestLogger, getOrCreateRequestId } from "@/lib/logger";
 import {
   fetchTranslateProfileRow,
   fetchTranslateProfileStatsWithEnsure,
@@ -14,22 +24,17 @@ import {
   clampUdPartsSentence,
   extractAnalysisNested,
   isClassifyResult,
-  isDictionaryAnalysisPayload,
   isParagraphAnalysisPayload,
   isPhraseAnalysisPayload,
   isSentenceAnalysisPayload,
   normalizeClassifyPayload,
-  normalizeDictionaryPayload,
   normalizeParagraphPayload,
   normalizePhrasePayload,
   normalizeSentencePayload,
   repairParagraphPayload,
   validateParagraphAgainstOriginal,
 } from "@/lib/translate-prompts";
-import type {
-  DictionaryAnalysisPayload,
-  ParagraphAnalysisPayload,
-} from "@/lib/translate-prompts/types";
+import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
 import { buildSourceLangProbeOrder, rankingForClassifyPrompt } from "@/lib/translate-source-lang-ranking";
 import {
   contentFingerprint,
@@ -41,10 +46,7 @@ import {
   insertSentenceAnalysis,
 } from "@/lib/translate-analysis-store";
 import { getAdminClient } from "@/lib/supabase/admin";
-import {
-  getRequestAuthTransportDebug,
-  resolveRequestAuth,
-} from "@/lib/supabase/server";
+import { resolveRequestAuth } from "@/lib/supabase/server";
 import { isSupabaseEnvError } from "@/lib/supabase/route-handler";
 import {
   ensureUserTracksWordAnalysis,
@@ -64,7 +66,6 @@ import {
   selectionAllowsProfileSourceLock,
 } from "@/lib/word-analysis-store";
 import type { Schema } from "@google/generative-ai";
-import { isUdType } from "@/lib/translate-prompts/ud-codes";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
@@ -72,14 +73,6 @@ import { NextResponse } from "next/server";
 const MAX_TEXT_LEN = 50000;
 const TOKENS_PER_MILLION = 1_000_000;
 const FALLBACK_LANG_CHAIN = ["en", "de", "tr", "fr", "es"];
-
-/** Ham Gemini JSON çıktısı log satırı için üst sınır (env ile 0–500000 arası). */
-function maxAiResponseLogChars(): number {
-  const raw = process.env.TRANSLATE_AI_RESPONSE_LOG_MAX_CHARS;
-  const n = raw === undefined ? 8192 : Number(raw);
-  if (!Number.isFinite(n) || n < 0) return 8192;
-  return Math.min(Math.floor(n), 500_000);
-}
 
 type GeminiUsageMetadata = {
   promptTokenCount?: unknown;
@@ -113,20 +106,14 @@ function displayLangName(code: string): string {
   }
 }
 
-export async function OPTIONS(request: Request) {
+async function handleTranslateOptions(request: Request) {
   return new NextResponse(null, {
     status: 204,
     headers: getCorsHeaders(request),
   });
 }
 
-export async function POST(request: Request) {
-  const requestId = getOrCreateRequestId(request);
-  const log = createRequestLogger(requestId);
-  const started = performance.now();
-  log.info("translate_post_start", { path: "/api/translate" });
-  log.info("translate_auth_transport", getRequestAuthTransportDebug(request));
-
+async function handleTranslatePost(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   const modelName = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
   const inputPrice = parsePricePer1M(process.env.GEMINI_INPUT_PRICE_PER_1M_USD);
@@ -138,7 +125,7 @@ export async function POST(request: Request) {
   const pricingConfigured = inputPrice.valid && outputPrice.valid;
 
   if (!apiKey) {
-    log.error("translate_missing_gemini_key", undefined);
+    // log.error("translate_missing_gemini_key", undefined);
     return NextResponse.json(
       { ok: false, error: "Server configuration is incomplete." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -194,6 +181,8 @@ export async function POST(request: Request) {
     );
   }
 
+  logTranslateSelectedText(text);
+
   let auth: Awaited<ReturnType<typeof resolveRequestAuth>> | null = null;
   try {
     auth = await resolveRequestAuth(request);
@@ -247,8 +236,8 @@ export async function POST(request: Request) {
       }
       targetLanguage = resolved ?? "en";
     }
-  } catch (e) {
-    log.error("translate_settings_read_fail", e);
+  } catch {
+    // log.error("translate_settings_read_fail", e);
     return NextResponse.json(
       { ok: false, error: "Could not read language setting." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -335,14 +324,16 @@ export async function POST(request: Request) {
           { headers: getCorsHeaders(request) },
         );
       }
-      if (hit.kind === "word" && isDictionaryAnalysisPayload(payload)) {
+      if (hit.kind === "word") {
+        const wordData = coerceWordAnalysisPayload(payload);
+        if (wordData) {
         const term = normalizeTerm(text);
         const slHit = normalizeSourceLangCode(hit.sourceLang);
         /** Parmak izi kaydı dictionary satırından gelir; tek dildeki v0 araması başarısız olunca `wordAnalysisId` eksik kalıyordu (yer imi düğmesi yoktu). Global kelime önbelleği ile aynı çözümleme sırasını kullan. */
         let wordAnalysisId: string | null = null;
         let trackSourceLang = slHit;
         if (admin && term) {
-          let waRow = await getWordAnalysisV0Row(admin, term, slHit, targetLang);
+          const waRow = await getWordAnalysisV0Row(admin, term, slHit, targetLang);
           if (waRow?.meaningJson.inputType === "word") {
             wordAnalysisId = waRow.id;
             trackSourceLang = normalizeSourceLangCode(waRow.sourceLang);
@@ -379,7 +370,7 @@ export async function POST(request: Request) {
             trackSourceLang,
           );
           if (!tr.ok) {
-            log.warn("translate_track_word_insert_fail", { message: tr.message });
+            // log.warn("translate_track_word_insert_fail", { message: tr.message });
           }
         }
         const libraryTrackedEntryId =
@@ -394,7 +385,7 @@ export async function POST(request: Request) {
             sourceLang: slHit,
             targetLang,
             isPrivate: hit.isPrivate,
-            data: payload,
+            data: wordData,
             fromCache: true,
             ...(wordAnalysisId
               ? { wordAnalysisId, libraryTrackedEntryId }
@@ -402,6 +393,7 @@ export async function POST(request: Request) {
           },
           { headers: getCorsHeaders(request) },
         );
+        }
       }
     }
   }
@@ -439,11 +431,11 @@ export async function POST(request: Request) {
           cachedRow.sourceLang,
         );
         if (!tr.ok) {
-          log.warn("translate_track_word_insert_fail", { message: tr.message });
+          // log.warn("translate_track_word_insert_fail", { message: tr.message });
         }
       }
       void incrementWordAnalysisViewCount(admin, term, cachedRow.sourceLang, targetLang);
-      const dict = learnerWordToDictionaryPayload(cachedRow.meaningJson, targetLang);
+      const dict = learnerJsonToUniversalWordContract(cachedRow.meaningJson);
       const libraryTrackedEntryId = await getTrackedEntryIdForWordAnalysis(
         admin,
         user.id,
@@ -473,7 +465,7 @@ export async function POST(request: Request) {
   let totalCandidateTokens = 0;
 
   async function generateJsonOnce(
-    schemaLabel: string,
+    _schemaLabel: string,
     responseSchema: Schema,
     prompt: string,
   ): Promise<{ parsed: unknown; usage: GeminiUsageMetadata | undefined }> {
@@ -484,7 +476,8 @@ export async function POST(request: Request) {
         responseSchema,
       },
     });
-    log.info("translate_gemini_call", { schemaLabel, promptCharLength: prompt.length });
+    // log.info("translate_gemini_call", { schemaLabel, promptCharLength: prompt.length });
+    logAiPromptFull(prompt);
     const result = await model.generateContent(prompt);
     const usageMetadata = (
       result.response as { usageMetadata?: GeminiUsageMetadata }
@@ -492,30 +485,13 @@ export async function POST(request: Request) {
     totalPromptTokens += toTokenCount(usageMetadata?.promptTokenCount);
     totalCandidateTokens += toTokenCount(usageMetadata?.candidatesTokenCount);
     const out = result.response.text();
+    logAiResponseFull(out);
     let parsed: unknown;
     try {
       parsed = JSON.parse(out);
-    } catch (e) {
-      log.error("translate_json_parse_fail", e, { snippet: out?.slice(0, 200) });
+    } catch {
+      // log.error("translate_json_parse_fail", e, { snippet: out?.slice(0, 200) });
       throw new Error("parse");
-    }
-    const maxLog = maxAiResponseLogChars();
-    if (maxLog > 0) {
-      const truncated = out.length > maxLog;
-      log.info("translate_gemini_ai_response", {
-        schemaLabel,
-        responseCharLength: out.length,
-        truncated,
-        ...(truncated
-          ? { responsePreview: out.slice(0, maxLog) }
-          : { responseParsed: parsed }),
-      });
-    } else {
-      log.info("translate_gemini_ai_response", {
-        schemaLabel,
-        responseCharLength: out.length,
-        bodyOmitted: true,
-      });
     }
     return { parsed, usage: usageMetadata };
   }
@@ -647,17 +623,17 @@ export async function POST(request: Request) {
           const repaired = repairParagraphPayload(pText, p);
           if (repaired) {
             p = repaired;
-            log.info("translate_paragraph_indices_repaired", {
-              sentences: p.sentences.length,
-              n: pText.length,
-            });
+            // log.info("translate_paragraph_indices_repaired", {
+            //   sentences: p.sentences.length,
+            //   n: pText.length,
+            // });
           }
         }
         if (!validateParagraphAgainstOriginal(pText, p)) {
-          log.warn("translate_paragraph_index_mismatch", {
-            n: pText.length,
-            sentences: p.sentences.length,
-          });
+          // log.warn("translate_paragraph_index_mismatch", {
+          //   n: pText.length,
+          //   sentences: p.sentences.length,
+          // });
           return {
             next: NextResponse.json(
               {
@@ -686,7 +662,7 @@ export async function POST(request: Request) {
           aiPayload: p,
         });
         if (!ins.ok) {
-          log.error("translate_paragraph_insert_fail", ins.error);
+          // log.error("translate_paragraph_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -736,7 +712,7 @@ export async function POST(request: Request) {
           aiPayload: p,
         });
         if (!ins.ok) {
-          log.error("translate_sentence_insert_fail", ins.error);
+          // log.error("translate_sentence_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -786,7 +762,7 @@ export async function POST(request: Request) {
           aiPayload: p,
         });
         if (!ins.ok) {
-          log.error("translate_phrase_insert_fail", ins.error);
+          // log.error("translate_phrase_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -808,21 +784,15 @@ export async function POST(request: Request) {
         break;
       }
       case "word": {
-        const dictNorm = normalizeDictionaryPayload(nested);
-        if (!isDictionaryAnalysisPayload(dictNorm)) {
+        const wordPayload = coerceWordAnalysisPayload(nested);
+        if (!wordPayload) {
           return {
             next: NextResponse.json(
-              { ok: false, error: "Invalid dictionary analysis." },
+              { ok: false, error: "Invalid word analysis." },
               { status: 502, headers: getCorsHeaders(request) },
             ),
           };
         }
-        const dictPayload: DictionaryAnalysisPayload = {
-          ...dictNorm,
-          udHeadCategory: isUdType(dictNorm.udHeadCategory)
-            ? dictNorm.udHeadCategory
-            : "X",
-        };
         if (!admin) {
           return {
             next: NextResponse.json(
@@ -838,10 +808,10 @@ export async function POST(request: Request) {
           originalText: pText,
           fingerprint,
           isPrivate,
-          aiPayload: dictPayload,
+          aiPayload: wordPayload,
         });
         if (!ins.ok) {
-          log.error("translate_dictionary_insert_fail", ins.error);
+          // log.error("translate_dictionary_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -854,7 +824,7 @@ export async function POST(request: Request) {
         const term = normalizeTerm(pText);
         const sl = sourceLang;
         const tl = targetLang;
-        const learner = dictionaryPayloadToLearnerAnalysis(dictPayload, {
+        const learner = wordPayloadToLearnerAnalysis(wordPayload, {
           original: pText,
           targetLanguage: tl,
           sourceLanguage: sl,
@@ -903,12 +873,12 @@ export async function POST(request: Request) {
             v0.sourceLang,
           );
           if (!tr.ok) {
-            log.warn("translate_track_word_insert_fail", { message: tr.message });
+            // log.warn("translate_track_word_insert_fail", { message: tr.message });
           }
         }
         const vc = await incrementWordAnalysisViewCount(admin, term, sl, tl);
         if (!vc.ok) {
-          log.warn("translate_word_analysis_view_count_fail", { message: vc.error });
+          // log.warn("translate_word_analysis_view_count_fail", { message: vc.error });
         }
 
         const libraryTrackedEntryId = v0
@@ -928,7 +898,7 @@ export async function POST(request: Request) {
           sourceLang: displaySourceLang,
           targetLang: tl,
           isPrivate,
-          data: dictPayload,
+          data: wordPayload,
           fromCache: false,
         };
         break;
@@ -947,7 +917,7 @@ export async function POST(request: Request) {
       (totalPromptTokens / TOKENS_PER_MILLION) * inputPricePer1MUsd;
     const outputCostUsd =
       (totalCandidateTokens / TOKENS_PER_MILLION) * outputPricePer1MUsd;
-    log.info("translate_pricing", {
+    logAiUsageTotals({
       model: modelName,
       fromCache: false,
       pricingConfigured,
@@ -960,10 +930,6 @@ export async function POST(request: Request) {
       outputCostUsd,
       totalCostUsd: inputCostUsd + outputCostUsd,
     });
-    log.info("translate_ok", {
-      ms: Math.round(performance.now() - started),
-      kind: responseBody.kind,
-    });
 
     return { body: responseBody };
   } catch (e) {
@@ -975,7 +941,7 @@ export async function POST(request: Request) {
         ),
       };
     }
-    log.error("translate_gemini_fail", e);
+    // log.error("translate_gemini_fail", e);
     return {
       next: NextResponse.json(
         { ok: false, error: "Analysis service is unavailable." },
@@ -1015,8 +981,8 @@ export async function POST(request: Request) {
             } else {
               pushLine(out.body);
             }
-          } catch (e) {
-            log.error("translate_ndjson_stream_fail", e);
+          } catch {
+            // log.error("translate_ndjson_stream_fail", e);
             pushLine({
               ok: false,
               error: "Stream failed.",
@@ -1041,3 +1007,9 @@ export async function POST(request: Request) {
     ? geminiOut.next
     : NextResponse.json(geminiOut.body, { headers: corsGemini });
 }
+
+export const OPTIONS = withApiAccessLog(
+  "/api/translate",
+  handleTranslateOptions,
+);
+export const POST = withApiAccessLog("/api/translate", handleTranslatePost);

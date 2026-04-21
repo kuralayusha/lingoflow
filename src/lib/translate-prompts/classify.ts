@@ -121,6 +121,55 @@ export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): s
   ].join("\n");
 }
 
+/**
+ * Foto modu için classify gövdesi — `Selected text` literal bloğu yerine
+ * görselden okunacak `extractedSourceText` üzerinden sınıflandırma yapılır.
+ */
+export function buildClassifyPromptBodyForPhoto(
+  input: Omit<ClassifyPromptInput, "selectedText">,
+): string {
+  const rankingBlock =
+    input.sourceLangRanking.length > 0
+      ? [
+          "The learner often translates FROM these languages (ordered by PRIORITY — first = most frequent):",
+          JSON.stringify(input.sourceLangRanking),
+          "Use this list ONLY as a tie-breaker when the same surface form could plausibly belong to two or more languages (e.g. identical spelling in different languages).",
+          "Never pick a language from this list when the extracted text's script, spelling, and vocabulary clearly point to a different language.",
+          "",
+        ].join("\n")
+      : "";
+
+  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
+  const preferredBlock =
+    pref.length >= 2
+      ? [
+          "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
+          `The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "${pref}".`,
+          "Unless the extracted text uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
+          "Homographs and identical spellings across Latin languages MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
+          "",
+        ].join("\n")
+      : "";
+
+  return [
+    preferredBlock,
+    rankingBlock,
+    `Learner target (explanation) language code: "${input.targetLangCode}".`,
+    "",
+    "Tasks (apply to the text you extract from the image):",
+    "1) extractedSourceText: copy the primary translatable text region of the image VERBATIM — preserve original script, casing, diacritics, punctuation, and line breaks. Prefer the largest / most central / most prominent text block. If the image contains multiple unrelated text regions, choose the single most prominent one. If no readable text exists, set extractedSourceText to \"\" and isValid=false.",
+    "2) isValid: TRUE if extractedSourceText is a learnable lexical item / phrase / sentence / paragraph; FALSE for empty, whitespace-only, lone punctuation, random keysmash, or unreadable noise.",
+    "3) source_lang: ISO 639-1 two-letter code for the language extractedSourceText is written in.",
+    `4) content_type: "paragraph" if multiple sentences or clearly a block of prose; "sentence" if roughly one sentence/main clause; "phrase" if fixed expression / idiom / short non-sentential chunk; "word" if a single lexical item.`,
+    "5) isPrivate: true only for highly sensitive risks (live credentials, payment/bank data, government IDs, full street address + identifiable person, credible violent threat). Ordinary profanity or insults → false.",
+    "",
+    "After extracting the text, treat extractedSourceText as if it were the Selected text and produce the nested analysis branch matching content_type using the same rules as the text prompt.",
+    "",
+    "UD reminder (for your own reasoning only): allowed coarse POS tags if needed later: " +
+      udTypesConstraintText(),
+  ].join("\n");
+}
+
 export function buildClassifyPrompt(input: ClassifyPromptInput): string {
   return [
     "You are a strict JSON classifier for a language-learning assistant.",

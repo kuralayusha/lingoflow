@@ -282,6 +282,7 @@ export async function incrementSourceLangUsage(
     p_lang: sl,
   });
   if (error) {
-    console.warn("increment_translate_source_lang_usage failed", error.message);
+    void error;
+    // console.warn("increment_translate_source_lang_usage failed", error.message);
   }
 }
