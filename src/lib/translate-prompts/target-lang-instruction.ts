@@ -19,6 +19,17 @@ export function strictTargetLanguageInstructionLines(
   ];
 }
 
+/** Log için — doldurulmamış hedef dil alanları `{targetLangCode}` / `{targetLangName}`. */
+export function strictTargetLanguageInstructionLinesTemplate(): string[] {
+  return [
+    "",
+    "CRITICAL — learner output language: {targetLangName} (ISO 639-1: {targetLangCode}).",
+    "Every explanation, gloss, translation line, warning, meta note, dictionary inflection `glossInTarget`, per-span segment translation, and fixed-phrase gloss meant for the learner MUST be written ONLY in {targetLangName}. (Dictionary `grammarNoteSource` is an exception: it stays in the SOURCE language — see dictionary prompt.)",
+    'If {targetLangCode} is exactly "en": use English for all learner-facing strings (target is English). Otherwise: do NOT use English for learner explanations or glosses — use ONLY {targetLangName}. Do not mix languages in a single field.',
+    "Where the schema requires source-language lemmas, example sentences, near-synonym lists (field `synonyms`), or antonyms, keep those in the SOURCE language only; all other learner text stays in the target language above.",
+  ];
+}
+
 /**
  * Universal word (grammar contract) alanlarının hangi dilde olacağı — modelin `glossInTarget` / `function` / `grammarNoteSource` karıştırmasını önler.
  */

@@ -52,58 +52,20 @@ export type ClassifyPromptInput = {
   preferredSourceLang?: string | null;
 };
 
-/**
- * Şekil banner'ı (CLASSIFY_JSON_SHAPE) hariç classifys gövdesi — tek adımlı unified çeviri promptunda yeniden kullanılır.
- */
-export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): string {
-  const rankingBlock =
-    input.sourceLangRanking.length > 0
-      ? [
-          "The learner often translates FROM these languages (ordered by PRIORITY — first = most frequent):",
-          JSON.stringify(input.sourceLangRanking),
-          "Use this list ONLY as a tie-breaker when the same surface form could plausibly belong to two or more languages (e.g. identical spelling in different languages).",
-          "Never pick a language from this list when the selection's script, spelling, and vocabulary clearly point to a different language.",
-          "",
-        ].join("\n")
-      : "";
+const SOURCE_LANG_RULES_WHEN_UNLOCKED = [
+  "source_lang rules (critical):",
+  "- Decide source_lang from the ACTUAL orthography and wording of the selection, not from the learner's habits.",
+  "- Vietnamese (vi) uses Latin letters with distinctive diacritics (ă â đ ê ô ơ ư and tone marks). Plain ASCII words like \"catch\" or \"hello\" are not Vietnamese unless the whole selection is unmistakably Vietnamese in context.",
+  "- If the selection is unambiguously in one language, output that code even if it is not first in the learner priority list.",
+  "- English vs Scandinavian/Dutch (nb, nn, no, sv, da, nl): do NOT output nb/nn/no/sv/da/nl unless the vocabulary and grammar clearly match that language (e.g. Norwegian \"jeg\", \"og\", \"ikke\", \"på\"; Dutch \"het\", \"niet\", \"jij\").",
+  "- Global English colloquial, profanity, or UI strings using English contractions (it's, don't), pronoun I, articles the/a, and common verbs like forgot/remember/keys are **en** — not Norwegian Bokmål.",
+  "- Examples that MUST be source_lang \"en\": \"Oh, fuck! I forgot my keys.\", \"It's slow as hell\", \"What the hell happened?\"",
+  "",
+].join("\n");
 
-  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
-  const preferredBlock =
-    pref.length >= 2
-      ? [
-          "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
-          `The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "${pref}".`,
-          "Unless the selection uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
-          "Homographs and identical spellings across Latin languages (e.g. \"burro\" Spanish donkey vs Italian butter, Portuguese/French/Spanish overlaps) MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
-          "Do not override this with \"most likely\" or \"default\" Spanish/English guesses.",
-          "",
-        ].join("\n")
-      : "";
-
-  const sourceLangRulesWhenUnlocked = [
-    "source_lang rules (critical):",
-    "- Decide source_lang from the ACTUAL orthography and wording of the selection, not from the learner's habits.",
-    "- Vietnamese (vi) uses Latin letters with distinctive diacritics (ă â đ ê ô ơ ư and tone marks). Plain ASCII words like \"catch\" or \"hello\" are not Vietnamese unless the whole selection is unmistakably Vietnamese in context.",
-    "- If the selection is unambiguously in one language, output that code even if it is not first in the learner priority list.",
-    "- English vs Scandinavian/Dutch (nb, nn, no, sv, da, nl): do NOT output nb/nn/no/sv/da/nl unless the vocabulary and grammar clearly match that language (e.g. Norwegian \"jeg\", \"og\", \"ikke\", \"på\"; Dutch \"het\", \"niet\", \"jij\").",
-    "- Global English colloquial, profanity, or UI strings using English contractions (it's, don't), pronoun I, articles the/a, and common verbs like forgot/remember/keys are **en** — not Norwegian Bokmål.",
-    "- Examples that MUST be source_lang \"en\": \"Oh, fuck! I forgot my keys.\", \"It's slow as hell\", \"What the hell happened?\"",
-    "",
-  ].join("\n");
-
-  const sourceLangRulesWhenLocked = [
-    "source_lang rules (critical) — fixed default source language is ON:",
-    `- You MUST output source_lang = "${pref}" for this selection if the text is compatible with that language (Latin script text, including words shared with other Latin languages).`,
-    "- Only use a different ISO code if the text clearly uses another script (e.g. Cyrillic, Greek, Arabic) or is unmistakably not written in the preferred language.",
-    "",
-  ].join("\n");
-
+/** Sınıflandırma görevleri + UD hatırlatıcısı — önbelleğe uygun sabit blok. */
+export function buildClassifyPromptStaticTasksSection(): string {
   return [
-    preferredBlock,
-    rankingBlock,
-    `Learner target (explanation) language code: "${input.targetLangCode}".`,
-    "",
-    pref.length >= 2 ? sourceLangRulesWhenLocked : sourceLangRulesWhenUnlocked,
     "Tasks:",
     "1) isValid: Can a learner study this selection as language content?",
     "   - Set TRUE for: normal words (even one token), short fragments, idioms, full sentences, paragraphs, numbers mixed with words, hashtags/handles if they contain a clear lexical word, and any text that a translator could render in another language.",
@@ -119,48 +81,149 @@ export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): s
     "",
     "UD reminder (for your own reasoning only): allowed coarse POS tags if needed later: " +
       udTypesConstraintText(),
+  ].join("\n");
+}
+
+export type ClassifyPromptDynamicOptions = {
+  /** Birleşik promptta `Learner TARGET (UI)` zaten verildiğinde tekrar etme. */
+  omitLearnerTargetExplanationLine?: boolean;
+};
+
+function buildRankingBlockText(input: ClassifyPromptInput): string {
+  if (input.sourceLangRanking.length === 0) return "";
+  return [
+    "The learner often translates FROM these languages (ordered by PRIORITY — first = most frequent):",
+    JSON.stringify(input.sourceLangRanking),
+    "Use this list ONLY as a tie-breaker when the same surface form could plausibly belong to two or more languages (e.g. identical spelling in different languages).",
+    "Never pick a language from this list when the selection's script, spelling, and vocabulary clearly point to a different language.",
     "",
-    typeof input.selectedText === "string" && input.selectedText.length > 0
-      ? ["Selected text:", '"""', input.selectedText, '"""'].join("\n")
-      : "The Selected text is delivered as the next user message. Treat the entire user turn as the Selected text for all tasks above.",
+  ].join("\n");
+}
+
+function buildRankingBlockTextTemplate(input: ClassifyPromptInput): string {
+  if (input.sourceLangRanking.length === 0) return "";
+  return [
+    "The learner often translates FROM these languages (ordered by PRIORITY — first = most frequent):",
+    "{sourceLangRanking}",
+    "Use this list ONLY as a tie-breaker when the same surface form could plausibly belong to two or more languages (e.g. identical spelling in different languages).",
+    "Never pick a language from this list when the selection's script, spelling, and vocabulary clearly point to a different language.",
+    "",
+  ].join("\n");
+}
+
+function buildPreferredBlockText(pref: string): string {
+  if (pref.length < 2) return "";
+  return [
+    "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
+    `The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "${pref}".`,
+    "Unless the selection uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
+    "Homographs and identical spellings across Latin languages (e.g. \"burro\" Spanish donkey vs Italian butter, Portuguese/French/Spanish overlaps) MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
+    "Do not override this with \"most likely\" or \"default\" Spanish/English guesses.",
+    "",
+  ].join("\n");
+}
+
+function buildPreferredBlockTextTemplate(pref: string): string {
+  if (pref.length < 2) return "";
+  return [
+    "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
+    'The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "{preferredSourceLang}".',
+    "Unless the selection uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
+    "Homographs and identical spellings across Latin languages (e.g. \"burro\" Spanish donkey vs Italian butter, Portuguese/French/Spanish overlaps) MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
+    "Do not override this with \"most likely\" or \"default\" Spanish/English guesses.",
+    "",
+  ].join("\n");
+}
+
+function buildSourceLangRulesLocked(pref: string): string {
+  return [
+    "source_lang rules (critical) — fixed default source language is ON:",
+    `- You MUST output source_lang = "${pref}" for this selection if the text is compatible with that language (Latin script text, including words shared with other Latin languages).`,
+    "- Only use a different ISO code if the text clearly uses another script (e.g. Cyrillic, Greek, Arabic) or is unmistakably not written in the preferred language.",
+    "",
+  ].join("\n");
+}
+
+const SOURCE_LANG_RULES_WHEN_LOCKED_TEMPLATE = [
+  "source_lang rules (critical) — fixed default source language is ON:",
+  '- You MUST output source_lang = "{preferredSourceLang}" for this selection if the text is compatible with that language (Latin script text, including words shared with other Latin languages).',
+  "- Only use a different ISO code if the text clearly uses another script (e.g. Cyrillic, Greek, Arabic) or is unmistakably not written in the preferred language.",
+  "",
+].join("\n");
+
+/** Kaynak dil sırası, varsayılan kaynak dil ve hedef dil kodu — istek başına değişen bağlam. */
+export function buildClassifyPromptDynamicSection(
+  input: ClassifyPromptInput,
+  options?: ClassifyPromptDynamicOptions,
+): string {
+  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
+  const parts: string[] = [buildPreferredBlockText(pref), buildRankingBlockText(input)];
+  if (!options?.omitLearnerTargetExplanationLine) {
+    parts.push(`Learner target (explanation) language code: "${input.targetLangCode}".`, "");
+  }
+  parts.push(pref.length >= 2 ? buildSourceLangRulesLocked(pref) : SOURCE_LANG_RULES_WHEN_UNLOCKED);
+  return parts.join("\n");
+}
+
+/** Log şablonu — {@link buildClassifyPromptDynamicSection} ile aynı yapı. */
+export function buildClassifyPromptDynamicSectionTemplate(
+  input: ClassifyPromptInput,
+  options?: ClassifyPromptDynamicOptions,
+): string {
+  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
+  const parts: string[] = [buildPreferredBlockTextTemplate(pref), buildRankingBlockTextTemplate(input)];
+  if (!options?.omitLearnerTargetExplanationLine) {
+    parts.push('Learner target (explanation) language code: "{targetLangCode}".', "");
+  }
+  parts.push(pref.length >= 2 ? SOURCE_LANG_RULES_WHEN_LOCKED_TEMPLATE : SOURCE_LANG_RULES_WHEN_UNLOCKED);
+  return parts.join("\n");
+}
+
+/** Seçili metin veya kullanıcı turu — her zaman en sonda. */
+export function buildClassifyPromptInputSection(input: ClassifyPromptInput): string {
+  return typeof input.selectedText === "string" && input.selectedText.length > 0
+    ? ["Selected text:", '"""', input.selectedText, '"""'].join("\n")
+    : "The Selected text is delivered as the next user message. Treat the entire user turn as the Selected text for all tasks above.";
+}
+
+export function buildClassifyPromptInputSectionTemplate(input: ClassifyPromptInput): string {
+  return typeof input.selectedText === "string" && input.selectedText.length > 0
+    ? ["Selected text:", '"""', "{selectedText}", '"""'].join("\n")
+    : "The Selected text is delivered as the next user message. Treat the entire user turn as the Selected text for all tasks above.";
+}
+
+/**
+ * Şekil banner'ı (CLASSIFY_JSON_SHAPE) hariç classifys gövdesi — tek adımlı unified çeviri promptunda yeniden kullanılır.
+ * Sıra: sabit görevler → dinamik bağlam → girdi.
+ */
+export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): string {
+  return [
+    buildClassifyPromptStaticTasksSection(),
+    "",
+    buildClassifyPromptDynamicSection(input),
+    "",
+    buildClassifyPromptInputSection(input),
   ].join("\n");
 }
 
 /**
- * Foto modu için classify gövdesi — `Selected text` literal bloğu yerine
- * görselden okunacak `extractedSourceText` üzerinden sınıflandırma yapılır.
+ * Log için: istek başına doldurulan alanlar `{placeholder}` ile gösterilir (AI'ya gönderilmez).
  */
-export function buildClassifyPromptBodyForPhoto(
-  input: Omit<ClassifyPromptInput, "selectedText">,
+export function buildClassifyPromptBodyAfterShapeTemplate(
+  input: ClassifyPromptInput,
 ): string {
-  const rankingBlock =
-    input.sourceLangRanking.length > 0
-      ? [
-          "The learner often translates FROM these languages (ordered by PRIORITY — first = most frequent):",
-          JSON.stringify(input.sourceLangRanking),
-          "Use this list ONLY as a tie-breaker when the same surface form could plausibly belong to two or more languages (e.g. identical spelling in different languages).",
-          "Never pick a language from this list when the extracted text's script, spelling, and vocabulary clearly point to a different language.",
-          "",
-        ].join("\n")
-      : "";
-
-  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
-  const preferredBlock =
-    pref.length >= 2
-      ? [
-          "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
-          `The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "${pref}".`,
-          "Unless the extracted text uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
-          "Homographs and identical spellings across Latin languages MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
-          "",
-        ].join("\n")
-      : "";
-
   return [
-    preferredBlock,
-    rankingBlock,
-    `Learner target (explanation) language code: "${input.targetLangCode}".`,
+    buildClassifyPromptStaticTasksSection(),
     "",
+    buildClassifyPromptDynamicSectionTemplate(input),
+    "",
+    buildClassifyPromptInputSectionTemplate(input),
+  ].join("\n");
+}
+
+/** Foto modu — görevler + UD (sabit blok). */
+export function buildClassifyPromptPhotoStaticTasksSection(): string {
+  return [
     "Tasks (apply to the text you extract from the image):",
     "1) extractedSourceText: copy the primary translatable text region of the image VERBATIM — preserve original script, casing, diacritics, punctuation, and line breaks. Prefer the largest / most central / most prominent text block. If the image contains multiple unrelated text regions, choose the single most prominent one. If no readable text exists, set extractedSourceText to \"\" and isValid=false.",
     "2) isValid: TRUE if extractedSourceText is a learnable lexical item / phrase / sentence / paragraph; FALSE for empty, whitespace-only, lone punctuation, random keysmash, or unreadable noise.",
@@ -172,6 +235,102 @@ export function buildClassifyPromptBodyForPhoto(
     "",
     "UD reminder (for your own reasoning only): allowed coarse POS tags if needed later: " +
       udTypesConstraintText(),
+  ].join("\n");
+}
+
+function buildPhotoRankingBlockText(input: Omit<ClassifyPromptInput, "selectedText">): string {
+  if (input.sourceLangRanking.length === 0) return "";
+  return [
+    "The learner often translates FROM these languages (ordered by PRIORITY — first = most frequent):",
+    JSON.stringify(input.sourceLangRanking),
+    "Use this list ONLY as a tie-breaker when the same surface form could plausibly belong to two or more languages (e.g. identical spelling in different languages).",
+    "Never pick a language from this list when the extracted text's script, spelling, and vocabulary clearly point to a different language.",
+    "",
+  ].join("\n");
+}
+
+function buildPhotoRankingBlockTextTemplate(input: Omit<ClassifyPromptInput, "selectedText">): string {
+  if (input.sourceLangRanking.length === 0) return "";
+  return [
+    "The learner often translates FROM these languages (ordered by PRIORITY — first = most frequent):",
+    "{sourceLangRanking}",
+    "Use this list ONLY as a tie-breaker when the same surface form could plausibly belong to two or more languages (e.g. identical spelling in different languages).",
+    "Never pick a language from this list when the extracted text's script, spelling, and vocabulary clearly point to a different language.",
+    "",
+  ].join("\n");
+}
+
+function buildPhotoPreferredBlockText(pref: string): string {
+  if (pref.length < 2) return "";
+  return [
+    "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
+    `The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "${pref}".`,
+    "Unless the extracted text uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
+    "Homographs and identical spellings across Latin languages MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
+    "",
+  ].join("\n");
+}
+
+function buildPhotoPreferredBlockTextTemplate(pref: string): string {
+  if (pref.length < 2) return "";
+  return [
+    "=== FIXED DEFAULT SOURCE LANGUAGE (MANDATORY) ===",
+    'The learner chose DEFAULT INPUT LANGUAGE in settings: ISO 639-1 "{preferredSourceLang}".',
+    "Unless the extracted text uses a writing system that cannot be that language (Greek, Cyrillic, Arabic, Hebrew, CJK, Thai, Devanagari, etc.), you MUST set source_lang to exactly this two-letter code.",
+    "Homographs and identical spellings across Latin languages MUST use the user's preferred code — never pick a different Latin language because it is statistically more common.",
+    "",
+  ].join("\n");
+}
+
+export function buildClassifyPromptPhotoDynamicSection(
+  input: Omit<ClassifyPromptInput, "selectedText">,
+  options?: ClassifyPromptDynamicOptions,
+): string {
+  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
+  const parts: string[] = [buildPhotoPreferredBlockText(pref), buildPhotoRankingBlockText(input)];
+  if (!options?.omitLearnerTargetExplanationLine) {
+    parts.push(`Learner target (explanation) language code: "${input.targetLangCode}".`, "");
+  }
+  return parts.join("\n");
+}
+
+export function buildClassifyPromptPhotoDynamicSectionTemplate(
+  input: Omit<ClassifyPromptInput, "selectedText">,
+  options?: ClassifyPromptDynamicOptions,
+): string {
+  const pref = input.preferredSourceLang?.trim().toLowerCase().slice(0, 8) ?? "";
+  const parts: string[] = [
+    buildPhotoPreferredBlockTextTemplate(pref),
+    buildPhotoRankingBlockTextTemplate(input),
+  ];
+  if (!options?.omitLearnerTargetExplanationLine) {
+    parts.push('Learner target (explanation) language code: "{targetLangCode}".', "");
+  }
+  return parts.join("\n");
+}
+
+/**
+ * Foto modu için classify gövdesi — `Selected text` literal bloğu yerine
+ * görselden okunacak `extractedSourceText` üzerinden sınıflandırma yapılır.
+ */
+export function buildClassifyPromptBodyForPhoto(
+  input: Omit<ClassifyPromptInput, "selectedText">,
+): string {
+  return [
+    buildClassifyPromptPhotoStaticTasksSection(),
+    "",
+    buildClassifyPromptPhotoDynamicSection(input),
+  ].join("\n");
+}
+
+/** Log için — {@link buildClassifyPromptBodyForPhoto} ile aynı yapı, dinamik alanlar placeholder. */
+export function buildClassifyPromptBodyForPhotoTemplate(
+  input: Omit<ClassifyPromptInput, "selectedText">,
+): string {
+  return [
+    buildClassifyPromptPhotoStaticTasksSection(),
+    "",
+    buildClassifyPromptPhotoDynamicSectionTemplate(input),
   ].join("\n");
 }
 

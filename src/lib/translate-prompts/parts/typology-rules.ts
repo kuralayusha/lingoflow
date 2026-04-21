@@ -4,15 +4,9 @@ function head2(code: string): string {
   return code.trim().toLowerCase().slice(0, 2);
 }
 
-/**
- * Kaynak dil ipucuna göre tipoloji kuralları — model yine de gerçek `source_lang` ile tutarlı olmalı.
- * Tek çağrıda classify ile aynı anda üretildiği için, kullanıcı tercihi + sıralama ile daraltılmış kurallar eklenir.
- */
-export function buildTypologyRulesLines(
-  input: Pick<ClassifyPromptInput, "preferredSourceLang">,
-): string[] {
-  const pref = head2(input.preferredSourceLang ?? "");
-  const blocks: string[] = [
+/** Önbelleğe uygun sabit tipoloji kuralları (istek başına değişmez metin). */
+export function buildTypologyRulesStaticLines(): string[] {
+  return [
     "=== TYPOLOGY-SPECIFIC WORD RULES ===",
     "Apply rules according to the language you commit to in source_lang (after script-based detection).",
     "",
@@ -24,6 +18,13 @@ export function buildTypologyRulesLines(
     "INTROFLEXIVE / root-pattern (e.g. Arabic ar, Hebrew he): morphology.parts MUST be null — never a linear morpheme list for non-concatenative templates. Fill morphology.rootSystem when analyzing Semitic-style roots; rootSystem.pattern MUST explain the semantic template (causative, reciprocal, intensive, etc.), not only bare consonant templates; otherwise null.",
     "",
   ];
+}
+
+/** Tercih edilen kaynak dile göre ekstra ipuçları — dinamik blokta kullanılır. */
+export function buildTypologyFocusedHintsLines(
+  input: Pick<ClassifyPromptInput, "preferredSourceLang">,
+): string[] {
+  const pref = head2(input.preferredSourceLang ?? "");
 
   const extra: Record<string, string[]> = {
     tr: [
@@ -56,10 +57,40 @@ export function buildTypologyRulesLines(
   };
 
   if (pref.length >= 2 && extra[pref]) {
-    blocks.push(`Focused hints for preferred source candidate "${pref}":`);
-    blocks.push(...extra[pref]);
-    blocks.push("");
+    return [`Focused hints for preferred source candidate "${pref}":`, ...extra[pref], ""];
   }
 
-  return blocks;
+  return [];
+}
+
+/** Log şablonu — odak başlığında `{preferredSourceLang}` placeholder. */
+export function buildTypologyFocusedHintsLinesTemplate(
+  input: Pick<ClassifyPromptInput, "preferredSourceLang">,
+): string[] {
+  return buildTypologyFocusedHintsLines(input).map((line) =>
+    line.startsWith("Focused hints for preferred source candidate ")
+      ? 'Focused hints for preferred source candidate "{preferredSourceLang}":'
+      : line,
+  );
+}
+
+/**
+ * Kaynak dil ipucuna göre tipoloji kuralları — model yine de gerçek `source_lang` ile tutarlı olmalı.
+ * Tek çağrıda classify ile aynı anda üretildiği için, kullanıcı tercihi + sıralama ile daraltılmış kurallar eklenir.
+ */
+export function buildTypologyRulesLines(
+  input: Pick<ClassifyPromptInput, "preferredSourceLang">,
+): string[] {
+  return [...buildTypologyRulesStaticLines(), ...buildTypologyFocusedHintsLines(input)];
+}
+
+/** Log için — {@link buildTypologyRulesLines} ile aynı içerik; odak başlığında `{preferredSourceLang}`. */
+export function buildTypologyRulesLinesTemplate(
+  input: Pick<ClassifyPromptInput, "preferredSourceLang">,
+): string[] {
+  return buildTypologyRulesLines(input).map((line) =>
+    line.startsWith("Focused hints for preferred source candidate ")
+      ? 'Focused hints for preferred source candidate "{preferredSourceLang}":'
+      : line,
+  );
 }

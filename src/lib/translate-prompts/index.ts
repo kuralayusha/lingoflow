@@ -11,3 +11,4 @@ export * from "./universal-word";
 export * from "./unified-translate";
 export * from "./ud-codes";
 export * from "./validate-ud-parts";
+export * from "./version";

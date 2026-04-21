@@ -2,11 +2,19 @@ import {
   logAiGeminiGenerateContentError,
   logAiGeminiGenerateContentResult,
   logAiPromptFull,
+  logAiPromptSkeleton,
   logAiResponseJsonParseFailure,
   logAiUsageTotals,
   logTranslateSelectedText,
   withApiAccessLog,
 } from "@/lib/api-access-log";
+import {
+  calculateGeminiCost,
+  extractUsageFromGeminiResult,
+  insertAiTokenConsumption,
+  resolveGeminiPricingFromEnv,
+  type GeminiUsageSnapshot,
+} from "@/lib/ai-token-consumption";
 import { getCorsHeaders } from "@/lib/cors";
 import {
   coerceWordAnalysisPayload,
@@ -20,8 +28,10 @@ import {
   getTargetLanguage,
 } from "@/lib/settings-service";
 import {
-  buildUnifiedTranslatePrompt,
+  buildUnifiedTranslateDynamicPreamble,
+  buildUnifiedTranslatePromptTemplate,
   buildUnifiedTranslateResponseSchema,
+  buildUnifiedTranslateStaticInstruction,
   clampUdPartsPhrase,
   clampUdPartsSentence,
   extractAnalysisNested,
@@ -36,6 +46,11 @@ import {
   repairParagraphPayload,
   validateParagraphAgainstOriginal,
 } from "@/lib/translate-prompts";
+import {
+  getOrCreateContextCache,
+  invalidateContextCache,
+  isContextCacheInvalidError,
+} from "@/lib/gemini-context-cache";
 import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
 import { buildSourceLangProbeOrder, rankingForClassifyPrompt } from "@/lib/translate-source-lang-ranking";
 import {
@@ -74,31 +89,7 @@ import type { User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 const MAX_TEXT_LEN = 50000;
-const TOKENS_PER_MILLION = 1_000_000;
 const FALLBACK_LANG_CHAIN = ["en", "de", "tr", "fr", "es"];
-
-type GeminiUsageMetadata = {
-  promptTokenCount?: unknown;
-  candidatesTokenCount?: unknown;
-  totalTokenCount?: unknown;
-};
-
-function parsePricePer1M(raw: string | undefined): {
-  value: number;
-  valid: boolean;
-} {
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return { value: 0, valid: false };
-  }
-  return { value: parsed, valid: true };
-}
-
-function toTokenCount(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0)
-    return 0;
-  return Math.floor(value);
-}
 
 function displayLangName(code: string): string {
   const c = code.trim().toLowerCase().slice(0, 8);
@@ -119,16 +110,14 @@ async function handleTranslateOptions(request: Request) {
 async function handleTranslatePost(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   const modelName = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
-  const inputPrice = parsePricePer1M(process.env.GEMINI_INPUT_PRICE_PER_1M_USD);
-  const outputPrice = parsePricePer1M(
-    process.env.GEMINI_OUTPUT_PRICE_PER_1M_USD,
-  );
-  const inputPricePer1MUsd = inputPrice.value;
-  const outputPricePer1MUsd = outputPrice.value;
-  const pricingConfigured = inputPrice.valid && outputPrice.valid;
+  const {
+    inputPricePer1MUsd,
+    outputPricePer1MUsd,
+    cachedInputPricePer1MUsd,
+    pricingConfigured,
+  } = resolveGeminiPricingFromEnv();
 
   if (!apiKey) {
-    // log.error("translate_missing_gemini_key", undefined);
     return NextResponse.json(
       { ok: false, error: "Server configuration is incomplete." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -240,7 +229,6 @@ async function handleTranslatePost(request: Request) {
       targetLanguage = resolved ?? "en";
     }
   } catch {
-    // log.error("translate_settings_read_fail", e);
     return NextResponse.json(
       { ok: false, error: "Could not read language setting." },
       { status: 500, headers: getCorsHeaders(request) },
@@ -366,15 +354,12 @@ async function handleTranslatePost(request: Request) {
           }
         }
         if (wordAnalysisId && autoAddToLibrary) {
-          const tr = await ensureUserTracksWordAnalysis(
+          await ensureUserTracksWordAnalysis(
             admin!,
             user.id,
             wordAnalysisId,
             trackSourceLang,
           );
-          if (!tr.ok) {
-            // log.warn("translate_track_word_insert_fail", { message: tr.message });
-          }
         }
         const libraryTrackedEntryId =
           wordAnalysisId && admin
@@ -427,15 +412,12 @@ async function handleTranslatePost(request: Request) {
     }
     if (cachedRow && cachedRow.meaningJson.inputType === "word") {
       if (autoAddToLibrary) {
-        const tr = await ensureUserTracksWordAnalysis(
+        await ensureUserTracksWordAnalysis(
           admin,
           user.id,
           cachedRow.id,
           cachedRow.sourceLang,
         );
-        if (!tr.ok) {
-          // log.warn("translate_track_word_insert_fail", { message: tr.message });
-        }
       }
       void incrementWordAnalysisViewCount(admin, term, cachedRow.sourceLang, targetLang);
       const dict = learnerJsonToUniversalWordContract(cachedRow.meaningJson);
@@ -466,35 +448,103 @@ async function handleTranslatePost(request: Request) {
   const ai = new GoogleGenAI({ apiKey });
   let totalPromptTokens = 0;
   let totalCandidateTokens = 0;
+  let totalThoughtTokens = 0;
+  let hasThoughtTokens = false;
+  let totalCachedPromptTokens = 0;
+  /** Son başarılı AI çağrısının metadata'sı — DB kaydı ve maliyet tablosu için. */
+  let lastUsageSnapshot: GeminiUsageSnapshot | null = null;
 
   async function generateJsonOnce(
     _schemaLabel: string,
     responseSchema: Schema,
-    systemPrompt: string,
+    promptParts: {
+      staticParams: { targetLangCode: string; targetLangName: string };
+      dynamicPreamble: string;
+    },
     userText: string,
-  ): Promise<{ parsed: unknown; usage: GeminiUsageMetadata | undefined }> {
-    logAiPromptFull(systemPrompt);
-    let result;
-    try {
-      result = await ai.models.generateContent({
+  ): Promise<{ parsed: unknown; usage: GeminiUsageSnapshot }> {
+    const thinkingConfig = thinkingConfigForGeminiModel(modelName);
+    const inlinePrompt = [
+      buildUnifiedTranslateStaticInstruction(promptParts.staticParams),
+      "",
+      promptParts.dynamicPreamble,
+    ].join("\n");
+
+    const cacheName = await getOrCreateContextCache(admin, ai, {
+      model: modelName,
+      mode: "text",
+      targetLangCode: promptParts.staticParams.targetLangCode,
+      targetLangName: promptParts.staticParams.targetLangName,
+    });
+
+    async function runCached(cName: string) {
+      return ai.models.generateContent({
         model: modelName,
         config: {
-          systemInstruction: [{ text: systemPrompt }],
+          cachedContent: cName,
           responseMimeType: "application/json",
           responseSchema,
-          thinkingConfig: thinkingConfigForGeminiModel(modelName),
+          thinkingConfig,
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: promptParts.dynamicPreamble },
+              { text: userText },
+            ],
+          },
+        ],
+      });
+    }
+
+    async function runInline() {
+      return ai.models.generateContent({
+        model: modelName,
+        config: {
+          systemInstruction: [{ text: inlinePrompt }],
+          responseMimeType: "application/json",
+          responseSchema,
+          thinkingConfig,
         },
         contents: [{ role: "user", parts: [{ text: userText }] }],
       });
+    }
+
+    let result;
+    try {
+      if (cacheName) {
+        /** Cache hit path — log yalnız per-request preamble'ı gösterir (statik cache'de). */
+        logAiPromptFull(promptParts.dynamicPreamble);
+        try {
+          result = await runCached(cacheName);
+        } catch (err) {
+          if (isContextCacheInvalidError(err)) {
+            /** Google cache TTL'den önce düşmüş olabilir — state temizle ve inline retry. */
+            await invalidateContextCache(admin, cacheName);
+            logAiPromptFull(inlinePrompt);
+            result = await runInline();
+          } else {
+            throw err;
+          }
+        }
+      } else {
+        logAiPromptFull(inlinePrompt);
+        result = await runInline();
+      }
     } catch (err) {
       logAiGeminiGenerateContentError(err);
       throw err;
     }
-    const usageMetadata = result.usageMetadata as
-      | GeminiUsageMetadata
-      | undefined;
-    totalPromptTokens += toTokenCount(usageMetadata?.promptTokenCount);
-    totalCandidateTokens += toTokenCount(usageMetadata?.candidatesTokenCount);
+    const usage = extractUsageFromGeminiResult(result);
+    totalPromptTokens += usage.promptTokenCount;
+    totalCandidateTokens += usage.candidatesTokenCount;
+    totalCachedPromptTokens += usage.cachedContentTokenCount;
+    if (typeof usage.thoughtTokenCount === "number") {
+      totalThoughtTokens += usage.thoughtTokenCount;
+      hasThoughtTokens = true;
+    }
+    lastUsageSnapshot = usage;
     const out = logAiGeminiGenerateContentResult(result);
     let parsed: unknown;
     try {
@@ -503,7 +553,7 @@ async function handleTranslatePost(request: Request) {
       logAiResponseJsonParseFailure(out, e);
       throw new Error("parse");
     }
-    return { parsed, usage: usageMetadata };
+    return { parsed, usage };
   }
 
   async function executeTranslateGeminiPipeline(
@@ -516,7 +566,7 @@ async function handleTranslatePost(request: Request) {
       stats?.source_lang_percentage,
       stats?.source_lang_mix,
     );
-    const unifiedPrompt = buildUnifiedTranslatePrompt({
+    const unifiedInput = {
       targetLangCode: targetLang,
       sourceLangRanking: ranking,
       preferredSourceLang,
@@ -524,11 +574,18 @@ async function handleTranslatePost(request: Request) {
       ...(parentSentence.trim().length > 0
         ? { parentSentence: parentSentence.trim() }
         : {}),
-    });
+    };
+    logAiPromptSkeleton(buildUnifiedTranslatePromptTemplate(unifiedInput));
     const unifiedRaw = await generateJsonOnce(
       "unified",
       buildUnifiedTranslateResponseSchema(),
-      unifiedPrompt,
+      {
+        staticParams: {
+          targetLangCode: unifiedInput.targetLangCode,
+          targetLangName: unifiedInput.targetLangName,
+        },
+        dynamicPreamble: buildUnifiedTranslateDynamicPreamble(unifiedInput),
+      },
       pText,
     );
     const classified = normalizeClassifyPayload(unifiedRaw.parsed);
@@ -633,17 +690,9 @@ async function handleTranslatePost(request: Request) {
           const repaired = repairParagraphPayload(pText, p);
           if (repaired) {
             p = repaired;
-            // log.info("translate_paragraph_indices_repaired", {
-            //   sentences: p.sentences.length,
-            //   n: pText.length,
-            // });
           }
         }
         if (!validateParagraphAgainstOriginal(pText, p)) {
-          // log.warn("translate_paragraph_index_mismatch", {
-          //   n: pText.length,
-          //   sentences: p.sentences.length,
-          // });
           return {
             next: NextResponse.json(
               {
@@ -672,7 +721,6 @@ async function handleTranslatePost(request: Request) {
           aiPayload: p,
         });
         if (!ins.ok) {
-          // log.error("translate_paragraph_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -722,7 +770,6 @@ async function handleTranslatePost(request: Request) {
           aiPayload: p,
         });
         if (!ins.ok) {
-          // log.error("translate_sentence_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -772,7 +819,6 @@ async function handleTranslatePost(request: Request) {
           aiPayload: p,
         });
         if (!ins.ok) {
-          // log.error("translate_phrase_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -821,7 +867,6 @@ async function handleTranslatePost(request: Request) {
           aiPayload: wordPayload,
         });
         if (!ins.ok) {
-          // log.error("translate_dictionary_insert_fail", ins.error);
           return {
             next: NextResponse.json(
               { ok: false, error: "Could not save analysis." },
@@ -876,20 +921,14 @@ async function handleTranslatePost(request: Request) {
 
         const v0 = await getWordAnalysisV0Row(admin, term, sl, tl);
         if (v0 && autoAddToLibrary) {
-          const tr = await ensureUserTracksWordAnalysis(
+          await ensureUserTracksWordAnalysis(
             admin,
             pUser.id,
             v0.id,
             v0.sourceLang,
           );
-          if (!tr.ok) {
-            // log.warn("translate_track_word_insert_fail", { message: tr.message });
-          }
         }
-        const vc = await incrementWordAnalysisViewCount(admin, term, sl, tl);
-        if (!vc.ok) {
-          // log.warn("translate_word_analysis_view_count_fail", { message: vc.error });
-        }
+        await incrementWordAnalysisViewCount(admin, term, sl, tl);
 
         const libraryTrackedEntryId = v0
           ? await getTrackedEntryIdForWordAnalysis(admin, pUser.id, v0.id)
@@ -923,23 +962,69 @@ async function handleTranslatePost(request: Request) {
     }
 
     const totalTokenCount = totalPromptTokens + totalCandidateTokens;
-    const inputCostUsd =
-      (totalPromptTokens / TOKENS_PER_MILLION) * inputPricePer1MUsd;
-    const outputCostUsd =
-      (totalCandidateTokens / TOKENS_PER_MILLION) * outputPricePer1MUsd;
+    const { inputCostUsd, cachedInputCostUsd, outputCostUsd, totalCostUsd } =
+      calculateGeminiCost({
+        promptTokenCount: totalPromptTokens,
+        cachedContentTokenCount: totalCachedPromptTokens,
+        candidatesTokenCount: totalCandidateTokens,
+        inputPricePer1MUsd,
+        cachedInputPricePer1MUsd,
+        outputPricePer1MUsd,
+      });
+    /** Dinamik model: Gemini yanıtındaki modelVersion öncelikli; yoksa env. */
+    const resolvedModel = lastUsageSnapshot?.modelVersion ?? modelName;
+    const thoughtTokenCount = hasThoughtTokens ? totalThoughtTokens : null;
+
     logAiUsageTotals({
-      model: modelName,
+      model: resolvedModel,
+      kind: classified.content_type,
+      sourceLang: displaySourceLang,
+      targetLang,
+      selectedText: pText,
       fromCache: false,
       pricingConfigured,
       promptTokenCount: totalPromptTokens,
       candidatesTokenCount: totalCandidateTokens,
       totalTokenCount,
+      thoughtTokenCount,
+      cachedContentTokenCount: totalCachedPromptTokens,
       inputPricePer1MUsd,
+      cachedInputPricePer1MUsd,
       outputPricePer1MUsd,
       inputCostUsd,
+      cachedInputCostUsd,
       outputCostUsd,
-      totalCostUsd: inputCostUsd + outputCostUsd,
+      totalCostUsd,
+      finishReason: lastUsageSnapshot?.finishReason ?? null,
     });
+
+    if (admin) {
+      await insertAiTokenConsumption(admin, {
+        userId: pUser.id,
+        apiPath: "/api/translate",
+        model: resolvedModel,
+        kind: classified.content_type,
+        sourceLang: displaySourceLang,
+        targetLang,
+        selectedText: pText,
+        isFromImage: false,
+        promptTokenCount: totalPromptTokens,
+        candidatesTokenCount: totalCandidateTokens,
+        totalTokenCount,
+        thoughtTokenCount,
+        cachedContentTokenCount: totalCachedPromptTokens,
+        inputPricePer1MUsd,
+        cachedInputPricePer1MUsd,
+        outputPricePer1MUsd,
+        inputCostUsd,
+        cachedInputCostUsd,
+        outputCostUsd,
+        totalCostUsd,
+        finishReason: lastUsageSnapshot?.finishReason ?? null,
+        fromCache: false,
+        rawUsageMetadata: lastUsageSnapshot?.rawUsageMetadata ?? null,
+      });
+    }
 
     return { body: responseBody };
   } catch (e) {
@@ -951,7 +1036,6 @@ async function handleTranslatePost(request: Request) {
         ),
       };
     }
-    // log.error("translate_gemini_fail", e);
     return {
       next: NextResponse.json(
         { ok: false, error: "Analysis service is unavailable." },
@@ -992,7 +1076,6 @@ async function handleTranslatePost(request: Request) {
               pushLine(out.body);
             }
           } catch {
-            // log.error("translate_ndjson_stream_fail", e);
             pushLine({
               ok: false,
               error: "Stream failed.",

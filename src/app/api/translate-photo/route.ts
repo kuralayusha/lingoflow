@@ -2,11 +2,19 @@ import {
   logAiGeminiGenerateContentError,
   logAiGeminiGenerateContentResult,
   logAiPromptFull,
+  logAiPromptSkeleton,
   logAiResponseJsonParseFailure,
   logAiUsageTotals,
   logTranslateSelectedText,
   withApiAccessLog,
 } from "@/lib/api-access-log";
+import {
+  calculateGeminiCost,
+  extractUsageFromGeminiResult,
+  insertAiTokenConsumption,
+  resolveGeminiPricingFromEnv,
+  type GeminiUsageSnapshot,
+} from "@/lib/ai-token-consumption";
 import { getCorsHeaders } from "@/lib/cors";
 import {
   coerceWordAnalysisPayload,
@@ -19,8 +27,10 @@ import {
   getTargetLanguage,
 } from "@/lib/settings-service";
 import {
-  buildUnifiedTranslatePhotoPrompt,
+  buildUnifiedTranslatePhotoDynamicPreamble,
+  buildUnifiedTranslatePhotoPromptTemplate,
   buildUnifiedTranslatePhotoResponseSchema,
+  buildUnifiedTranslatePhotoStaticInstruction,
   clampUdPartsPhrase,
   clampUdPartsSentence,
   extractAnalysisNested,
@@ -36,6 +46,11 @@ import {
   repairParagraphPayload,
   validateParagraphAgainstOriginal,
 } from "@/lib/translate-prompts";
+import {
+  getOrCreateContextCache,
+  invalidateContextCache,
+  isContextCacheInvalidError,
+} from "@/lib/gemini-context-cache";
 import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
 import {
   buildSourceLangProbeOrder,
@@ -74,36 +89,12 @@ import { NextResponse } from "next/server";
 const MAX_TEXT_LEN = 50_000;
 /** Inline image cap (base64 decoded). Gemini inline limit is much higher; keep ~6 MB to bound payload size. */
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
-const TOKENS_PER_MILLION = 1_000_000;
 const FALLBACK_LANG_CHAIN = ["en", "de", "tr", "fr", "es"];
 const ALLOWED_IMAGE_MIME = new Set([
   "image/png",
   "image/jpeg",
   "image/webp",
 ]);
-
-type GeminiUsageMetadata = {
-  promptTokenCount?: unknown;
-  candidatesTokenCount?: unknown;
-  totalTokenCount?: unknown;
-};
-
-function parsePricePer1M(raw: string | undefined): {
-  value: number;
-  valid: boolean;
-} {
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return { value: 0, valid: false };
-  }
-  return { value: parsed, valid: true };
-}
-
-function toTokenCount(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0)
-    return 0;
-  return Math.floor(value);
-}
 
 function displayLangName(code: string): string {
   const c = code.trim().toLowerCase().slice(0, 8);
@@ -156,13 +147,12 @@ async function handleTranslatePhotoOptions(request: Request) {
 async function handleTranslatePhotoPost(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   const modelName = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
-  const inputPrice = parsePricePer1M(process.env.GEMINI_INPUT_PRICE_PER_1M_USD);
-  const outputPrice = parsePricePer1M(
-    process.env.GEMINI_OUTPUT_PRICE_PER_1M_USD,
-  );
-  const inputPricePer1MUsd = inputPrice.value;
-  const outputPricePer1MUsd = outputPrice.value;
-  const pricingConfigured = inputPrice.valid && outputPrice.valid;
+  const {
+    inputPricePer1MUsd,
+    outputPricePer1MUsd,
+    cachedInputPricePer1MUsd,
+    pricingConfigured,
+  } = resolveGeminiPricingFromEnv();
 
   if (!apiKey) {
     return NextResponse.json(
@@ -292,44 +282,108 @@ async function handleTranslatePhotoPost(request: Request) {
   const ai = new GoogleGenAI({ apiKey });
   let totalPromptTokens = 0;
   let totalCandidateTokens = 0;
+  let totalThoughtTokens = 0;
+  let hasThoughtTokens = false;
+  let totalCachedPromptTokens = 0;
+  let lastUsageSnapshot: GeminiUsageSnapshot | null = null;
 
-  async function generatePhotoJsonOnce(
-    systemPrompt: string,
-  ): Promise<{ parsed: unknown; usage: GeminiUsageMetadata | undefined }> {
-    logAiPromptFull(systemPrompt);
-    let result;
-    try {
-      result = await ai.models.generateContent({
+  async function generatePhotoJsonOnce(promptParts: {
+    staticParams: { targetLangCode: string; targetLangName: string };
+    dynamicPreamble: string;
+  }): Promise<{ parsed: unknown; usage: GeminiUsageSnapshot }> {
+    const responseSchema = buildUnifiedTranslatePhotoResponseSchema();
+    const thinkingConfig = thinkingConfigForGeminiModel(modelName);
+    const inlinePrompt = [
+      buildUnifiedTranslatePhotoStaticInstruction(promptParts.staticParams),
+      "",
+      promptParts.dynamicPreamble,
+    ].join("\n");
+
+    const imagePart = {
+      inlineData: {
+        mimeType: image!.mimeType,
+        data: image!.base64,
+      },
+    };
+
+    const cacheName = await getOrCreateContextCache(admin, ai, {
+      model: modelName,
+      mode: "photo",
+      targetLangCode: promptParts.staticParams.targetLangCode,
+      targetLangName: promptParts.staticParams.targetLangName,
+    });
+
+    async function runCached(cName: string) {
+      return ai.models.generateContent({
         model: modelName,
         config: {
-          systemInstruction: [{ text: systemPrompt }],
+          cachedContent: cName,
           responseMimeType: "application/json",
-          responseSchema: buildUnifiedTranslatePhotoResponseSchema(),
-          thinkingConfig: thinkingConfigForGeminiModel(modelName),
+          responseSchema,
+          thinkingConfig,
         },
         contents: [
           {
             role: "user",
             parts: [
-              {
-                inlineData: {
-                  mimeType: image!.mimeType,
-                  data: image!.base64,
-                },
-              },
+              { text: promptParts.dynamicPreamble },
+              imagePart,
             ],
           },
         ],
       });
+    }
+
+    async function runInline() {
+      return ai.models.generateContent({
+        model: modelName,
+        config: {
+          systemInstruction: [{ text: inlinePrompt }],
+          responseMimeType: "application/json",
+          responseSchema,
+          thinkingConfig,
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [imagePart],
+          },
+        ],
+      });
+    }
+
+    let result;
+    try {
+      if (cacheName) {
+        logAiPromptFull(promptParts.dynamicPreamble);
+        try {
+          result = await runCached(cacheName);
+        } catch (err) {
+          if (isContextCacheInvalidError(err)) {
+            await invalidateContextCache(admin, cacheName);
+            logAiPromptFull(inlinePrompt);
+            result = await runInline();
+          } else {
+            throw err;
+          }
+        }
+      } else {
+        logAiPromptFull(inlinePrompt);
+        result = await runInline();
+      }
     } catch (err) {
       logAiGeminiGenerateContentError(err);
       throw err;
     }
-    const usageMetadata = result.usageMetadata as
-      | GeminiUsageMetadata
-      | undefined;
-    totalPromptTokens += toTokenCount(usageMetadata?.promptTokenCount);
-    totalCandidateTokens += toTokenCount(usageMetadata?.candidatesTokenCount);
+    const usage = extractUsageFromGeminiResult(result);
+    totalPromptTokens += usage.promptTokenCount;
+    totalCandidateTokens += usage.candidatesTokenCount;
+    totalCachedPromptTokens += usage.cachedContentTokenCount;
+    if (typeof usage.thoughtTokenCount === "number") {
+      totalThoughtTokens += usage.thoughtTokenCount;
+      hasThoughtTokens = true;
+    }
+    lastUsageSnapshot = usage;
     const out = logAiGeminiGenerateContentResult(result);
     let parsed: unknown;
     try {
@@ -338,7 +392,7 @@ async function handleTranslatePhotoPost(request: Request) {
       logAiResponseJsonParseFailure(out, e);
       throw new Error("parse");
     }
-    return { parsed, usage: usageMetadata };
+    return { parsed, usage };
   }
 
   async function executePhotoGeminiPipeline(
@@ -350,13 +404,23 @@ async function handleTranslatePhotoPost(request: Request) {
         stats?.source_lang_percentage,
         stats?.source_lang_mix,
       );
-      const unifiedPrompt = buildUnifiedTranslatePhotoPrompt({
+      const photoPromptInput = {
         targetLangCode: targetLang,
         sourceLangRanking: ranking,
         preferredSourceLang,
         targetLangName: displayLangName(targetLang),
+      };
+      logAiPromptSkeleton(
+        buildUnifiedTranslatePhotoPromptTemplate(photoPromptInput),
+      );
+      const unifiedRaw = await generatePhotoJsonOnce({
+        staticParams: {
+          targetLangCode: photoPromptInput.targetLangCode,
+          targetLangName: photoPromptInput.targetLangName,
+        },
+        dynamicPreamble:
+          buildUnifiedTranslatePhotoDynamicPreamble(photoPromptInput),
       });
-      const unifiedRaw = await generatePhotoJsonOnce(unifiedPrompt);
 
       const classified = normalizeClassifyPayload(unifiedRaw.parsed);
       if (!isClassifyResult(classified)) {
@@ -701,15 +765,12 @@ async function handleTranslatePhotoPost(request: Request) {
 
           const v0 = await getWordAnalysisV0Row(admin, term, sl, tl);
           if (v0 && autoAddToLibrary) {
-            const tr = await ensureUserTracksWordAnalysis(
+            await ensureUserTracksWordAnalysis(
               admin,
               pUser.id,
               v0.id,
               v0.sourceLang,
             );
-            if (!tr.ok) {
-              // ignore tracking failures — analysis still returned
-            }
           }
           const libraryTrackedEntryId = v0
             ? await getTrackedEntryIdForWordAnalysis(admin, pUser.id, v0.id)
@@ -744,23 +805,68 @@ async function handleTranslatePhotoPost(request: Request) {
       }
 
       const totalTokenCount = totalPromptTokens + totalCandidateTokens;
-      const inputCostUsd =
-        (totalPromptTokens / TOKENS_PER_MILLION) * inputPricePer1MUsd;
-      const outputCostUsd =
-        (totalCandidateTokens / TOKENS_PER_MILLION) * outputPricePer1MUsd;
+      const { inputCostUsd, cachedInputCostUsd, outputCostUsd, totalCostUsd } =
+        calculateGeminiCost({
+          promptTokenCount: totalPromptTokens,
+          cachedContentTokenCount: totalCachedPromptTokens,
+          candidatesTokenCount: totalCandidateTokens,
+          inputPricePer1MUsd,
+          cachedInputPricePer1MUsd,
+          outputPricePer1MUsd,
+        });
+      const resolvedModel = lastUsageSnapshot?.modelVersion ?? modelName;
+      const thoughtTokenCount = hasThoughtTokens ? totalThoughtTokens : null;
+
       logAiUsageTotals({
-        model: modelName,
+        model: resolvedModel,
+        kind: classified.content_type,
+        sourceLang: displaySourceLang,
+        targetLang,
+        selectedText: extractedText,
         fromCache: false,
         pricingConfigured,
         promptTokenCount: totalPromptTokens,
         candidatesTokenCount: totalCandidateTokens,
         totalTokenCount,
+        thoughtTokenCount,
+        cachedContentTokenCount: totalCachedPromptTokens,
         inputPricePer1MUsd,
+        cachedInputPricePer1MUsd,
         outputPricePer1MUsd,
         inputCostUsd,
+        cachedInputCostUsd,
         outputCostUsd,
-        totalCostUsd: inputCostUsd + outputCostUsd,
+        totalCostUsd,
+        finishReason: lastUsageSnapshot?.finishReason ?? null,
       });
+
+      if (admin) {
+        await insertAiTokenConsumption(admin, {
+          userId: pUser.id,
+          apiPath: "/api/translate-photo",
+          model: resolvedModel,
+          kind: classified.content_type,
+          sourceLang: displaySourceLang,
+          targetLang,
+          selectedText: extractedText,
+          isFromImage: true,
+          promptTokenCount: totalPromptTokens,
+          candidatesTokenCount: totalCandidateTokens,
+          totalTokenCount,
+          thoughtTokenCount,
+          cachedContentTokenCount: totalCachedPromptTokens,
+          inputPricePer1MUsd,
+          cachedInputPricePer1MUsd,
+          outputPricePer1MUsd,
+          inputCostUsd,
+          cachedInputCostUsd,
+          outputCostUsd,
+          totalCostUsd,
+          finishReason: lastUsageSnapshot?.finishReason ?? null,
+          fromCache: false,
+          rawUsageMetadata: lastUsageSnapshot?.rawUsageMetadata ?? null,
+        });
+      }
 
       return { body: responseBody };
     } catch (e) {
