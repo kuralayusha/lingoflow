@@ -1,5 +1,5 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import {
   buildClassifyPromptBodyAfterShape,
@@ -32,18 +32,18 @@ import {
 } from "./target-lang-instruction";
 import type { TranslateContentType } from "./types";
 
-export type UnifiedTranslatePromptInput = ClassifyPromptInput & {
+export type UnifiedTranslatePromptInput = Omit<ClassifyPromptInput, "selectedText"> & {
   targetLangName: string;
   parentSentence?: string | null;
 };
 
 export function buildUnifiedTranslateResponseSchema(): Schema {
   const cls = buildClassifyResponseSchema();
-  if (cls.type !== SchemaType.OBJECT || !cls.properties) {
+  if (cls.type !== Type.OBJECT || !cls.properties) {
     throw new Error("buildClassifyResponseSchema must be an OBJECT");
   }
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       ...cls.properties,
       paragraph: buildParagraphResponseSchema(),
@@ -63,14 +63,14 @@ export function buildUnifiedTranslateResponseSchema(): Schema {
 /** Foto modu — extractedSourceText zorunlu, ek olarak görselden çıkarılan metni içerir. */
 export function buildUnifiedTranslatePhotoResponseSchema(): Schema {
   const cls = buildClassifyResponseSchema();
-  if (cls.type !== SchemaType.OBJECT || !cls.properties) {
+  if (cls.type !== Type.OBJECT || !cls.properties) {
     throw new Error("buildClassifyResponseSchema must be an OBJECT");
   }
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       extractedSourceText: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "The primary translatable text detected inside the supplied image, copied verbatim (preserving original script, punctuation, casing). Empty string only if no readable text exists in the image.",
       },
@@ -247,10 +247,7 @@ export function buildUnifiedTranslatePhotoPrompt(
     "=== Classification + selection (same tasks as below) ===",
     buildClassifyPromptBodyForPhoto(input),
     "",
-    ...buildTypologyRulesLines({
-      ...input,
-      selectedText: "",
-    } as ClassifyPromptInput & { targetLangName: string }),
+    ...buildTypologyRulesLines(input),
     ...WORD_CONTRACT_PILLAR_LINES,
     "",
     "=== Combined analysis rules ===",

@@ -1,5 +1,5 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import { ALLOWED_UD_TYPES, isUdType, type UdType } from "./ud-codes";
 import { appendJsonShapeBlock, DICTIONARY_JSON_SHAPE } from "./prompt-output-shapes";
@@ -16,26 +16,26 @@ import type {
 } from "./types";
 
 const udEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: [...ALLOWED_UD_TYPES],
 };
 
 const inflSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     form: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description:
         "SOURCE language: natural written surface for this pattern — NOT only the bare stem if articles, proclitics, auxiliaries, or minimal helper words are normally written with that inflection in this language (e.g. \"was watching\", \"the cats\", \"je suis allé\"). Same script as headword.",
     },
     glossInTarget: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description:
         "TARGET language ONLY: the dominant / most common lexical translation of this exact `form` for the lemma's primary sense — no parentheses, no context-disambiguation paraphrases, not a grammar label.",
     },
     grammarNoteSource: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description:
         "SOURCE language ONLY: short inflection/construction name as native learners of the SOURCE language would say it (e.g. \"past simple\", \"present perfect\", \"Präteritum\", \"genitive singular\"). If that language conventionally marks regular vs irregular for this pattern, append it (e.g. \"past tense, irregular\"). Use \"\" only when there is truly no useful label (rare). Never use the TARGET language here.",
     },
@@ -44,16 +44,16 @@ const inflSchema: Schema = {
 };
 
 const exSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
-    source: { type: SchemaType.STRING },
-    target: { type: SchemaType.STRING },
+    source: { type: Type.STRING },
+    target: { type: Type.STRING },
   },
   required: ["source", "target"],
 };
 
 const senseAlternativesSectionSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     pos: {
       ...udEnum,
@@ -61,8 +61,8 @@ const senseAlternativesSectionSchema: Schema = {
         "SOURCE-side part of speech for this bucket (same UD coarse tag family as udHeadCategory).",
     },
     glossesInTarget: {
-      type: SchemaType.ARRAY,
-      items: { type: SchemaType.STRING },
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
       description:
         "TARGET language only: one short gloss per major sense for this POS; each array element is its own UI line (no full sentences).",
     },
@@ -72,58 +72,58 @@ const senseAlternativesSectionSchema: Schema = {
 
 export function buildDictionaryWordResponseSchema(): Schema {
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       pronunciationRule: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description: "How to pronounce in SOURCE language (IPA or conventional, slashes)",
       },
       udHeadCategory: udEnum,
       directTranslation: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "TARGET only: ONE short dictionary-style gloss (typically 1–6 words) — the primary semantic equivalent of the headword for the chosen sense. Literal/core denotation; not a full sentence, not a long paraphrase, not a euphemism that hides the sense unless the source is euphemistic. Put register/tone/teaching prose in meaningExplanationTarget instead.",
       },
       meaningExplanationTarget: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "TARGET only: If the prompt includes a parent sentence for disambiguation, use teaching prose (register, nuance, collocations) — NOT a second full translation. If there is NO parent sentence, MUST be exactly \"\" (empty) — use senseAlternativesByPos for alternates.",
       },
       senseAlternativesByPos: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: senseAlternativesSectionSchema,
         description:
           "With parent sentence in prompt: MUST be []. With NO parent: grouped alternate senses by POS — see prompt.",
       },
       isLemmaSurface: {
-        type: SchemaType.BOOLEAN,
+        type: Type.BOOLEAN,
         description: "True if the selected token is already the dictionary lemma/root form",
       },
-      lemma: { type: SchemaType.STRING, description: "Lemma / root form in source language" },
+      lemma: { type: Type.STRING, description: "Lemma / root form in source language" },
       inflections: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: inflSchema,
         description:
           "3–8 rows when the word inflects; [] only if truly invariable. Each row: form, glossInTarget, grammarNoteSource — see prompt.",
       },
       synonyms: {
-        type: SchemaType.ARRAY,
-        items: { type: SchemaType.STRING },
+        type: Type.ARRAY,
+        items: { type: Type.STRING },
         description:
           "Up to 5 SOURCE-language words/phrases that are **close in meaning** to the headword in this sense (near-synonyms / overlapping uses), not necessarily strict interchangeable synonyms; same script as headword. Omit pedantic duplicates.",
       },
       antonyms: {
-        type: SchemaType.ARRAY,
-        items: { type: SchemaType.STRING },
+        type: Type.ARRAY,
+        items: { type: Type.STRING },
       },
       examples: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: exSchema,
         description:
           "Up to 5 bilingual pairs; target must match source register including profanity (no sanitizing)",
       },
       falseFriendsWarning: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description: "Warning in TARGET language only, or empty",
       },
     },

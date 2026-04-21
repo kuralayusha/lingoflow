@@ -1,5 +1,5 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import { ALLOWED_UD_TYPES } from "./ud-codes";
 import { appendJsonShapeBlock, PHRASE_JSON_SHAPE } from "./prompt-output-shapes";
@@ -75,30 +75,30 @@ export function normalizePhraseTranslationField(s: string): string {
 }
 
 const udEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: [...ALLOWED_UD_TYPES],
 };
 
 const phrasePartSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     udType: udEnum,
-    originalSpan: { type: SchemaType.STRING },
+    originalSpan: { type: Type.STRING },
     segmentTranslations: {
-      type: SchemaType.ARRAY,
+      type: Type.ARRAY,
       items: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "Rendering in TARGET for this span — match source rudeness/profanity (no polite softening)",
       },
     },
     gloss: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description:
         "Brief grammatical/register note in TARGET only — must not substitute mild meaning for a harsh span",
     },
-    isEmphasis: { type: SchemaType.BOOLEAN },
+    isEmphasis: { type: Type.BOOLEAN },
   },
   required: [
     "udType",
@@ -111,47 +111,47 @@ const phrasePartSchema: Schema = {
 
 export function buildPhraseResponseSchema(): Schema {
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       literalTranslation: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "Single coherent literal gloss in TARGET language; preserve coarse register if source is coarse; no stuttering or repeating the same word (e.g. not \"sanki, sanki sanki\")",
       },
       idiomaticTranslation: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "ONE natural equivalent in TARGET only; match vulgarity/tone of source — no polite sanitizing; no redundant lexical repetition or duplicate commas",
       },
       meta: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
           register: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description: `ONLY in learner target language (not English unless target is "en")`,
           },
           emotionalTone: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description: `ONLY in learner target language (not English unless target is "en")`,
           },
           usageContext: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description: `ONLY in learner target language (not English unless target is "en")`,
           },
         },
         required: ["register", "emotionalTone", "usageContext"],
       },
       breakdown: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
-          parts: { type: SchemaType.ARRAY, items: phrasePartSchema },
+          parts: { type: Type.ARRAY, items: phrasePartSchema },
           tenseAndConjugation: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description:
               "Tense/verb inflection notes in target language, or empty \"\" if nothing substantive (e.g. invariable phrase). Never filler like \"cannot be conjugated\"",
           },
           prepositionsOrCases: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description:
               "Prep/case notes — ONLY in learner target language (not English unless target is en)",
           },
@@ -159,7 +159,7 @@ export function buildPhraseResponseSchema(): Schema {
         required: ["parts", "tenseAndConjugation", "prepositionsOrCases"],
       },
       falseFriendsWarning: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description: "In TARGET language only or empty",
       },
     },

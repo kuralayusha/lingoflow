@@ -1,5 +1,5 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import type { UniversalWordContract } from "@/lib/translate-prompts/grammar-contract";
 
@@ -54,21 +54,21 @@ export type LearnerAnalysisJson = {
 };
 
 const INPUT_TYPE_ENUM: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: ["word", "sentence", "multiple"],
   description: "Classification of the selection",
 };
 
 const examplePairSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     source: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description: "Example in source language",
     },
     target: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description: "Translation or gloss in learner target language",
     },
   },
@@ -76,28 +76,28 @@ const examplePairSchema: Schema = {
 };
 
 const breakdownPartSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     label: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       nullable: true,
       description:
         "Short grammatical role in LEARNER language (e.g. Subject)",
     },
     span: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       nullable: true,
       description:
         "Exact contiguous substring copied from original (SOURCE language)",
     },
     segmentTranslation: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       nullable: true,
       description:
         "How this span is naturally expressed in the learner (target) language—short phrase or word, for UI tooltip",
     },
     gloss: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       nullable: true,
       description:
         "Brief grammatical or contextual explanation in LEARNER language for tooltip",
@@ -107,12 +107,12 @@ const breakdownPartSchema: Schema = {
 };
 
 const breakdownObjectSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   description:
     "TYPE sentence: ordered segments covering original left-to-right; TYPE word/multiple: { parts: [] }",
   properties: {
     parts: {
-      type: SchemaType.ARRAY,
+      type: Type.ARRAY,
       items: breakdownPartSchema,
     },
   },
@@ -120,42 +120,42 @@ const breakdownObjectSchema: Schema = {
 };
 
 const analysisObjectSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   description:
     "Fill fields per inputType; use empty string or empty arrays when not applicable",
   properties: {
     meaning: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       nullable: true,
       description: "TYPE word: meaning in learner language; else empty",
     },
     grammar: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       nullable: true,
       description:
         "TYPE word: POS, article, register in learner language. TYPE sentence: always \"\" (use breakdown.parts[].gloss for per-segment notes). TYPE multiple: usually \"\".",
     },
     synonyms: {
-      type: SchemaType.ARRAY,
-      items: { type: SchemaType.STRING },
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
       description:
         "TYPE word: **near-synonyms** — SOURCE-language words/phrases close in meaning to the headword in this sense (overlapping use; not required to be strict interchangeable synonyms). Same script as original; never learner-language glosses; else []",
     },
     collocations: {
-      type: SchemaType.ARRAY,
-      items: { type: SchemaType.STRING },
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
       description:
         "TYPE word: authentic multi-word collocations in SOURCE only (e.g. English headword → English phrases). Do not translate list items to learner language; else []",
     },
     antonyms: {
-      type: SchemaType.ARRAY,
-      items: { type: SchemaType.STRING },
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
       description:
         "TYPE word: opposite/contrast lexical items in SOURCE language only; else []",
     },
     breakdown: breakdownObjectSchema,
     variation: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       nullable: true,
       description:
         "TYPE sentence: one paraphrase or alternative wording in SOURCE language that keeps the same meaning; else empty",
@@ -175,49 +175,49 @@ const analysisObjectSchema: Schema = {
 /** Root schema for Gemini `responseSchema` */
 export function buildLearnerAnalysisResponseSchema(): Schema {
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       inputType: INPUT_TYPE_ENUM,
       original: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description: "Verbatim user selection",
       },
       targetLanguage: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description: "ISO code; must match server value",
       },
       sourceLanguage: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "Detected SOURCE language as ISO 639-1 lowercase (e.g. en, de, tr, fr). Must match the actual language of the selection.",
       },
       sourceLanguageName: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         nullable: true,
         description:
           "Detected SOURCE language name in its usual native or standard form (e.g. English, Türkçe, español, Deutsch)",
       },
       targetLanguageName: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         nullable: true,
         description:
           "Name of the learner (target) language as native speakers write it; must match targetLanguage (e.g. tr → Türkçe, en → English, de → Deutsch)",
       },
       analysis: analysisObjectSchema,
       translation: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         nullable: true,
         description:
           "Fluent idiomatic rendering in learner language—not word-for-word. sentence/multiple: full natural text. word: optional one-line natural gloss or empty. Never unnatural calques.",
       },
       sourcePronunciation: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         nullable: true,
         description:
           'TYPE word only: pronunciation of the headword in the SOURCE language (not learner language). Use IPA or conventional phonetics, wrapped in slashes, e.g. /ˈfæmɪli/ (English), /ʃɑːˈpɛl/ (French). TYPE sentence or multiple: always "".',
       },
       examples: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: examplePairSchema,
         description: "TYPE word: ~2 examples; other types may be empty",
       },

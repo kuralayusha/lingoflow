@@ -1,5 +1,5 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import type {
   MorphemeType,
@@ -13,37 +13,37 @@ import { MORPHEME_TYPES, REGISTER_LEVELS, TYPOLOGY_TAGS } from "./grammar-contra
 import { ALLOWED_UD_TYPES, isUdType, type UdType } from "./ud-codes";
 
 const udEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: [...ALLOWED_UD_TYPES],
 };
 
 const typologyEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: [...TYPOLOGY_TAGS],
 };
 
 const registerEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: [...REGISTER_LEVELS],
 };
 
 const morphemeTypeEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: [...MORPHEME_TYPES],
 };
 
 const genderEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: ["MASCULINE", "FEMININE", "NEUTER"],
 };
 
 const verbAspectEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: ["PERFECTIVE", "IMPERFECTIVE", "BIASPECTUAL"],
   nullable: true,
@@ -52,14 +52,14 @@ const verbAspectEnum: Schema = {
 };
 
 const examplePairSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     source: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description: "SOURCE-language example sentence.",
     },
     target: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description: "TARGET-language translation for the learner.",
     },
   },
@@ -68,14 +68,14 @@ const examplePairSchema: Schema = {
 
 export function buildUniversalWordBranchSchema(): Schema {
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       grammarSchemaVersion: {
-        type: SchemaType.INTEGER,
+        type: Type.INTEGER,
         description: "Must be exactly 2",
       },
       metadata: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
           typologyTag: {
             ...typologyEnum,
@@ -83,7 +83,7 @@ export function buildUniversalWordBranchSchema(): Schema {
               "Morphological typology of the SOURCE language for this analysis.",
           },
           scriptDirection: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             format: "enum",
             enum: ["ltr", "rtl"],
           },
@@ -96,36 +96,36 @@ export function buildUniversalWordBranchSchema(): Schema {
         required: ["typologyTag", "scriptDirection", "pos"],
       },
       lemma: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
           term: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description:
               "Absolute dictionary lemma (citation/base form) in SOURCE — never a partially inflected token.",
           },
           isLemma: {
-            type: SchemaType.BOOLEAN,
+            type: Type.BOOLEAN,
             description: "True if selected surface equals lemma",
           },
         },
         required: ["term", "isLemma"],
       },
       morphology: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
           parts: {
-            type: SchemaType.ARRAY,
+            type: Type.ARRAY,
             nullable: true,
             items: {
-              type: SchemaType.OBJECT,
+              type: Type.OBJECT,
               properties: {
                 segment: {
-                  type: SchemaType.STRING,
+                  type: Type.STRING,
                   description: "SOURCE surface substring for this morpheme.",
                 },
                 type: morphemeTypeEnum,
                 function: {
-                  type: SchemaType.STRING,
+                  type: Type.STRING,
                   description:
                     "TARGET language: learner-facing label for what this morpheme does (e.g. plural suffix), not SOURCE grammatical jargon.",
                 },
@@ -136,21 +136,21 @@ export function buildUniversalWordBranchSchema(): Schema {
               "AGGLUTINATIVE only: atomic morphemes — one grammatical function per segment; no empty segment strings; split fused affixes. INTROFLEXIVE: MUST be null (use rootSystem). Concatenated segments must equal the surface token. Null if not applicable.",
           },
           inflections: {
-            type: SchemaType.ARRAY,
+            type: Type.ARRAY,
             nullable: true,
             items: {
-              type: SchemaType.OBJECT,
+              type: Type.OBJECT,
               properties: {
-                form: { type: SchemaType.STRING },
-                label: { type: SchemaType.STRING },
-                isIrregular: { type: SchemaType.BOOLEAN },
+                form: { type: Type.STRING },
+                label: { type: Type.STRING },
+                isIrregular: { type: Type.BOOLEAN },
                 glossInTarget: {
-                  type: SchemaType.STRING,
+                  type: Type.STRING,
                   description:
                     "TARGET: dominant lexical gloss so the learner understands this inflected form.",
                 },
                 grammarNoteSource: {
-                  type: SchemaType.STRING,
+                  type: Type.STRING,
                   description:
                     "SOURCE-language metalanguage for the pattern (e.g. Genitive, Dativ as taught for that language).",
                 },
@@ -169,10 +169,10 @@ export function buildUniversalWordBranchSchema(): Schema {
               "FUSIONAL: full relevant paradigm (case × number for nouns/adjectives including plural rows where the language declines; principal parts / verb paradigm where applicable). Each label MUST encode number where marked (e.g. NOM_SG vs NOM_PL). Null if not applicable. Empty array only when truly invariable.",
           },
           genderInfo: {
-            type: SchemaType.OBJECT,
+            type: Type.OBJECT,
             nullable: true,
             properties: {
-              article: { type: SchemaType.STRING },
+              article: { type: Type.STRING },
               gender: genderEnum,
             },
             required: ["article", "gender"],
@@ -180,16 +180,16 @@ export function buildUniversalWordBranchSchema(): Schema {
               "Articles languages: required when applicable; null when not.",
           },
           tone: {
-            type: SchemaType.OBJECT,
+            type: Type.OBJECT,
             nullable: true,
             properties: {
               mark: {
-                type: SchemaType.STRING,
+                type: Type.STRING,
                 description:
                   "Symbolic tone notation for the syllable — diacritic(s) / Unicode tone-marked characters (e.g. Vietnamese đì), NOT the bare base letter alone.",
               },
               description: {
-                type: SchemaType.STRING,
+                type: Type.STRING,
                 description:
                   "TARGET: short prose explaining this tone for the learner (UI language).",
               },
@@ -198,12 +198,12 @@ export function buildUniversalWordBranchSchema(): Schema {
             description: "ISOLATING / tonal languages — null when not applicable.",
           },
           rootSystem: {
-            type: SchemaType.OBJECT,
+            type: Type.OBJECT,
             nullable: true,
             properties: {
-              root: { type: SchemaType.STRING },
+              root: { type: Type.STRING },
               pattern: {
-                type: SchemaType.STRING,
+                type: Type.STRING,
                 description:
                   "Template (e.g. Arabic measure) plus short semantic gloss of the pattern: e.g. causative, reciprocal — not letters only.",
               },
@@ -216,29 +216,29 @@ export function buildUniversalWordBranchSchema(): Schema {
         required: ["parts", "inflections", "genderInfo", "tone", "rootSystem"],
       },
       semantics: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
           directTranslation: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description:
               "Dominant / dictionary-first TARGET gloss for the lemma (matches metadata.pos). No parent sentence: other major senses go in senseAlternativesByPos — do not rely on this field alone for polysemous lemmas.",
           },
           explanationTarget: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description:
               "With parent sentence: teaching prose. Without parent: empty string.",
           },
           register: registerEnum,
           senseAlternativesByPos: {
-            type: SchemaType.ARRAY,
+            type: Type.ARRAY,
             description:
               "No parent sentence: REQUIRED vehicle for extra senses — homonymy, multi-domain readings (medical/legal/…), and same-POS polysemy. One array item = one distinct gloss line; repeat pos when meanings differ under the same POS. If ≥3 major senses exist lexicographically / in everyday use, emit enough rows so directTranslation + these rows yield ≥3 distinct TARGET glosses total. Empty [] only when truly single-sense.",
             items: {
-              type: SchemaType.OBJECT,
+              type: Type.OBJECT,
               properties: {
                 pos: udEnum,
                 translation: {
-                  type: SchemaType.STRING,
+                  type: Type.STRING,
                   description:
                     "Single TARGET gloss for one sense (short phrase). Disambiguate domain/register inside this string when needed (parenthetical or qualifier). Must differ from other rows and from redundant duplication of directTranslation.",
                 },
@@ -247,8 +247,8 @@ export function buildUniversalWordBranchSchema(): Schema {
             },
           },
           collocations: {
-            type: SchemaType.ARRAY,
-            items: { type: SchemaType.STRING },
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
             description: "SOURCE-language multi-word collocations",
           },
         },
@@ -261,35 +261,35 @@ export function buildUniversalWordBranchSchema(): Schema {
         ],
       },
       pronunciation: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
           ipa: {
-            type: SchemaType.STRING,
+            type: Type.STRING,
             description: "IPA or conventional slashes for SOURCE headword",
           },
         },
         required: ["ipa"],
       },
       synonyms: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: {
-          type: SchemaType.STRING,
+          type: Type.STRING,
           description: "SOURCE-language near-synonyms for vocabulary building.",
         },
       },
       antonyms: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: {
-          type: SchemaType.STRING,
+          type: Type.STRING,
           description: "SOURCE-language antonyms.",
         },
       },
       examples: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: examplePairSchema,
       },
       falseFriendsWarning: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "TARGET-language warning when applicable (false friends between SOURCE and learner language).",
       },

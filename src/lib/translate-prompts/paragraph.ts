@@ -1,5 +1,5 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import { appendJsonShapeBlock, PARAGRAPH_JSON_SHAPE } from "./prompt-output-shapes";
 import {
@@ -12,30 +12,30 @@ import type { ParagraphAnalysisPayload, ParagraphSentenceSlice } from "./types";
 
 export function buildParagraphResponseSchema(): Schema {
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       translation: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "Full natural translation: preserve tone and profanity AND every clause/participant — no omitted tails or wrong referent (e.g. mess vs job)",
       },
       sentences: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         description:
           "Ordered sentence slices that reconstruct the original when concatenated with correct spacing implied by indices",
         items: {
-          type: SchemaType.OBJECT,
+          type: Type.OBJECT,
           properties: {
             text: {
-              type: SchemaType.STRING,
+              type: Type.STRING,
               description: "Exact substring from original including trailing punctuation for that sentence",
             },
             startIndex: {
-              type: SchemaType.INTEGER,
+              type: Type.INTEGER,
               description: "Inclusive UTF-16 code unit index in original",
             },
             endIndex: {
-              type: SchemaType.INTEGER,
+              type: Type.INTEGER,
               description: "Exclusive UTF-16 code unit index in original",
             },
           },

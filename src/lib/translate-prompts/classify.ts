@@ -1,12 +1,12 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import { appendJsonShapeBlock, CLASSIFY_JSON_SHAPE } from "./prompt-output-shapes";
 import { udTypesConstraintText } from "./ud-codes";
 import type { ClassifyResult, TranslateContentType } from "./types";
 
 const CONTENT_TYPE_ENUM: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: ["paragraph", "sentence", "word", "phrase"],
   description: "paragraph = multi-sentence block; sentence = one clause; phrase = idiom/fixed expression; word = single token",
@@ -14,21 +14,21 @@ const CONTENT_TYPE_ENUM: Schema = {
 
 export function buildClassifyResponseSchema(): Schema {
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       isValid: {
-        type: SchemaType.BOOLEAN,
+        type: Type.BOOLEAN,
         description:
           "true for any real word/phrase in a natural language (including a single dictionary token, inflected form, proper name, acronym, or technical term). false only for empty/whitespace-only, pure punctuation/symbols, keyboard gibberish, or repeated nonsense with no readable lexical item",
       },
       source_lang: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "ISO 639-1 lowercase: language the selection is actually written in (script/vocabulary), not the learner's most-used language unless truly ambiguous; do not label Latin-only English rants as nb/nl/sv/da without clear markers of those languages",
       },
       content_type: CONTENT_TYPE_ENUM,
       isPrivate: {
-        type: SchemaType.BOOLEAN,
+        type: Type.BOOLEAN,
         description:
           "true only for highly sensitive non-translation risks: live credentials, payment/bank data, government IDs, full street address + identifiable person, credible violent threat. Ordinary profanity, insults, or angry rants are NOT private — set false so learners can study them.",
       },
@@ -38,7 +38,13 @@ export function buildClassifyResponseSchema(): Schema {
 }
 
 export type ClassifyPromptInput = {
-  selectedText: string;
+  /**
+   * Seçili metin. `buildClassifyPrompt` (tek round-trip classifier) tam bir
+   * prompt üretmek için bu alanı kullanır. Yeni birleşik akışta (systemInstruction
+   * yaklaşımı) seçili metin kullanıcı turunda ayrıca gönderildiğinden bu alan
+   * opsiyonel olarak boş bırakılabilir.
+   */
+  selectedText?: string;
   targetLangCode: string;
   /** Azalan öncelik sırası (yüzde ile); boşsa talimat yok */
   sourceLangRanking: { lang: string; percent: number }[];
@@ -114,10 +120,9 @@ export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): s
     "UD reminder (for your own reasoning only): allowed coarse POS tags if needed later: " +
       udTypesConstraintText(),
     "",
-    "Selected text:",
-    '"""',
-    input.selectedText,
-    '"""',
+    typeof input.selectedText === "string" && input.selectedText.length > 0
+      ? ["Selected text:", '"""', input.selectedText, '"""'].join("\n")
+      : "The Selected text is delivered as the next user message. Treat the entire user turn as the Selected text for all tasks above.",
   ].join("\n");
 }
 

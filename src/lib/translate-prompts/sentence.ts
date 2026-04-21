@@ -1,5 +1,5 @@
-import type { Schema } from "@google/generative-ai";
-import { SchemaType } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { Type } from "@google/genai";
 
 import { ALLOWED_UD_TYPES } from "./ud-codes";
 import { appendJsonShapeBlock, SENTENCE_JSON_SHAPE } from "./prompt-output-shapes";
@@ -12,21 +12,21 @@ import {
 import type { SentenceAnalysisPayload } from "./types";
 
 const udEnum: Schema = {
-  type: SchemaType.STRING,
+  type: Type.STRING,
   format: "enum",
   enum: [...ALLOWED_UD_TYPES],
 };
 
 const fixedPhraseInSentenceSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     sourceSpan: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description:
         "Exact contiguous substring from the source sentence (multi-word allowed)",
     },
     meaningInTarget: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description:
         "Brief gloss in TARGET: idiomatic meaning with same vulgarity/register as source phrase — not a polite rewrite",
     },
@@ -35,30 +35,30 @@ const fixedPhraseInSentenceSchema: Schema = {
 };
 
 const sentencePartSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     udType: udEnum,
     originalSpan: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description: "Exact contiguous substring from the sentence (include trailing punctuation attached to this span)",
     },
     segmentTranslations: {
-      type: SchemaType.ARRAY,
-      items: { type: SchemaType.STRING },
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
       description:
         "Short contextual renderings in TARGET for this span — same role and rough taboo level as in the sentence (intensifier vs directed insult); do not swap unrelated strong slurs",
     },
     gloss: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description:
         "Non-empty brief grammatical/semantic/register note in TARGET (never empty). Must not replace segmentTranslations with a watered-down meaning",
     },
     isEmphasis: {
-      type: SchemaType.BOOLEAN,
+      type: Type.BOOLEAN,
       description: "True if this span carries emphatic or contrastive stress in the sentence",
     },
     roleLabel: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       description: "Optional short learner-language label, e.g. emphasized element",
     },
   },
@@ -74,22 +74,22 @@ const sentencePartSchema: Schema = {
 
 export function buildSentenceResponseSchema(): Schema {
   return {
-    type: SchemaType.OBJECT,
+    type: Type.OBJECT,
     properties: {
       translation: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description:
           "Natural translation: full content; tone matches breakdown spans — no field contradicts another in the same JSON",
       },
       falseFriendsWarning: {
-        type: SchemaType.STRING,
+        type: Type.STRING,
         description: "Empty if none; else short warning in target language about false friends",
       },
       breakdown: {
-        type: SchemaType.OBJECT,
+        type: Type.OBJECT,
         properties: {
           parts: {
-            type: SchemaType.ARRAY,
+            type: Type.ARRAY,
             description:
               "Ordered spans that PARTITION the entire source sentence (no gaps, no overlaps); must not be sparse",
             items: sentencePartSchema,
@@ -98,7 +98,7 @@ export function buildSentenceResponseSchema(): Schema {
         required: ["parts"],
       },
       fixedPhrases: {
-        type: SchemaType.ARRAY,
+        type: Type.ARRAY,
         items: fixedPhraseInSentenceSchema,
         description:
           "ONLY non-compositional idioms or phrasal verbs with non-literal meaning (max ~6); empty [] if none — exclude grammar chunks and transparent collocations",

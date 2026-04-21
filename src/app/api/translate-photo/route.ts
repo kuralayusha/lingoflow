@@ -1,6 +1,8 @@
 import {
+  logAiGeminiGenerateContentError,
+  logAiGeminiGenerateContentResult,
   logAiPromptFull,
-  logAiResponseFull,
+  logAiResponseJsonParseFailure,
   logAiUsageTotals,
   logTranslateSelectedText,
   withApiAccessLog,
@@ -64,7 +66,8 @@ import {
   resolveSourceLangForStorage,
   selectionAllowsProfileSourceLock,
 } from "@/lib/word-analysis-store";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
+import { thinkingConfigForGeminiModel } from "@/lib/gemini-thinking-config";
 import type { User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
@@ -286,41 +289,53 @@ async function handleTranslatePhotoPost(request: Request) {
     fallbackChain: FALLBACK_LANG_CHAIN,
   });
 
-  const genAI = new GoogleGenerativeAI(apiKey);
+  const ai = new GoogleGenAI({ apiKey });
   let totalPromptTokens = 0;
   let totalCandidateTokens = 0;
 
   async function generatePhotoJsonOnce(
-    prompt: string,
+    systemPrompt: string,
   ): Promise<{ parsed: unknown; usage: GeminiUsageMetadata | undefined }> {
-    const model = genAI.getGenerativeModel({
-      model: modelName,
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: buildUnifiedTranslatePhotoResponseSchema(),
-      },
-    });
-    logAiPromptFull(prompt);
-    const result = await model.generateContent([
-      {
-        inlineData: {
-          mimeType: image!.mimeType,
-          data: image!.base64,
+    logAiPromptFull(systemPrompt);
+    let result;
+    try {
+      result = await ai.models.generateContent({
+        model: modelName,
+        config: {
+          systemInstruction: [{ text: systemPrompt }],
+          responseMimeType: "application/json",
+          responseSchema: buildUnifiedTranslatePhotoResponseSchema(),
+          thinkingConfig: thinkingConfigForGeminiModel(modelName),
         },
-      },
-      { text: prompt },
-    ]);
-    const usageMetadata = (
-      result.response as { usageMetadata?: GeminiUsageMetadata }
-    ).usageMetadata;
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                inlineData: {
+                  mimeType: image!.mimeType,
+                  data: image!.base64,
+                },
+              },
+            ],
+          },
+        ],
+      });
+    } catch (err) {
+      logAiGeminiGenerateContentError(err);
+      throw err;
+    }
+    const usageMetadata = result.usageMetadata as
+      | GeminiUsageMetadata
+      | undefined;
     totalPromptTokens += toTokenCount(usageMetadata?.promptTokenCount);
     totalCandidateTokens += toTokenCount(usageMetadata?.candidatesTokenCount);
-    const out = result.response.text();
-    logAiResponseFull(out);
+    const out = logAiGeminiGenerateContentResult(result);
     let parsed: unknown;
     try {
       parsed = JSON.parse(out);
-    } catch {
+    } catch (e) {
+      logAiResponseJsonParseFailure(out, e);
       throw new Error("parse");
     }
     return { parsed, usage: usageMetadata };

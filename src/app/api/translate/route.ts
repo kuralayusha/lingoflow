@@ -1,6 +1,8 @@
 import {
+  logAiGeminiGenerateContentError,
+  logAiGeminiGenerateContentResult,
   logAiPromptFull,
-  logAiResponseFull,
+  logAiResponseJsonParseFailure,
   logAiUsageTotals,
   logTranslateSelectedText,
   withApiAccessLog,
@@ -65,8 +67,9 @@ import {
   resolveSourceLangForStorage,
   selectionAllowsProfileSourceLock,
 } from "@/lib/word-analysis-store";
-import type { Schema } from "@google/generative-ai";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import type { Schema } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
+import { thinkingConfigForGeminiModel } from "@/lib/gemini-thinking-config";
 import type { User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
@@ -460,37 +463,44 @@ async function handleTranslatePost(request: Request) {
     }
   }
 
-  const genAI = new GoogleGenerativeAI(apiKey);
+  const ai = new GoogleGenAI({ apiKey });
   let totalPromptTokens = 0;
   let totalCandidateTokens = 0;
 
   async function generateJsonOnce(
     _schemaLabel: string,
     responseSchema: Schema,
-    prompt: string,
+    systemPrompt: string,
+    userText: string,
   ): Promise<{ parsed: unknown; usage: GeminiUsageMetadata | undefined }> {
-    const model = genAI.getGenerativeModel({
-      model: modelName,
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema,
-      },
-    });
-    // log.info("translate_gemini_call", { schemaLabel, promptCharLength: prompt.length });
-    logAiPromptFull(prompt);
-    const result = await model.generateContent(prompt);
-    const usageMetadata = (
-      result.response as { usageMetadata?: GeminiUsageMetadata }
-    ).usageMetadata;
+    logAiPromptFull(systemPrompt);
+    let result;
+    try {
+      result = await ai.models.generateContent({
+        model: modelName,
+        config: {
+          systemInstruction: [{ text: systemPrompt }],
+          responseMimeType: "application/json",
+          responseSchema,
+          thinkingConfig: thinkingConfigForGeminiModel(modelName),
+        },
+        contents: [{ role: "user", parts: [{ text: userText }] }],
+      });
+    } catch (err) {
+      logAiGeminiGenerateContentError(err);
+      throw err;
+    }
+    const usageMetadata = result.usageMetadata as
+      | GeminiUsageMetadata
+      | undefined;
     totalPromptTokens += toTokenCount(usageMetadata?.promptTokenCount);
     totalCandidateTokens += toTokenCount(usageMetadata?.candidatesTokenCount);
-    const out = result.response.text();
-    logAiResponseFull(out);
+    const out = logAiGeminiGenerateContentResult(result);
     let parsed: unknown;
     try {
       parsed = JSON.parse(out);
-    } catch {
-      // log.error("translate_json_parse_fail", e, { snippet: out?.slice(0, 200) });
+    } catch (e) {
+      logAiResponseJsonParseFailure(out, e);
       throw new Error("parse");
     }
     return { parsed, usage: usageMetadata };
@@ -507,7 +517,6 @@ async function handleTranslatePost(request: Request) {
       stats?.source_lang_mix,
     );
     const unifiedPrompt = buildUnifiedTranslatePrompt({
-      selectedText: pText,
       targetLangCode: targetLang,
       sourceLangRanking: ranking,
       preferredSourceLang,
@@ -520,6 +529,7 @@ async function handleTranslatePost(request: Request) {
       "unified",
       buildUnifiedTranslateResponseSchema(),
       unifiedPrompt,
+      pText,
     );
     const classified = normalizeClassifyPayload(unifiedRaw.parsed);
     if (!isClassifyResult(classified)) {
