@@ -218,11 +218,21 @@ export function RegisterForm() {
                     onChange={(e) => setAccepted(e.target.checked)}
                   />
                   <span className="text-on-surface-variant/70 text-xs leading-relaxed font-medium">
-                    <Link href="#" className="text-primary hover:underline">
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
                       Kullanım Koşulları
                     </Link>
                     &apos;nı ve{" "}
-                    <Link href="#" className="text-primary hover:underline">
+                    <Link
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
                       Gizlilik Politikası
                     </Link>
                     &apos;nı okudum ve kabul ediyorum.

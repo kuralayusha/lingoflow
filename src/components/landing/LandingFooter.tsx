@@ -32,18 +32,18 @@ export function LandingFooter({ className }: { className?: string }) {
           >
             Fiyatlandırma
           </Link>
-          <a
+          <Link
             className="text-primary/40 transition-colors hover:text-tertiary"
-            href="#"
+            href="/terms"
           >
             Şartlar
-          </a>
-          <a
+          </Link>
+          <Link
             className="text-primary/40 transition-colors hover:text-tertiary"
-            href="#"
+            href="/privacy"
           >
             Gizlilik
-          </a>
+          </Link>
         </div>
         <div className="flex gap-4">
           <a
