@@ -26,7 +26,7 @@ export function LegalDocument({
           {title}
         </h1>
         <p className="font-body mt-3 text-xs text-on-surface-variant/70 md:text-sm">
-          Son Güncelleme: {lastUpdated}
+          Last Updated: {lastUpdated}
         </p>
       </header>
 

@@ -11,12 +11,12 @@ import {
 } from "@/components/legal/LegalDocument";
 
 export const metadata = {
-  title: "Kullanım Koşulları · LingoFlow AI",
+  title: "Terms of Service · LingoFlow AI",
   description:
-    "LingoFlow AI hizmetinin ve Chrome uzantısının kullanım koşulları, kullanıcı yükümlülükleri, yapay zekâ sınırları ve sorumluluk reddi.",
+    "Terms of service for the LingoFlow AI website and Chrome extension, including user obligations, AI limits, and disclaimers.",
 };
 
-const LAST_UPDATED = "22 Nisan 2026";
+const LAST_UPDATED = "April 22, 2026";
 
 export default function TermsPage() {
   return (
@@ -24,167 +24,181 @@ export default function TermsPage() {
       <LandingHeader />
       <main className="relative flex w-full flex-1 flex-col px-4 pt-24 pb-16 md:px-6 md:pt-28 md:pb-20">
         <LegalDocument
-          title="Kullanım Koşulları"
+          title="Terms of Service"
           lastUpdated={LAST_UPDATED}
           intro={
             <>
               <Paragraph>
-                Bu Kullanım Koşulları (“Koşullar”), LingoFlow AI web sitesini,
-                uygulamasını ve Chrome uzantısını kullanan tüm kullanıcılar
-                için geçerlidir. Hizmeti kullanarak aşağıdaki şartları okuduğunuzu,
-                anladığınızı ve kabul ettiğinizi beyan edersiniz.
+                These Terms of Service (the &ldquo;Terms&rdquo;) apply to
+                everyone who uses the LingoFlow AI website, application, and
+                Chrome extension. By using the service, you acknowledge that
+                you have read, understood, and agreed to the terms below.
               </Paragraph>
               <Callout>
-                Koşulları kabul etmiyorsanız lütfen hizmeti kullanmayınız. AI
-                çıktıları istatistiksel olasılıklara dayanır ve eğitim amaçlıdır;
-                kritik kararlar için tek kaynak olarak kullanılmamalıdır.
+                If you do not accept these Terms, please do not use the
+                service. AI outputs are generated from statistical
+                probabilities and are provided for educational purposes;
+                they should not be used as a sole source for critical
+                decisions.
               </Callout>
             </>
           }
         >
-          <Section number={1} id="hizmet-tanimi" title="Hizmet Tanımı">
+          <Section number={1} id="service-description" title="Service Description">
             <Paragraph>
-              LingoFlow AI; kullanıcıların seçtiği metinleri yapay zekâ ile
-              analiz ederek çeviri, dilbilgisi açıklaması ve kelime kütüphanesi
-              deneyimi sunan bir dil öğrenme asistanıdır. Hizmet; web sitesi
-              üzerinden ve tarayıcı uzantısı olarak sunulur.
+              LingoFlow AI is a language-learning assistant that uses AI to
+              analyze text selected by the user, offering translation,
+              grammar explanations, and a personal word library. The
+              service is available through the web app and a browser
+              extension.
             </Paragraph>
           </Section>
 
           <Section
             number={2}
-            id="hesap-sorumlulugu"
-            title="Hesap ve Kullanıcı Sorumluluğu"
+            id="account-responsibility"
+            title="Account and User Responsibility"
           >
             <List
               items={[
-                "Kayıt sırasında verdiğiniz bilgilerin doğru ve güncel olmasından siz sorumlusunuz.",
-                "Hesap bilgilerinizin (şifre vb.) gizliliğini korumak ve hesabınızda gerçekleştirilen işlemlerden sorumlu olmak size aittir.",
-                "Hizmeti; yasalara aykırı içerikleri analiz etmek, zararlı yazılım dağıtmak, başkalarının haklarını ihlal etmek veya sistemin bütünlüğünü bozmak için kullanamazsınız.",
-                "Hizmeti, otomatik scraping, aşırı talep veya servis kalitesini düşürecek biçimde kullanmak yasaktır.",
+                "You are responsible for providing accurate and up-to-date information at sign-up.",
+                "You are responsible for keeping your credentials (such as your password) confidential and for all activity that takes place under your account.",
+                "You may not use the service to analyze unlawful content, distribute malware, infringe on the rights of others, or compromise the integrity of the system.",
+                "Automated scraping, excessive request volumes, or any usage that degrades service quality is prohibited.",
               ]}
             />
           </Section>
 
           <Section
             number={3}
-            id="hizmet-sinirlari"
-            title="Hizmet Sınırları ve Sorumluluk Reddi"
+            id="service-limits"
+            title="Service Limits and Disclaimer"
           >
-            <SubSection title="AI Çıktılarının Niteliği">
+            <SubSection title="Nature of AI Outputs">
               <Paragraph>
-                LingoFlow AI; istatistiksel olasılıklara dayalı büyük dil
-                modellerini (LLM) kullanır. Sunulan dilbilgisi analizleri,
-                açıklamalar ve çeviriler <strong>eğitim amaçlıdır</strong>.
-                %100 doğruluk veya akademik kesinlik vaat edilmez; çıktılar
-                kullanıcının kendi muhakemesiyle doğrulanmalıdır.
+                LingoFlow AI relies on large language models (LLMs) that
+                are based on statistical probabilities. Grammar analysis,
+                explanations, and translations are provided for{" "}
+                <strong>educational purposes</strong>. They do not
+                guarantee 100% accuracy or academic precision and should
+                be double-checked using the user&rsquo;s own judgement.
               </Paragraph>
             </SubSection>
-            <SubSection title="Uzantı Erişim Sınırları">
+            <SubSection title="Extension Access Scope">
               <Paragraph>
-                Chrome uzantısı yalnızca kullanıcı “Analiz Et” işlemini açıkça
-                tetiklediğinde aktif olur. Arka planda sürekli veri dinleme,
-                gezinti geçmişi toplama veya sayfa içeriğini arka planda okuma
-                yapılmaz. Uzantının teknik kapsamı, Chrome Web Store’da
-                yayımlanan izinler ile sınırlıdır.
+                The Chrome extension becomes active only when the user
+                explicitly triggers the &ldquo;Analyze&rdquo; action. It
+                does not continuously listen to page data, collect
+                browsing history, or read page contents in the
+                background. The extension&rsquo;s technical scope is
+                limited to the permissions published on the Chrome Web
+                Store.
               </Paragraph>
             </SubSection>
-            <SubSection title="Veri Depolama">
+            <SubSection title="Data Storage">
               <Paragraph>
-                Kullanıcı verileri Supabase üzerinde, Satır Düzeyi Güvenlik
-                (RLS) politikaları ile yalnızca ilgili kullanıcının erişebileceği
-                biçimde tutulur. Sistem yöneticileri dahil üçüncü şahısların
-                kütüphanenize doğrudan erişimi teknik olarak kısıtlanmıştır.
+                User data is stored on Supabase with Row-Level Security
+                (RLS) policies so that only the relevant user can access
+                it. Direct access by third parties, including system
+                administrators, is technically restricted.
               </Paragraph>
             </SubSection>
-            <SubSection title="Sorumluluk Reddi">
+            <SubSection title="Disclaimer of Liability">
               <Paragraph>
-                Servis kesintileri, bakım pencereleri, üçüncü taraf sağlayıcı
-                hataları, AI çıktılarındaki yanlışlıklar veya bu çıktılara
-                güvenerek alınan kararlardan doğabilecek sonuçlardan LingoFlow
-                AI doğrudan veya dolaylı olarak sorumlu tutulamaz. Hizmet
-                “olduğu gibi” (as-is) sunulur; açık veya zımni garanti
-                verilmez.
+                LingoFlow AI cannot be held liable, directly or
+                indirectly, for service interruptions, maintenance
+                windows, third-party provider errors, inaccuracies in AI
+                outputs, or any consequences resulting from decisions
+                made based on those outputs. The service is provided
+                &ldquo;as is&rdquo;, without any express or implied
+                warranties.
               </Paragraph>
             </SubSection>
           </Section>
 
-          <Section number={4} id="fikri-mulkiyet" title="Fikri Mülkiyet">
+          <Section
+            number={4}
+            id="intellectual-property"
+            title="Intellectual Property"
+          >
             <Paragraph>
-              LingoFlow AI yazılımı, arayüz tasarımı, markası, prompt mimarisi
-              ve algoritması geliştiriciye aittir. Yazılımın tamamını veya bir
-              kısmını kopyalamak, tersine mühendislik uygulamak, rakip bir
-              ürünü eğitmek veya kamuya arz etmek için kullanmak yasaktır.
+              The LingoFlow AI software, interface design, brand, prompt
+              architecture, and algorithms belong to the developer.
+              Copying the software in whole or in part, reverse-engineering
+              it, training a competing product with it, or publicly
+              distributing it is not permitted.
             </Paragraph>
             <Paragraph>
-              Kullanıcı tarafından hizmete girilen metinlerin ve oluşturulan
-              içeriklerin telif sorumluluğu kullanıcıya aittir. Kullanıcı;
-              hizmete yüklediği içerikler için gerekli haklara sahip olduğunu
-              taahhüt eder.
+              Responsibility for the copyright of any text or content
+              submitted to the service rests with the user. The user
+              represents that they have the necessary rights for the
+              content they submit to the service.
             </Paragraph>
           </Section>
 
           <Section
             number={5}
-            id="ucretlendirme"
-            title="Ücretlendirme ve Abonelik"
+            id="pricing"
+            title="Pricing and Subscriptions"
           >
             <Paragraph>
-              LingoFlow AI; ücretsiz ve ücretli planlar sunabilir. Ücretli
-              planlara ilişkin güncel fiyatlandırma ve kapsam, ana sayfadaki
-              fiyatlandırma bölümünde belirtilir. Plan değişiklikleri veya
-              abonelik iptalleri hesabınızın ayarlar bölümünden
-              yönetilebilir. Ödeme işlendikten sonra kullanılmış dönem için
-              iade, aksi belirtilmediği sürece yapılmaz.
+              LingoFlow AI may offer both free and paid plans. The
+              current pricing and scope of the paid plans are described
+              in the pricing section on the landing page. Plan changes
+              and subscription cancellations can be managed from your
+              account settings. Once a payment has been processed, no
+              refund is issued for the used portion of the period unless
+              otherwise stated.
             </Paragraph>
           </Section>
 
           <Section
             number={6}
-            id="servis-degisiklikleri"
-            title="Servis Değişiklikleri ve Fesih"
+            id="service-changes"
+            title="Service Changes and Termination"
           >
             <List
               items={[
-                "LingoFlow AI; önceden haber vererek veya zorunlu durumlarda haberdar etmeksizin hizmetin özelliklerini değiştirme, askıya alma veya sonlandırma hakkını saklı tutar.",
-                "Bu Koşullar’ı veya yasalarca korunan hakları ihlal eden hesaplar, önceden uyarı yapılmaksızın askıya alınabilir veya kapatılabilir.",
-                "Kullanıcı dilediği zaman hesabını kendisi kapatabilir; hesap kapatıldığında ilgili veriler Gizlilik Politikası’nda belirtildiği şekilde kaldırılır.",
+                "LingoFlow AI reserves the right to change, suspend, or terminate features of the service with prior notice, or without notice where strictly required.",
+                "Accounts that violate these Terms or applicable laws may be suspended or closed without prior warning.",
+                "Users may close their account at any time; when an account is closed, the related data is removed as described in the Privacy Policy.",
               ]}
             />
           </Section>
 
           <Section
             number={7}
-            id="uygulanacak-hukuk"
-            title="Uygulanacak Hukuk ve Yetki"
+            id="governing-law"
+            title="Governing Law and Jurisdiction"
           >
             <Paragraph>
-              Bu Koşullar, Türkiye Cumhuriyeti yasalarına tabidir. Koşullar’dan
-              doğabilecek uyuşmazlıklarda, tüketicinin korunmasına ilişkin
-              yasal düzenlemeler saklı kalmak kaydıyla, İstanbul (Çağlayan)
-              mahkemeleri ve icra daireleri yetkilidir.
+              These Terms are governed by the laws of the Republic of
+              Türkiye. For any disputes arising out of these Terms, and
+              without prejudice to mandatory consumer-protection
+              legislation, the courts and enforcement offices of Istanbul
+              (Çağlayan) shall have jurisdiction.
             </Paragraph>
           </Section>
 
           <Section
             number={8}
-            id="kosullarin-guncellenmesi"
-            title="Koşulların Güncellenmesi"
+            id="updates"
+            title="Updates to These Terms"
           >
             <Paragraph>
-              Bu Koşullar; hizmetin gelişimi, yasal düzenlemeler veya
-              güvenlik gerekleri doğrultusunda güncellenebilir. Önemli
-              değişiklikler yürürlüğe girmeden önce uygun araçlarla (uygulama
-              içi bildirim veya e-posta) duyurulur. Güncellemelerden sonra
-              hizmeti kullanmaya devam etmeniz, yeni Koşullar’ı kabul ettiğiniz
-              anlamına gelir.
+              These Terms may be updated as the service evolves or as
+              required by legal or security needs. Material changes will
+              be announced through appropriate channels (in-app
+              notification or email) before they take effect. Continued
+              use of the service after such updates constitutes
+              acceptance of the revised Terms.
             </Paragraph>
           </Section>
 
-          <Section number={9} id="iletisim" title="İletişim">
+          <Section number={9} id="contact" title="Contact">
             <Paragraph>
-              Kullanım Koşulları ile ilgili sorularınız veya talepleriniz için
-              bizimle iletişime geçebilirsiniz:
+              For any questions or requests related to these Terms,
+              please contact us at:
             </Paragraph>
             <Paragraph>
               <a
@@ -195,14 +209,14 @@ export default function TermsPage() {
               </a>
             </Paragraph>
             <Paragraph>
-              Veri gizliliği ve KVKK talepleriniz için ayrıca{" "}
+              For data privacy and KVKK requests, please also see the{" "}
               <Link
                 href="/privacy"
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
-                Gizlilik Politikası
-              </Link>{" "}
-              sayfasını inceleyebilirsiniz.
+                Privacy Policy
+              </Link>
+              .
             </Paragraph>
           </Section>
         </LegalDocument>
