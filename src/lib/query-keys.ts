@@ -24,4 +24,8 @@ export const queryKeys = {
     source: "library" | "global";
     cardLang: string;
   }) => ["flashcard-pool", params.source, params.cardLang] as const,
+  quizPool: (params: {
+    source: "library" | "global";
+    cardLang: string;
+  }) => ["quiz-pool", params.source, params.cardLang] as const,
 };

@@ -22,11 +22,13 @@ const LIBRARY_STACK_IMG_2 =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuBrFlWNV3vePmvXhIygVgPzTad1ARCjoXpi7sNlnaeDrPJVgXlB8606FbUDWjk5_Y0EGGsSlU0VU0C9KXFd6e2A_IhAw_lryLnq9CLG76t5qH5nNI4qAA6UwVK7fN6VRr493FGlZ1TCkjVb7SQ1vAXi790QGg68CjZP3uftEOZOeWdfX73lLg4espkmYHKXwBFD51K9TKx9AmVelIW8006Bm9tiKCiXTDeI4Rd-COl2KIGoyVfZWmKII1h_bMgu57T24nIKcyQc93L";
 
 type PoolSource = "library" | "global";
+type TrainingMode = "flashcard" | "quiz";
 
 export function TrainingPageContent() {
   const { t, dictionary } = useI18n();
   const router = useRouter();
   const [source, setSource] = useState<PoolSource>("library");
+  const [mode, setMode] = useState<TrainingMode>("flashcard");
   const [modalOpen, setModalOpen] = useState(false);
   const [cardLang, setCardLang] = useState<string>("en");
 
@@ -35,7 +37,9 @@ export function TrainingPageContent() {
       source,
       cardLang,
     });
-    router.push(`/training/flashcard/session?${q.toString()}`);
+    const basePath =
+      mode === "quiz" ? "/training/quiz/session" : "/training/flashcard/session";
+    router.push(`${basePath}?${q.toString()}`);
     setModalOpen(false);
   };
 
@@ -204,15 +208,22 @@ export function TrainingPageContent() {
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div
+          <button
+            type="button"
+            onClick={() => setMode("flashcard")}
             className={cn(
-              "rounded-xl border-2 p-6",
-              "border-tertiary bg-surface-container-high shadow-[0_0_32px_rgba(74,225,118,0.15)]",
+              "rounded-xl border-2 p-6 text-left outline-none transition-all duration-300",
+              "focus-visible:ring-tertiary/40 focus-visible:ring-2",
+              mode === "flashcard"
+                ? "border-tertiary bg-surface-container-high shadow-[0_0_32px_rgba(74,225,118,0.15)]"
+                : "border-outline-variant/20 bg-surface-container-high hover:bg-surface-bright",
             )}
           >
             <div className="mb-4 flex items-start justify-between">
               <Layers className="text-tertiary h-8 w-8" strokeWidth={2} />
-              <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
+              {mode === "flashcard" && (
+                <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
+              )}
             </div>
             <h4 className="font-headline text-on-surface mb-1 font-bold">
               {dictionary.trainingPage.modes.flashcard.title}
@@ -220,13 +231,31 @@ export function TrainingPageContent() {
             <p className="text-on-surface-variant text-sm leading-relaxed">
               {dictionary.trainingPage.modes.flashcard.description}
             </p>
-          </div>
-          <div className="border-outline-variant/20 text-on-surface-variant/50 rounded-xl border bg-surface-container-low p-6 opacity-60">
-            <h4 className="font-headline mb-1 text-base font-bold">
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("quiz")}
+            className={cn(
+              "rounded-xl border-2 p-6 text-left outline-none transition-all duration-300",
+              "focus-visible:ring-tertiary/40 focus-visible:ring-2",
+              mode === "quiz"
+                ? "border-tertiary bg-surface-container-high shadow-[0_0_32px_rgba(74,225,118,0.15)]"
+                : "border-outline-variant/20 bg-surface-container-high hover:bg-surface-bright",
+            )}
+          >
+            <div className="mb-4 flex items-start justify-between">
+              <GraduationCap className="text-secondary h-8 w-8" strokeWidth={2} />
+              {mode === "quiz" && (
+                <CheckCircle2 className="text-tertiary h-5 w-5" strokeWidth={2} />
+              )}
+            </div>
+            <h4 className="font-headline text-on-surface mb-1 font-bold">
               {dictionary.trainingPage.modes.quiz.title}
             </h4>
-            <p className="text-sm">{dictionary.trainingPage.modes.quiz.soon}</p>
-          </div>
+            <p className="text-on-surface-variant text-sm leading-relaxed">
+              {dictionary.trainingPage.modes.quiz.description}
+            </p>
+          </button>
           <div className="border-outline-variant/20 text-on-surface-variant/50 rounded-xl border bg-surface-container-low p-6 opacity-60">
             <h4 className="font-headline mb-1 text-base font-bold">
               {dictionary.trainingPage.modes.writing.title}

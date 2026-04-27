@@ -243,6 +243,7 @@
       },
       "quiz": {
         "title": "Quiz",
+        "description": "Fill in the blank with the correct word.",
         "soon": "Coming soon"
       },
       "writing": {
@@ -331,6 +332,52 @@
     }
   },
   "training": {
+    "quiz": {
+      "errors": {
+        "invalidSource": "Invalid source. Start again from Training.",
+        "missingCardLang": "Card language is missing.",
+        "poolLoadFailed": "Could not load quiz questions.",
+        "noQuestions": "No questions available with these settings.",
+        "networkError": "Network error.",
+        "answerSaveFailed": "Could not save answer."
+      },
+      "loading": {
+        "preparing": "Preparing questions…"
+      },
+      "backToTraining": "Back to Training",
+      "sessionComplete": {
+        "title": "Quiz complete!",
+        "subtitle": "+1 point added to your account. Great work!"
+      },
+      "buttons": {
+        "trainingHome": "Training home",
+        "newSession": "New session",
+        "continue": "Continue",
+        "finish": "Finish"
+      },
+      "nav": {
+        "back": "Back"
+      },
+      "poolSource": {
+        "library": "Library",
+        "global": "Global"
+      },
+      "card": {
+        "hintLabel": "Translation hint",
+        "chooseAnswer": "Choose the correct word"
+      },
+      "result": {
+        "correct": "Correct!",
+        "incorrect": "Incorrect"
+      },
+      "addToLibrary": {
+        "title": "Words you missed",
+        "subtitle": "Would you like to add these words to your library?",
+        "addButton": "Add selected",
+        "skipButton": "Skip",
+        "addingBusy": "Adding…"
+      }
+    },
     "flashcard": {
       "errors": {
         "invalidSource": "Invalid source. Start again from Training.",

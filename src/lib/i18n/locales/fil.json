@@ -64,6 +64,10 @@
     },
     "errors": {
       "loadFailed": "Hindi ma-load ang data ng dashboard."
+    },
+    "extension": {
+      "title": "Browser extension",
+      "subtitle": "Install or update from the same package the site advertises — compare versions below."
     }
   },
   "settings": {
@@ -90,14 +94,30 @@
       "networkError": "Error sa network.",
       "sourceLanguageLabel": "Default source language",
       "sourceLanguageHelp": "When set, classification prefers this language when the text could plausibly be more than one language. Choose auto to use detection and your usage stats only.",
-      "sourceLanguageAuto": "Auto-detect"
+      "sourceLanguageAuto": "Auto-detect",
+      "autoAddToLibraryLabel": "Add words to my library automatically",
+      "autoAddToLibraryHelp": "When on, translated words are added to your study list right away. When off, use the bookmark in the extension to track a word. The shared dictionary entry is always saved."
     },
     "extension": {
       "title": "Pag-sync ng Extension",
       "active": "Aktibo",
       "extensionId": "Extension ID",
       "description": "Ang iyong extension ng browser ay kasalukuyang nagsi-synchronize ng neural na konteksto at mga mapa ng bokabularyo sa real-time sa lahat ng device.",
-      "resyncButton": "Muling i-sync ang Ecosystem"
+      "resyncButton": "Muling i-sync ang Ecosystem",
+      "downloadButton": "Download extension (.zip)",
+      "packagedVersionLabel": "Current web package",
+      "latestBuildLine": "Latest build on this site: v{version}",
+      "installedBuildLine": "Extension in this browser: v{version}",
+      "extensionNotDetectedHint": "Open this site with the Chrome extension enabled to detect your installed build.",
+      "updateAvailableNotice": "Your extension is older than the package here. Download the latest .zip below and reinstall.",
+      "mobileExtensionNote": "The .zip extension is for desktop Chrome. On this device, use the web app; native apps are coming soon.",
+      "appStoreCta": "Download app",
+      "appStoreButtonAria": "App Store — coming soon, not yet available",
+      "googlePlayComingSoon": "Google Play — Coming soon",
+      "googlePlayButtonAria": "Google Play — coming soon, not yet available",
+      "resyncWebInProgress": "Syncing…",
+      "resyncWebSuccess": "Synced: settings refreshed from the server.",
+      "resyncWebError": "Could not refresh settings. Check your connection and try again."
     },
     "billing": {
       "title": "Pagsingil at Premium",
@@ -184,7 +204,9 @@
       "toolbarAria": "Batch actions",
       "selected": "selected",
       "markMastered": "Mark as mastered",
-      "markLearning": "Mark as learning"
+      "markLearning": "Mark as learning",
+      "untrack": "Stop following",
+      "untrackAria": "Remove selected words from your library"
     },
     "aria": {
       "openDetail": "{term} — open details",
@@ -221,7 +243,8 @@
       },
       "quiz": {
         "title": "Quiz",
-        "soon": "Coming soon"
+        "soon": "Coming soon",
+        "description": "Fill in the blank with the correct word."
       },
       "writing": {
         "title": "Writing",
@@ -351,6 +374,52 @@
       "answers": {
         "unknown": "Don't know",
         "known": "Know"
+      }
+    },
+    "quiz": {
+      "errors": {
+        "invalidSource": "Invalid source. Start again from Training.",
+        "missingCardLang": "Card language is missing.",
+        "poolLoadFailed": "Could not load quiz questions.",
+        "noQuestions": "No questions available with these settings.",
+        "networkError": "Network error.",
+        "answerSaveFailed": "Could not save answer."
+      },
+      "loading": {
+        "preparing": "Preparing questions…"
+      },
+      "backToTraining": "Back to Training",
+      "sessionComplete": {
+        "title": "Quiz complete!",
+        "subtitle": "+1 point added to your account. Great work!"
+      },
+      "buttons": {
+        "trainingHome": "Training home",
+        "newSession": "New session",
+        "continue": "Continue",
+        "finish": "Finish"
+      },
+      "nav": {
+        "back": "Back"
+      },
+      "poolSource": {
+        "library": "Library",
+        "global": "Global"
+      },
+      "card": {
+        "hintLabel": "Translation hint",
+        "chooseAnswer": "Choose the correct word"
+      },
+      "result": {
+        "correct": "Correct!",
+        "incorrect": "Incorrect"
+      },
+      "addToLibrary": {
+        "title": "Words you missed",
+        "subtitle": "Would you like to add these words to your library?",
+        "addButton": "Add selected",
+        "skipButton": "Skip",
+        "addingBusy": "Adding…"
       }
     }
   },

@@ -16,6 +16,7 @@ import type {
   PoolSource,
   TrainingSessionSummaryItem,
 } from "@/lib/training-flashcard";
+import type { QuizQuestion, QuizSessionSummaryItem } from "@/lib/training-quiz";
 
 export type SettingsPayload = {
   ok: true;
@@ -418,6 +419,106 @@ export async function postFlashcardComplete(input: {
     payload,
     "Oturum tamamlanamadı.",
   );
+}
+
+export type QuizPoolPayload = {
+  poolSource: PoolSource;
+  cardSourceLang: string;
+  targetLang: string;
+  sessionId: string;
+  questions: QuizQuestion[];
+  warning?: string;
+};
+
+type QuizPoolResponse = {
+  ok: true;
+  data: QuizPoolPayload;
+};
+
+export type QuizAnswerPayload = {
+  question_id: string;
+  word_analysis_id: string;
+  was_tracked: boolean;
+  is_correct: boolean;
+  correct_answer: string;
+  selected_answer: string;
+  mastery_before: number | null;
+  mastery_after: number;
+  status: "learning" | "mastered";
+};
+
+type QuizAnswerResponse = {
+  ok: true;
+  data: QuizAnswerPayload;
+};
+
+type QuizCompleteResponse = {
+  ok: true;
+  data: { rankDelta: number; wordsAdded: number };
+};
+
+export async function getQuizPool(input: {
+  poolSource: PoolSource;
+  cardSourceLang: string;
+}): Promise<QuizPoolPayload> {
+  const payload = await fetchJson<unknown>(
+    "/api/training/quiz/pool",
+    sessionInit({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+  const okPayload = ensureOkEnvelope<QuizPoolResponse>(
+    payload,
+    "Quiz havuzu yüklenemedi.",
+  );
+  return okPayload.data;
+}
+
+export async function postQuizAnswer(input: {
+  questionId: string;
+  selectedAnswer: string;
+  responseTimeMs: number;
+  sessionId: string;
+  poolSource: PoolSource;
+  cardSourceLang: string;
+}): Promise<QuizAnswerPayload> {
+  const payload = await fetchJson<unknown>(
+    "/api/training/quiz/answer",
+    sessionInit({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+  const okPayload = ensureOkEnvelope<QuizAnswerResponse>(
+    payload,
+    "Quiz cevabı kaydedilemedi.",
+  );
+  return okPayload.data;
+}
+
+export async function postQuizComplete(input: {
+  poolSource: PoolSource;
+  cardSourceLang: string;
+  sessionId: string;
+  summary: QuizSessionSummaryItem[];
+  wordsToAdd?: string[];
+}): Promise<{ rankDelta: number; wordsAdded: number }> {
+  const payload = await fetchJson<unknown>(
+    "/api/training/quiz/complete",
+    sessionInit({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+  const okPayload = ensureOkEnvelope<QuizCompleteResponse>(
+    payload,
+    "Oturum tamamlanamadı.",
+  );
+  return okPayload.data;
 }
 
 export async function loginWithPassword(input: {
