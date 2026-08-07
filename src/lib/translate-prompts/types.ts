@@ -84,8 +84,8 @@ export type DictionaryInflection = {
   /** Hedef dilde yalnızca `form` için en yaygın karşılık; parantez / bağlam yok */
   glossInTarget: string;
   /**
-   * Kaynak dilde çekim adı (örn. past simple, present perfect) ve varsa regular/irregular vb.;
-   * UI parantez içinde gösterir.
+   * Canonical grammar code for UI localization (örn. NOM_SG, ACC_SG, PAST_PART);
+   * UI parantez içinde hedef dile mapleyerek gösterir.
    */
   grammarNoteSource: string;
 };
@@ -93,6 +93,7 @@ export type DictionaryInflection = {
 export type DictionaryExample = {
   source: string;
   target: string;
+  isFigurative: boolean;
 };
 
 /** Bağlam yokken: kelimenin farklı sözcük türlerindeki / ek anlamlarındaki hedef dil karşılıkları (UI’da bölüm bölüm). */

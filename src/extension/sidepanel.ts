@@ -7,8 +7,10 @@ import { DEFAULT_APP_ORIGIN } from "./config";
 import {
   renderResultMetaRow,
   renderTranslateEnvelopeHtml,
+  ttsSpeakButtonHtml,
   wireTranslateEnvelopeInteractions,
 } from "./render-translate-html";
+import { resetTtsPlayback, wireTtsButtons } from "./tts-playback";
 import {
   libraryLearnerToSuccessEnvelope,
   metaBadgeFromEnvelope,
@@ -572,11 +574,14 @@ function examplesBlock(
   if (!examples.length) return "";
   const lis = examples
     .map((ex) => {
+      const figurativeTag = ex.isFigurative
+        ? ` <span class="example-figurative-tag">(mecaz)</span>`
+        : "";
       const tgt =
         ex.target.trim().length > 0
           ? `<p class="example-note muted">${escapeHtml(ex.target)}</p>`
           : "";
-      return `<li class="example-item"><p class="text">${escapeHtml(ex.source)}</p>${tgt}</li>`;
+      return `<li class="example-item"><p class="text">${escapeHtml(ex.source)}${figurativeTag}</p>${tgt}</li>`;
     })
     .join("");
   return `
@@ -604,15 +609,22 @@ function primaryTranslationCard(
   title: string,
   value: string,
   descriptionLine?: string,
+  tts?: { lang: string; playLabel: string; stopLabel: string },
 ): string {
   const v = value.trim();
   if (!v) return "";
   const desc = descriptionLine?.trim();
+  const ttsBtn = tts
+    ? ttsSpeakButtonHtml(v, tts.lang, tts.playLabel, tts.stopLabel)
+    : "";
   return `
     <section class="surface-card surface-card--translation translation-card">
       ${translationSparklesHtml()}
       <h2 class="surface-card__title translation-card__label">${escapeHtml(title)}</h2>
-      <p class="translation-card__value">${escapeHtml(v)}</p>
+      <div class="translation-card__value-row">
+        <p class="translation-card__value">${escapeHtml(v)}</p>
+        ${ttsBtn}
+      </div>
       ${desc ? `<p class="surface-card__desc translation-card__desc">${escapeHtml(desc)}</p>` : ""}
     </section>`;
 }
@@ -621,11 +633,12 @@ function sectionCard(
   title: string,
   body: string,
   variant: "default" | "accent" = "default",
+  tts?: { lang: string; playLabel: string; stopLabel: string },
 ): string {
   const t = body.trim();
   if (!t) return "";
   if (variant === "accent") {
-    return primaryTranslationCard(title, t);
+    return primaryTranslationCard(title, t, undefined, tts);
   }
   return `
     <section class="surface-card">
@@ -639,6 +652,7 @@ function quickGlossMeaningCard(
   quickGloss: string,
   grammar: string,
   meaning: string,
+  tts?: { lang: string; playLabel: string; stopLabel: string },
 ): string {
   const gloss = quickGloss.trim();
   const grammarText = grammar.trim();
@@ -649,7 +663,7 @@ function quickGlossMeaningCard(
       ? `${grammarText}; ${desc}`
       : grammarText || desc;
   if (gloss) {
-    return primaryTranslationCard(quickGlossTitle, gloss, descriptionLine);
+    return primaryTranslationCard(quickGlossTitle, gloss, descriptionLine, tts);
   }
   if (descriptionLine) {
     return `
@@ -706,7 +720,7 @@ function pairedTermsCard(
 }
 
 /** Selection as hero text (no card, no “selection” label); pronunciation under the word when present */
-function sourceHero(r: LearnerAnalysisJson): string {
+function sourceHero(r: LearnerAnalysisJson, ui: ExtensionUiLabels): string {
   const pron = r.sourcePronunciation.trim();
   const typeClass =
     r.inputType === "word"
@@ -714,9 +728,19 @@ function sourceHero(r: LearnerAnalysisJson): string {
       : r.inputType === "sentence"
         ? "source-hero--sentence"
         : "source-hero--multiple";
+  const srcLang = r.sourceLanguage.trim().toLowerCase().slice(0, 8);
+  const tts = ttsSpeakButtonHtml(
+    r.original,
+    srcLang,
+    ui.ttsPlayLabel,
+    ui.ttsStopLabel,
+  );
   return `
     <div class="source-hero ${typeClass}">
-      <p class="source-hero__word">${escapeHtml(r.original)}</p>
+      <div class="tts-source-row">
+        <p class="source-hero__word">${escapeHtml(r.original)}</p>
+        ${tts}
+      </div>
       ${
         r.inputType === "word" && pron.length > 0
           ? `<p class="source-hero__pron">${escapeHtml(pron)}</p>`
@@ -961,6 +985,12 @@ function renderDone(
 ): string {
   const a = r.analysis;
   const badgeLabel = metaBadgeFromLearner(r);
+  const tgtLang = r.targetLanguage.trim().toLowerCase().slice(0, 8);
+  const ttsTarget = {
+    lang: tgtLang,
+    playLabel: ui.ttsPlayLabel,
+    stopLabel: ui.ttsStopLabel,
+  };
 
   const metaRow = renderResultMetaRow(ui, badgeLabel, {
     showNavBack,
@@ -970,8 +1000,8 @@ function renderDone(
     return `
     ${metaRow}
     <div class="mode-grid mode-grid--multiple">
-      ${sourceHero(r)}
-      ${sectionCard(ui.sectionTranslation, r.translation, "accent")}
+      ${sourceHero(r, ui)}
+      ${sectionCard(ui.sectionTranslation, r.translation, "accent", ttsTarget)}
     </div>
     ${sectionCard(ui.sectionMeaning, a.meaning)}
     ${sectionCard(ui.sectionGrammar, a.grammar)}
@@ -986,8 +1016,8 @@ function renderDone(
     return `
     ${metaRow}
     <div class="mode-grid mode-grid--word">
-      ${sourceHero(r)}
-      ${quickGlossMeaningCard(ui.quickGlossTitle, r.translation, a.grammar, a.meaning)}
+      ${sourceHero(r, ui)}
+      ${quickGlossMeaningCard(ui.quickGlossTitle, r.translation, a.grammar, a.meaning, ttsTarget)}
     </div>
     ${pairedTermsCard(ui.sectionSynonyms, a.synonyms, ui.sectionAntonyms, a.antonyms)}
     ${listCard(ui.sectionCollocations, a.collocations)}
@@ -997,8 +1027,8 @@ function renderDone(
   return `
     ${metaRow}
     <div class="mode-grid mode-grid--sentence">
-      ${sourceHero(r)}
-      ${sectionCard(ui.sectionTranslation, r.translation.trim(), "accent")}
+      ${sourceHero(r, ui)}
+      ${sectionCard(ui.sectionTranslation, r.translation.trim(), "accent", ttsTarget)}
     </div>
     ${sectionCard(ui.sectionMeaning, a.meaning)}
     ${sectionCard(ui.sectionGrammar, a.grammar)}
@@ -1354,7 +1384,7 @@ function wireExtensionSettingsPanel(scope: HTMLElement, ui: ExtensionUiLabels): 
   void patchExtensionVersionUi(scope, ui);
 }
 
-function wireHistoryPanel(scope: HTMLElement, ui: ExtensionUiLabels): void {
+function wireHistoryPanel(scope: HTMLElement): void {
   scope.querySelector("#nav-back-btn")?.addEventListener("click", () => {
     void chrome.runtime.sendMessage({ type: "TRANSLATE_NAV_BACK" });
   });
@@ -1413,6 +1443,7 @@ async function paint(
 ): Promise<void> {
   /** Drill geri finalize zamanlayıcısı korunur; ara boyamalar geçişi koparmasın */
   cancelDeferredNavBackSlideDelay();
+  resetTtsPlayback();
   document.title = ui.pageTitle;
 
   if (bdTipEl) {
@@ -1496,13 +1527,14 @@ async function paint(
             <div class="card state-card">
               <div class="card-inner">
                 <p class="muted center">${escapeHtml(ui.idleHintBefore)}<strong>${escapeHtml(ui.idleHintStrong)}</strong>${escapeHtml(ui.idleHintMiddle)}<kbd class="kbd">Alt+Shift+T</kbd>${escapeHtml(ui.idleHintAfterKbd)}</p>
+                <p class="muted center" style="margin-top:10px">${escapeHtml(ui.pageTranslateIdleHint)}</p>
               </div>
             </div>
           </div>
           <div class="panel-plane panel-plane--library">${libraryHtml}</div>
         </div>
       </div>`;
-    wireHistoryPanel(root, ui);
+    wireHistoryPanel(root);
     wireExtensionSettingsPanel(root, ui);
     return;
   }
@@ -1571,6 +1603,7 @@ async function paint(
       navStackArr.length > 0 &&
       prevForDrill?.status === "done";
 
+    const wasDrillOpen = Boolean(root.querySelector(".main-drill-planes--open"));
     const heroWordEl = useDrillSlide
       ? root.querySelector(
           ".main-drill-plane--next .source-hero--loading .source-hero__word",
@@ -1594,7 +1627,7 @@ async function paint(
       const libPlane = root.querySelector(".panel-plane--library");
       if (libPlane) {
         libPlane.innerHTML = libraryHtml;
-        wireHistoryPanel(root, ui);
+        wireHistoryPanel(root);
         wireExtensionSettingsPanel(root, ui);
       }
       const bSnap = await chrome.storage.local.get("extensionLastMetaBadgeLabel");
@@ -1646,10 +1679,15 @@ async function paint(
     if (root.querySelector(".main-drill-plane--prev")) {
       stripDuplicateMetaFromDrillPrev(root);
     }
-    wireHistoryPanel(root, ui);
+    wireHistoryPanel(root);
     wireExtensionSettingsPanel(root, ui);
     if (useDrillSlide && root.querySelector("[data-main-drill-planes]")) {
-      openMainDrillPlanesAnimated(root);
+      const drillEl = root.querySelector("[data-main-drill-planes]");
+      if (wasDrillOpen && drillEl instanceof HTMLElement) {
+        drillEl.classList.add("main-drill-planes--open");
+      } else {
+        openMainDrillPlanesAnimated(root);
+      }
     }
     return;
   }
@@ -1717,7 +1755,7 @@ async function paint(
           <div class="panel-plane panel-plane--library">${libraryHtml}</div>
         </div>
       </div>`;
-    wireHistoryPanel(root, ui);
+    wireHistoryPanel(root);
     wireExtensionSettingsPanel(root, ui);
     return;
   }
@@ -1871,7 +1909,7 @@ async function paint(
       </div>`;
   if (paintedNavBackDrill) {
     stripDuplicateMetaFromDrillNavBackPlanes(root);
-    wireHistoryPanel(root, ui);
+    wireHistoryPanel(root);
     wireExtensionSettingsPanel(root, ui);
     scheduleNavBackDrillFinalizeAfterClose(root);
     return;
@@ -1886,6 +1924,7 @@ async function paint(
       });
     } else {
       wireRefreshAnalyzeButton(root, state.result.original);
+      wireTtsButtons(root);
     }
   } else {
     wireTranslateEnvelopeInteractions(root, {
@@ -1893,7 +1932,7 @@ async function paint(
       parentSentence: state.parentSentence,
     });
   }
-  wireHistoryPanel(root, ui);
+  wireHistoryPanel(root);
   wireExtensionSettingsPanel(root, ui);
 }
 

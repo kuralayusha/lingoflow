@@ -9,7 +9,8 @@ import {
 
 /** Cache modülü: (model, mode, target_lang, prompt_version) → cachedContents/<id>. */
 
-export type ContextCacheMode = "text" | "photo";
+/** Unified text/photo, or multi-agent `ma_<skill|chef>` lanes. */
+export type ContextCacheMode = "text" | "photo" | (string & {});
 
 export type ContextCacheKey = {
   model: string;
@@ -18,6 +19,11 @@ export type ContextCacheKey = {
   targetLangName: string;
   /** varsayılan olarak `TRANSLATE_PROMPT_VERSION` kullanılır. */
   promptVersion?: string;
+  /**
+   * When set (required for `ma_*` modes), used as the cached systemInstruction
+   * instead of the unified translate static prompt.
+   */
+  systemInstruction?: string;
 };
 
 type CacheRow = {
@@ -67,17 +73,30 @@ function resolvePromptVersion(key: ContextCacheKey): string {
 
 function buildDisplayName(key: ContextCacheKey): string {
   const v = resolvePromptVersion(key);
-  return `translate-${key.mode}-${key.targetLangCode}-v${v}`.slice(0, 128);
+  const modeSlug = String(key.mode).replace(/[^a-z0-9_-]/gi, "_");
+  return `translate-${modeSlug}-${key.targetLangCode}-v${v}`.slice(0, 128);
 }
 
 function buildStaticInstruction(key: ContextCacheKey): string {
+  if (
+    typeof key.systemInstruction === "string" &&
+    key.systemInstruction.trim().length > 0
+  ) {
+    return key.systemInstruction;
+  }
   const params = {
     targetLangCode: key.targetLangCode,
     targetLangName: key.targetLangName,
   };
-  return key.mode === "photo"
-    ? buildUnifiedTranslatePhotoStaticInstruction(params)
-    : buildUnifiedTranslateStaticInstruction(params);
+  if (key.mode === "photo") {
+    return buildUnifiedTranslatePhotoStaticInstruction(params);
+  }
+  if (key.mode === "text") {
+    return buildUnifiedTranslateStaticInstruction(params);
+  }
+  throw new Error(
+    `gemini-context-cache: mode=${key.mode} requires systemInstruction`,
+  );
 }
 
 function parseExpireTime(raw: unknown): Date | null {

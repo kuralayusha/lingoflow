@@ -59,7 +59,7 @@ export type MorphologyInflection = {
   aspect?: VerbAspectTag | null;
   /** Dominant gloss in TARGET for this form (optional UI) */
   glossInTarget?: string;
-  /** Inflection name in SOURCE metalanguage (optional UI) */
+  /** Legacy/free-text fallback; new rows should use canonical `label` codes for UI localization. */
   grammarNoteSource?: string;
 };
 
@@ -114,6 +114,6 @@ export type UniversalWordContract = {
   pronunciation: PronunciationBlock;
   synonyms: string[];
   antonyms: string[];
-  examples: { source: string; target: string }[];
+  examples: { source: string; target: string; isFigurative: boolean }[];
   falseFriendsWarning: string;
 };

@@ -47,7 +47,7 @@ export type LearnerAnalysisJson = {
   };
   translation: string;
   sourcePronunciation: string;
-  examples: { source: string; target: string }[];
+  examples: { source: string; target: string; isFigurative?: boolean }[];
 };
 
 export function isTranslateSuccessEnvelope(
@@ -171,7 +171,11 @@ export function libraryLearnerToSuccessEnvelope(
 export type TranslateUiState =
   | { status: "idle" }
   | { status: "logged_out" }
-  | { status: "loading"; sourceText: string; parentSentence?: string }
+  | {
+      status: "loading";
+      sourceText: string;
+      parentSentence?: string;
+    }
   | { status: "done"; source: "library"; result: LearnerAnalysisJson; fromCache?: boolean }
   | {
       status: "done";

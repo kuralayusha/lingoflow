@@ -11,7 +11,7 @@ export function strictTargetLanguageInstructionLines(
   return [
     "",
     `CRITICAL — learner output language: ${name} (ISO 639-1: ${tl}).`,
-    `Every explanation, gloss, translation line, warning, meta note, dictionary inflection \`glossInTarget\`, per-span segment translation, and fixed-phrase gloss meant for the learner MUST be written ONLY in ${name}. (Dictionary \`grammarNoteSource\` is an exception: it stays in the SOURCE language — see dictionary prompt.)`,
+    `Every explanation, gloss, translation line, warning, meta note, dictionary inflection \`glossInTarget\`, per-span segment translation, and fixed-phrase gloss meant for the learner MUST be written ONLY in ${name}. Inflection labels/notes are machine-readable grammar codes, not natural-language prose.`,
     tl === "en"
       ? "Use English for all learner-facing strings (target is English)."
       : `Do NOT use English for learner explanations or glosses — use ONLY ${name}. Do not mix languages in a single field.`,
@@ -24,7 +24,7 @@ export function strictTargetLanguageInstructionLinesTemplate(): string[] {
   return [
     "",
     "CRITICAL — learner output language: {targetLangName} (ISO 639-1: {targetLangCode}).",
-    "Every explanation, gloss, translation line, warning, meta note, dictionary inflection `glossInTarget`, per-span segment translation, and fixed-phrase gloss meant for the learner MUST be written ONLY in {targetLangName}. (Dictionary `grammarNoteSource` is an exception: it stays in the SOURCE language — see dictionary prompt.)",
+    "Every explanation, gloss, translation line, warning, meta note, dictionary inflection `glossInTarget`, per-span segment translation, and fixed-phrase gloss meant for the learner MUST be written ONLY in {targetLangName}. Inflection labels/notes are machine-readable grammar codes, not natural-language prose.",
     'If {targetLangCode} is exactly "en": use English for all learner-facing strings (target is English). Otherwise: do NOT use English for learner explanations or glosses — use ONLY {targetLangName}. Do not mix languages in a single field.',
     "Where the schema requires source-language lemmas, example sentences, near-synonym lists (field `synonyms`), or antonyms, keep those in the SOURCE language only; all other learner text stays in the target language above.",
   ];
@@ -42,9 +42,10 @@ export function wordBranchFieldLanguageInstructionLines(): string[] {
     "- `lemma.term`: SOURCE — dictionary citation form.",
     "- `morphology.parts[].segment`: SOURCE surface.",
     "- `morphology.parts[].function`: TARGET — explain what each morpheme means/does in the learner’s language (e.g. “plural suffix”), not SOURCE metalanguage.",
-    "- `morphology.inflections[].form` / `label`: SOURCE-oriented surface + UD-style labels (abbreviations acceptable).",
+    "- `morphology.inflections[].form`: SOURCE-oriented surface.",
+    "- `morphology.inflections[].label`: canonical machine-readable grammar code only (e.g. NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG). Never natural-language labels like 'Yalın Hali' or 'Dative case'.",
     "- `morphology.inflections[].glossInTarget`: TARGET — what that inflected form means for the learner.",
-    "- `morphology.inflections[].grammarNoteSource`: SOURCE metalanguage — case/tense/aspect names as conventionally taught for that SOURCE language (e.g. Genitive / Dativ).",
+    "- `morphology.inflections[].grammarNoteSource`: legacy/free-text fallback only; prefer \"\" when `label` carries the grammar code. Never put learner-facing prose here.",
     "- `semantics.directTranslation`, `semantics.explanationTarget`, `semantics.senseAlternativesByPos[].translation`: TARGET.",
     "- `semantics.collocations`: SOURCE — authentic multi-word phrases containing this lemma (study language).",
     "- `pronunciation.ipa`: SOURCE-oriented notation (IPA or conventional slashes).",

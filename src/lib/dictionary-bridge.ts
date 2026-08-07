@@ -105,6 +105,7 @@ export function legacyDictionaryPayloadToUniversal(
     examples: dict.examples.slice(0, 6).map((e) => ({
       source: e.source,
       target: e.target,
+      isFigurative: e.isFigurative,
     })),
     falseFriendsWarning: dict.falseFriendsWarning ?? "",
   };
@@ -143,7 +144,6 @@ export function learnerJsonToUniversalWordContract(
 /** Eski kelime önbelleği (LearnerAnalysisJson) → düz sözlük şeması (test / araçlar). */
 export function learnerWordToLegacyDictionaryPayload(
   learner: LearnerAnalysisJson,
-  uiLocale = "en",
 ): DictionaryAnalysisPayload {
   const meaning = learner.analysis?.meaning?.trim() ?? "";
   return {
@@ -160,6 +160,7 @@ export function learnerWordToLegacyDictionaryPayload(
     examples: (learner.examples ?? []).slice(0, 6).map((e) => ({
       source: e.source,
       target: e.target,
+      isFigurative: Boolean(e.isFigurative),
     })),
     falseFriendsWarning: "",
   };
@@ -168,9 +169,8 @@ export function learnerWordToLegacyDictionaryPayload(
 /** @deprecated Yerine learnerJsonToUniversalWordContract kullanın (uzantı genelde universal bekler). */
 export function learnerWordToDictionaryPayload(
   learner: LearnerAnalysisJson,
-  uiLocale = "en",
 ): DictionaryAnalysisPayload {
-  return learnerWordToLegacyDictionaryPayload(learner, uiLocale);
+  return learnerWordToLegacyDictionaryPayload(learner);
 }
 
 export function grammarContractToLearnerAnalysis(
@@ -205,7 +205,11 @@ export function grammarContractToLearnerAnalysis(
     },
     translation: uc.semantics.directTranslation,
     sourcePronunciation: uc.pronunciation.ipa,
-    examples: uc.examples.map((e) => ({ source: e.source, target: e.target })),
+    examples: uc.examples.map((e) => ({
+      source: e.source,
+      target: e.target,
+      isFigurative: e.isFigurative,
+    })),
   };
 }
 

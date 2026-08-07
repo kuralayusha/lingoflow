@@ -64,6 +64,7 @@ const WORD_BRANCH_NO_PARENT_BLOCK = [
   "- **Polysemy / homonymy floor:** If **at least three** well-established distinct senses exist in ordinary lexicography / everyday use (examples: German *Abteilung*, English *bank*, *lead*), you MUST output **at least three distinct TARGET gloss strings in total** across **`directTranslation` plus all `senseAlternativesByPos[].translation`** (the dominant counts as one). If fewer than three genuine major senses exist, output only those — **never invent** rare or technical ghost senses just to pad the list.",
   "- Do **not** duplicate the exact same `translation` string in multiple rows; do **not** repeat the full `directTranslation` verbatim as the only alternate — other rows must carry **additional** senses (paraphrase/slash synonyms for the **same** sense should be **one** row, not several).",
   "- **Minimum row count guidance:** narrow technical lemmas with a single dominant reading may use an **empty** `senseAlternativesByPos` ([]). High-ambiguity lemmas must **not** stop at [] or a single alternate when more major readings exist.",
+  "- **Figurative example rule:** If the lemma is commonly usable with a figurative/metaphorical meaning in the SOURCE language, `examples` MUST include exactly one figurative bilingual pair as the final item with `isFigurative: true`. Do not invent an unnatural figurative use; if none exists, every example has `isFigurative: false`.",
 ].join("\n");
 
 /** Parent sentence verildiğinde dinamik preamble'da yer alır — yukarıdaki defaultu ezer. */
@@ -72,6 +73,7 @@ const WORD_BRANCH_WITH_PARENT_BLOCK = [
   "- `semantics.directTranslation` = short lexical equivalent in TARGET for this sense from the parent sentence.",
   "- `semantics.explanationTarget` = teaching prose (register, nuance) — NOT a second full translation.",
   "- `semantics.senseAlternativesByPos` MUST be exactly [].",
+  "- If this lemma has a common figurative/metaphorical use in SOURCE, `examples` MUST include exactly one final figurative bilingual pair with `isFigurative: true`; otherwise all examples have `isFigurative: false`.",
 ].join("\n");
 
 /** Photo modu için no-parent block (paragrafsız ve daha kısa, mevcut davranış). */
@@ -79,6 +81,7 @@ const PHOTO_WORD_BRANCH_NO_PARENT_BLOCK = [
   "Word branch — no parent sentence (photo mode):",
   "- `semantics.explanationTarget` MUST be exactly \"\".",
   "- Use `semantics.senseAlternativesByPos` for alternate senses per POS — see grammar contract shape.",
+  "- If the lemma has a common figurative/metaphorical use, include exactly one final figurative `examples` item with `isFigurative: true`; otherwise all examples have `isFigurative: false`.",
 ].join("\n");
 
 export type UnifiedTranslatePromptInput = Omit<ClassifyPromptInput, "selectedText"> & {
@@ -208,7 +211,7 @@ function buildUnifiedTranslateStaticBodyLines(input: {
     "Phrase branch (`phrase` key): literalTranslation + idiomaticTranslation + meta + breakdown; anti-stuttering rules apply.",
     "Word branch (`word` key): grammarSchemaVersion 2 Universal Grammar Contract — lemma.term / metadata.pos / morphology / semantics / pronunciation; synonyms/antonyms/examples.source must match source_lang.",
     "",
-    "Fusional rows: morphology.inflections[].grammarNoteSource is always in the SOURCE metalanguage when present.",
+    "Fusional rows: morphology.inflections[].label is the canonical grammar code used by the UI for localization (NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG, etc.). Do not output source-language prose like 'Yalın Hali' or target-language prose like 'Dative case'.",
     "",
     "Sentence breakdown coverage (repeat): breakdown.parts must PARTITION the Selected text string with no gaps/overlaps; typical medium sentences need many parts; vulgar intensifiers stay with what they modify.",
     "",
@@ -266,7 +269,7 @@ function buildUnifiedTranslateStaticBodyLinesTemplate(): string[] {
     "Phrase branch (`phrase` key): literalTranslation + idiomaticTranslation + meta + breakdown; anti-stuttering rules apply.",
     "Word branch (`word` key): grammarSchemaVersion 2 Universal Grammar Contract — lemma.term / metadata.pos / morphology / semantics / pronunciation; synonyms/antonyms/examples.source must match source_lang.",
     "",
-    "Fusional rows: morphology.inflections[].grammarNoteSource is always in the SOURCE metalanguage when present.",
+    "Fusional rows: morphology.inflections[].label is the canonical grammar code used by the UI for localization (NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG, etc.). Do not output source-language prose like 'Yalın Hali' or target-language prose like 'Dative case'.",
     "",
     "Sentence breakdown coverage (repeat): breakdown.parts must PARTITION the Selected text string with no gaps/overlaps; typical medium sentences need many parts; vulgar intensifiers stay with what they modify.",
     "",
@@ -457,7 +460,7 @@ function buildUnifiedTranslatePhotoStaticBodyLines(input: {
     "Word branch (`word` key): grammarSchemaVersion 2 Universal Grammar Contract — lemma.term / metadata.pos / morphology / semantics / pronunciation; synonyms/antonyms/examples.source must match source_lang.",
     "",
     PHOTO_WORD_BRANCH_NO_PARENT_BLOCK,
-    "Fusional rows: morphology.inflections[].grammarNoteSource is always in the SOURCE metalanguage when present.",
+    "Fusional rows: morphology.inflections[].label is the canonical grammar code used by the UI for localization (NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG, etc.). Do not output source-language prose like 'Yalın Hali' or target-language prose like 'Dative case'.",
     "",
     "Sentence breakdown coverage (repeat): breakdown.parts must PARTITION the extractedSourceText string with no gaps/overlaps; typical medium sentences need many parts; vulgar intensifiers stay with what they modify.",
     "",
@@ -529,7 +532,7 @@ function buildUnifiedTranslatePhotoStaticBodyLinesTemplate(): string[] {
     "Word branch (`word` key): grammarSchemaVersion 2 Universal Grammar Contract — lemma.term / metadata.pos / morphology / semantics / pronunciation; synonyms/antonyms/examples.source must match source_lang.",
     "",
     PHOTO_WORD_BRANCH_NO_PARENT_BLOCK,
-    "Fusional rows: morphology.inflections[].grammarNoteSource is always in the SOURCE metalanguage when present.",
+    "Fusional rows: morphology.inflections[].label is the canonical grammar code used by the UI for localization (NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG, etc.). Do not output source-language prose like 'Yalın Hali' or target-language prose like 'Dative case'.",
     "",
     "Sentence breakdown coverage (repeat): breakdown.parts must PARTITION the extractedSourceText string with no gaps/overlaps; typical medium sentences need many parts; vulgar intensifiers stay with what they modify.",
     "",

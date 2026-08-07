@@ -47,7 +47,7 @@ export type LearnerAnalysisJson = {
    * Yalnızca inputType === "word"; sentence/multiple için "".
    */
   sourcePronunciation: string;
-  examples: { source: string; target: string }[];
+  examples: { source: string; target: string; isFigurative?: boolean }[];
   /** Kelime önbelleği v2 tam sözleşme — yoksa anlam çıkarımı düz alanlardan */
   grammarSchemaVersion?: GrammarSchemaVersion;
   grammarContract?: UniversalWordContract;
@@ -71,8 +71,13 @@ const examplePairSchema: Schema = {
       type: Type.STRING,
       description: "Translation or gloss in learner target language",
     },
+    isFigurative: {
+      type: Type.BOOLEAN,
+      description:
+        "True only for a figurative/metaphorical use of the word. If the word has a common figurative use, include exactly one such example as the final examples item.",
+    },
   },
-  required: ["source", "target"],
+  required: ["source", "target", "isFigurative"],
 };
 
 const breakdownPartSchema: Schema = {
@@ -318,6 +323,7 @@ export function normalizeLearnerAnalysisPayload(input: unknown): unknown {
     return {
       source: toStr(e.source),
       target: toStr(e.target),
+      isFigurative: Boolean(e.isFigurative),
     };
   });
 
@@ -366,10 +372,16 @@ function isAnalysisShape(x: unknown): x is LearnerAnalysisJson["analysis"] {
   );
 }
 
-function isExamplePair(x: unknown): x is { source: string; target: string } {
+function isExamplePair(
+  x: unknown,
+): x is { source: string; target: string; isFigurative?: boolean } {
   if (typeof x !== "object" || x === null) return false;
   const e = x as Record<string, unknown>;
-  return typeof e.source === "string" && typeof e.target === "string";
+  return (
+    typeof e.source === "string" &&
+    typeof e.target === "string" &&
+    (e.isFigurative === undefined || typeof e.isFigurative === "boolean")
+  );
 }
 
 export function isLearnerAnalysisJson(

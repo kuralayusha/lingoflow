@@ -44,8 +44,9 @@ type Register = "FORMAL" | "INFORMAL" | "SLANG" | "VULGAR";
 type MorphemeKind = "ROOT" | "INFLECTIONAL" | "DERIVATIONAL";
 
 // Field language: SOURCE = study language (source_lang). TARGET = learner UI language.
-// lemma.term, inflections.form, grammarNoteSource, collocations, synonyms/antonyms, examples.source = SOURCE.
+// lemma.term, inflections.form, collocations, synonyms/antonyms, examples.source = SOURCE.
 // parts.function, glossInTarget, semantics.* learner strings, tone.description, examples.target = TARGET.
+// inflections.label / grammarNoteSource = canonical grammar codes for UI localization, not natural-language prose.
 
 interface UniversalWord {
   grammarSchemaVersion: 2;
@@ -57,7 +58,7 @@ interface UniversalWord {
   lemma: { term: string; isLemma: boolean };
   morphology: {
     parts: { segment: string; type: MorphemeKind; function: string }[] | null;
-    inflections: { form: string; label: string; isIrregular: boolean; aspect: string | null; glossInTarget: string; grammarNoteSource: string }[] | null;
+    inflections: { form: string; label: string; isIrregular: boolean; aspect: string | null; glossInTarget: string; grammarNoteSource: string }[] | null; // label examples: NOM_SG, ACC_SG, DAT_SG, PAST_PART
     genderInfo: { article: string; gender: "MASCULINE" | "FEMININE" | "NEUTER" } | null;
     tone: { mark: string; description: string } | null;
     rootSystem: { root: string; pattern: string } | null;
@@ -73,7 +74,7 @@ interface UniversalWord {
   pronunciation: { ipa: string };
   synonyms: string[];
   antonyms: string[];
-  examples: { source: string; target: string }[];
+  examples: { source: string; target: string; isFigurative: boolean }[];
   falseFriendsWarning: string;
 }
 
@@ -158,12 +159,13 @@ type UdType = ${UD_UNION};
 interface Inflection {
   form: string;               // SOURCE: natural surface including articles/clitics/helpers if needed for that pattern
   glossInTarget: string;      // TARGET only: dominant lexical gloss of that form row — no parentheses, no context-only senses
-  grammarNoteSource: string; // SOURCE only: tense/mood name etc.; add regular/irregular if conventional in that language; empty string if none
+  grammarNoteSource: string; // canonical grammar code (NOM_SG, PAST_PART, PRES_3SG) or "" when none; not natural-language prose
 }
 
 interface ExamplePair {
   source: string;
   target: string;            // same register as source (including profanity)
+  isFigurative: boolean;     // true only for the required final figurative/metaphorical example
 }
 
 interface SenseAlternativesSection {
@@ -182,7 +184,7 @@ interface Root {
   inflections: Inflection[];
   synonyms: string[];          // SOURCE: near-synonyms (close meanings), max 5
   antonyms: string[];
-  examples: ExamplePair[];
+  examples: ExamplePair[];   // if the headword has a common figurative use, the final item MUST be that figurative use
   falseFriendsWarning: string;  // "" if none
 }
 `.trim();

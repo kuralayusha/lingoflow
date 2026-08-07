@@ -51,6 +51,10 @@ import {
   invalidateContextCache,
   isContextCacheInvalidError,
 } from "@/lib/gemini-context-cache";
+import {
+  isTranslateMultiAgentEnabled,
+  runMultiAgentTranslate,
+} from "@/lib/translate-multi-agent";
 import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
 import { buildSourceLangProbeOrder, rankingForClassifyPrompt } from "@/lib/translate-source-lang-ranking";
 import {
@@ -559,74 +563,180 @@ async function handleTranslatePost(request: Request) {
   async function executeTranslateGeminiPipeline(
     pText: string,
     pUser: User,
-    onClassified?: (payload: unknown) => void,
+    onProgress?: (payload: unknown) => void,
   ): Promise<{ next: NextResponse } | { body: Record<string, unknown> }> {
   try {
     const ranking = rankingForClassifyPrompt(
       stats?.source_lang_percentage,
       stats?.source_lang_mix,
     );
-    const unifiedInput = {
-      targetLangCode: targetLang,
-      sourceLangRanking: ranking,
-      preferredSourceLang,
-      targetLangName: displayLangName(targetLang),
-      ...(parentSentence.trim().length > 0
-        ? { parentSentence: parentSentence.trim() }
-        : {}),
-    };
-    logAiPromptSkeleton(buildUnifiedTranslatePromptTemplate(unifiedInput));
-    const unifiedRaw = await generateJsonOnce(
-      "unified",
-      buildUnifiedTranslateResponseSchema(),
-      {
-        staticParams: {
-          targetLangCode: unifiedInput.targetLangCode,
-          targetLangName: unifiedInput.targetLangName,
+    const targetLangName = displayLangName(targetLang);
+    const parentSentenceTrimmed =
+      parentSentence.trim().length > 0 ? parentSentence.trim() : "";
+
+    let classified: ReturnType<typeof normalizeClassifyPayload>;
+    let nested: unknown;
+    let pipelineMode: "unified" | "multi_agent" = "unified";
+
+    if (isTranslateMultiAgentEnabled()) {
+      pipelineMode = "multi_agent";
+      console.log(
+        JSON.stringify({
+          event: "translate_pipeline",
+          mode: "multi_agent",
+          model: modelName,
+        }),
+      );
+      const ma = await runMultiAgentTranslate({
+        admin,
+        ai,
+        modelName,
+        text: pText,
+        targetLangCode: targetLang,
+        targetLangName,
+        sourceLangRanking: ranking,
+        preferredSourceLang,
+        ...(parentSentenceTrimmed
+          ? { parentSentence: parentSentenceTrimmed }
+          : {}),
+        onClassified: (ev) => {
+          const classifierSourceLang = normalizeSourceLangCode(ev.sourceLang);
+          const displaySourceLang =
+            classifierSourceLang.length >= 2
+              ? classifierSourceLang
+              : classifierSourceLang;
+          onProgress?.({
+            ok: true,
+            phase: "classified",
+            sourceLang: displaySourceLang,
+            targetLang,
+            kind: ev.kind,
+            skills: ev.skills,
+            pipeline: "multi_agent",
+          });
         },
-        dynamicPreamble: buildUnifiedTranslateDynamicPreamble(unifiedInput),
-      },
-      pText,
-    );
-    const classified = normalizeClassifyPayload(unifiedRaw.parsed);
+        onProgress: (ev) => onProgress?.(ev),
+      });
+      totalPromptTokens += ma.usage?.promptTokenCount ?? 0;
+      totalCandidateTokens += ma.usage?.candidatesTokenCount ?? 0;
+      totalCachedPromptTokens += ma.usage?.cachedContentTokenCount ?? 0;
+      if (ma.usage?.hasThoughtTokens) {
+        totalThoughtTokens += ma.usage.thoughtTokenCount;
+        hasThoughtTokens = true;
+      }
+      if (ma.usage?.last) lastUsageSnapshot = ma.usage.last;
+
+      if (!ma.ok) {
+        if (ma.error === "invalid_selection") {
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error:
+                  "Seçilen metin anlamlı bir ifade olarak sınıflandırılamadı. Lütfen başka bir metin deneyin.",
+                code: "invalid_selection",
+              },
+              { status: 422, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+        if (ma.error === "parse") {
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Could not parse the response." },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+        return {
+          next: NextResponse.json(
+            {
+              ok: false,
+              error:
+                ma.error === "aggregate_failed"
+                  ? "Invalid analysis response (skill aggregate failed)."
+                  : ma.error === "invalid_chef"
+                    ? "Invalid classification response."
+                    : "Analysis service is unavailable.",
+            },
+            { status: 502, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+      classified = ma.classified;
+      nested = ma.nested;
+    } else {
+      const unifiedInput = {
+        targetLangCode: targetLang,
+        sourceLangRanking: ranking,
+        preferredSourceLang,
+        targetLangName,
+        ...(parentSentenceTrimmed
+          ? { parentSentence: parentSentenceTrimmed }
+          : {}),
+      };
+      logAiPromptSkeleton(buildUnifiedTranslatePromptTemplate(unifiedInput));
+      const unifiedRaw = await generateJsonOnce(
+        "unified",
+        buildUnifiedTranslateResponseSchema(),
+        {
+          staticParams: {
+            targetLangCode: unifiedInput.targetLangCode,
+            targetLangName: unifiedInput.targetLangName,
+          },
+          dynamicPreamble: buildUnifiedTranslateDynamicPreamble(unifiedInput),
+        },
+        pText,
+      );
+      classified = normalizeClassifyPayload(unifiedRaw.parsed);
+      if (!isClassifyResult(classified)) {
+        return {
+          next: NextResponse.json(
+            { ok: false, error: "Invalid classification response." },
+            { status: 502, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+
+      if (!classified.isValid) {
+        return {
+          next: NextResponse.json(
+            {
+              ok: false,
+              error:
+                "Seçilen metin anlamlı bir ifade olarak sınıflandırılamadı. Lütfen başka bir metin deneyin.",
+              code: "invalid_selection",
+            },
+            { status: 422, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+
+      nested = extractAnalysisNested(
+        unifiedRaw.parsed,
+        classified.content_type,
+      );
+      if (
+        nested === undefined ||
+        nested === null ||
+        typeof nested !== "object"
+      ) {
+        return {
+          next: NextResponse.json(
+            {
+              ok: false,
+              error: "Invalid analysis response (missing nested payload).",
+            },
+            { status: 502, headers: getCorsHeaders(request) },
+          ),
+        };
+      }
+    }
+
     if (!isClassifyResult(classified)) {
       return {
         next: NextResponse.json(
           { ok: false, error: "Invalid classification response." },
-          { status: 502, headers: getCorsHeaders(request) },
-        ),
-      };
-    }
-
-    if (!classified.isValid) {
-      return {
-        next: NextResponse.json(
-          {
-            ok: false,
-            error:
-              "Seçilen metin anlamlı bir ifade olarak sınıflandırılamadı. Lütfen başka bir metin deneyin.",
-            code: "invalid_selection",
-          },
-          { status: 422, headers: getCorsHeaders(request) },
-        ),
-      };
-    }
-
-    const nested = extractAnalysisNested(
-      unifiedRaw.parsed,
-      classified.content_type,
-    );
-    if (
-      nested === undefined ||
-      nested === null ||
-      typeof nested !== "object"
-    ) {
-      return {
-        next: NextResponse.json(
-          {
-            ok: false,
-            error: "Invalid analysis response (missing nested payload).",
-          },
           { status: 502, headers: getCorsHeaders(request) },
         ),
       };
@@ -654,13 +764,15 @@ async function handleTranslatePost(request: Request) {
     }
 
     const ct = classified.content_type;
+    /** Multi-agent already streamed `classified` right after chef (before skills). */
     if (
-      ct === "paragraph" ||
-      ct === "sentence" ||
-      ct === "phrase" ||
-      ct === "word"
+      pipelineMode !== "multi_agent" &&
+      (ct === "paragraph" ||
+        ct === "sentence" ||
+        ct === "phrase" ||
+        ct === "word")
     ) {
-      onClassified?.({
+      onProgress?.({
         ok: true,
         phase: "classified",
         sourceLang: displaySourceLang,
@@ -1001,7 +1113,10 @@ async function handleTranslatePost(request: Request) {
     if (admin) {
       await insertAiTokenConsumption(admin, {
         userId: pUser.id,
-        apiPath: "/api/translate",
+        apiPath:
+          pipelineMode === "multi_agent"
+            ? "/api/translate?pipeline=multi_agent"
+            : "/api/translate",
         model: resolvedModel,
         kind: classified.content_type,
         sourceLang: displaySourceLang,
@@ -1024,6 +1139,10 @@ async function handleTranslatePost(request: Request) {
         fromCache: false,
         rawUsageMetadata: lastUsageSnapshot?.rawUsageMetadata ?? null,
       });
+    }
+
+    if (pipelineMode === "multi_agent") {
+      responseBody = { ...responseBody, pipeline: "multi_agent" };
     }
 
     return { body: responseBody };

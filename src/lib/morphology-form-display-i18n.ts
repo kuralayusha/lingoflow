@@ -1,7 +1,8 @@
 import type { VerbAspectTag } from "@/lib/translate-prompts/grammar-contract";
 
 /**
- * Çekim tablosu (Forms) satırındaki üst bilgi: UD tarzı kodlar + Slavic aspect + düzensizlik.
+ * Çekim tablosu (Forms) satırındaki üst bilgi: canonical kodlar + Slavic aspect + düzensizlik.
+ * Modelden NOM_SG / ACC_SG / PAST_PART gibi sabit kodlar bekleriz; UI burada hedef dile mapler.
  * Şimdilik yalnızca `en` ve `tr`; ileride aynı sözlük yapısı JSON/API ile beslenebilir.
  */
 
@@ -65,6 +66,14 @@ const EN_DICT: MorphologyFormUiDictionary = {
     PRES_3SG: "present · 3rd person singular",
     PRES_3: "present · 3rd person singular",
     // İsim / sıfat — killi
+    NOM: "nominative",
+    GEN: "genitive",
+    DAT: "dative",
+    ACC: "accusative",
+    INS: "instrumental",
+    ABL: "ablative",
+    LOC: "locative",
+    VOC: "vocative",
     NOM_SG: "nominative · singular",
     NOM_PL: "nominative · plural",
     GEN_SG: "genitive · singular",
@@ -75,6 +84,8 @@ const EN_DICT: MorphologyFormUiDictionary = {
     ACC_PL: "accusative · plural",
     INS_SG: "instrumental · singular",
     INS_PL: "instrumental · plural",
+    ABL_SG: "ablative · singular",
+    ABL_PL: "ablative · plural",
     LOC_SG: "locative · singular",
     LOC_PL: "locative · plural",
     VOC_SG: "vocative · singular",
@@ -139,6 +150,14 @@ const TR_DICT: MorphologyFormUiDictionary = {
     CONDITIONAL: "şart kipi",
     PRES_3SG: "geniş zaman · 3. tekil",
     PRES_3: "geniş zaman · 3. tekil",
+    NOM: "yalın",
+    GEN: "genitif",
+    DAT: "yönelme",
+    ACC: "belirtme",
+    INS: "birliktelik",
+    ABL: "ayrılma",
+    LOC: "bulunma",
+    VOC: "seslenme",
     NOM_SG: "yalın · tekil",
     NOM_PL: "yalın · çoğul",
     GEN_SG: "genitif (iyelik) · tekil",
@@ -149,6 +168,8 @@ const TR_DICT: MorphologyFormUiDictionary = {
     ACC_PL: "belirtme · çoğul",
     INS_SG: "birliktelik · tekil",
     INS_PL: "birliktelik · çoğul",
+    ABL_SG: "ayrılma · tekil",
+    ABL_PL: "ayrılma · çoğul",
     LOC_SG: "bulunma · tekil",
     LOC_PL: "bulunma · çoğul",
     VOC_SG: "seslenme · tekil",
@@ -220,6 +241,53 @@ function isLikelyUdStyleCode(normalizedKey: string): boolean {
   return /^[A-Z][A-Z0-9_]*$/.test(normalizedKey);
 }
 
+function formatCodeKey(key: string, dict: MorphologyFormUiDictionary): string {
+  const direct = dict.fullLabels[key];
+  if (direct) return direct;
+
+  const segments = key.split("_").filter(Boolean);
+  if (segments.length <= 1) {
+    return dict.fullLabels[key] ?? mapToken(key, dict);
+  }
+
+  return segments.map((s) => mapToken(s, dict)).join(SEP);
+}
+
+function legacyGrammarNoteAlias(raw: string): string {
+  const key = raw
+    .trim()
+    .replace(/[()]/g, "")
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("tr");
+  const aliases: Record<string, string> = {
+    "yalın": "NOM",
+    "yalın hal": "NOM",
+    "yalın hali": "NOM",
+    "çoğul yalın": "NOM_PL",
+    "çoğul yalın hal": "NOM_PL",
+    "çoğul yalın hali": "NOM_PL",
+    "belirtme": "ACC",
+    "belirtme hal": "ACC",
+    "belirtme hali": "ACC",
+    "yönelme": "DAT",
+    "yönelme hal": "DAT",
+    "yönelme hali": "DAT",
+    "ayrılma": "ABL",
+    "ayrılma hal": "ABL",
+    "ayrılma hali": "ABL",
+    "bulunma": "LOC",
+    "bulunma hal": "LOC",
+    "bulunma hali": "LOC",
+    "tamlayan": "GEN",
+    "tamlayan hal": "GEN",
+    "tamlayan hali": "GEN",
+    "ilgi": "GEN",
+    "ilgi hal": "GEN",
+    "ilgi hali": "GEN",
+  };
+  return aliases[key] ?? "";
+}
+
 /** Tek parçayı sözlükten çöz; yoksa olduğu gibi (kısa kodlar küçük harfe) */
 function mapToken(part: string, dict: MorphologyFormUiDictionary): string {
   const u = part.toUpperCase();
@@ -237,20 +305,17 @@ function formatInflectionLabel(raw: string, dict: MorphologyFormUiDictionary): s
   if (!trimmed) return "";
 
   const key = normalizeInflectionLabelKey(trimmed);
-  const direct = dict.fullLabels[key];
-  if (direct) return direct;
+  const direct = formatCodeKey(key, dict);
+  if (dict.fullLabels[key]) return direct;
+
+  const alias = legacyGrammarNoteAlias(trimmed);
+  if (alias) return formatCodeKey(alias, dict);
 
   if (!isLikelyUdStyleCode(key)) {
     return trimmed;
   }
 
-  const segments = key.split("_").filter(Boolean);
-  if (segments.length <= 1) {
-    const one = dict.fullLabels[key] ?? mapToken(key, dict);
-    return one;
-  }
-
-  return segments.map((s) => mapToken(s, dict)).join(SEP);
+  return direct;
 }
 
 function formatAspect(
@@ -274,12 +339,11 @@ function noteAlreadyMentionsIrregular(note: string): boolean {
 }
 
 /**
- * Çekim satırı parantez metni: önce modelin `grammarNoteSource` (kaynak dil metalanguage),
- * yoksa UD `label` + yerelleştirilmiş aspect / düzensizlik.
+ * Çekim satırı parantez metni: önce canonical `label` kodu,
+ * yoksa legacy `grammarNoteSource` + yerelleştirilmiş aspect / düzensizlik.
  *
- * — `grammarNoteSource` doluysa metin olduğu gibi kalır (hedef dil çevirisi yapılmaz;
- *   sözleşme gereği öğrenen kaynak dildeki çekim adını görür). Slavic `aspect` alanı
- *   varsa UI dilinde öne eklenir; `isIrregular` ve notta yoksa yerelleştirilmiş `(irregular)` eklenir.
+ * `grammarNoteSource` eski/serbest metin fallback'i olarak kalır; yeni analizlerde model
+ * NOM_SG / ACC_SG gibi `label` kodları üretir, UI da hedef dile burada mapler.
  */
 export function resolveUniversalInflectionGrammarDisplay(input: {
   label: string;
@@ -292,6 +356,18 @@ export function resolveUniversalInflectionGrammarDisplay(input: {
   const locale = resolveMorphologyFormUiLocale(input.targetLang);
   const base = getMorphologyFormUiDictionary(locale);
   const dict = mergeMorphologyFormUiDictionary(base, input.dictionary);
+
+  const labelDisplay = formatInflectionLabel(input.label, dict);
+  if (labelDisplay) {
+    const parts: string[] = [];
+    const asp = formatAspect(input.aspect, dict);
+    if (asp) parts.push(asp);
+    parts.push(labelDisplay);
+    if (input.isIrregular) {
+      parts.push(irregularDisplay(dict));
+    }
+    return parts.filter((p) => p.length > 0).join(SEP);
+  }
 
   const note = String(input.grammarNoteSource ?? "").trim();
   if (note.length > 0) {

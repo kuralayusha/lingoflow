@@ -32,6 +32,7 @@ Kaynak: `src/extension/` (Side Panel, içerik script’i, service worker, `rende
 - **Önbellek**: `fromCache` iken yenile düğmesi **ikon** (`refresh-cw`), metin yerine `title` / `aria-label`.
 - **Kelime yer imi**: `wordAnalysisId` varsa bookmark; takipte dolu ikon (`POST /api/community`, `DELETE /api/library/entries/:id`).
 - **Oturum**: `logged_out` + “Refresh session”; içerik script’i uygulama sekmesinden `/api/settings` ile `extensionAuthenticated` senkronlar.
+- **TTS (seslendirme)**: Sidepanel çeviri sonuçlarında orijinal metin (source hero / paragraf) ve birincil çeviri kartının yanında speaker ikonu. `POST /api/tts` → Gemini TTS (`gemini-2.5-flash-preview-tts`); aynı anda tek playback; toggle play/stop. Gemini başarısız olursa tarayıcı `speechSynthesis` fallback. Breakdown / page-translate hover tip kapsam dışı.
 
 **Legacy yol**: `sidepanel.ts` içindeki `renderDone()` eski `LearnerAnalysisJson` (`inputType`: word/sentence/multiple) için kullanılır. Kütüphane kelime satırı bazen envelope’a map edilir (`libraryLearnerToSuccessEnvelope`).
 

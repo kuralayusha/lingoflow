@@ -1,5 +1,13 @@
 import { DEFAULT_APP_ORIGIN } from "./config";
 import { lf, lfPreview } from "./ext-logger";
+import {
+  runPageTranslate,
+} from "./page-translate";
+import {
+  initYoutubeSubtitles,
+  isYouTubeWatchPage,
+  runYoutubeSubtitles,
+} from "./youtube-subtitles";
 
 /** Web uygulaması (aynı sekmede) yüklü uzantı sürümünü DOM üzerinden okuyabilsin */
 function publishInstalledExtensionVersion(): void {
@@ -613,6 +621,53 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
     sendResponse({ ok: true });
     return true;
   }
+  if (msg?.type === "START_PAGE_TRANSLATE") {
+    void runPageTranslate().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (msg?.type === "START_YOUTUBE_SUBTITLES") {
+    void runYoutubeSubtitles().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (
+    msg?.type === "PAGE_TRANSLATE_FETCH" &&
+    Array.isArray(msg.sentences)
+  ) {
+    void (async () => {
+      const origin = await getApiOrigin();
+      if (window.location.origin !== origin) {
+        sendResponse({ ok: false, error: "wrong_origin" });
+        return;
+      }
+      try {
+        const res = await fetch(`${origin}/api/translate-page`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            sentences: msg.sentences,
+            ...(typeof msg.targetLang === "string" && msg.targetLang.trim()
+              ? { targetLang: msg.targetLang.trim() }
+              : {}),
+            ...(typeof msg.sourceLang === "string" && msg.sourceLang.trim()
+              ? { sourceLang: msg.sourceLang.trim() }
+              : {}),
+            ...(typeof msg.pageUrl === "string" && msg.pageUrl.trim()
+              ? { pageUrl: msg.pageUrl.trim() }
+              : {}),
+          }),
+        });
+        const json = (await res.json()) as unknown;
+        sendResponse({ ok: true, status: res.status, json });
+      } catch (e) {
+        sendResponse({
+          ok: false,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    })();
+    return true;
+  }
   if (msg?.type === "TRANSLATE_PHOTO_FETCH" && typeof msg.image === "string") {
     void (async () => {
       const origin = await getApiOrigin();
@@ -722,5 +777,9 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
 });
 
 void syncExtensionAuthFromPage();
+
+if (isYouTubeWatchPage() || location.hostname.includes("youtube.com")) {
+  initYoutubeSubtitles();
+}
 
 export {};

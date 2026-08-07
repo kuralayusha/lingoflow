@@ -118,6 +118,11 @@ async function* ndjsonObjectLines(res: Response): AsyncGenerator<Record<string, 
   }
 }
 
+/**
+ * POST /api/translate|translate-photo NDJSON:
+ * classified → meta badge (+ photo extractedText on loading hero); skill_partial ignored;
+ * final body/error last. No progressive skeleton UI.
+ */
 async function consumeNdjsonTranslateResponse(
   res: Response,
   requestId: number,
@@ -133,13 +138,29 @@ async function consumeNdjsonTranslateResponse(
       typeof obj.targetLang === "string" &&
       isEnvelopeKind(obj.kind)
     ) {
-      await chrome.storage.local.set({
+      const extractedText =
+        typeof obj.extractedText === "string" ? obj.extractedText : undefined;
+      const patch: Record<string, unknown> = {
         extensionLastMetaBadgeLabel: metaBadgeFromClassifiedProgress(
           obj.sourceLang,
           obj.targetLang,
           obj.kind,
         ),
-      });
+      };
+      if (extractedText && extractedText.trim().length > 0) {
+        const snap = await chrome.storage.local.get("translateUi");
+        const cur = snap.translateUi as TranslateUiState | undefined;
+        if (cur?.status === "loading") {
+          patch.translateUi = {
+            ...cur,
+            sourceText: extractedText.trim(),
+          } satisfies TranslateUiState;
+        }
+      }
+      await chrome.storage.local.set(patch);
+      continue;
+    }
+    if (obj.phase === "skill_partial") {
       continue;
     }
     lastObject = obj;
@@ -515,6 +536,129 @@ function tabUrlPatterns(origin: string): string[] {
       : null;
   if (alt) patterns.push(`${alt}/*`);
   return patterns;
+}
+
+type PageTranslateBatchResult =
+  | { ok: true; translations: string[] }
+  | { ok: false; error: string };
+
+async function translatePageBatchViaContentTab(
+  origin: string,
+  sentences: string[],
+  targetLang?: string,
+  sourceLang?: string | null,
+  pageUrl?: string | null,
+): Promise<PageTranslateBatchResult | null> {
+  const tabs = await chrome.tabs.query({ url: tabUrlPatterns(origin) });
+  for (const tab of tabs) {
+    if (tab.id === undefined) continue;
+    try {
+      const r = (await chrome.tabs.sendMessage(tab.id, {
+        type: "PAGE_TRANSLATE_FETCH",
+        sentences,
+        targetLang,
+        sourceLang: sourceLang ?? undefined,
+        pageUrl: pageUrl ?? undefined,
+      })) as
+        | { ok?: boolean; status?: number; json?: unknown; error?: string }
+        | undefined;
+      if (!r?.ok) continue;
+      if (r.status === 401) {
+        await chrome.storage.local.set({ extensionAuthenticated: false });
+        return { ok: false, error: "unauthorized" };
+      }
+      const j = r.json as
+        | { ok?: boolean; translations?: string[]; error?: string }
+        | undefined;
+      if (j?.ok && Array.isArray(j.translations)) {
+        return { ok: true, translations: j.translations };
+      }
+      if (typeof j?.error === "string") {
+        return { ok: false, error: j.error };
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+async function translatePageBatch(
+  sentences: string[],
+  pageUrl?: string | null,
+  langOverride?: { targetLang?: string; sourceLang?: string | null },
+): Promise<PageTranslateBatchResult> {
+  const origin = await getApiOrigin();
+  const snap = await chrome.storage.local.get("extensionSettingsPanelCache");
+  const panel = snap.extensionSettingsPanelCache as
+    | { sourceLanguage?: string | null; targetLanguage?: string }
+    | undefined;
+  const targetLang =
+    typeof langOverride?.targetLang === "string" &&
+    langOverride.targetLang.trim()
+      ? langOverride.targetLang.trim()
+      : typeof panel?.targetLanguage === "string" && panel.targetLanguage.trim()
+        ? panel.targetLanguage.trim()
+        : undefined;
+  const sourceLang =
+    langOverride && "sourceLang" in langOverride
+      ? langOverride.sourceLang && String(langOverride.sourceLang).trim()
+        ? String(langOverride.sourceLang).trim()
+        : null
+      : typeof panel?.sourceLanguage === "string" && panel.sourceLanguage.trim()
+        ? panel.sourceLanguage.trim()
+        : null;
+
+  try {
+    const res = await fetchExt(`${origin}/api/translate-page`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sentences,
+        ...(targetLang ? { targetLang } : {}),
+        ...(sourceLang ? { sourceLang } : {}),
+        ...(pageUrl ? { pageUrl } : {}),
+      }),
+    });
+
+    if (res.status === 401) {
+      const via = await translatePageBatchViaContentTab(
+        origin,
+        sentences,
+        targetLang,
+        sourceLang,
+        pageUrl,
+      );
+      if (via) return via;
+      return { ok: false, error: "unauthorized" };
+    }
+
+    const json = (await res.json()) as {
+      ok?: boolean;
+      translations?: string[];
+      error?: string;
+    };
+    if (json.ok && Array.isArray(json.translations)) {
+      return { ok: true, translations: json.translations };
+    }
+    return {
+      ok: false,
+      error: typeof json.error === "string" ? json.error : `http_${res.status}`,
+    };
+  } catch (e) {
+    const via = await translatePageBatchViaContentTab(
+      origin,
+      sentences,
+      targetLang,
+      sourceLang,
+      pageUrl,
+    );
+    if (via) return via;
+    return {
+      ok: false,
+      error: e instanceof Error ? e.message : String(e),
+    };
+  }
 }
 
 /** Açık app sekmesindeki content script ile oturum senkronu (SW’den cookie gitmeyebilir). */
@@ -1801,10 +1945,341 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     })();
     return true;
   }
+  if (
+    message?.type === "PAGE_TRANSLATE_BATCH" &&
+    Array.isArray(message.sentences)
+  ) {
+    void (async () => {
+      const sentences = (message.sentences as unknown[])
+        .filter((s): s is string => typeof s === "string")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (sentences.length === 0) {
+        sendResponse({ ok: false, error: "empty" });
+        return;
+      }
+      const pageUrl =
+        typeof message.pageUrl === "string" && message.pageUrl.trim()
+          ? message.pageUrl.trim()
+          : null;
+      const langOverride: { targetLang?: string; sourceLang?: string | null } =
+        {};
+      if (
+        typeof message.targetLang === "string" &&
+        message.targetLang.trim()
+      ) {
+        langOverride.targetLang = message.targetLang.trim();
+      }
+      if (typeof message.sourceLang === "string") {
+        langOverride.sourceLang = message.sourceLang.trim() || null;
+      }
+      const result = await translatePageBatch(
+        sentences,
+        pageUrl,
+        Object.keys(langOverride).length > 0 ? langOverride : undefined,
+      );
+      if (!result.ok) {
+        const fromYt =
+          typeof pageUrl === "string" && pageUrl.includes("youtube.com");
+        if (fromYt) {
+          console.warn("[youtube_subs] translate-page batch failed", {
+            error: result.error,
+            count: sentences.length,
+            targetLang: langOverride.targetLang,
+            sourceLang: langOverride.sourceLang,
+          });
+          lf.warn("bg", "[youtube_subs] translate-page batch failed", {
+            hata: result.error,
+            count: sentences.length,
+          });
+        }
+      }
+      sendResponse(result);
+    })();
+    return true;
+  }
+  if (message?.type === "YOUTUBE_SUBS_CACHE") {
+    void (async () => {
+      const origin = await getApiOrigin();
+      const op = message.op === "upsert" ? "upsert" : "lookup";
+      const body = {
+        op,
+        videoId: typeof message.videoId === "string" ? message.videoId : "",
+        sourceTrackKey:
+          typeof message.sourceTrackKey === "string"
+            ? message.sourceTrackKey
+            : "",
+        sourceTrackLang:
+          typeof message.sourceTrackLang === "string"
+            ? message.sourceTrackLang
+            : "",
+        mainMode: message.mainMode,
+        mainLang: message.mainLang,
+        secondaryMode: message.secondaryMode,
+        secondaryLang: message.secondaryLang ?? "",
+        sourceCues: Array.isArray(message.sourceCues)
+          ? message.sourceCues
+          : undefined,
+        sourceCuesHash:
+          typeof message.sourceCuesHash === "string"
+            ? message.sourceCuesHash
+            : undefined,
+        cues: Array.isArray(message.cues) ? message.cues : undefined,
+      };
+      try {
+        const res = await fetchExt(`${origin}/api/translate-youtube-subs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (res.status === 401) {
+          console.warn("[youtube_subs] cache unauthorized", { op });
+          sendResponse({ ok: false, error: "unauthorized", hit: false });
+          return;
+        }
+        const json = (await res.json()) as {
+          ok?: boolean;
+          hit?: boolean;
+          sourceCuesHash?: string;
+          cues?: unknown;
+          error?: string;
+          saved?: boolean;
+        };
+        if (op === "lookup") {
+          const hit = json.ok === true && json.hit === true;
+          console.info(
+            `[youtube_subs] cache ${hit ? "HIT" : "MISS"} video_id=${body.videoId}`,
+          );
+          lf.info(
+            "bg",
+            `[youtube_subs] cache ${hit ? "HIT" : "MISS"} video_id=${body.videoId}`,
+            {
+              track: body.sourceTrackKey,
+              mainMode: body.mainMode,
+              secondaryMode: body.secondaryMode,
+            },
+          );
+          sendResponse({
+            ok: json.ok === true,
+            hit,
+            sourceCuesHash: json.sourceCuesHash,
+            cues: json.cues,
+            error: json.error,
+          });
+          return;
+        }
+        sendResponse({
+          ok: json.ok === true,
+          saved: json.saved === true,
+          sourceCuesHash: json.sourceCuesHash,
+          error: json.error,
+        });
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        console.warn("[youtube_subs] cache request failed", { op, error: msg });
+        lf.warn("bg", "[youtube_subs] cache request failed", { hata: msg, op });
+        sendResponse({ ok: false, error: msg, hit: false });
+      }
+    })();
+    return true;
+  }
+  if (message?.type === "YOUTUBE_SUBS_LOG") {
+    const level =
+      message.level === "error"
+        ? "error"
+        : message.level === "info"
+          ? "info"
+          : "warn";
+    const event =
+      typeof message.event === "string" ? message.event : "event";
+    const detail =
+      message.detail && typeof message.detail === "object"
+        ? (message.detail as Record<string, unknown>)
+        : undefined;
+    const line = `[youtube_subs] ${event}`;
+    if (level === "error") {
+      console.error(line, detail ?? {});
+      lf.error("bg", line, detail);
+    } else if (level === "info") {
+      console.info(line, detail ?? {});
+      lf.info("bg", line, detail);
+    } else {
+      console.warn(line, detail ?? {});
+      lf.warn("bg", line, detail);
+    }
+    sendResponse({ ok: true });
+    return true;
+  }
+  if (
+    message?.type === "YOUTUBE_INNERTUBE_PLAYER" &&
+    typeof message.videoId === "string" &&
+    message.videoId.trim()
+  ) {
+    void (async () => {
+      const videoId = message.videoId.trim();
+      const apiKey =
+        typeof message.apiKey === "string" && message.apiKey.trim()
+          ? message.apiKey.trim()
+          : "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8";
+      const endpoint = `https://www.youtube.com/youtubei/v1/player?key=${encodeURIComponent(apiKey)}&prettyPrint=false`;
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-YouTube-Client-Name": "3",
+            "X-YouTube-Client-Version": "20.10.38",
+            "User-Agent":
+              "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip",
+          },
+          body: JSON.stringify({
+            context: {
+              client: {
+                clientName: "ANDROID",
+                clientVersion: "20.10.38",
+                hl: "en",
+                gl: "US",
+              },
+            },
+            videoId,
+          }),
+        });
+        const text = await res.text();
+        if (!res.ok) {
+          console.warn("[youtube_subs] innertube bg http", {
+            status: res.status,
+            body: text.slice(0, 180),
+            videoId,
+          });
+          lf.warn("bg", "[youtube_subs] innertube bg http", {
+            status: res.status,
+            videoId,
+          });
+          sendResponse({
+            ok: false,
+            error: `innertube_http_${res.status}`,
+          });
+          return;
+        }
+        const player = JSON.parse(text) as unknown;
+        console.info("[youtube_subs] innertube bg ok", { videoId });
+        lf.info("bg", "[youtube_subs] innertube bg ok", { videoId });
+        sendResponse({ ok: true, player });
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        console.error("[youtube_subs] innertube bg error", { videoId, msg });
+        lf.error("bg", "[youtube_subs] innertube bg error", {
+          videoId,
+          hata: msg,
+        });
+        sendResponse({ ok: false, error: msg });
+      }
+    })();
+    return true;
+  }
+  if (
+    message?.type === "YOUTUBE_TIMEDTEXT_FETCH" &&
+    typeof message.url === "string" &&
+    message.url.trim()
+  ) {
+    void (async () => {
+      const url = message.url.trim();
+      try {
+        const res = await fetch(url, {
+          credentials: "omit",
+          headers: {
+            "User-Agent":
+              "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip",
+          },
+        });
+        const body = await res.text();
+        console.info("[youtube_subs] timedtext bg fetch", {
+          status: res.status,
+          bodyLen: body.length,
+          url: url.slice(0, 120),
+        });
+        lf.info("bg", "[youtube_subs] timedtext bg fetch", {
+          status: res.status,
+          bodyLen: body.length,
+        });
+        sendResponse({ ok: true, status: res.status, body });
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        console.error("[youtube_subs] timedtext bg error", {
+          msg,
+          url: url.slice(0, 120),
+        });
+        lf.error("bg", "[youtube_subs] timedtext bg error", { hata: msg });
+        sendResponse({ ok: false, error: msg });
+      }
+    })();
+    return true;
+  }
   return undefined;
 });
 
 chrome.commands.onCommand.addListener((command) => {
+  if (command === "youtube-subtitles") {
+    void (async () => {
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      if (!tab?.id) {
+        lf.warn("bg", "Kısayol: aktif sekme yok (youtube-subtitles)", {
+          komut: command,
+        });
+        return;
+      }
+      lf.info("bg", "Kısayol: YouTube altyazı (youtube-subtitles)", {
+        tabId: tab.id,
+      });
+      try {
+        await chrome.tabs.sendMessage(tab.id, {
+          type: "START_YOUTUBE_SUBTITLES",
+        });
+      } catch (e) {
+        lf.warn("bg", "YouTube altyazı: content script yok", {
+          hata: String(e),
+          tabId: tab.id,
+        });
+      }
+    })();
+    return;
+  }
+  if (command === "translate-page") {
+    void (async () => {
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      if (!tab?.id || tab.windowId === undefined) {
+        lf.warn("bg", "Kısayol: aktif sekme yok (translate-page)", {
+          komut: command,
+        });
+        return;
+      }
+      lf.info("bg", "Kısayol: sayfa çevirisi (translate-page)", {
+        tabId: tab.id,
+      });
+      await openSidePanelBestEffort({
+        tabId: tab.id,
+        windowId: tab.windowId,
+      });
+      await chrome.storage.local.set({
+        extensionPanelSurface: "translate",
+      });
+      try {
+        await chrome.tabs.sendMessage(tab.id, { type: "START_PAGE_TRANSLATE" });
+      } catch (e) {
+        lf.warn("bg", "Sayfa çevirisi: content script yok", {
+          hata: String(e),
+          tabId: tab.id,
+        });
+      }
+    })();
+    return;
+  }
   if (command !== "translate-selection") return;
   void (async () => {
     const [tab] = await chrome.tabs.query({

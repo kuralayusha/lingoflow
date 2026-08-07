@@ -51,6 +51,10 @@ import {
   invalidateContextCache,
   isContextCacheInvalidError,
 } from "@/lib/gemini-context-cache";
+import {
+  isTranslateMultiAgentEnabled,
+  runMultiAgentTranslatePhoto,
+} from "@/lib/translate-multi-agent";
 import type { ParagraphAnalysisPayload } from "@/lib/translate-prompts/types";
 import {
   buildSourceLangProbeOrder,
@@ -397,7 +401,7 @@ async function handleTranslatePhotoPost(request: Request) {
 
   async function executePhotoGeminiPipeline(
     pUser: User,
-    onClassified?: (payload: unknown) => void,
+    onProgress?: (payload: unknown) => void,
   ): Promise<{ next: NextResponse } | { body: Record<string, unknown> }> {
     try {
       const ranking = rankingForClassifyPrompt(
@@ -410,19 +414,201 @@ async function handleTranslatePhotoPost(request: Request) {
         preferredSourceLang,
         targetLangName: displayLangName(targetLang),
       };
-      logAiPromptSkeleton(
-        buildUnifiedTranslatePhotoPromptTemplate(photoPromptInput),
-      );
-      const unifiedRaw = await generatePhotoJsonOnce({
-        staticParams: {
-          targetLangCode: photoPromptInput.targetLangCode,
-          targetLangName: photoPromptInput.targetLangName,
-        },
-        dynamicPreamble:
-          buildUnifiedTranslatePhotoDynamicPreamble(photoPromptInput),
-      });
 
-      const classified = normalizeClassifyPayload(unifiedRaw.parsed);
+      let classified: ReturnType<typeof normalizeClassifyPayload>;
+      let nested: unknown;
+      let extractedText: string;
+      let pipelineMode: "unified" | "multi_agent" = "unified";
+
+      if (isTranslateMultiAgentEnabled()) {
+        pipelineMode = "multi_agent";
+        console.log(
+          JSON.stringify({
+            event: "translate_pipeline",
+            mode: "multi_agent_photo",
+            model: modelName,
+          }),
+        );
+        const ma = await runMultiAgentTranslatePhoto({
+          admin,
+          ai,
+          modelName,
+          image: {
+            mimeType: image!.mimeType,
+            base64: image!.base64,
+          },
+          targetLangCode: targetLang,
+          targetLangName: photoPromptInput.targetLangName,
+          sourceLangRanking: ranking,
+          preferredSourceLang,
+          onClassified: (ev) => {
+            const classifierSourceLang = normalizeSourceLangCode(ev.sourceLang);
+            const displaySourceLangEarly =
+              classifierSourceLang.length >= 2
+                ? classifierSourceLang
+                : classifierSourceLang;
+            onProgress?.({
+              ok: true,
+              phase: "classified",
+              sourceLang: displaySourceLangEarly,
+              targetLang,
+              kind: ev.kind,
+              skills: ev.skills,
+              pipeline: "multi_agent",
+              ...(typeof ev.extractedText === "string"
+                ? { extractedText: ev.extractedText }
+                : {}),
+            });
+          },
+          onProgress: (ev) => onProgress?.(ev),
+        });
+        totalPromptTokens += ma.usage?.promptTokenCount ?? 0;
+        totalCandidateTokens += ma.usage?.candidatesTokenCount ?? 0;
+        totalCachedPromptTokens += ma.usage?.cachedContentTokenCount ?? 0;
+        if (ma.usage?.hasThoughtTokens) {
+          totalThoughtTokens += ma.usage.thoughtTokenCount;
+          hasThoughtTokens = true;
+        }
+        if (ma.usage?.last) lastUsageSnapshot = ma.usage.last;
+
+        if (!ma.ok) {
+          if (ma.error === "no_text_in_image" || ma.error === "invalid_selection") {
+            return {
+              next: NextResponse.json(
+                {
+                  ok: false,
+                  error: "No readable text found in the selected region.",
+                  code: "no_text_in_image",
+                },
+                { status: 422, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          if (ma.error === "parse") {
+            return {
+              next: NextResponse.json(
+                { ok: false, error: "Could not parse the response." },
+                { status: 502, headers: getCorsHeaders(request) },
+              ),
+            };
+          }
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error:
+                  ma.error === "aggregate_failed"
+                    ? "Invalid analysis response (skill aggregate failed)."
+                    : ma.error === "invalid_chef"
+                      ? "Invalid classification response."
+                      : "Analysis service is unavailable.",
+              },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+
+        classified = ma.classified;
+        nested = ma.nested;
+        extractedText = (ma.extractedText ?? "").trim();
+        if (extractedText.length === 0) {
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error: "No readable text found in the selected region.",
+                code: "no_text_in_image",
+              },
+              { status: 422, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+        if (extractedText.length > MAX_TEXT_LEN) {
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error: `Extracted text must be at most ${MAX_TEXT_LEN} characters.`,
+              },
+              { status: 413, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+        logTranslateSelectedText(extractedText);
+      } else {
+        logAiPromptSkeleton(
+          buildUnifiedTranslatePhotoPromptTemplate(photoPromptInput),
+        );
+        const unifiedRaw = await generatePhotoJsonOnce({
+          staticParams: {
+            targetLangCode: photoPromptInput.targetLangCode,
+            targetLangName: photoPromptInput.targetLangName,
+          },
+          dynamicPreamble:
+            buildUnifiedTranslatePhotoDynamicPreamble(photoPromptInput),
+        });
+
+        classified = normalizeClassifyPayload(unifiedRaw.parsed);
+        if (!isClassifyResult(classified)) {
+          return {
+            next: NextResponse.json(
+              { ok: false, error: "Invalid classification response." },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+
+        const extractedRaw = extractExtractedSourceText(unifiedRaw.parsed);
+        extractedText = extractedRaw.trim();
+
+        if (!classified.isValid || extractedText.length === 0) {
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error: "No readable text found in the selected region.",
+                code: "no_text_in_image",
+              },
+              { status: 422, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+
+        if (extractedText.length > MAX_TEXT_LEN) {
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error: `Extracted text must be at most ${MAX_TEXT_LEN} characters.`,
+              },
+              { status: 413, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+
+        logTranslateSelectedText(extractedText);
+
+        nested = extractAnalysisNested(
+          unifiedRaw.parsed,
+          classified.content_type,
+        );
+        if (
+          nested === undefined ||
+          nested === null ||
+          typeof nested !== "object"
+        ) {
+          return {
+            next: NextResponse.json(
+              {
+                ok: false,
+                error: "Invalid analysis response (missing nested payload).",
+              },
+              { status: 502, headers: getCorsHeaders(request) },
+            ),
+          };
+        }
+      }
+
       if (!isClassifyResult(classified)) {
         return {
           next: NextResponse.json(
@@ -432,58 +618,8 @@ async function handleTranslatePhotoPost(request: Request) {
         };
       }
 
-      const extractedRaw = extractExtractedSourceText(unifiedRaw.parsed);
-      const extractedText = extractedRaw.trim();
-
-      if (!classified.isValid || extractedText.length === 0) {
-        return {
-          next: NextResponse.json(
-            {
-              ok: false,
-              error: "No readable text found in the selected region.",
-              code: "no_text_in_image",
-            },
-            { status: 422, headers: getCorsHeaders(request) },
-          ),
-        };
-      }
-
-      if (extractedText.length > MAX_TEXT_LEN) {
-        return {
-          next: NextResponse.json(
-            {
-              ok: false,
-              error: `Extracted text must be at most ${MAX_TEXT_LEN} characters.`,
-            },
-            { status: 413, headers: getCorsHeaders(request) },
-          ),
-        };
-      }
-
-      logTranslateSelectedText(extractedText);
-
       const pText = extractedText;
       const fingerprint = contentFingerprint(pText, targetLang);
-
-      const nested = extractAnalysisNested(
-        unifiedRaw.parsed,
-        classified.content_type,
-      );
-      if (
-        nested === undefined ||
-        nested === null ||
-        typeof nested !== "object"
-      ) {
-        return {
-          next: NextResponse.json(
-            {
-              ok: false,
-              error: "Invalid analysis response (missing nested payload).",
-            },
-            { status: 502, headers: getCorsHeaders(request) },
-          ),
-        };
-      }
 
       const classifierSourceLang = normalizeSourceLangCode(
         classified.source_lang,
@@ -505,12 +641,13 @@ async function handleTranslatePhotoPost(request: Request) {
 
       const ct = classified.content_type;
       if (
-        ct === "paragraph" ||
-        ct === "sentence" ||
-        ct === "phrase" ||
-        ct === "word"
+        pipelineMode !== "multi_agent" &&
+        (ct === "paragraph" ||
+          ct === "sentence" ||
+          ct === "phrase" ||
+          ct === "word")
       ) {
-        onClassified?.({
+        onProgress?.({
           ok: true,
           phase: "classified",
           sourceLang: displaySourceLang,
@@ -843,7 +980,10 @@ async function handleTranslatePhotoPost(request: Request) {
       if (admin) {
         await insertAiTokenConsumption(admin, {
           userId: pUser.id,
-          apiPath: "/api/translate-photo",
+          apiPath:
+            pipelineMode === "multi_agent"
+              ? "/api/translate-photo?pipeline=multi_agent"
+              : "/api/translate-photo",
           model: resolvedModel,
           kind: classified.content_type,
           sourceLang: displaySourceLang,
@@ -866,6 +1006,10 @@ async function handleTranslatePhotoPost(request: Request) {
           fromCache: false,
           rawUsageMetadata: lastUsageSnapshot?.rawUsageMetadata ?? null,
         });
+      }
+
+      if (pipelineMode === "multi_agent") {
+        responseBody = { ...responseBody, pipeline: "multi_agent" };
       }
 
       return { body: responseBody };

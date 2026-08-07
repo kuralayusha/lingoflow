@@ -62,8 +62,13 @@ const examplePairSchema: Schema = {
       type: Type.STRING,
       description: "TARGET-language translation for the learner.",
     },
+    isFigurative: {
+      type: Type.BOOLEAN,
+      description:
+        "True only when this example uses the headword figuratively/metaphorically.",
+    },
   },
-  required: ["source", "target"],
+  required: ["source", "target", "isFigurative"],
 };
 
 export function buildUniversalWordBranchSchema(): Schema {
@@ -142,7 +147,11 @@ export function buildUniversalWordBranchSchema(): Schema {
               type: Type.OBJECT,
               properties: {
                 form: { type: Type.STRING },
-                label: { type: Type.STRING },
+                label: {
+                  type: Type.STRING,
+                  description:
+                    "Canonical uppercase grammar code for UI localization, e.g. NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG. Never natural-language prose.",
+                },
                 isIrregular: { type: Type.BOOLEAN },
                 glossInTarget: {
                   type: Type.STRING,
@@ -152,7 +161,7 @@ export function buildUniversalWordBranchSchema(): Schema {
                 grammarNoteSource: {
                   type: Type.STRING,
                   description:
-                    "SOURCE-language metalanguage for the pattern (e.g. Genitive, Dativ as taught for that language).",
+                    'Legacy/free-text fallback only. Prefer "" when label carries the grammar code; never use natural-language case/tense labels here.',
                 },
                 aspect: verbAspectEnum,
               },
@@ -287,6 +296,8 @@ export function buildUniversalWordBranchSchema(): Schema {
       examples: {
         type: Type.ARRAY,
         items: examplePairSchema,
+        description:
+          "Bilingual source/target examples. If the headword has a common figurative/metaphorical use, include exactly one figurative example as the final item with isFigurative=true; otherwise every item has isFigurative=false.",
       },
       falseFriendsWarning: {
         type: Type.STRING,
@@ -522,10 +533,14 @@ export function normalizeUniversalWordPayload(raw: unknown): unknown {
     examples: ex
       .map((item) => {
         if (typeof item !== "object" || item === null) {
-          return { source: "", target: "" };
+          return { source: "", target: "", isFigurative: false };
         }
         const e = item as Record<string, unknown>;
-        return { source: toStr(e.source), target: toStr(e.target) };
+        return {
+          source: toStr(e.source),
+          target: toStr(e.target),
+          isFigurative: Boolean(e.isFigurative),
+        };
       })
       .slice(0, 6),
     falseFriendsWarning:

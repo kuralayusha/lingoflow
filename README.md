@@ -16,6 +16,8 @@
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server-side) |
 | `GEMINI_API_KEY` | Google AI / Gemini API key |
 | `GEMINI_MODEL` | e.g. `gemini-2.5-flash-lite` |
+| `GEMINI_TTS_MODEL` | Optional; default `gemini-2.5-flash-preview-tts` |
+| `GEMINI_TTS_VOICE` | Optional prebuilt voice; default `Kore` |
 | `EXTENSION_ALLOWED_ORIGINS` | Optional CORS; use `*` in development |
 | `NEXT_PUBLIC_APP_URL` | Optional; default `http://localhost:3000` |
 
@@ -33,3 +35,4 @@ The extension calls `http://localhost:3000` by default. You can set `apiOrigin` 
 
 - `GET` / `PATCH` `/api/settings` — `GET` returns `{ ok, targetLanguage, extensionUi }`: `extensionUi` is a flat map of side-panel strings for `targetLanguage` (merged from [src/lib/extension-ui.ts](src/lib/extension-ui.ts) defaults + `extension_ui` row if present). `PATCH` body still `{ targetLanguage }` only.
 - `POST` `/api/translate` — body: `{ "text": "..." }`, response: `{ ok, data }` where `data` is the Language Tutor JSON: `inputType`, `original`, `targetLanguage` (ISO code from settings), `sourceLanguageName` and `targetLanguageName` (human-readable language names, e.g. `English` → `Türkçe`), nested `analysis` (…), `translation`, `examples`. Sentences: `analysis.breakdown` is `{ parts: [{ label, span, segmentTranslation, gloss }] }`.
+- `POST` `/api/tts` — body: `{ "text": "...", "lang?": "en" }` (auth required). Gemini TTS → `audio/wav`. See [docs/EXTENSION_TTS.md](docs/EXTENSION_TTS.md).

@@ -1,11 +1,15 @@
 import type { ExtensionUiLabels } from "../lib/extension-ui";
-import { resolveUniversalInflectionGrammarDisplay } from "../lib/morphology-form-display-i18n";
+import {
+  formatUniversalInflectionGrammarNote,
+  resolveUniversalInflectionGrammarDisplay,
+} from "../lib/morphology-form-display-i18n";
 
 import {
   metaBadgeFromEnvelope,
   type TranslateSuccessEnvelope,
   type TranslateUiState,
 } from "./translate-envelope";
+import { wireTtsButtons } from "./tts-playback";
 
 const BD_SEG_MOD = 6;
 
@@ -144,10 +148,11 @@ function buildWordHeroGrammarHintUniversal(
   return wrap(inner);
 }
 
-/** Sözlük çekimleri: hedef `glossInTarget` + kaynak dilde `grammarNoteSource` (parantez). */
+/** Sözlük çekimleri: hedef `glossInTarget` + canonical grammar code (hedef dile maplenir). */
 function formatDictionaryInflectionTargetHtml(
   glossInTarget: string,
   grammarNoteSource: string,
+  targetLang: string,
 ): string {
   const g = glossInTarget.trim();
   if (!g) return "";
@@ -155,6 +160,12 @@ function formatDictionaryInflectionTargetHtml(
   if (n.startsWith("(") && n.endsWith(")")) {
     n = n.slice(1, -1).trim();
   }
+  n = formatUniversalInflectionGrammarNote({
+    label: n,
+    aspect: null,
+    isIrregular: false,
+    targetLang,
+  });
   if (!n) return escapeHtml(g);
   return `${escapeHtml(g)} <span class="lf-inflection__gram">(${escapeHtml(n)})</span>`;
 }
@@ -206,6 +217,7 @@ function primaryTranslationCard(
   descriptionLine?: string,
   descriptionExtraClass?: string,
   senseSectionsBlock?: string,
+  tts?: { lang: string; playLabel: string; stopLabel: string },
 ): string {
   const v = value.trim();
   if (!v) return "";
@@ -214,6 +226,9 @@ function primaryTranslationCard(
     .filter(Boolean)
     .join(" ");
   const senses = senseSectionsBlock?.trim() ?? "";
+  const ttsBtn = tts
+    ? ttsSpeakButtonHtml(v, tts.lang, tts.playLabel, tts.stopLabel)
+    : "";
   return `
     <section class="surface-card surface-card--translation translation-card">
       <div class="translation-sparkles" aria-hidden="true">
@@ -222,7 +237,10 @@ function primaryTranslationCard(
         <span class="translation-sparkles__star translation-sparkles__star--c">✦</span>
       </div>
       <h2 class="surface-card__title translation-card__label">${escapeHtml(title)}</h2>
-      <p class="translation-card__value">${escapeHtml(v)}</p>
+      <div class="translation-card__value-row">
+        <p class="translation-card__value">${escapeHtml(v)}</p>
+        ${ttsBtn}
+      </div>
       ${desc ? `<p class="${escapeAttr(descClass)}">${escapeHtml(desc)}</p>` : ""}
       ${senses}
     </section>`;
@@ -249,26 +267,24 @@ type BuildUdAnnotatedOpts = {
   pickTitle?: string;
 };
 
-function buildUdAnnotatedHtml(
+export type UdBreakdownPart = {
+  udType: string;
+  originalSpan: string;
+  segmentTranslations: string[];
+  gloss: string;
+  isEmphasis?: boolean;
+  roleLabel?: string;
+};
+
+/** Shared UD annotated span HTML. */
+export function buildUdAnnotatedHtml(
   original: string,
-  parts: {
-    udType: string;
-    originalSpan: string;
-    segmentTranslations: string[];
-    gloss: string;
-    isEmphasis?: boolean;
-    roleLabel?: string;
-  }[],
+  parts: UdBreakdownPart[],
   opts?: BuildUdAnnotatedOpts,
 ): string {
   const pickable = opts?.pickable === true;
-  const pickTitle = (opts?.pickTitle ?? "").trim();
-  const pickAttrs =
-    pickable && pickTitle.length > 0
-      ? ` role="button" tabindex="0" title="${escapeAttr(pickTitle)}"`
-      : pickable
-        ? ` role="button" tabindex="0"`
-        : "";
+  // No native `title` on bd-seg — it blocks the custom breakdown tooltip.
+  const pickAttrs = pickable ? ` role="button" tabindex="0"` : "";
   const pickClass = pickable ? " bd-seg--pickable" : "";
 
   if (!parts.length) return escapeHtml(original);
@@ -300,6 +316,30 @@ function buildUdAnnotatedHtml(
   return chunks.join("");
 }
 
+/** Final-quality breakdown block used by envelope render. */
+export function renderUdBreakdownSectionHtml(opts: {
+  title: string;
+  subhint?: string;
+  sourceText: string;
+  parts: UdBreakdownPart[];
+  pickable?: boolean;
+  pickTitle?: string;
+}): string {
+  const annotated = buildUdAnnotatedHtml(opts.sourceText, opts.parts, {
+    pickable: opts.pickable === true,
+    pickTitle: opts.pickTitle,
+  });
+  const sub = opts.subhint?.trim()
+    ? `<p class="section-subhint muted">${escapeHtml(opts.subhint.trim())}</p>`
+    : "";
+  return `
+    <section class="content-block" data-ma-section="breakdown">
+      <h2 class="section-title">${escapeHtml(opts.title)}</h2>
+      ${sub}
+      <div class="section-body"><p class="text breakdown-annotated">${annotated}</p></div>
+    </section>`;
+}
+
 /** HISTORY_ICON same as sidepanel — refresh row */
 const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
 
@@ -313,6 +353,27 @@ const NAV_BACK_ICON_SVG = `<svg class="nav-back-svg" xmlns="http://www.w3.org/20
 
 /** Lucide bookmark — outline + fill (CSS ile tracked’de gösterim) */
 const BOOKMARK_ICON_SVG = `<svg class="library-bookmark-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path class="library-bookmark-svg__stroke" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path class="library-bookmark-svg__fill" fill="currentColor" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+
+/** Lucide volume-2 — TTS play affordance (no native `title`; aria-label only). */
+const TTS_SPEAKER_ICON_SVG = `<svg class="tts-btn__icon tts-btn__icon--speak" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>`;
+
+const TTS_STOP_ICON_SVG = `<svg class="tts-btn__icon tts-btn__icon--stop" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>`;
+
+const TTS_MAX_ATTR_CHARS = 2000;
+
+export function ttsSpeakButtonHtml(
+  text: string,
+  lang: string,
+  playLabel: string,
+  stopLabel: string,
+): string {
+  const t = text.trim();
+  if (!t) return "";
+  const clipped =
+    t.length > TTS_MAX_ATTR_CHARS ? t.slice(0, TTS_MAX_ATTR_CHARS) : t;
+  const langCode = lang.trim().toLowerCase().slice(0, 8);
+  return `<button type="button" class="tts-btn refresh-analyze-btn refresh-analyze-btn--icon" data-tts-text="${escapeAttr(clipped)}" data-tts-lang="${escapeAttr(langCode)}" data-tts-play-label="${escapeAttr(playLabel)}" data-tts-stop-label="${escapeAttr(stopLabel)}" data-tts-state="idle" aria-label="${escapeAttr(playLabel)}"><span class="tts-btn__spinner" aria-hidden="true"></span>${TTS_SPEAKER_ICON_SVG}${TTS_STOP_ICON_SVG}</button>`;
+}
 
 export function renderResultMetaRow(
   ui: ExtensionUiLabels,
@@ -388,6 +449,11 @@ export function renderTranslateEnvelopeHtml(
       : envelope.targetLang;
 
   const badge = metaBadgeFromEnvelope(envelope);
+  const sourceLang = envelope.sourceLang;
+  const targetLang = envelope.targetLang;
+  const ttsPlay = ui.ttsPlayLabel;
+  const ttsStop = ui.ttsStopLabel;
+  const ttsTarget = { lang: targetLang, playLabel: ttsPlay, stopLabel: ttsStop };
 
   const d = envelope.data as Record<string, unknown>;
 
@@ -407,6 +473,12 @@ export function renderTranslateEnvelopeHtml(
         return `<span class="${cls}" role="button" tabindex="0" data-sent="${enc}" title="${escapeAttr(ui.analyzeSegmentTitle)}">${escapeHtml(s.text)}</span>`;
       })
       .join(" ");
+    const sourceTts = ttsSpeakButtonHtml(
+      selectionText,
+      sourceLang,
+      ttsPlay,
+      ttsStop,
+    );
     return `
       ${renderResultMetaRow(ui, badge, {
         showNavBack,
@@ -414,9 +486,12 @@ export function renderTranslateEnvelopeHtml(
       })}
       <div class="mode-grid mode-grid--paragraph">
         <div class="para-source-paragraph">
-          <p class="para-sentence-flow">${segs}</p>
+          <div class="tts-source-row">
+            <p class="para-sentence-flow">${segs}</p>
+            ${sourceTts}
+          </div>
         </div>
-        ${primaryTranslationCard(ui.sectionTranslation, translation)}
+        ${primaryTranslationCard(ui.sectionTranslation, translation, undefined, undefined, undefined, ttsTarget)}
       </div>`;
   }
 
@@ -432,10 +507,6 @@ export function renderTranslateEnvelopeHtml(
       isEmphasis?: boolean;
       roleLabel?: string;
     }[];
-    const annotated = buildUdAnnotatedHtml(selectionText, parts, {
-      pickable: true,
-      pickTitle: ui.analyzeSegmentTitle,
-    });
     const fpRaw = (d as { fixedPhrases?: unknown }).fixedPhrases;
     const fixedPhrases = Array.isArray(fpRaw)
       ? (fpRaw as { sourceSpan?: string; meaningInTarget?: string }[])
@@ -461,6 +532,12 @@ export function renderTranslateEnvelopeHtml(
               .join("")}</ul>
           </div>
         </section>`;
+    const sourceTts = ttsSpeakButtonHtml(
+      selectionText,
+      sourceLang,
+      ttsPlay,
+      ttsStop,
+    );
     return `
       ${renderResultMetaRow(ui, badge, {
         showNavBack,
@@ -468,15 +545,21 @@ export function renderTranslateEnvelopeHtml(
       })}
       <div class="mode-grid mode-grid--sentence">
         <div class="source-hero source-hero--sentence">
-          <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+          <div class="tts-source-row">
+            <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+            ${sourceTts}
+          </div>
         </div>
-        ${primaryTranslationCard(ui.sectionTranslation, translation)}
+        ${primaryTranslationCard(ui.sectionTranslation, translation, undefined, undefined, undefined, ttsTarget)}
         ${warningBox(ff)}
-        <section class="content-block">
-          <h2 class="section-title">${escapeHtml(ui.sectionBreakdown)}</h2>
-          <p class="section-subhint muted">${escapeHtml(ui.breakdownSubhint)}</p>
-          <div class="section-body"><p class="text breakdown-annotated">${annotated}</p></div>
-        </section>
+        ${renderUdBreakdownSectionHtml({
+          title: ui.sectionBreakdown,
+          subhint: ui.breakdownSubhint,
+          sourceText: selectionText,
+          parts,
+          pickable: true,
+          pickTitle: ui.analyzeSegmentTitle,
+        })}
         ${phrasesBlock}
       </div>`;
   }
@@ -484,6 +567,20 @@ export function renderTranslateEnvelopeHtml(
   if (envelope.kind === "phrase") {
     const literal = String((d as { literalTranslation?: string }).literalTranslation ?? "");
     const idiomatic = String((d as { idiomaticTranslation?: string }).idiomaticTranslation ?? "");
+    const meta = (d as {
+      meta?: {
+        register?: string;
+        emotionalTone?: string;
+        usageContext?: string;
+      };
+    }).meta;
+    const contextBits = [
+      String(meta?.register ?? "").trim(),
+      String(meta?.emotionalTone ?? "").trim(),
+      String(meta?.usageContext ?? "").trim(),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     const breakdown = (d as {
       breakdown?: {
         parts?: unknown[];
@@ -498,11 +595,13 @@ export function renderTranslateEnvelopeHtml(
       gloss: string;
       isEmphasis?: boolean;
     }[];
-    const annotated = buildUdAnnotatedHtml(selectionText, parts, {
-      pickable: true,
-      pickTitle: ui.analyzeSegmentTitle,
-    });
     const ff = String((d as { falseFriendsWarning?: string }).falseFriendsWarning ?? "");
+    const sourceTts = ttsSpeakButtonHtml(
+      selectionText,
+      sourceLang,
+      ttsPlay,
+      ttsStop,
+    );
     return `
       ${renderResultMetaRow(ui, badge, {
         showNavBack,
@@ -510,7 +609,10 @@ export function renderTranslateEnvelopeHtml(
       })}
       <div class="mode-grid mode-grid--phrase">
         <div class="source-hero source-hero--sentence">
-          <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+          <div class="tts-source-row">
+            <p class="source-hero__word">${escapeHtml(selectionText)}</p>
+            ${sourceTts}
+          </div>
         </div>
         ${primaryTranslationCard(
           ui.sectionTranslation,
@@ -518,14 +620,19 @@ export function renderTranslateEnvelopeHtml(
           literal.trim() || undefined,
           literal.trim() ? "translation-card__literal-gloss" : undefined,
           undefined,
+          ttsTarget,
         )}
         ${warningBox(ff)}
+        ${renderUdBreakdownSectionHtml({
+          title: ui.sectionBreakdown,
+          sourceText: selectionText,
+          parts,
+          pickable: true,
+          pickTitle: ui.analyzeSegmentTitle,
+        })}
+        ${sectionCard(ui.sectionPhraseContext, contextBits)}
         ${sectionCard(ui.sectionPhraseTense, breakdown?.tenseAndConjugation ?? "")}
         ${sectionCard(ui.sectionPhrasePrep, breakdown?.prepositionsOrCases ?? "")}
-        <section class="content-block">
-          <h2 class="section-title">${escapeHtml(ui.sectionBreakdown)}</h2>
-          <div class="section-body"><p class="text breakdown-annotated">${annotated}</p></div>
-        </section>
       </div>`;
   }
 
@@ -549,7 +656,7 @@ export function renderTranslateEnvelopeHtml(
   let infl: { form: string; glossInTarget: string; grammarNoteSource: string }[];
   let syn: string[];
   let ant: string[];
-  let examples: { source: string; target: string }[];
+  let examples: { source: string; target: string; isFigurative?: boolean }[];
   let ff: string;
   let morphologyExtras = "";
   let collocations: string[] = [];
@@ -594,7 +701,7 @@ export function renderTranslateEnvelopeHtml(
     syn = Array.isArray(d.synonyms) ? (d.synonyms as string[]) : [];
     ant = Array.isArray(d.antonyms) ? (d.antonyms as string[]) : [];
     examples = Array.isArray(d.examples)
-      ? (d.examples as { source: string; target: string }[])
+      ? (d.examples as { source: string; target: string; isFigurative?: boolean }[])
       : [];
     ff = String(d.falseFriendsWarning ?? "");
 
@@ -617,7 +724,7 @@ export function renderTranslateEnvelopeHtml(
         .filter(Boolean)
         .join("");
       if (rows.length > 0) {
-        morphologyExtras += `<section class="surface-card lf-morph-parts"><h2 class="surface-card__title">Morphemes</h2><table class="lf-mini-table lf-mini-table--3col"><thead><tr><th>Segment</th><th>Type</th><th>Function</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+        morphologyExtras += `<section class="surface-card lf-morph-parts"><h2 class="surface-card__title">Morphemes</h2><div class="lf-table-wrap"><table class="lf-mini-table lf-mini-table--morphemes"><colgroup><col class="lf-mini-table__col-segment"><col class="lf-mini-table__col-type"><col class="lf-mini-table__col-function"></colgroup><thead><tr><th>Segment</th><th>Type</th><th>Function</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
       }
     }
 
@@ -663,8 +770,10 @@ export function renderTranslateEnvelopeHtml(
     ant = Array.isArray((d as { antonyms?: string[] }).antonyms)
       ? (d as { antonyms: string[] }).antonyms
       : [];
-    examples = Array.isArray((d as { examples?: { source: string; target: string }[] }).examples)
-      ? (d as { examples: { source: string; target: string }[] }).examples
+    examples = Array.isArray(
+      (d as { examples?: { source: string; target: string; isFigurative?: boolean }[] }).examples,
+    )
+      ? (d as { examples: { source: string; target: string; isFigurative?: boolean }[] }).examples
       : [];
     ff = String((d as { falseFriendsWarning?: string }).falseFriendsWarning ?? "");
   }
@@ -693,7 +802,11 @@ export function renderTranslateEnvelopeHtml(
       const form = String(x.form ?? "").trim();
       const gloss = String(x.glossInTarget ?? "");
       const gram = String(x.grammarNoteSource ?? "");
-      const targetCell = formatDictionaryInflectionTargetHtml(gloss, gram);
+      const targetCell = formatDictionaryInflectionTargetHtml(
+        gloss,
+        gram,
+        morphologyTargetLangEffective,
+      );
       if (!form) {
         return `<tr><td></td><td class="lf-inflection__target">${targetCell}</td></tr>`;
       }
@@ -709,10 +822,13 @@ export function renderTranslateEnvelopeHtml(
     .map((ex) => {
       const src = String(ex.source ?? "").trim();
       const tgt = String(ex.target ?? "");
+      const figurativeTag = ex.isFigurative
+        ? ` <span class="example-figurative-tag">(mecaz)</span>`
+        : "";
       const srcPick =
         src.length > 0
-          ? `<p class="text lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(src)}">${escapeHtml(src)}</p>`
-          : `<p class="text">${escapeHtml(src)}</p>`;
+          ? `<p class="text lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(src)}">${escapeHtml(src)}${figurativeTag}</p>`
+          : `<p class="text">${escapeHtml(src)}${figurativeTag}</p>`;
       return `<li class="example-item">${srcPick}<p class="example-note muted">${escapeHtml(tgt)}</p></li>`;
     })
     .join("");
@@ -720,7 +836,7 @@ export function renderTranslateEnvelopeHtml(
   const synItems = syn.filter((x) => String(x).trim().length > 0);
   const synSection =
     synItems.length > 0
-      ? `<section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionSynonyms)}</h2><ul class="surface-list">${synItems
+      ? `<section class="surface-card"><h2 class="surface-card__title">${escapeHtml(ui.sectionSynonyms)}</h2><ul class="surface-list surface-list--bulleted">${synItems
           .map(
             (x) =>
               `<li class="lf-word-pickable" role="button" tabindex="0" title="${pickTitle}" data-pick-text="${escapeAttr(String(x).trim())}">${escapeHtml(String(x).trim())}</li>`,
@@ -788,10 +904,13 @@ export function renderTranslateEnvelopeHtml(
     })}
     <div class="mode-grid mode-grid--word lf-word-grid">
       <div class="source-hero source-hero--word">
-        <p class="source-hero__word">${escapeHtml(selectionText)}${heroGramHintHtml}</p>
+        <div class="tts-source-row">
+          <p class="source-hero__word">${escapeHtml(selectionText)}${heroGramHintHtml}</p>
+          ${ttsSpeakButtonHtml(selectionText, sourceLang, ttsPlay, ttsStop)}
+        </div>
         ${pronRow}
       </div>
-      ${primaryTranslationCard(ui.quickGlossTitle, direct, undefined, undefined, senseBlock)}
+      ${primaryTranslationCard(ui.quickGlossTitle, direct, undefined, undefined, senseBlock, ttsTarget)}
       ${warningBox(ff)}
       ${morphologyExtras}
       ${inflTable}
@@ -806,6 +925,8 @@ export function wireTranslateEnvelopeInteractions(
   root: HTMLElement,
   ctx: { selectionText: string; parentSentence?: string },
 ): void {
+  wireTtsButtons(root);
+
   root.querySelector("#refresh-analyze-btn")?.addEventListener("click", () => {
     void chrome.runtime.sendMessage({
       type: "TRANSLATE",

@@ -37,7 +37,7 @@ const inflSchema: Schema = {
     grammarNoteSource: {
       type: Type.STRING,
       description:
-        "SOURCE language ONLY: short inflection/construction name as native learners of the SOURCE language would say it (e.g. \"past simple\", \"present perfect\", \"Präteritum\", \"genitive singular\"). If that language conventionally marks regular vs irregular for this pattern, append it (e.g. \"past tense, irregular\"). Use \"\" only when there is truly no useful label (rare). Never use the TARGET language here.",
+        'Canonical uppercase grammar code for UI localization, e.g. NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG. Use "" only when there is truly no useful label. Never natural-language prose.',
     },
   },
   required: ["form", "glossInTarget", "grammarNoteSource"],
@@ -48,8 +48,13 @@ const exSchema: Schema = {
   properties: {
     source: { type: Type.STRING },
     target: { type: Type.STRING },
+    isFigurative: {
+      type: Type.BOOLEAN,
+      description:
+        "True only when this example uses the headword figuratively/metaphorically.",
+    },
   },
-  required: ["source", "target"],
+  required: ["source", "target", "isFigurative"],
 };
 
 const senseAlternativesSectionSchema: Schema = {
@@ -120,7 +125,7 @@ export function buildDictionaryWordResponseSchema(): Schema {
         type: Type.ARRAY,
         items: exSchema,
         description:
-          "Up to 5 bilingual pairs; target must match source register including profanity (no sanitizing)",
+          "Up to 5 bilingual pairs; target must match source register including profanity (no sanitizing). If the headword has a common figurative/metaphorical use, include exactly one extra/final pair for that use and set isFigurative=true; otherwise all isFigurative=false.",
       },
       falseFriendsWarning: {
         type: Type.STRING,
@@ -191,6 +196,7 @@ export function buildDictionaryWordPrompt(input: {
         "- Prefer **2–8** glosses per POS bucket when many senses exist; trim ultra-rare technical senses.",
         "",
         "Examples when there is no parent: prefer bilingual `examples` that illustrate the **dominant** sense in `directTranslation` (first pairs); you may add at most one contrasting pair for a clearly different major sense if it helps the learner.",
+        "Figurative example rule: if the headword is commonly usable with a figurative/metaphorical meaning in the SOURCE language, `examples` MUST include exactly one figurative bilingual pair as the final item and that item MUST have `isFigurative: true`. Do not invent a figurative use if it is not natural; in that case every item has `isFigurative: false`.",
         "",
       ];
 
@@ -205,7 +211,7 @@ export function buildDictionaryWordPrompt(input: {
     ...contentCompletenessInstructionLines(),
     ...internalConsistencyInstructionLines(),
     "",
-    "Dictionary-only exception to the global \"learner strings in TARGET\" rule: `inflections[].grammarNoteSource` is ALWAYS in the **SOURCE** language (tense/mood names, regular/irregular, etc., as source-language learners expect).",
+    "Dictionary inflection note rule: `inflections[].grammarNoteSource` is a canonical uppercase grammar code for UI localization (NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG, etc.), not source-language or target-language prose.",
     "",
     "Focus headword:",
     '"""',
@@ -216,16 +222,16 @@ export function buildDictionaryWordPrompt(input: {
     "udHeadCategory: coarse universal tag for the headword.",
     "",
     ...directVsMeaningBlock,
-    "Consistency (critical): lemma, synonyms (near-synonyms list), antonyms, examples.source, and inflections.form must all be in the SAME language — the language the headword actually belongs to. `inflections[].grammarNoteSource` is the **only** inflection subfield allowed in source metalanguage (not the target learner language).",
+    "Consistency (critical): lemma, synonyms (near-synonyms list), antonyms, examples.source, and inflections.form must all be in the SAME language — the language the headword actually belongs to. `inflections[].grammarNoteSource` is the only machine-code inflection subfield; do not put natural-language grammar prose there.",
     "If the stated Source code could be wrong, still fill lemma/synonyms/antonyms/examples.source in that true language (match script and vocabulary; do not write English near-synonyms while claiming Vietnamese).",
     "synonyms (near-synonyms) / antonyms: that language only, max 5 each.",
-    "examples: source sentences in SOURCE language; \"target\" column must be ONLY in the learner target language (see ISO above). If the source example is vulgar or insulting, the target example must preserve the same register — do not soften.",
+    "examples: source sentences in SOURCE language; \"target\" column must be ONLY in the learner target language (see ISO above). If the source example is vulgar or insulting, the target example must preserve the same register — do not soften. Each item must include `isFigurative`; when a natural figurative/metaphorical use exists, the final example must be that use with `isFigurative: true`.",
     "falseFriendsWarning: in TARGET language only, or empty.",
     "",
     "inflections (required row shape — follow every time):",
     "- `form` (SOURCE): the **natural surface** learners would see in real text for that inflection — include **articles, auxiliaries, clitics, case-marked determiners, or other obligatory little words** when the language normally writes them with that form (e.g. English progressive: \"is running\" not only \"running\" if that row teaches the tense; French plural noun: \"les chats\" not only \"chats\" when the article is part of the taught pattern). If a bare single word is the normal citation form in that language, bare is OK.",
     "- `glossInTarget` (TARGET): **only** the **dominant dictionary gloss** for that exact `form` for the headword's main sense — faithful denotation, **no** grammar words, **no** parentheses, **no** rare contextual-only readings.",
-    "- `grammarNoteSource` (SOURCE): inflection / construction name in the **SOURCE** language (e.g. \"past simple\", \"present perfect continuous\", \"3rd person singular\", \"genitive\"; Turkish \"geniş zaman\", \"şimdiki zaman\"). If the language has a conventional **regular vs irregular** distinction for this pattern, state it here (e.g. \"irregular verb\"). Use \"\" only when no substantive label exists. **Never** put TARGET-language text in `grammarNoteSource`.",
+    "- `grammarNoteSource`: canonical uppercase grammar code only (e.g. NOM_SG, ACC_SG, DAT_SG, ABL_SG, LOC_SG, GEN_SG, NOM_PL, PAST_PART, PRES_3SG). Never use source-language prose like \"Yalın Hali\" or target-language prose like \"Dative case\". Use \"\" only when no substantive label exists.",
     "- If `form` is vulgar/taboo, `glossInTarget` must match register (same coarse taboo level).",
     "- Include several useful contrasts when the lemma inflects (tenses, imperative, negation, agreement, etc.). Use [] only when the word is genuinely invariable with nothing useful to list.",
     "",
@@ -300,10 +306,14 @@ export function normalizeDictionaryPayload(raw: unknown): unknown {
     examples: ex
       .map((item) => {
         if (typeof item !== "object" || item === null) {
-          return { source: "", target: "" };
+          return { source: "", target: "", isFigurative: false };
         }
         const e = item as Record<string, unknown>;
-        return { source: String(e.source ?? ""), target: String(e.target ?? "") };
+        return {
+          source: String(e.source ?? ""),
+          target: String(e.target ?? ""),
+          isFigurative: Boolean(e.isFigurative),
+        };
       })
       .slice(0, 6),
     falseFriendsWarning:
