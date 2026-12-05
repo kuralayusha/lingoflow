@@ -1113,7 +1113,7 @@ async function handleLibraryBookmarkToggle(root: HTMLElement): Promise<void> {
 
     if (!realId && !optimistic) {
       await patchTranslateWordEnvelope({ libraryTrackedOptimistic: true });
-      const res = await fetch(`${origin}/api/community`, {
+      const res = await fetch(`${origin}/api/library/entries`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

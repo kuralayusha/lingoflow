@@ -6,7 +6,6 @@ import {
   isRecoverableTranslateTableError,
 } from "@/lib/settings-service";
 import {
-  calculateConsecutiveDayStreakFromCalendarDates,
   getCalendarDatesEndingToday,
   getCalendarTodayIso,
   instantToCalendarDate,
@@ -33,17 +32,6 @@ type WordAnalysisRow = {
   id: string;
   term: string;
 };
-
-function calculateStreakDays(rows: TrackedWordRow[], timeZone: string): number {
-  const activeDays = new Set<string>();
-  for (const row of rows) {
-    activeDays.add(instantToCalendarDate(row.created_at, timeZone));
-    if (row.last_reviewed_at) {
-      activeDays.add(instantToCalendarDate(row.last_reviewed_at, timeZone));
-    }
-  }
-  return calculateConsecutiveDayStreakFromCalendarDates(activeDays, timeZone);
-}
 
 /** Last 7 days: per-day count of words added to the library (tracked row created_at only). */
 function calculateLast7DaysLibraryAdditions(rows: TrackedWordRow[], timeZone: string) {
@@ -161,7 +149,6 @@ async function handleDashboardGet(request: Request) {
   const totalTrackedWords = trackedRows.length;
   const masteredWords = trackedRows.filter((row) => row.status === "mastered").length;
 
-  let rankPoint = 0;
   let volumeMetric = totalTrackedWords;
   let averageMastery =
     totalTrackedWords === 0
@@ -172,7 +159,6 @@ async function handleDashboardGet(request: Request) {
         );
 
   if (statsData && !statsErr) {
-    rankPoint = statsData.rank_point;
     volumeMetric = statsData.tracked_words_count;
     averageMastery =
       statsData.tracked_words_count === 0
@@ -182,7 +168,6 @@ async function handleDashboardGet(request: Request) {
           );
   }
 
-  const streakDays = calculateStreakDays(trackedRows, timeZone);
   const weeklyActivity = calculateLast7DaysLibraryAdditions(trackedRows, timeZone);
 
   const recent = trackedRows.slice(0, 5).map((row) => {
@@ -207,7 +192,6 @@ async function handleDashboardGet(request: Request) {
   // log.info("dashboard_get_ok", {
   //   trackedWords: totalTrackedWords,
   //   masteredWords,
-  //   streakDays,
   //   ms: Math.round(performance.now() - started),
   // });
 
@@ -224,8 +208,6 @@ async function handleDashboardGet(request: Request) {
           volume: volumeMetric,
           masteredWords,
           averageMastery,
-          streakDays,
-          rankPoint,
         },
         weeklyActivity,
         recent,

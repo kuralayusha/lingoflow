@@ -32,22 +32,3 @@ export function getCalendarDatesEndingToday(timeZone: string, count: number): st
   }
   return out;
 }
-
-/**
- * Ardışık gün serisi: bugünden geriye doğru, her gün için activeDates'te kayıt var mı.
- */
-export function calculateConsecutiveDayStreakFromCalendarDates(
-  activeDates: Set<string>,
-  timeZone: string,
-  maxDays = 366,
-): number {
-  let streak = 0;
-  let d = DateTime.now().setZone(timeZone).startOf("day");
-  for (let i = 0; i < maxDays; i += 1) {
-    const key = d.toISODate() ?? "";
-    if (!activeDates.has(key)) break;
-    streak += 1;
-    d = d.minus({ days: 1 });
-  }
-  return streak;
-}

@@ -9,8 +9,7 @@
     "build:extension": "node scripts/build-extension.mjs",
     "build:extension-zip": "node scripts/build-extension.mjs --embed-prod && node scripts/zip-extension.mjs",
     "start": "next start",
-    "lint": "eslint",
-    "i18n:sync": "node scripts/sync-i18n.mjs"
+    "lint": "eslint"
   },
   "dependencies": {
     "@google/genai": "^1.50.1",

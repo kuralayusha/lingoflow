@@ -179,7 +179,7 @@ async function handlePost(request: Request) {
   const op = record.op === "upsert" ? "upsert" : "lookup";
 
   const auth = await requireUser(request);
-  if ("error" in auth) return auth.error;
+  if (auth.error) return auth.error;
 
   const modes = parseModes(record);
   if (!modes) {

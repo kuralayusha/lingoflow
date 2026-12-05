@@ -1,8 +1,3 @@
-import type {
-  CommunityFeaturedLeader,
-  CommunityTrendingWord,
-  CommunityWordOfDay,
-} from "@/lib/community-types";
 import { ensureOkEnvelope, fetchJson } from "@/lib/http-client";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 import {
@@ -10,13 +5,6 @@ import {
   translateApiResponseToLearner,
 } from "@/lib/translate-workspace-bridge";
 import type { LibraryEntryListItem } from "@/lib/library-api";
-import type {
-  FlashcardAnswer,
-  FlashcardCardPayload,
-  PoolSource,
-  TrainingSessionSummaryItem,
-} from "@/lib/training-flashcard";
-import type { QuizQuestion, QuizSessionSummaryItem } from "@/lib/training-quiz";
 
 export type SettingsPayload = {
   ok: true;
@@ -29,7 +17,6 @@ export type SettingsPayload = {
   email?: string;
   name?: string;
   timezone?: string;
-  rankPoint?: number;
 };
 
 type DashboardPayload = {
@@ -41,8 +28,6 @@ type DashboardPayload = {
       volume: number;
       masteredWords: number;
       averageMastery: number;
-      streakDays: number;
-      rankPoint: number;
     };
     weeklyActivity: { isoDate: string; value: number }[];
     recent: {
@@ -52,17 +37,6 @@ type DashboardPayload = {
       occurredAt: string;
     }[];
   };
-};
-
-export type CommunityPayload = {
-  featured: CommunityFeaturedLeader[];
-  trending: CommunityTrendingWord[];
-  wordOfDay: CommunityWordOfDay | null;
-};
-
-type CommunityResponse = {
-  ok: true;
-  data: CommunityPayload;
 };
 
 export type LibraryEntriesPayload = {
@@ -96,31 +70,6 @@ type LibraryEntryDetailResponse = {
   data: LibraryEntryDetailPayload;
 };
 
-export type WordAnalysisDetailPayload = {
-  wordAnalysisId: string;
-  term: string;
-  analysis: LearnerAnalysisJson;
-  grammarSchemaVersion: 1 | 2;
-  needsGrammarUpgrade: boolean;
-  canTrack: boolean;
-  isTracking: boolean;
-  trackedEntryId: string | null;
-  trackStatus: "learning" | "mastered" | null;
-};
-
-type WordAnalysisDetailResponse = {
-  ok: true;
-  data: WordAnalysisDetailPayload;
-};
-
-type TrackWordResponse = {
-  ok: true;
-  data: {
-    trackedEntryId: string | null;
-    trackStatus: "learning" | "mastered";
-  };
-};
-
 type PatchBatchResponse = {
   ok: true;
   data: { updated: number } | { deleted: number };
@@ -129,40 +78,6 @@ type PatchBatchResponse = {
 export type TranslatePayload = {
   data: LearnerAnalysisJson;
   fromCache: boolean;
-};
-
-export type FlashcardPoolPayload = {
-  poolSource: PoolSource;
-  cardSourceLang: string;
-  targetLang: string;
-  cards: FlashcardCardPayload[];
-  warning?: string;
-};
-
-type FlashcardPoolResponse = {
-  ok: true;
-  data: FlashcardPoolPayload;
-};
-
-export type FlashcardAnswerPayload = {
-  word_analysis_id: string;
-  was_tracked: boolean;
-  answer: FlashcardAnswer;
-  mastery_before: number | null;
-  mastery_after: number;
-  status: "learning" | "mastered";
-};
-
-type FlashcardAnswerResponse = {
-  ok: true;
-  data: FlashcardAnswerPayload;
-};
-
-type FlashcardCompleteResponse = {
-  ok: true;
-  data: {
-    rankDelta: number;
-  };
 };
 
 type RegisterResponse = {
@@ -224,33 +139,6 @@ export async function getDashboard(): Promise<DashboardPayload["data"]> {
   const okPayload = ensureOkEnvelope<DashboardPayload>(
     payload,
     "Dashboard verileri yüklenemedi.",
-  );
-  return okPayload.data;
-}
-
-export async function getCommunity(): Promise<CommunityPayload> {
-  const payload = await fetchJson<unknown>("/api/community", sessionInit());
-  const okPayload = ensureOkEnvelope<CommunityResponse>(
-    payload,
-    "Topluluk verileri yüklenemedi.",
-  );
-  return okPayload.data;
-}
-
-export async function trackCommunityWord(
-  wordAnalysisId: string,
-): Promise<TrackWordResponse["data"]> {
-  const payload = await fetchJson<unknown>(
-    "/api/community",
-    sessionInit({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ wordAnalysisId }),
-    }),
-  );
-  const okPayload = ensureOkEnvelope<TrackWordResponse>(
-    payload,
-    "Kelime takibe eklenemedi.",
   );
   return okPayload.data;
 }
@@ -325,20 +213,6 @@ export async function getLibraryEntryDetail(
   return okPayload.data;
 }
 
-export async function getWordAnalysisDetail(
-  wordAnalysisId: string,
-): Promise<WordAnalysisDetailPayload> {
-  const payload = await fetchJson<unknown>(
-    `/api/word-analyses/${encodeURIComponent(wordAnalysisId)}`,
-    sessionInit(),
-  );
-  const okPayload = ensureOkEnvelope<WordAnalysisDetailResponse>(
-    payload,
-    "Kelime analizi yüklenemedi.",
-  );
-  return okPayload.data;
-}
-
 export async function translateText(input: {
   text: string;
   targetLanguage: string;
@@ -360,165 +234,6 @@ export async function translateText(input: {
     data: translateApiResponseToLearner(input.text.trim(), payload),
     fromCache: payload.fromCache === true,
   };
-}
-
-export async function getFlashcardPool(input: {
-  poolSource: PoolSource;
-  cardSourceLang: string;
-}): Promise<FlashcardPoolPayload> {
-  const payload = await fetchJson<unknown>(
-    "/api/training/flashcard/pool",
-    sessionInit({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }),
-  );
-  const okPayload = ensureOkEnvelope<FlashcardPoolResponse>(
-    payload,
-    "Kart havuzu yüklenemedi.",
-  );
-  return okPayload.data;
-}
-
-export async function postFlashcardAnswer(input: {
-  wordAnalysisId: string;
-  answer: FlashcardAnswer;
-  poolSource: PoolSource;
-  cardSourceLang: string;
-}): Promise<FlashcardAnswerPayload> {
-  const payload = await fetchJson<unknown>(
-    "/api/training/flashcard/answer",
-    sessionInit({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }),
-  );
-  const okPayload = ensureOkEnvelope<FlashcardAnswerResponse>(
-    payload,
-    "Kart cevabı kaydedilemedi.",
-  );
-  return okPayload.data;
-}
-
-export async function postFlashcardComplete(input: {
-  poolSource: PoolSource;
-  cardSourceLang: string;
-  summary: TrainingSessionSummaryItem[];
-}): Promise<void> {
-  const payload = await fetchJson<unknown>(
-    "/api/training/flashcard/complete",
-    sessionInit({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }),
-  );
-  ensureOkEnvelope<FlashcardCompleteResponse>(
-    payload,
-    "Oturum tamamlanamadı.",
-  );
-}
-
-export type QuizPoolPayload = {
-  poolSource: PoolSource;
-  cardSourceLang: string;
-  targetLang: string;
-  sessionId: string;
-  questions: QuizQuestion[];
-  warning?: string;
-};
-
-type QuizPoolResponse = {
-  ok: true;
-  data: QuizPoolPayload;
-};
-
-export type QuizAnswerPayload = {
-  question_id: string;
-  word_analysis_id: string;
-  was_tracked: boolean;
-  is_correct: boolean;
-  correct_answer: string;
-  selected_answer: string;
-  mastery_before: number | null;
-  mastery_after: number;
-  status: "learning" | "mastered";
-};
-
-type QuizAnswerResponse = {
-  ok: true;
-  data: QuizAnswerPayload;
-};
-
-type QuizCompleteResponse = {
-  ok: true;
-  data: { rankDelta: number; wordsAdded: number };
-};
-
-export async function getQuizPool(input: {
-  poolSource: PoolSource;
-  cardSourceLang: string;
-}): Promise<QuizPoolPayload> {
-  const payload = await fetchJson<unknown>(
-    "/api/training/quiz/pool",
-    sessionInit({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }),
-  );
-  const okPayload = ensureOkEnvelope<QuizPoolResponse>(
-    payload,
-    "Quiz havuzu yüklenemedi.",
-  );
-  return okPayload.data;
-}
-
-export async function postQuizAnswer(input: {
-  questionId: string;
-  selectedAnswer: string;
-  responseTimeMs: number;
-  sessionId: string;
-  poolSource: PoolSource;
-  cardSourceLang: string;
-}): Promise<QuizAnswerPayload> {
-  const payload = await fetchJson<unknown>(
-    "/api/training/quiz/answer",
-    sessionInit({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }),
-  );
-  const okPayload = ensureOkEnvelope<QuizAnswerResponse>(
-    payload,
-    "Quiz cevabı kaydedilemedi.",
-  );
-  return okPayload.data;
-}
-
-export async function postQuizComplete(input: {
-  poolSource: PoolSource;
-  cardSourceLang: string;
-  sessionId: string;
-  summary: QuizSessionSummaryItem[];
-  wordsToAdd?: string[];
-}): Promise<{ rankDelta: number; wordsAdded: number }> {
-  const payload = await fetchJson<unknown>(
-    "/api/training/quiz/complete",
-    sessionInit({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    }),
-  );
-  const okPayload = ensureOkEnvelope<QuizCompleteResponse>(
-    payload,
-    "Oturum tamamlanamadı.",
-  );
-  return okPayload.data;
 }
 
 export async function loginWithPassword(input: {

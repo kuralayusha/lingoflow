@@ -161,7 +161,6 @@ export default function LibraryPage() {
       lastAnchorIndexRef.current = null;
       await queryClient.invalidateQueries({ queryKey: libraryKey });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-      void queryClient.invalidateQueries({ queryKey: ["community"] });
     },
     onError: (error) => {
       setActionError(

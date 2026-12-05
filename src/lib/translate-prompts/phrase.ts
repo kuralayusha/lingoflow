@@ -53,7 +53,7 @@ function collapseConsecutiveDuplicateWords(seg: string): string {
  * "sanki, sanki sanki" gibi anlamsız tekrarları sadeleştirir (virgülle ayrılmış aynı öbekler dahil).
  */
 export function normalizePhraseTranslationField(s: string): string {
-  let t = s.normalize("NFKC").replace(/\s+/g, " ").trim();
+  const t = s.normalize("NFKC").replace(/\s+/g, " ").trim();
   if (!t) return t;
   const segments = t.split(",").map((x) => x.trim()).filter(Boolean);
   if (segments.length === 0) return "";

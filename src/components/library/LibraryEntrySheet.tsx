@@ -1,18 +1,15 @@
 "use client";
 
-import { useAppChrome } from "@/components/providers/AppChromeProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import {
   getLibraryEntryDetail,
-  getWordAnalysisDetail,
   patchLibraryEntriesBatch,
-  trackCommunityWord,
 } from "@/lib/client-api";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 import { queryKeys } from "@/lib/query-keys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Star, X } from "lucide-react";
+import { Star, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -30,8 +27,6 @@ type Props = {
   onClose: () => void;
   /** Kütüphane satırı (`translate_user_tracked_words.id`) */
   trackedEntryId?: string | null;
-  /** Doğrudan analiz (`translate_word_analyses` v0); kütüphane dışı (ör. trend kartları) */
-  wordAnalysisId?: string | null;
 };
 
 type LibraryEntryLabels = Dictionary["libraryEntrySheet"];
@@ -40,8 +35,6 @@ type TrackingInfo = {
   isTracking: boolean;
   trackedEntryId: string | null;
   trackStatus: "learning" | "mastered" | null;
-  /** Yalnızca `wordAnalysisId` akışında; topluluk POST ile eklenebilir kelime mi */
-  canTrack: boolean;
 };
 
 /** Uzantı sidepanel (`sidepanel.css` .section-title + .content-block) ile aynı dil */
@@ -177,14 +170,10 @@ export function LibraryEntrySheet({
   open,
   onClose,
   trackedEntryId = null,
-  wordAnalysisId = null,
 }: Props) {
   const { t, dictionary } = useI18n();
-  const { setSuppressTopBarSearch } = useAppChrome();
   const queryClient = useQueryClient();
   const L = dictionary.libraryEntrySheet;
-  const W = dictionary.communityPage.wordOfDay;
-  const [trackError, setTrackError] = useState<string | null>(null);
   const [expertError, setExpertError] = useState<string | null>(null);
 
   /** Kapama animasyonu bitene kadar DOM'da tutulur */
@@ -194,31 +183,14 @@ export function LibraryEntrySheet({
   const isReducedMotionRef = useRef(false);
 
   const detailQueryKey = useMemo(
-    () =>
-      wordAnalysisId
-        ? queryKeys.wordAnalysisDetail(wordAnalysisId)
-        : trackedEntryId
-          ? queryKeys.libraryEntryDetail(trackedEntryId)
-          : null,
-    [trackedEntryId, wordAnalysisId],
+    () => (trackedEntryId ? queryKeys.libraryEntryDetail(trackedEntryId) : null),
+    [trackedEntryId],
   );
 
   const detailQuery = useQuery({
     queryKey: detailQueryKey ?? ["library-entry-sheet-empty"],
     enabled: open && detailQueryKey !== null,
     queryFn: async () => {
-      if (wordAnalysisId) {
-        const detail = await getWordAnalysisDetail(wordAnalysisId);
-        return {
-          analysis: detail.analysis,
-          trackingInfo: {
-            isTracking: detail.isTracking,
-            trackedEntryId: detail.trackedEntryId,
-            trackStatus: detail.trackStatus,
-            canTrack: detail.canTrack,
-          } satisfies TrackingInfo,
-        };
-      }
       if (!trackedEntryId) {
         throw new Error(t("libraryEntrySheet.errors.loadFailed"));
       }
@@ -229,7 +201,6 @@ export function LibraryEntrySheet({
           isTracking: true,
           trackedEntryId: detail.tracked.id,
           trackStatus: detail.tracked.status,
-          canTrack: false,
         } satisfies TrackingInfo,
       };
     },
@@ -242,37 +213,6 @@ export function LibraryEntrySheet({
       : null;
   const analysis = detailQuery.data?.analysis ?? null;
   const trackingInfo = detailQuery.data?.trackingInfo ?? null;
-
-  const trackWordMutation = useMutation({
-    mutationFn: (analysisId: string) => trackCommunityWord(analysisId),
-    onSuccess: (data) => {
-      setTrackError(null);
-      if (!detailQueryKey) return;
-      queryClient.setQueryData<{
-        analysis: LearnerAnalysisJson;
-        trackingInfo: TrackingInfo | null;
-      }>(detailQueryKey, (prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          trackingInfo: {
-            isTracking: true,
-            trackedEntryId: data.trackedEntryId,
-            trackStatus: data.trackStatus,
-            canTrack: true,
-          },
-        };
-      });
-      void queryClient.invalidateQueries({ queryKey: ["library-entries"] });
-      void queryClient.invalidateQueries({ queryKey: ["community"] });
-      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
-    onError: (err) => {
-      setTrackError(
-        err instanceof Error ? err.message : t("libraryEntrySheet.errors.network"),
-      );
-    },
-  });
 
   const markExpertMutation = useMutation({
     mutationFn: (entryId: string) =>
@@ -294,21 +234,14 @@ export function LibraryEntrySheet({
         };
       });
       void queryClient.invalidateQueries({ queryKey: ["library-entries"] });
-      void queryClient.invalidateQueries({ queryKey: ["community"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
     onError: (err) => {
-      setExpertError(err instanceof Error ? err.message : W.markExpertError);
+      setExpertError(err instanceof Error ? err.message : L.markExpertError);
     },
   });
 
-  const trackBusy = trackWordMutation.isPending;
   const expertBusy = markExpertMutation.isPending;
-  const onTrackWord = useCallback(() => {
-    if (!wordAnalysisId || !trackingInfo?.canTrack || trackingInfo.isTracking) return;
-    setTrackError(null);
-    void trackWordMutation.mutateAsync(wordAnalysisId);
-  }, [wordAnalysisId, trackingInfo, trackWordMutation]);
   const onMarkExpert = useCallback(() => {
     const entryId = trackingInfo?.trackedEntryId;
     if (
@@ -355,20 +288,6 @@ export function LibraryEntrySheet({
       cancelAnimationFrame(id);
     };
   }, [open, mounted]);
-
-  useEffect(() => {
-    if (!open) {
-      setSuppressTopBarSearch(false);
-      return;
-    }
-    const showUntrackedWordChrome =
-      Boolean(wordAnalysisId) &&
-      trackingInfo !== null &&
-      trackingInfo.canTrack &&
-      !trackingInfo.isTracking;
-    setSuppressTopBarSearch(showUntrackedWordChrome);
-    return () => setSuppressTopBarSearch(false);
-  }, [open, wordAnalysisId, analysis, trackingInfo, setSuppressTopBarSearch]);
 
   useEffect(() => {
     if (!open && !mounted) return;
@@ -470,19 +389,6 @@ export function LibraryEntrySheet({
             <>
               {trackingInfo ? (
                 <div className="mb-5 flex flex-wrap items-center gap-3">
-                  {wordAnalysisId &&
-                  trackingInfo.canTrack &&
-                  !trackingInfo.isTracking ? (
-                    <button
-                      type="button"
-                      disabled={trackBusy}
-                      onClick={() => void onTrackWord()}
-                      className="from-primary to-primary-fixed-dim text-on-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-3 text-sm font-bold transition-transform hover:scale-[1.02] disabled:opacity-60 sm:w-auto"
-                    >
-                      <Plus className="h-4 w-4 shrink-0" aria-hidden strokeWidth={2.5} />
-                      {trackBusy ? W.addBusy : W.trackWord}
-                    </button>
-                  ) : null}
                   {trackingInfo.isTracking &&
                   trackingInfo.trackStatus === "learning" &&
                   trackingInfo.trackedEntryId ? (
@@ -493,17 +399,14 @@ export function LibraryEntrySheet({
                       className="border-zinc-700 bg-zinc-800/80 text-zinc-100 hover:bg-zinc-800 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-60 sm:w-auto"
                     >
                       <Star className="h-4 w-4 shrink-0" aria-hidden strokeWidth={2.25} />
-                      {expertBusy ? W.markExpertBusy : W.markExpert}
+                      {expertBusy ? L.markExpertBusy : L.markExpert}
                     </button>
                   ) : null}
                   {trackingInfo.isTracking &&
                   trackingInfo.trackStatus === "mastered" ? (
                     <span className="text-emerald-400/90 text-sm font-semibold">
-                      {W.markExpertDone}
+                      {L.markExpertDone}
                     </span>
-                  ) : null}
-                  {trackError ? (
-                    <span className="text-error w-full text-sm">{trackError}</span>
                   ) : null}
                   {expertError ? (
                     <span className="text-error w-full text-sm">{expertError}</span>

@@ -9,21 +9,7 @@
       "volume": "Wolumen",
       "volumeDescription": "Łączna liczba śledzonych słów",
       "mastery": "Biegłość",
-      "masteryDescription": "Liczba opanowanych słów",
-      "consistency": "Regularność",
-      "streakDays": "{count} dni",
-      "dailyFlowStreak": "Dzienna passa nauki",
-      "status": "Status",
-      "rank": {
-        "beginnerTitle": "Początkujący",
-        "beginnerSubtitle": "Budujesz podstawy języka",
-        "hunterTitle": "Łowca słów",
-        "hunterSubtitle": "Systematycznie poszerzasz słownictwo",
-        "voyagerTitle": "Podróżnik językowy",
-        "voyagerSubtitle": "Przechodzisz przez zaawansowane ścieżki nauki",
-        "masterTitle": "Mistrz języka",
-        "masterSubtitle": "Wyróżniasz się wyjątkową płynnością"
-      }
+      "masteryDescription": "Liczba opanowanych słów"
     },
     "activity": {
       "title": "Aktywność poznawcza",
@@ -38,11 +24,6 @@
         "sat": "SOB",
         "sun": "NIE"
       }
-    },
-    "practice": {
-      "title": "Gotowy, aby zacząć?",
-      "subtitle": "Utrzymaj rytm powtórek dzięki 5-minutowej sesji.",
-      "button": "Rozpocznij 5-minutowe ćwiczenie"
     },
     "feed": {
       "title": "Kanał aktywności",
@@ -138,8 +119,6 @@
     "nav": {
       "dashboard": "Pulpit",
       "library": "Moja biblioteka",
-      "training": "Trening",
-      "community": "Społeczność",
       "settings": "Ustawienia",
       "workspace": "Text desk"
     },
@@ -213,215 +192,9 @@
       "selectCheckbox": "Select: {term}"
     }
   },
-  "trainingPage": {
-    "title": "Sesja flow",
-    "subtitle": "Wybierz źródło i ćwicz fiszkami.",
-    "modal": {
-      "closeAria": "Close",
-      "title": "Which language should the front of the card use?",
-      "subtitle": "The back is shown in your profile target language (e.g. English → Turkish).",
-      "sourceLangLabel": "Source language",
-      "startButton": "Start session"
-    },
-    "sections": {
-      "source": "Source",
-      "mode": "Mode"
-    },
-    "sourceLibrary": {
-      "title": "My library",
-      "description": "Tracked words you haven’t mastered yet."
-    },
-    "sourceGlobal": {
-      "title": "Global",
-      "description": "Random pool from word analyses in the database.",
-      "badgeRandom": "Random"
-    },
-    "modes": {
-      "flashcard": {
-        "title": "Flashcard",
-        "description": "Review with front and back."
-      },
-      "quiz": {
-        "title": "Quiz",
-        "soon": "Coming soon",
-        "description": "Fill in the blank with the correct word."
-      },
-      "writing": {
-        "title": "Writing",
-        "soon": "Coming soon"
-      }
-    },
-    "startSession": "Start session"
-  },
-  "communityPage": {
-    "title": "Społeczność",
-    "subtitle": "Popularne słowa, rankingi i wybrane zestawy.",
-    "wordOfDay": {
-      "badge": "Daily AI Pick",
-      "word": "Ephemeral",
-      "ipa": "/əˈfem(ə)rəl/",
-      "definitionLead": "Lasting for a very short time; fleeting. The beauty of the sunset was ",
-      "definitionEmphasis": "ephemeral",
-      "definitionTail": ", vanishing as quickly as it appeared.",
-      "playSoundAria": "Play pronunciation",
-      "addToLibrary": "Add to Library",
-      "seeUsageGraph": "See Usage Graph",
-      "imageAlt": "Soft morning mist over a calm lake with ethereal light",
-      "trackWord": "Follow",
-      "markExpert": "Mark as mastered",
-      "markExpertBusy": "Saving…",
-      "markExpertDone": "Marked as mastered",
-      "markExpertError": "Could not update status.",
-      "empty": "No word suggestion yet. Try adding words to your library.",
-      "fromLibraryNote": "Picked from your library",
-      "addDone": "Added to your library",
-      "addBusy": "Adding…"
-    },
-    "leaderboard": {
-      "title": "Top Learners",
-      "viewFull": "View Full Rankings",
-      "masteryLine": "Mastery: {words}",
-      "pointsLine": "Rank points: {points}"
-    },
-    "leaders": {
-      "leader1MasteryWords": "2.4k words",
-      "leader2MasteryWords": "2.1k words",
-      "leader3MasteryWords": "1.9k words"
-    },
-    "trending": {
-      "title": "Trending Globally",
-      "subtitle": "Most searched terms in the last 24 hours",
-      "prevAria": "Previous",
-      "nextAria": "Next",
-      "cardLabel": "#{rank} TRENDING",
-      "searchCount1": "12.4k searches",
-      "searchCount2": "9.1k searches",
-      "searchCount3": "8.2k searches",
-      "searchCount4": "7.5k searches",
-      "searchCount5": "6.8k searches",
-      "searchCount6": "5.2k searches",
-      "viewCountLine": "{count} views",
-      "openDetailAria": "View details for “{term}”",
-      "empty": "No view data yet."
-    },
-    "packs": {
-      "sectionTitle": "Curated Flow Packs",
-      "exploreAll": "Explore All Packs",
-      "interviewEnglish": {
-        "title": "Interview English",
-        "words": "120 WORDS",
-        "desc": "Master corporate terminology for top-tier interviews."
-      },
-      "germanA1": {
-        "title": "German A1 Core Verbs",
-        "words": "85 WORDS",
-        "desc": "Essential verbs for daily German conversation."
-      },
-      "tech": {
-        "title": "Tech Terminology",
-        "words": "240 WORDS",
-        "desc": "From AI to Blockchain, master the language of the future."
-      }
-    },
-    "engine": {
-      "label": "LingoFlow Engine:",
-      "status": "OPTIMAL"
-    },
-    "errors": {
-      "loadFailed": "Could not load community."
-    }
-  },
   "common": {
     "dash": "—",
     "loading": "Loading…"
-  },
-  "training": {
-    "flashcard": {
-      "errors": {
-        "invalidSource": "Invalid source. Start again from Training.",
-        "missingCardLang": "Card language is missing.",
-        "poolLoadFailed": "Could not load pool.",
-        "noCards": "No cards to show with these settings.",
-        "networkError": "Network error.",
-        "sessionCompleteFailed": "Could not complete session.",
-        "answerSaveFailed": "Could not save answer."
-      },
-      "loading": {
-        "preparing": "Preparing cards…"
-      },
-      "backToTraining": "Back to Training",
-      "sessionComplete": {
-        "title": "Session complete",
-        "subtitle": "+1 point added to your account. Great work!"
-      },
-      "buttons": {
-        "trainingHome": "Training home",
-        "newPool": "New pool"
-      },
-      "nav": {
-        "back": "Back"
-      },
-      "poolSource": {
-        "library": "Library",
-        "global": "Global"
-      },
-      "card": {
-        "frontLabel": "Front",
-        "backLabel": "Back",
-        "tapToFlip": "Tap to flip",
-        "tapToFlipFront": "Tap to flip to front"
-      },
-      "answers": {
-        "unknown": "Don't know",
-        "known": "Know"
-      }
-    },
-    "quiz": {
-      "errors": {
-        "invalidSource": "Invalid source. Start again from Training.",
-        "missingCardLang": "Card language is missing.",
-        "poolLoadFailed": "Could not load quiz questions.",
-        "noQuestions": "No questions available with these settings.",
-        "networkError": "Network error.",
-        "answerSaveFailed": "Could not save answer."
-      },
-      "loading": {
-        "preparing": "Preparing questions…"
-      },
-      "backToTraining": "Back to Training",
-      "sessionComplete": {
-        "title": "Quiz complete!",
-        "subtitle": "+1 point added to your account. Great work!"
-      },
-      "buttons": {
-        "trainingHome": "Training home",
-        "newSession": "New session",
-        "continue": "Continue",
-        "finish": "Finish"
-      },
-      "nav": {
-        "back": "Back"
-      },
-      "poolSource": {
-        "library": "Library",
-        "global": "Global"
-      },
-      "card": {
-        "hintLabel": "Translation hint",
-        "chooseAnswer": "Choose the correct word"
-      },
-      "result": {
-        "correct": "Correct!",
-        "incorrect": "Incorrect"
-      },
-      "addToLibrary": {
-        "title": "Words you missed",
-        "subtitle": "Would you like to add these words to your library?",
-        "addButton": "Add selected",
-        "skipButton": "Skip",
-        "addingBusy": "Adding…"
-      }
-    }
   },
   "profile": {
     "errors": {
@@ -450,7 +223,11 @@
     "sectionCollocations": "Collocations",
     "sectionExamples": "Examples",
     "sectionPronunciation": "Pronunciation",
-    "quickGlossTitle": "Quick gloss"
+    "quickGlossTitle": "Quick gloss",
+    "markExpert": "Mark as mastered",
+    "markExpertBusy": "Saving…",
+    "markExpertDone": "Marked as mastered",
+    "markExpertError": "Could not update status."
   },
   "workspacePage": {
     "title": "Text desk",

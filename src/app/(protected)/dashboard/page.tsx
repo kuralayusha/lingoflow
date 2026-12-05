@@ -17,13 +17,9 @@ import {
   BookOpen,
   CheckCircle2,
   Download,
-  Flame,
-  Medal,
-  Plus,
   PlusCircle,
   Puzzle,
   Search,
-  Zap,
 } from "lucide-react";
 
 type DashboardData = {
@@ -34,8 +30,6 @@ type DashboardData = {
     volume: number;
     masteredWords: number;
     averageMastery: number;
-    streakDays: number;
-    rankPoint: number;
   };
   weeklyActivity: { isoDate: string; value: number }[];
   recent: {
@@ -101,40 +95,6 @@ export default function DashboardPage() {
     dashboard?.metrics.masteredWords ?? 0,
     { disabled: loading },
   );
-  const animatedStreak = useAnimatedInteger(
-    dashboard?.metrics.streakDays ?? 0,
-    { disabled: loading },
-  );
-
-  const rank = useMemo(() => {
-    if (!dashboard) {
-      return { title: "", subtitle: "" };
-    }
-    const points = dashboard.metrics.rankPoint ?? 0;
-    if (points >= 2000) {
-      return {
-        title: dictionary.dashboard.metrics.rank.masterTitle,
-        subtitle: dictionary.dashboard.metrics.rank.masterSubtitle,
-      };
-    }
-    if (points >= 1000) {
-      return {
-        title: dictionary.dashboard.metrics.rank.voyagerTitle,
-        subtitle: dictionary.dashboard.metrics.rank.voyagerSubtitle,
-      };
-    }
-    if (points >= 300) {
-      return {
-        title: dictionary.dashboard.metrics.rank.hunterTitle,
-        subtitle: dictionary.dashboard.metrics.rank.hunterSubtitle,
-      };
-    }
-    return {
-      title: dictionary.dashboard.metrics.rank.beginnerTitle,
-      subtitle: dictionary.dashboard.metrics.rank.beginnerSubtitle,
-    };
-  }, [dashboard, dictionary.dashboard.metrics.rank]);
-
   function formatRelativeDay(isoDate: string): string {
     const todayIso =
       dashboard?.calendarToday ?? new Date().toISOString().slice(0, 10);
@@ -197,7 +157,7 @@ export default function DashboardPage() {
       ) : null}
 
       <div
-        className={`mb-6 grid grid-cols-1 gap-4 transition-opacity duration-300 sm:mb-8 sm:gap-6 md:grid-cols-2 lg:grid-cols-4 ${
+        className={`mb-6 grid grid-cols-1 gap-4 transition-opacity duration-300 sm:mb-8 sm:gap-6 md:grid-cols-2 ${
           awaitingData ? "opacity-90" : "opacity-100"
         }`}
       >
@@ -265,69 +225,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="glass-panel-shimmer shimmer-card group rounded-2xl p-4 transition-all duration-300 hover:scale-[1.02] sm:p-6">
-          <div className="mb-4 flex items-start justify-between">
-            <Flame
-              className="text-secondary h-7 w-7 fill-secondary/20"
-              aria-hidden
-              strokeWidth={2}
-            />
-            <span className="text-secondary/60 text-[10px] font-bold tracking-widest uppercase">
-              {dictionary.dashboard.metrics.consistency}
-            </span>
-          </div>
-          <div className="min-h-[2.25rem]">
-            {awaitingData ? (
-              <Skeleton
-                className="h-[2.25rem] w-28 max-w-full rounded-md"
-                aria-hidden
-              />
-            ) : (
-              <p className="font-headline text-on-surface text-3xl font-black leading-none">
-                {t("dashboard.metrics.streakDays", {
-                  count: animatedStreak,
-                })}
-              </p>
-            )}
-          </div>
-          <p className="text-on-surface-variant mt-1 text-xs leading-normal">
-            {dictionary.dashboard.metrics.dailyFlowStreak}
-          </p>
-        </div>
-
-        <div className="glass-panel-shimmer shimmer-card group rounded-2xl p-4 transition-all duration-300 hover:scale-[1.02] sm:p-6">
-          <div className="mb-4 flex items-start justify-between">
-            <Medal
-              className="text-primary h-7 w-7"
-              aria-hidden
-              strokeWidth={2}
-            />
-            <span className="text-primary/60 text-[10px] font-bold tracking-widest uppercase">
-              {dictionary.dashboard.metrics.status}
-            </span>
-          </div>
-          {awaitingData ? (
-            <div className="flex min-h-[2.875rem] flex-col gap-1">
-              <Skeleton
-                className="h-7 w-full max-w-[12rem] rounded-md"
-                aria-hidden
-              />
-              <Skeleton
-                className="h-3.5 w-full max-w-[10rem] rounded-md"
-                aria-hidden
-              />
-            </div>
-          ) : (
-            <>
-              <p className="font-headline text-on-surface truncate text-xl font-black leading-tight">
-                {rank.title}
-              </p>
-              <p className="text-on-surface-variant mt-1 text-xs leading-normal">
-                {rank.subtitle}
-              </p>
-            </>
-          )}
-        </div>
       </div>
 
       <div className="border-outline-variant/15 bg-surface-container-low mb-6 flex h-fit max-h-none flex-col gap-4 rounded-[1.5rem] border p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:p-6">
@@ -386,7 +283,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-12 gap-6 lg:gap-8">
-        <div className="col-span-12 overflow-hidden rounded-[1.5rem] bg-surface-container-low p-4 sm:p-6 lg:col-span-8 lg:p-8">
+        <div className="col-span-12 overflow-hidden rounded-[1.5rem] bg-surface-container-low p-4 sm:p-6 lg:col-span-12 lg:p-8">
           <div className="mb-6 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="font-headline text-on-surface text-lg font-bold">
@@ -469,46 +366,6 @@ export default function DashboardPage() {
             })
               : null}
           </div>
-        </div>
-
-        <div className="from-secondary-container group shadow-secondary/10 relative col-span-12 flex min-h-[240px] flex-col overflow-hidden rounded-[1.5rem] bg-gradient-to-br to-[#060e20] p-4 shadow-2xl sm:min-h-[280px] sm:p-6 lg:col-span-4 lg:p-8">
-          <div className="bg-secondary/10 absolute top-0 right-0 h-32 w-32 -translate-y-1/2 translate-x-1/2 blur-3xl" />
-          <div className="relative z-10 shrink-0">
-            <h3 className="font-headline text-on-secondary-container mb-2 text-2xl leading-tight font-black sm:text-3xl">
-              {dictionary.dashboard.practice.title}
-            </h3>
-            <p className="font-body text-secondary/60 max-w-[200px] text-sm">
-              {dictionary.dashboard.practice.subtitle}
-            </p>
-          </div>
-
-          <div
-            className="relative z-[1] flex flex-1 flex-col items-center justify-center py-6"
-            aria-hidden
-          >
-            <div className="pointer-events-none flex items-center justify-center gap-3 sm:gap-5">
-              <Plus
-                className="text-on-secondary-container h-8 w-8 opacity-[0.12] sm:h-10 sm:w-10"
-                strokeWidth={1.5}
-              />
-              <Flame
-                className="text-secondary h-28 w-28 opacity-[0.14] sm:h-36 sm:w-36 md:h-40 md:w-40"
-                strokeWidth={1.15}
-              />
-              <Plus
-                className="text-on-secondary-container h-8 w-8 opacity-[0.12] sm:h-10 sm:w-10"
-                strokeWidth={1.5}
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className="text-on-secondary bg-secondary group-hover:bg-secondary-fixed relative z-10 mt-auto flex w-full shrink-0 items-center justify-center gap-2 rounded-xl py-4 text-sm font-bold transition-all duration-300"
-          >
-            <Zap className="h-5 w-5" aria-hidden strokeWidth={2} />
-            {dictionary.dashboard.practice.button}
-          </button>
         </div>
 
         <div className="col-span-12 rounded-[1.5rem] bg-surface-container-low p-4 sm:p-6 lg:col-span-12 lg:p-8">

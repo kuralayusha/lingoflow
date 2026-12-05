@@ -21,11 +21,10 @@ export type ProfileState = {
   error: string | null;
   displayName: string;
   email: string | null;
-  rankPoint: number;
   /** Profildeki görünen ad (tek alan) */
   name: string;
   targetLanguage: string;
-  /** IANA; streak / günlük grafik için takvim günü */
+  /** IANA; günlük grafik için takvim günü */
   timeZone: string;
 };
 
@@ -34,7 +33,6 @@ const initial: ProfileState = {
   error: null,
   displayName: "",
   email: null,
-  rankPoint: 0,
   name: "",
   targetLanguage: "en",
   timeZone: "UTC",
@@ -97,7 +95,6 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       error: null,
       displayName: display,
       email: typeof d.email === "string" ? d.email : null,
-      rankPoint: typeof d.rankPoint === "number" ? d.rankPoint : 0,
       name,
       targetLanguage: resolvedTargetLanguage,
       timeZone,

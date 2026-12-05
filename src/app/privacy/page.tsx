@@ -65,7 +65,7 @@ export default function PrivacyPage() {
             <SubSection title="Analysis and Learning Data">
               <Paragraph>
                 The texts you translate, the words you analyze, your personal
-                library entries, flashcard progress, and learning statistics.
+                library entries, and learning statistics.
                 This content is tied to your account and is used to power
                 your personalized learning experience.
               </Paragraph>
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
             <List
               items={[
                 "To provide AI-powered language analysis, translation, and grammar explanations.",
-                "To deliver a personalized word library and flashcard learning experience.",
+                "To deliver a personalized word library experience.",
                 "To help you track your progress through learning statistics.",
                 "To keep the service running, debug issues, and prevent abuse.",
                 "To send you important service updates and security notifications.",

@@ -61,7 +61,7 @@ export type TranslateProfileRow = {
   email: string;
   preferred_language: string;
   name: string;
-  /** IANA (örn. Europe/Berlin); takvim günü — streak / grafik. */
+  /** IANA (örn. Europe/Berlin); takvim günü — grafik. */
   timezone: string;
   /** ISO 639-1; null = otomatik kaynak dil algılama */
   source_language: string | null;
@@ -69,14 +69,13 @@ export type TranslateProfileRow = {
   auto_add_to_library: boolean;
 };
 
-/** translate_profile_stats: kullanıcı başına tek satır (rank, takip sayısı, mastery toplamı). */
+/** translate_profile_stats: kullanıcı başına tek satır (takip sayısı, mastery toplamı). */
 export type LangMixJsonEntry = { lang: string; percent: number };
 
 export type TranslateProfileStatsRow = {
   user_id: string;
   tracked_words_count: number;
   mastery_sum: number;
-  rank_point: number;
   /** Çeviri sıklığına göre sıralı yüzdeler (jsonb); null = henüz yok */
   source_lang_percentage: unknown;
   /** Takip edilen kelimelerden: en çok 3 kaynak dil, yüzdeler toplamı ~100 */
@@ -84,38 +83,6 @@ export type TranslateProfileStatsRow = {
   /** Aynı mantıkla hedef çeviri dilleri */
   target_lang_mix: LangMixJsonEntry[] | unknown;
 };
-
-/**
- * rank_point translate_profile_stats’ta tutulur (migration 010+).
- * Eski veritabanları için translate_profiles.rank_point yedek okunur.
- */
-export async function fetchRankPointForUser(
-  supabase: SupabaseClient,
-  userId: string,
-): Promise<number> {
-  const stats = await supabase
-    .from("translate_profile_stats")
-    .select("rank_point")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (!stats.error && stats.data && typeof stats.data.rank_point === "number") {
-    return stats.data.rank_point;
-  }
-
-  const legacy = await supabase
-    .from("translate_profiles")
-    .select("rank_point")
-    .eq("id", userId)
-    .maybeSingle();
-
-  if (!legacy.error && legacy.data) {
-    const rp = (legacy.data as { rank_point?: unknown }).rank_point;
-    if (typeof rp === "number") return rp;
-  }
-
-  return 0;
-}
 
 export async function fetchTranslateProfileRow(
   supabase: SupabaseClient,
@@ -161,7 +128,7 @@ export async function fetchTranslateProfileStatsRow(
   const { data, error } = await supabase
     .from("translate_profile_stats")
     .select(
-      "user_id, tracked_words_count, mastery_sum, rank_point, source_lang_percentage, source_lang_mix, target_lang_mix",
+      "user_id, tracked_words_count, mastery_sum, source_lang_percentage, source_lang_mix, target_lang_mix",
     )
     .eq("user_id", userId)
     .maybeSingle();

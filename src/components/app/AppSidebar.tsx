@@ -3,12 +3,10 @@
 import { useAppChrome } from "@/components/providers/AppChromeProvider";
 import { useI18n } from "@/components/providers/I18nProvider";
 import {
-  Brain,
   Languages,
   LayoutDashboard,
   Library,
   Settings,
-  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -22,15 +20,11 @@ type NavItem = {
     | "/dashboard"
     | "/library"
     | "/workspace"
-    | "/training"
-    | "/community"
     | "/settings";
   labelKey:
     | "appSidebar.nav.dashboard"
     | "appSidebar.nav.library"
     | "appSidebar.nav.workspace"
-    | "appSidebar.nav.training"
-    | "appSidebar.nav.community"
     | "appSidebar.nav.settings";
   Icon: LucideIcon;
 };
@@ -39,14 +33,12 @@ const navItems: NavItem[] = [
   { href: "/dashboard", labelKey: "appSidebar.nav.dashboard", Icon: LayoutDashboard },
   { href: "/library", labelKey: "appSidebar.nav.library", Icon: Library },
   { href: "/workspace", labelKey: "appSidebar.nav.workspace", Icon: Languages },
-  { href: "/training", labelKey: "appSidebar.nav.training", Icon: Brain },
-  { href: "/community", labelKey: "appSidebar.nav.community", Icon: Users },
   { href: "/settings", labelKey: "appSidebar.nav.settings", Icon: Settings },
 ];
 
 const iconClass = "h-[22px] w-[22px] shrink-0";
 
-/** Alt rota (örn. /training/...) iken üst sekmenin aktif sayılması */
+/** Alt rota (örn. /library/...) iken üst sekmenin aktif sayılması */
 function isNavActive(pathname: string, href: string): boolean {
   if (pathname === href) return true;
   if (href !== "/" && pathname.startsWith(`${href}/`)) return true;

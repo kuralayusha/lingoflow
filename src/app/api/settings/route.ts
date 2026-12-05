@@ -78,7 +78,6 @@ async function handleSettingsGet(request: Request) {
                 email: user.email ?? "",
                 name: "",
                 timezone: "UTC",
-                rankPoint: 0,
                 extensionUi,
                 profileSyncFailed: true,
               },
@@ -109,7 +108,6 @@ async function handleSettingsGet(request: Request) {
                   email: user.email ?? "",
                   name: "",
                   timezone: "UTC",
-                  rankPoint: 0,
                   extensionUi,
                   profileSyncFailed: true,
                 },
@@ -136,7 +134,6 @@ async function handleSettingsGet(request: Request) {
                   email: user.email ?? "",
                   name: "",
                   timezone: "UTC",
-                  rankPoint: 0,
                   extensionUi,
                   profileSyncFailed: true,
                 },
@@ -154,7 +151,6 @@ async function handleSettingsGet(request: Request) {
 
           const { data: stats, error: statsErr } =
             await fetchTranslateProfileStatsWithEnsure(supabase, user.id);
-          let rankPoint = 0;
           if (statsErr) {
             if (isRecoverableTranslateTableError(statsErr)) {
               // log.warn("settings_stats_unavailable_degraded", {
@@ -163,8 +159,6 @@ async function handleSettingsGet(request: Request) {
             } else {
               throw statsErr;
             }
-          } else {
-            rankPoint = stats?.rank_point ?? 0;
           }
 
           // log.info("settings_get_ok", {
@@ -182,7 +176,6 @@ async function handleSettingsGet(request: Request) {
               email: profile.email,
               name: profile.name,
               timezone: profile.timezone ?? "UTC",
-              rankPoint,
               extensionUi,
             },
             { headers: getCorsHeaders(request) },
