@@ -1,7 +1,7 @@
 import { UpdatePasswordForm } from "@/components/auth/UpdatePasswordForm";
 
 export const metadata = {
-  title: "Parola Sıfırla · LingoFlow AI",
+  title: "Reset Password · LingoFlow AI",
 };
 
 export default function UpdatePasswordPage() {

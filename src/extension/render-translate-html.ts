@@ -13,7 +13,7 @@ import { wireTtsButtons } from "./tts-playback";
 
 const BD_SEG_MOD = 6;
 
-/** Aynı kelime yer imi: yeni tıklama önceki fetch’i iptal eder */
+/** Bookmark for the same word: a new click aborts the previous fetch */
 const bookmarkToggleAbortByWordAnalysisId = new Map<string, AbortController>();
 
 function cloneTranslateUiForRollback(prev: TranslateUiState): TranslateUiState {
@@ -59,7 +59,7 @@ function escapeAttr(s: string): string {
     .replace(/\r?\n/g, " ");
 }
 
-/** UD coarse POS → küçük sözlük kısaltması (kahraman satırı). */
+/** UD coarse POS → short dictionary abbreviation (hero line). */
 const UD_POS_TO_ABBREV: Record<string, string> = {
   NOUN: "n.",
   VERB: "v.",
@@ -83,7 +83,7 @@ function udPosToAbbrev(posRaw: string): string {
   return UD_POS_TO_ABBREV[u] ?? "?";
 }
 
-/** Seçili kelimenin yanında: (n.) veya (n., die) — POS kısaltması + isteğe bağlı artikel (eski sözlük gövdesi). */
+/** Next to the selected word: (n.) or (n., die) — POS abbreviation + optional article. */
 function buildWordHeroGrammarHintHtml(posRaw: string, articleTrimmed: string): string {
   const abbr = udPosToAbbrev(posRaw);
   const inner =
@@ -93,7 +93,7 @@ function buildWordHeroGrammarHintHtml(posRaw: string, articleTrimmed: string): s
   return `<span class="source-hero__gram-hint muted small"> (${escapeHtml(inner)})</span>`;
 }
 
-/** Tipolojiye göre kahraman satırı: fusional → artikel/cinsiyet; agglutinative → yalnız POS; isolating → ton. */
+/** Hero line by typology: fusional → article/gender; agglutinative → POS only; isolating → tone. */
 function buildWordHeroGrammarHintUniversal(
   posRaw: string,
   typologyTag: string,
@@ -140,7 +140,7 @@ function buildWordHeroGrammarHintUniversal(
     return wrap(inner);
   }
 
-  /** Boş / bilinmeyen typology: artikel veya cinsiyet; yoksa ton (Çince cache’inde etiket eksikse) */
+  /** Empty / unknown typology: article or gender; else tone (when tags are missing in cached Chinese entries) */
   const sec = fusionalSecond();
   const tone = toneLine();
   const second = sec.length > 0 ? sec : tone;
@@ -148,7 +148,7 @@ function buildWordHeroGrammarHintUniversal(
   return wrap(inner);
 }
 
-/** Sözlük çekimleri: hedef `glossInTarget` + canonical grammar code (hedef dile maplenir). */
+/** Dictionary forms: `glossInTarget` + canonical grammar code (mapped to the target language). */
 function formatDictionaryInflectionTargetHtml(
   glossInTarget: string,
   grammarNoteSource: string,
@@ -346,12 +346,12 @@ const HISTORY_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org
 /** Lucide camera — foto modu (history butonunun solunda) */
 const PHOTO_MODE_ICON_SVG = `<svg class="photo-mode-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
 
-/** Lucide refresh-cw — tamamlanmış çeviri görünürken “yeniden analiz” (önbellekten veya taze) */
+/** Lucide refresh-cw — "re-analyze" while a finished translation is shown (cache or fresh) */
 const REFRESH_ANALYZE_ICON_SVG = `<svg class="refresh-analyze-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>`;
 
 const NAV_BACK_ICON_SVG = `<svg class="nav-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
 
-/** Lucide bookmark — outline + fill (CSS ile tracked’de gösterim) */
+/** Lucide bookmark — outline + fill (shown via CSS when tracked) */
 const BOOKMARK_ICON_SVG = `<svg class="library-bookmark-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path class="library-bookmark-svg__stroke" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path class="library-bookmark-svg__fill" fill="currentColor" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
 
 /** Lucide volume-2 — TTS play affordance (no native `title`; aria-label only). */
@@ -380,13 +380,13 @@ export function renderResultMetaRow(
   badgeLabel: string,
   opts: {
     showNavBack?: boolean;
-    /** false: yükleme gibi çeviri yokken meta satırında yenile düğmesini gizle (varsayılan: göster) */
+    /** false: hide the refresh button in the meta row when there is no translation, e.g. loading (default: show) */
     showRefreshAnalyze?: boolean;
     anchor?: { selectionText: string; parentSentence?: string };
     libraryBookmark?: {
       wordAnalysisId: string;
       trackedEntryId: string | null;
-      /** Sunucu id’si yokken POST beklerken dolu yer imi görünümü */
+      /** Filled bookmark look while the POST is pending and there is no server id */
       optimisticTracked?: boolean;
       trackTitle: string;
       untrackTitle: string;
@@ -437,8 +437,8 @@ export function renderTranslateEnvelopeHtml(
   ui: ExtensionUiLabels,
   showNavBack = false,
   /**
-   * Forms satırı morfoloji etiketleri (mapper / düzensiz parantezi): uzantı ayarlarındaki öğrenen hedef dili.
-   * Verilmez veya boşsa `envelope.targetLang` kullanılır.
+   * Forms row morphology labels (mapper / irregular parenthetical): learner target language from settings.
+   * Falls back to `envelope.targetLang` when missing or empty.
    */
   morphologyUiTargetLang?: string,
 ): string {
@@ -462,7 +462,7 @@ export function renderTranslateEnvelopeHtml(
     const sentences = Array.isArray((d as { sentences?: unknown }).sentences)
       ? ((d as { sentences: { text: string }[] }).sentences)
       : [];
-    /** Yan yana cümleler: 6 farklı ana renk döngüsü; 7. cümleden itibaren aynı indeks + repeat (kesik çizgi / ton). */
+    /** Parallel sentences: cycle of 6 colors; from the 7th the index repeats with a dashed tone. */
     const PARA_SENTENCE_HUE_COUNT = 6;
     const segs = sentences
       .map((s, i) => {
@@ -646,7 +646,7 @@ export function renderTranslateEnvelopeHtml(
   let pronunciationRule: string;
   let posForHero = "";
   let genderArticle = "";
-  /** Evrensel kelime: genderInfo.gender (MASCULINE …) — fusional ikinci parça yedeği */
+  /** Universal word: genderInfo.gender (MASCULINE …) — fallback for the fusional second part */
   let heroGenderLexical = "";
   let wordTypologyTag = "";
   let heroToneMark = "";
@@ -874,7 +874,7 @@ export function renderTranslateEnvelopeHtml(
     typeof envelope.wordAnalysisId === "string" ? envelope.wordAnalysisId.trim() : "";
   const rawRecord =
     typeof envelope.recordId === "string" ? envelope.recordId.trim() : "";
-  /** Global kelime önbelleği yanıtlarında recordId ile wordAnalysisId aynı v0 satırıdır; bazı istemcilerde yalnız biri gelebilir. */
+  /** For global cache responses recordId and wordAnalysisId are the same v0 row; some clients only get one. */
   const waId =
     rawWa.length > 0
       ? rawWa
@@ -943,11 +943,11 @@ export function wireTranslateEnvelopeInteractions(
     anchor instanceof HTMLElement ? anchor.dataset.parent?.trim() ?? "" : "";
   const anchorSelection =
     anchor instanceof HTMLElement ? anchor.dataset.selection?.trim() ?? "" : "";
-  /** Paragraf chip’i: üst metin paragraf bağlamı */
+  /** Paragraph chip: parent text is the paragraph context */
   const fullPara = anchorParent || ctx.selectionText;
   /**
-   * Kelime / segment / kalıp tıklaması: kaynak dil için tam cümle bağlamı.
-   * data-selection = analiz edilen cümle (cümle modunda bütün cümle).
+   * Word / segment / phrase click: full sentence context in the source language.
+   * data-selection = the analyzed sentence (the whole sentence in sentence mode).
    */
   const contextSentenceForDrill = anchorSelection || ctx.selectionText.trim();
 
@@ -1072,7 +1072,7 @@ async function handleLibraryBookmarkToggle(root: HTMLElement): Promise<void> {
   const realId = realIdRaw.length > 0 ? realIdRaw : "";
   const optimistic = env.libraryTrackedOptimistic === true;
 
-  /** POST beklerken ikinci tıklama: sadece beklemede kaldır, fetch’i iptal et */
+  /** Second click while the POST is pending: just clear the pending state and abort the fetch */
   if (optimistic && !realId) {
     bookmarkToggleAbortByWordAnalysisId.get(wa)?.abort();
     bookmarkToggleAbortByWordAnalysisId.delete(wa);

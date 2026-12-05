@@ -2,7 +2,7 @@
 
 import NextTopLoader from "nextjs-toploader";
 
-/** `--lf-secondary` / Tailwind `secondary` ile hizalı App Router navigasyon çizgisi */
+/** App Router navigation bar aligned with `--lf-secondary` / Tailwind `secondary` */
 export function NavigationTopLoader() {
   return (
     <NextTopLoader

@@ -11,29 +11,29 @@ export function HeroSection() {
         <div className="border-outline-variant/10 bg-surface-container-low mb-6 inline-flex max-w-[95%] items-center gap-2 rounded-full border px-3 py-1.5 sm:mb-8 sm:px-4">
           <span className="bg-tertiary h-2 w-2 rounded-full" />
           <span className="font-label text-primary text-xs uppercase tracking-widest">
-            Gördüğünü Anla, Anladığını Unutma.
+            Understand What You See, Remember What You Understand.
           </span>
         </div>
         <h1 className="font-headline text-on-surface mb-5 text-3xl leading-[1.12] font-bold tracking-tighter sm:mb-6 sm:text-5xl md:text-6xl lg:text-7xl">
-          Dil Öğrenimini{" "}
-          <span className="text-secondary italic">Akışa</span> Bırakın
+          Let Language Learning{" "}
+          <span className="text-secondary italic">Flow</span>
         </h1>
         <p className="font-body text-on-surface-variant mx-auto mb-10 max-w-2xl text-base leading-relaxed sm:mb-12 sm:text-lg md:text-xl">
-          Tarayıcınızda seçtiğiniz her kelime, AI ile anında hayat bulsun.
-          Bağlamı anlayan, hafızayı güçlendiren yeni nesil asistanınız.
+          Bring every word you select in the browser to life with AI.
+          An assistant that understands context and supports memory.
         </p>
         <div className="flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
           <a
             href={chromeHref}
             className="font-headline text-on-secondary-fixed shadow-[0_0_30px_rgba(210,187,255,0.2)] hover:scale-105 animate-pulse-slow rounded-xl bg-gradient-to-r from-secondary to-secondary-gradient-end px-6 py-3.5 text-center text-sm font-bold transition-transform sm:px-8 sm:py-4 sm:text-base"
           >
-            Chrome&apos;a Ücretsiz Ekle
+            Add to Chrome for Free
           </a>
           <Link
             href="/settings"
             className="font-headline text-primary border-outline-variant/20 bg-surface-container-high hover:bg-surface-bright rounded-xl border px-6 py-3.5 text-center text-sm font-bold transition-all sm:px-8 sm:py-4 sm:text-base"
           >
-            Ayarları Aç
+            Open Settings
           </Link>
         </div>
 
@@ -74,13 +74,13 @@ export function HeroSection() {
                   Cognitive Flow
                 </h3>
                 <p className="text-on-surface-variant mb-4 text-xs italic">
-                  Bilişsel Akış
+                  Cognitive Flow
                 </p>
                 <div className="space-y-3">
                   <div className="border-outline-variant/5 bg-surface-container-highest/40 rounded-lg border p-2.5">
                     <p className="font-body text-on-surface text-xs leading-tight">
-                      Zihnin bir aktiviteye tam olarak odaklandığı ve bu süreçten
-                      keyif aldığı durum.
+                      The state in which the mind is fully focused on an activity
+                      and enjoys the process.
                     </p>
                   </div>
                   <button
@@ -92,7 +92,7 @@ export function HeroSection() {
                       aria-hidden
                       strokeWidth={2}
                     />
-                    Hafızaya Kaydet
+                    Save to Memory
                   </button>
                 </div>
               </div>

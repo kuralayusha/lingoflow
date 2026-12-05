@@ -84,7 +84,7 @@ export function AppTopBar() {
               <Menu className="h-6 w-6" aria-hidden strokeWidth={2} />
             )}
           </button>
-          {/* Üst çubuk araması geçici kapalı
+          {/* Top bar search temporarily disabled
           {suppressTopBarSearch ? null : (
             <div className="group relative w-full max-w-md">
               <Search

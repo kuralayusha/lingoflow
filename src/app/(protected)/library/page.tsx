@@ -103,7 +103,7 @@ export default function LibraryPage() {
   const [sheetTrackedId, setSheetTrackedId] = useState<string | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  /** Son tek tıklanan satır indeksi (Shift+aralık seçiminin başlangıcı). */
+  /** Index of the last single-clicked row (start of a Shift range selection). */
   const lastAnchorIndexRef = useRef<number | null>(null);
   const libraryKey = queryKeys.libraryEntries({
     sourceLang,

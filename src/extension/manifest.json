@@ -2,15 +2,15 @@
   "manifest_version": 3,
   "name": "LingoFlow Translate",
   "version": "0.1.9",
-  "description": "v0.1.9: YouTube subs — native CC hide ve konum sync geri alındı; yalnız font boyutu match; v0.1.8: YouTube subs — match native caption font/size/position (.ytp-caption-*), hide native CC while overlay active; v0.1.7: YouTube subs overlay — hide control panel in fullscreen, autohide chrome bottom offset, main line yellow; v0.1.6: YouTube subs — modal main/secondary (Original|lang|Off), opaque pill overlay (shadow), video cue-set DB cache, gloss … hang fix + gloss_* logs; v0.1.5: YouTube subs — ANDROID innertube timedtext (WEB empty/PoToken), XML+json3 parse, [youtube_subs] fail logs + badge reasons; v0.1.4: YouTube dual-line learning subtitles (Alt+Shift+Y / Subtitles) — study+native overlay, word gloss, floating toggles; v0.1.3: Sidepanel page-translate progress banner kaldırıldı (progress yalnızca sayfada); v0.1.2: Sidepanel TTS — Gemini speech (orijinal + çeviri speaker toggle); v0.1.1: Page translate floating toggles (original/translation + hover tip) + global segment cache; v0.1.0: Sayfa çevirisi (Alt+Shift+P) — translation-only batch + hover orijinal tip; v0.0.99: Breakdown bd-seg native title kaldırıldı (custom tooltip bloklanmasın); v0.0.98: Multi-agent progressive skeleton kaldırıldı — eski tek loading + final dump; v0.0.97: Multi-agent: skeleton all chef-planned skill sections at classified (Phrases etc.); v0.0.96: Multi-agent progressive: kind-scoped skeletons + final-quality breakdown; no literal/morph flicker; v0.0.95: Multi-agent progressive sections + skeleton loading; v0.0.94: Forms etiketleri canonical koddan yerelleştirildi; v0.0.93: Yakın eş anlamlılar bullet listesi düzenlendi; v0.0.92: Morfem tablosu düzenlendi; v0.0.91: Mecaz örnek etiketi eklendi",
+  "description": "Analyze selected text, translate pages and show dual-language YouTube subtitles while you learn.",
   "minimum_chrome_version": "114",
-  "permissions": ["storage", "sidePanel", "activeTab", "tabs"],
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "activeTab",
+    "tabs"
+  ],
   "host_permissions": [
-    "http://localhost/*",
-    "http://127.0.0.1/*",
-    "https://*/*",
-    "*://www.youtube.com/*",
-    "*://m.youtube.com/*",
     "<all_urls>"
   ],
   "background": {
@@ -18,15 +18,19 @@
     "type": "module"
   },
   "action": {
-    "default_title": "LingoFlow — learning panel"
+    "default_title": "LingoFlow \u2014 learning panel"
   },
   "side_panel": {
     "default_path": "sidepanel.html"
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }

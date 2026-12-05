@@ -204,7 +204,7 @@ async function handleTranslateHistoryDetailGet(
     );
   }
 
-  /** Yer imi / kütüphane takibi translate_word_analyses id ister; geçmiş satırı dictionary kaydıdır. */
+  /** Bookmarking needs a translate_word_analyses id; history rows are dictionary records. */
   let wordAnalysisId: string | null = null;
   const admin = getAdminClient();
   const term = normalizeTerm(originalText);

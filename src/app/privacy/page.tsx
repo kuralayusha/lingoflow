@@ -10,6 +10,9 @@ import {
   SubSection,
 } from "@/components/legal/LegalDocument";
 
+const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contact@example.com";
+
 export const metadata = {
   title: "Privacy Policy · LingoFlow AI",
   description:
@@ -381,10 +384,10 @@ export default function PrivacyPage() {
             </Paragraph>
             <Paragraph>
               <a
-                href="mailto:contact@example.com"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
-                contact@example.com
+                {CONTACT_EMAIL}
               </a>
             </Paragraph>
           </Section>

@@ -23,16 +23,16 @@ import {
 
 const BD_SEG_MOD = 6;
 
-/** `lf-main-slide-enter-*` ile sidepanel.css — geri boyamayı bu süre erteleriz */
+/** `lf-main-slide-enter-*` in sidepanel.css — back repaint is delayed by this */
 const MAIN_DRILL_SLIDE_MS = 320;
 
 /** Panel chrome: section titles, tooltips, language names in dropdowns, history dates — always English. */
 const EXTENSION_PANEL_LOCALE = "en";
 
 let deferredNavBackPaintTimer: ReturnType<typeof setTimeout> | null = null;
-/** Drill geri finalize (transition fallback); paint() girişinde iptal edilmez — ara storage ile takılı kalmayı önler */
+/** Drill back finalize (transition fallback); not cancelled on paint() so it cannot get stuck */
 let deferredNavBackCleanupTimer: ReturnType<typeof setTimeout> | null = null;
-/** Geçiş bitişinde finalize — yeni geri navigasyon veya tam cancel ile geçersiz kılınır */
+/** Finalize on transition end — invalidated by a new back navigation or full cancel */
 let navBackDrillFinalizeSession = 0;
 
 function cancelDeferredNavBackSlideDelay(): void {
@@ -49,7 +49,7 @@ function cancelDeferredNavBackDrillCleanupTimer(): void {
   }
 }
 
-/** Eski tek sütun slide gecikmesi + drill finalize’i birlikte keser (yeni geri basışı vb.) */
+/** Cancels the single column slide delay and the drill finalize together (e.g. another back press) */
 function cancelDeferredNavBackPaint(): void {
   cancelDeferredNavBackSlideDelay();
   cancelDeferredNavBackDrillCleanupTimer();
@@ -65,8 +65,8 @@ function finalizeNavBackDrillToSinglePane(): void {
 }
 
 /**
- * Kapatma animasyonu bitince (transitionend veya fallback) outbound snapshot silinir ve tek düzlem boyanır.
- * Böylece sağ panel DOM’da kalmaz ve pointer-events kilidi kalkar.
+ * When the closing animation ends (transitionend or fallback) the outbound snapshot is removed and one plane is painted.
+ * The right panel leaves the DOM and the pointer-events lock is lifted.
  */
 function scheduleNavBackDrillFinalizeAfterClose(scope: HTMLElement): void {
   const sessionAtSchedule = navBackDrillFinalizeSession;
@@ -117,7 +117,7 @@ function badgeLabelFromDoneState(state: TranslateUiState): string {
     : metaBadgeFromEnvelope(state.envelope);
 }
 
-/** Geri beklerken üstteki içerik henüz boyanmadan mevcut analizi sağa kaydırır */
+/** Slides the current analysis right while the parent content is not painted yet */
 function attachNavBackExitAnimation(): void {
   const main = root.querySelector(".panel-plane--main");
   if (!(main instanceof HTMLElement)) return;
@@ -132,7 +132,7 @@ function attachNavBackExitAnimation(): void {
   }
 }
 
-/** Lucide history — translate meta ile aynı (boş/idle çubukta) */
+/** Lucide history — same as translate meta (empty/idle bar) */
 const HISTORY_OPEN_ICON_SVG = `<svg class="history-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
 
 /** Lucide camera — foto modu (history butonunun solunda) */
@@ -141,10 +141,10 @@ const PHOTO_MODE_ICON_SVG = `<svg class="photo-mode-svg" xmlns="http://www.w3.or
 /** Lucide x — foto modu kapatma butonu */
 const PHOTO_MODE_CLOSE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 
-/** Lucide `languages` — çeviri / çözümleme görünümüne dön (içerik çipiyle aynı sembol) */
+/** Lucide `languages` — back to the translation view (same symbol as the content chip) */
 const HISTORY_BACK_ICON_SVG = `<svg class="history-back-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
 
-/** Lucide `settings` — uzantı ayarları */
+/** Lucide `settings` — extension settings */
 const EXTENSION_SETTINGS_ICON_SVG = `<svg class="extension-settings-open-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
 /** Geri — history listesine */
@@ -152,7 +152,7 @@ const EXTENSION_SETTINGS_BACK_ICON_SVG = `<svg class="extension-settings-back-sv
 
 type ExtensionLibrarySubView = "list" | "settings";
 
-/** openLibrarySettingsPanel: ilk boyamada --settings sınıfını atlama (sonra RAF ile eklenir) */
+/** openLibrarySettingsPanel: skip the --settings class on first paint (added later with RAF) */
 let deferLibrarySettingsSlideClassOnce = false;
 
 type ExtensionLibraryRecentState = {
@@ -180,7 +180,7 @@ type ExtensionSettingsPanelCache = {
   fetchedAt: number;
 };
 
-/** Forms / morfoloji mapper dilini API rozetindeki hedef yerine ayarlardaki öğrenen dilinden al */
+/** Forms / morphology mapper language comes from the learner setting, not the API badge target */
 function morphologyUiTargetLangFromSettings(
   settings: ExtensionSettingsPanelCache | undefined,
   envelope: TranslateSuccessEnvelope,
@@ -603,7 +603,7 @@ function translationSparklesHtml(): string {
 }
 
 /**
- * Primary translation / “kısa karşılık” card: label + emphasized value + optional description.
+ * Primary translation / "quick gloss" card: label + emphasized value + optional description.
  */
 function primaryTranslationCard(
   title: string,
@@ -1037,7 +1037,7 @@ function renderDone(
     ${examplesBlock(r.examples, ui)}`;
 }
 
-/** Tamamlanmış çeviri / kütüphane sonucu için ana kolon HTML (meta satırı dahil) — drill geçişinde anlık görüntü için */
+/** Main column HTML for a finished translation / library result (with meta row) — drill snapshot */
 function renderDoneMainHtml(
   state: TranslateUiState,
   ui: ExtensionUiLabels,
@@ -1079,7 +1079,7 @@ function openMainDrillPlanesAnimated(scope: HTMLElement): void {
   });
 }
 
-/** Üstte tek meta satırı kullanıldığı için soldaki anlık görüntüdeki iki kopyayı kaldırır (aynı id ve çift araç çubuğu önlenir). */
+/** With a single meta row on top, removes the two copies in the left snapshot (duplicate id and toolbar). */
 function stripDuplicateMetaFromDrillPrev(scope: HTMLElement): void {
   scope.querySelectorAll(".main-drill-plane--prev .result-meta-row").forEach((el) => {
     el.remove();
@@ -1089,7 +1089,7 @@ function stripDuplicateMetaFromDrillPrev(scope: HTMLElement): void {
   });
 }
 
-/** Geri drill geçişi: üst meta tek — her iki düzlemdeki yinelenen şerit ve köprü anchor kaldırılır */
+/** Back drill transition: single top meta — remove duplicated strips and the bridge anchor from both planes */
 function stripDuplicateMetaFromDrillNavBackPlanes(scope: HTMLElement): void {
   scope.querySelectorAll(".main-drill-plane .result-meta-row").forEach((el) => {
     el.remove();
@@ -1099,7 +1099,7 @@ function stripDuplicateMetaFromDrillNavBackPlanes(scope: HTMLElement): void {
   });
 }
 
-/** Outbound sağ panel, inbound sol: --open ile sağ görünür; kapatınca üst çeviri alanı kayar */
+/** Outbound right panel, inbound left: --open shows the right one; closing slides the parent into view */
 function closeMainDrillNavBackAnimated(scope: HTMLElement): void {
   const el = scope.querySelector("[data-main-drill-nav-back]");
   if (!(el instanceof HTMLElement)) return;
@@ -1441,7 +1441,7 @@ async function paint(
   state: TranslateUiState | undefined,
   ui: ExtensionUiLabels,
 ): Promise<void> {
-  /** Drill geri finalize zamanlayıcısı korunur; ara boyamalar geçişi koparmasın */
+  /** Keep the drill back finalize timer; intermediate paints must not break the transition */
   cancelDeferredNavBackSlideDelay();
   resetTtsPlayback();
   document.title = ui.pageTitle;
@@ -1819,7 +1819,7 @@ async function paint(
     typeof extra.extensionTranslateMainSlide === "string"
       ? extra.extensionTranslateMainSlide.trim()
       : "";
-  /** Drill yükleme sırasında zaten yatay kaydırma yapıldı; çift animasyonu önle */
+  /** Horizontal scroll already happened during drill loading; avoid a double animation */
   const skipForwardEnterAnim =
     mainSlideRaw === "forward" &&
     navStackLen > 0 &&
@@ -1848,7 +1848,7 @@ async function paint(
   if (mainSlideRaw.length > 0) {
     void chrome.storage.local.remove("extensionTranslateMainSlide");
   }
-  /** Çok kök düğüm (meta + mode-grid) olmasın: sarıcı yokken exit animasyonu yalnız ilk çocuğa (üst şerit) uygulanırdı. */
+  /** Avoid several root nodes (meta + mode-grid): without a wrapper the exit animation hits only the first child. */
   let paintedNavBackDrill = false;
   let mainPlaneInner: string;
   if (useNavBackDrill) {
@@ -1958,8 +1958,8 @@ async function renderAndAwaitPaint(raw: unknown): Promise<void> {
 const PHOTO_OVERLAY_ID = "extension-photo-overlay";
 
 /**
- * İdempotent overlay kurucu — aynı mantıksal state'te DOM'a dokunma
- * (aksi halde her paint'te CSS animasyonları baştan çalıp "flicker" yaratıyor).
+ * Idempotent overlay builder — does not touch the DOM for the same logical state
+ * (otherwise CSS animations restart on every paint and flicker).
  */
 async function applyPhotoOverlay(ui: ExtensionUiLabels): Promise<void> {
   const snap = await chrome.storage.local.get([
@@ -1984,7 +1984,7 @@ async function applyPhotoOverlay(ui: ExtensionUiLabels): Promise<void> {
   const desiredVariant = `${variant}`;
 
   if (existing && existing.dataset.photoVariant === desiredVariant) {
-    /* Aynı varyant → sadece içerik alanını güncelle (örn. dataUrl değişmişse) */
+    /* Same variant → only update the content area (e.g. dataUrl changed) */
     if (variant === "captured") {
       const img = existing.querySelector<HTMLImageElement>(
         ".photo-mode-preview img",
@@ -2015,8 +2015,8 @@ async function applyPhotoOverlay(ui: ExtensionUiLabels): Promise<void> {
     </div>`;
 
   if (existing) {
-    /* Farklı varyant — DOM'u tutarak sadece içeriği değiştir, overlay fade-in
-     * animasyonu tekrar oynamasın. */
+    /* Different variant — keep the DOM and swap content so the overlay fade-in
+     * does not replay. */
     existing.dataset.photoVariant = desiredVariant;
     existing.innerHTML = cardHtml;
     wirePhotoOverlayCloseBtn(existing);
@@ -2041,10 +2041,10 @@ function wirePhotoOverlayCloseBtn(scope: HTMLElement): void {
 }
 
 /**
- * Side panel global Esc: foto modu overlay'i açıkken (prompt veya captured)
- * Esc tuşuna basılırsa modu kapat. Content script'teki Esc handler ancak
- * sayfada focus varken çalışabiliyor — kullanıcı kamera butonuna bastıktan
- * sonra focus genelde side panel'de kalıyor.
+ * Side panel global Esc: while the photo overlay is open (prompt or captured),
+ * Esc closes the mode. The content script handler only works when the page
+ * has focus, and focus usually stays in the side panel after
+ * the camera button is pressed.
  */
 document.addEventListener(
   "keydown",
@@ -2080,7 +2080,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
         : String(slideCh.newValue);
   const isNavBackSlide = slideNew === "back";
 
-  /** Geri: iki düzlem (deep dive snapshot + üst çeviri) ile kaydırma; yoksa overflow’un kestiği tek sütun exit + gecikmeli boya. */
+  /** Back: slide two planes (deep dive snapshot + parent); otherwise single column exit + delayed paint. */
   if (isNavBackSlide && changes.translateUi !== undefined) {
     cancelDeferredNavBackPaint();
     void chrome.storage.local
@@ -2109,7 +2109,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     return;
   }
 
-  /** Drill geri finalize’ini geçmiş senkronu vb. iptal etmesin */
+  /** History sync etc. must not cancel the drill back finalize */
   cancelDeferredNavBackSlideDelay();
 
   if (
@@ -2125,7 +2125,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     return;
   }
 
-  /** Foto modu overlay'i tek başına değiştiğinde tam re-render yerine sadece overlay'i güncelle */
+  /** When only the photo overlay changes, update it instead of a full re-render */
   if (
     changes.extensionPhotoMode ||
     changes.extensionPhotoCapturedDataUrl
@@ -2136,8 +2136,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
     });
   }
   /* extensionPanelSurface / extensionLibrarySubView ile paint() tetiklenmez: tam DOM
-   * yeniden çizimi .panel-planes kaydırmasını ve diğer geçişleri kırar. Panel yüzeyi
-   * yalnızca class toggle; ayarlar alt görünümü open/close fonksiyonlarında yeniden çizilir. */
+   * a redraw would break the .panel-planes scroll and other transitions. The panel surface
+   * only toggles classes; the settings sub view is redrawn by open/close functions. */
 });
 
 export {};

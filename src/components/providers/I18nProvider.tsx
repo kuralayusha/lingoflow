@@ -42,7 +42,7 @@ export function I18nProvider({
   initialLocale = DEFAULT_UI_LOCALE,
 }: {
   children: ReactNode;
-  /** Sunucu `lingoflow_ui_locale` çerezinden okur; istemciyle aynı olmalı (hidrasyon). */
+  /** Read by the server from the `lingoflow_ui_locale` cookie; must match the client (hydration). */
   initialLocale?: SupportedLocale;
 }) {
   const [locale, setLocaleState] = useState<SupportedLocale>(() => {
@@ -94,7 +94,7 @@ export function I18nProvider({
 export function useI18n() {
   const ctx = useContext(I18nContext);
   if (!ctx) {
-    throw new Error("useI18n yalnızca I18nProvider içinde kullanılabilir.");
+    throw new Error("useI18n can only be used inside I18nProvider.");
   }
   return ctx;
 }

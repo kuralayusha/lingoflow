@@ -6,11 +6,11 @@ export function FeatureCardsSection() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 text-center sm:mb-16">
           <h2 className="font-headline text-on-surface mb-3 text-2xl font-bold sm:mb-4 sm:text-3xl md:text-4xl">
-            Tek Tıkla Derinlemesine Anlam
+            Deep Meaning in One Click
           </h2>
           <p className="font-body text-on-surface-variant px-1 text-sm sm:text-base">
-            Geleneksel sözlükleri unutun, yapay zeka ile tam entegrasyonu
-            yaşayın.
+            Forget traditional dictionaries and use AI that is
+            fully integrated.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
@@ -26,7 +26,7 @@ export function FeatureCardsSection() {
               Analiz
             </h3>
             <p className="font-body text-on-surface-variant">
-              Sadece çeviri değil, kelimenin cümle içindeki gramer yapısını ve
+              Not just translation: the grammatical role of a word in its sentence and
               tonunu derinlemesine analiz eder.
             </p>
           </div>
@@ -39,11 +39,11 @@ export function FeatureCardsSection() {
               />
             </div>
             <h3 className="font-headline text-on-surface text-2xl font-bold">
-              Örnekleme
+              Examples
             </h3>
             <p className="font-body text-on-surface-variant">
-              Hergün gerçek hayattan alınan 3 farklı senaryo ile kelimenin
-              kullanım alanlarını pekiştirir.
+              Reinforces how a word is used with 3 different
+              real-life scenarios.
             </p>
           </div>
           <div className="group bg-surface-container-low hover:bg-surface-container-high flex flex-col gap-4 rounded-3xl p-6 transition-all duration-500 hover:-translate-y-2 sm:gap-6 sm:p-8">
@@ -58,7 +58,7 @@ export function FeatureCardsSection() {
               Kaydetme
             </h3>
             <p className="font-body text-on-surface-variant">
-              Öğrendiğiniz her kelime anında buluta senkronize edilir ve çalışma
+              Every word you learn is synced to the cloud and added to your
               listelerinize eklenir.
             </p>
           </div>

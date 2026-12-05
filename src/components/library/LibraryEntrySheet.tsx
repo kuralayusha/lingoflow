@@ -25,7 +25,7 @@ const PANEL_TRANSITION_MS = 320;
 type Props = {
   open: boolean;
   onClose: () => void;
-  /** Kütüphane satırı (`translate_user_tracked_words.id`) */
+  /** Library row (`translate_user_tracked_words.id`) */
   trackedEntryId?: string | null;
 };
 
@@ -37,7 +37,7 @@ type TrackingInfo = {
   trackStatus: "learning" | "mastered" | null;
 };
 
-/** Uzantı sidepanel (`sidepanel.css` .section-title + .content-block) ile aynı dil */
+/** Same visual language as the extension side panel (`sidepanel.css` .section-title + .content-block) */
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
     <h3 className="mb-2.5 flex items-center gap-2 text-[0.8125rem] font-bold tracking-tight text-zinc-100">

@@ -10,9 +10,9 @@ import {
 import { useRouter } from "next/navigation";
 
 type Ctx = {
-  /** Aynı sekmede tekrar tıklanınca artar; veri çeken sayfalar bunu bağımlılıkta kullanır. */
+  /** Increments when the same tab is clicked again; data pages use it as a dependency. */
   refreshNonce: number;
-  /** Tam sayfa yenileme yok: RSC yenileme + istemci yeniden fetch için nonce. */
+  /** No full reload: nonce for RSC refresh + client refetch. */
   triggerPageRefresh: () => void;
 };
 
@@ -40,7 +40,7 @@ export function useProtectedPageRefresh(): Ctx {
   const ctx = useContext(ProtectedPageRefreshContext);
   if (!ctx) {
     throw new Error(
-      "useProtectedPageRefresh yalnızca ProtectedPageRefreshProvider içinde kullanılabilir.",
+      "useProtectedPageRefresh can only be used inside ProtectedPageRefreshProvider.",
     );
   }
   return ctx;

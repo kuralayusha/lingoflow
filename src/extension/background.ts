@@ -15,18 +15,18 @@ import {
 const fetchExt = (url: string, init?: RequestInit) =>
   fetch(url, { ...init, credentials: "include" });
 
-/** Re-analyze / refresh bittiğinde yan panel drill kaydırmasını tekrar tetiklemesin */
+/** Do not retrigger side panel drill scrolling after re-analyze / refresh */
 function clearExtensionTranslateSkipDrillSlide(): void {
   void chrome.storage.local.remove("extensionTranslateSkipDrillSlide");
 }
 
-/** Hızlı ardışık TRANSLATE: yalnızca en son istek paneli günceller; eski tamamlanırsa yalnızca geçmiş yenilenir */
+/** Rapid consecutive TRANSLATE: only the latest request updates the panel; older ones only refresh history */
 let latestTranslateRequestId = 0;
 
-/** Aktif TRANSLATE isteği — yüklemede geri dönüşte terk için eşleştirme */
+/** Active TRANSLATE request — used to abandon it when navigating back during loading */
 const EXTENSION_TRANSLATE_INFLIGHT_REQUEST_ID =
   "extensionTranslateInflightRequestId" as const;
-/** Yanıt gelmeden drill geri: tamamlanınca paneli değiştirme, yalnızca geçmiş */
+/** Drill back before the response arrives: update history only, not the panel */
 const EXTENSION_TRANSLATE_ABANDONED_REQUEST_IDS =
   "extensionTranslateAbandonedRequestIds" as const;
 
@@ -46,7 +46,7 @@ async function consumeAbandonedTranslateRequestId(requestId: number): Promise<vo
   await chrome.storage.local.set({ [EXTENSION_TRANSLATE_ABANDONED_REQUEST_IDS]: next });
 }
 
-/** Deep dive yanıtı geldi ama kullanıcı yüklemede üste döndü — çeviri sunucuda kayıtlıysa geçmişi yenile, paneli elleme */
+/** Deep dive response arrived after the user navigated up: refresh history, leave the panel */
 async function discardDrillUiIfAbandoned(
   requestId: number,
   opts?: { drillDown?: boolean; refresh?: boolean },
@@ -56,8 +56,8 @@ async function discardDrillUiIfAbandoned(
   await consumeAbandonedTranslateRequestId(requestId);
   clearExtensionTranslateSkipDrillSlide();
   void fetchTranslateHistory();
-  lf.info("bg", "Deep dive terk — yanıt yalnızca geçmişe yansıtıldı, panel güncellenmedi", {
-    istekKimliği: requestId,
+  lf.info("bg", "Deep dive abandoned — result only reflected in history", {
+    requestId: requestId,
   });
   return true;
 }
@@ -83,8 +83,8 @@ function isEnvelopeKind(
 }
 
 /**
- * POST /api/translate NDJSON: ara satır classified, son satır tam gövde veya _httpStatus hata.
- * Ara satırlarda rozeti storage'a yazar (yan panel storage dinleyicisiyle güncellenir).
+ * POST /api/translate NDJSON: "classified" progress line, then the full body or an _httpStatus error.
+ * Progress lines write the badge to storage (the side panel listens to storage).
  */
 async function* ndjsonObjectLines(res: Response): AsyncGenerator<Record<string, unknown>> {
   const reader = res.body?.getReader();
@@ -253,7 +253,7 @@ async function applySettingsPatch(data: SettingsGetResponse): Promise<void> {
   if (!data.ok) return;
   const authenticated = data.authenticated === true;
   const patch: Record<string, unknown> = {};
-  /** SW → localhost isteğinde çerez sıklıkla gitmez; false ile oturumu silmeyelim (içerik sekmesi sonra doğrular). */
+  /** Cookies often are not sent on SW → localhost requests; do not drop the session on false (the content tab verifies). */
   if (authenticated) {
     patch.extensionAuthenticated = true;
   }
@@ -288,7 +288,7 @@ type HistoryRecentItem = {
   createdAt: string;
 };
 
-/** Side panel ayarları — history ile senkron; açılışta titremesin */
+/** Side panel settings — synced with history; avoids flicker on open */
 async function refreshExtensionSettingsPanelCache(): Promise<void> {
   const { extensionAuthenticated } = await chrome.storage.local.get(
     "extensionAuthenticated",
@@ -335,11 +335,11 @@ async function refreshExtensionSettingsPanelCache(): Promise<void> {
       },
     });
   } catch {
-    /* önceki önbellek kalsın */
+    /* keep the previous cache */
   }
 }
 
-/** Çeviri alanı boş + sunucudan ayarlar, geçmiş, ayar önbelleği yeniden */
+/** Empty translation area + reload settings, history and settings cache from the server */
 async function fullExtensionResync(): Promise<void> {
   await chrome.storage.local.set({
     translateUi: { status: "idle" },
@@ -661,7 +661,7 @@ async function translatePageBatch(
   }
 }
 
-/** Açık app sekmesindeki content script ile oturum senkronu (SW’den cookie gitmeyebilir). */
+/** Session sync with the content script of an open app tab (the SW may not send cookies). */
 async function syncAuthViaContentTab(origin: string): Promise<void> {
   const tabs = await chrome.tabs.query({ url: tabUrlPatterns(origin) });
   for (const tab of tabs) {
@@ -788,7 +788,7 @@ async function translateViaContentTab(
 
 const SIDE_PANEL_OPEN_TIMEOUT_MS = 4500;
 
-/** Panel açılışı jest / Chrome sürümüne göre takılabiliyor; translate akışını bloklamasın. */
+/** Opening the panel can stall depending on the gesture / Chrome version; never block translation. */
 async function openSidePanelBestEffort(context: {
   tabId?: number;
   windowId: number;
@@ -797,21 +797,21 @@ async function openSidePanelBestEffort(context: {
     try {
       if (typeof context.tabId === "number") {
         await chrome.sidePanel.open({ tabId: context.tabId });
-        lf.info("bg", "Yan panel açıldı (sekme)", { tabId: context.tabId });
+        lf.info("bg", "Side panel opened (tab)", { tabId: context.tabId });
         return;
       }
       await chrome.sidePanel.open({ windowId: context.windowId });
-      lf.info("bg", "Yan panel açıldı (pencere)", { windowId: context.windowId });
+      lf.info("bg", "Side panel opened (window)", { windowId: context.windowId });
     } catch (e) {
-      lf.warn("bg", "Yan panel birincil açılış başarısız, pencere ile deneniyor", {
-        hata: String(e),
+      lf.warn("bg", "Primary side panel open failed, trying the window", {
+        error: String(e),
         windowId: context.windowId,
       });
       try {
         await chrome.sidePanel.open({ windowId: context.windowId });
-        lf.info("bg", "Yan panel yedek açılışla açıldı", { windowId: context.windowId });
+        lf.info("bg", "Side panel opened with fallback", { windowId: context.windowId });
       } catch (fallbackErr) {
-        lf.error("bg", "Yan panel açılamadı (çeviri yine de sürüyor)", {
+        lf.error("bg", "Side panel could not open (translation continues)", {
           birincil: String(e),
           yedek: String(fallbackErr),
         });
@@ -823,7 +823,7 @@ async function openSidePanelBestEffort(context: {
     attempt(),
     new Promise<void>((resolve) => {
       setTimeout(() => {
-        lf.warn("bg", "Yan panel açılışı zaman aşımı — çeviri akışı devam ediyor", {
+        lf.warn("bg", "Side panel open timed out — translation continues", {
           ms: SIDE_PANEL_OPEN_TIMEOUT_MS,
         });
         resolve();
@@ -843,13 +843,13 @@ async function runTranslate(
   latestTranslateRequestId += 1;
   const requestId = latestTranslateRequestId;
 
-  lf.info("bg", "Çeviri başlatıldı", {
+  lf.info("bg", "Translation started", {
     tabId: context.tabId ?? null,
     windowId: context.windowId,
-    seçimUzunluk: trimmed.length,
-    seçimÖnizleme: lfPreview(trimmed, 120),
+    selectionLength: trimmed.length,
+    selectionPreview: lfPreview(trimmed, 120),
     yenile: opts?.refresh === true,
-    üstCümle: opts?.parentSentence ? lfPreview(opts.parentSentence, 80) : null,
+    parentSentence: opts?.parentSentence ? lfPreview(opts.parentSentence, 80) : null,
   });
 
   const loadingState: TranslateUiState = {
@@ -905,13 +905,13 @@ async function runTranslate(
   if (opts?.refresh !== true) {
     await chrome.storage.local.remove("extensionTranslateSkipDrillSlide");
   }
-  lf.info("bg", "Arayüz: yükleme durumu kaydedildi", {
-    panelYüzeyi: "translate",
+  lf.info("bg", "UI: loading state saved", {
+    surface: "translate",
   });
 
   void openSidePanelBestEffort(context);
 
-  // Auth + UI dizesi; SW çerezsiz false dönebilir — çeviri isteğini yine de dene (401 → content tab köprüsü).
+  // Auth + UI strings; the cookie-less SW may report false — still try the request (401 → content tab bridge).
   await syncSettingsFromServer();
   if (skipIfTranslateSuperseded(requestId)) return;
 
@@ -938,9 +938,9 @@ async function runTranslate(
   if (skipIfTranslateSuperseded(requestId)) return;
   const url = `${origin}/api/translate`;
 
-  lf.info("bg", "Ayarlar senkronu bitti — çeviri POST isteği", {
+  lf.info("bg", "Settings synced — sending translation POST", {
     apiOrigin: origin,
-    uçNokta: "/api/translate",
+    endpoint: "/api/translate",
   });
 
   try {
@@ -961,13 +961,13 @@ async function runTranslate(
 
     if (skipIfTranslateSuperseded(requestId)) return;
 
-    lf.info("bg", "Çeviri HTTP yanıtı", {
-      durum: res.status,
+    lf.info("bg", "Translation HTTP response", {
+      status: res.status,
       durumMetni: res.statusText,
     });
 
     if (res.status === 401) {
-      lf.warn("bg", "401 Yetkisiz — açık uygulama sekmesi üzerinden köprü deneniyor", {
+      lf.warn("bg", "401 Unauthorized — trying the bridge through an open app tab", {
         origin,
       });
       const via = await translateViaContentTab(
@@ -1000,9 +1000,9 @@ async function runTranslate(
         });
         clearExtensionTranslateSkipDrillSlide();
         void fetchTranslateHistory();
-        lf.info("bg", "Çeviri bitti (köprü, oturum sekmesiyle)", {
-          tür: via.envelope.kind,
-          önbellek: via.fromCache === true,
+        lf.info("bg", "Translation done (bridge)", {
+          kind: via.envelope.kind,
+          cached: via.fromCache === true,
           kaynakDil: via.envelope.sourceLang,
           hedefDil: via.envelope.targetLang,
         });
@@ -1015,7 +1015,7 @@ async function runTranslate(
         translateUi: { status: "logged_out" },
       });
       clearExtensionTranslateSkipDrillSlide();
-      lf.warn("bg", "Çeviri iptal: oturum yok ve köprü başarısız", { origin });
+      lf.warn("bg", "Translation cancelled: no session and bridge failed", { origin });
       return;
     }
 
@@ -1034,7 +1034,7 @@ async function runTranslate(
       if (await discardDrillUiIfAbandoned(requestId, opts)) return;
       await chrome.storage.local.set({ translateUi: err });
       clearExtensionTranslateSkipDrillSlide();
-      lf.warn("bg", "Çeviri yanıtı boş veya okunamadı", {});
+      lf.warn("bg", "Translation response empty or unreadable", {});
       return;
     }
 
@@ -1044,14 +1044,14 @@ async function runTranslate(
         typeof data.error === "string"
           ? data.error
           : status === 422
-            ? "Seçim geçerli bir ifade olarak işlenemedi."
-            : "Çeviri isteği başarısız.";
+            ? "The selection could not be processed as a valid expression."
+            : "Translation request failed.";
       const err: TranslateUiState = { status: "error", message: msg };
       if (skipIfTranslateSuperseded(requestId)) return;
       if (await discardDrillUiIfAbandoned(requestId, opts)) return;
       await chrome.storage.local.set({ translateUi: err });
       clearExtensionTranslateSkipDrillSlide();
-      lf.warn("bg", "Çeviri NDJSON hata satırı", { durum: status });
+      lf.warn("bg", "Translation NDJSON error line", { status: status });
       return;
     }
 
@@ -1059,7 +1059,7 @@ async function runTranslate(
       const msg =
         typeof data.error === "string"
           ? data.error
-          : "Seçim geçerli bir ifade olarak işlenemedi.";
+          : "The selection could not be processed as a valid expression.";
       const err: TranslateUiState = {
         status: "error",
         message: msg,
@@ -1068,7 +1068,7 @@ async function runTranslate(
       if (await discardDrillUiIfAbandoned(requestId, opts)) return;
       await chrome.storage.local.set({ translateUi: err });
       clearExtensionTranslateSkipDrillSlide();
-      lf.warn("bg", "422 Doğrulama — seçim reddedildi", { mesaj: lfPreview(msg, 200) });
+      lf.warn("bg", "422 Validation — selection rejected", { message: lfPreview(msg, 200) });
       return;
     }
 
@@ -1093,12 +1093,12 @@ async function runTranslate(
       });
       clearExtensionTranslateSkipDrillSlide();
       void fetchTranslateHistory();
-      lf.info("bg", "Çeviri bitti (çok adımlı yanıt)", {
-        tür: data.kind,
-        önbellek: data.fromCache === true,
+      lf.info("bg", "Translation done (multi-step response)", {
+        kind: data.kind,
+        cached: data.fromCache === true,
         kaynakDil: data.sourceLang,
         hedefDil: data.targetLang,
-        kayıtId: data.recordId ?? null,
+        recordId: data.recordId ?? null,
       });
     } else if (data.ok === true && isLearnerAnalysisJson(data.data)) {
       const done: TranslateUiState = {
@@ -1116,8 +1116,8 @@ async function runTranslate(
       });
       clearExtensionTranslateSkipDrillSlide();
       void fetchTranslateHistory();
-      lf.info("bg", "Çeviri bitti (klasik kelime analizi)", {
-        önbellek: data.fromCache === true,
+      lf.info("bg", "Translation done (classic word analysis)", {
+        cached: data.fromCache === true,
         hedefDil: data.data.targetLanguage,
       });
     } else {
@@ -1132,16 +1132,16 @@ async function runTranslate(
       if (await discardDrillUiIfAbandoned(requestId, opts)) return;
       await chrome.storage.local.set({ translateUi: err });
       clearExtensionTranslateSkipDrillSlide();
-      lf.warn("bg", "API gövdesi tanınmadı — hata durumu yazıldı", {
+      lf.warn("bg", "Unrecognized API body — error state written", {
         httpDurum: res.status,
         okAlan: data.ok,
-        hata:
+        error:
           typeof data.error === "string" ? lfPreview(data.error, 160) : undefined,
       });
     }
-  } catch (ilk) {
-    lf.warn("bg", "Ağ / ayrıştırma hatası — köprü deneniyor", {
-      hata: String(ilk),
+  } catch (firstError) {
+    lf.warn("bg", "Network / parse error — trying the bridge", {
+      error: String(firstError),
       origin,
     });
     const via = await translateViaContentTab(
@@ -1174,9 +1174,9 @@ async function runTranslate(
       });
       clearExtensionTranslateSkipDrillSlide();
       void fetchTranslateHistory();
-      lf.info("bg", "Çeviri bitti (köprü, ağ hatası sonrası)", {
-        tür: via.envelope.kind,
-        önbellek: via.fromCache === true,
+      lf.info("bg", "Translation done (bridge, after network error)", {
+        kind: via.envelope.kind,
+        cached: via.fromCache === true,
       });
       return;
     }
@@ -1189,8 +1189,8 @@ async function runTranslate(
     if (await discardDrillUiIfAbandoned(requestId, opts)) return;
     await chrome.storage.local.set({ translateUi: err });
     clearExtensionTranslateSkipDrillSlide();
-    lf.error("bg", "Çeviri başarısız: sunucuya ulaşılamadı", {
-      hata: String(ilk),
+    lf.error("bg", "Translation failed: server unreachable", {
+      error: String(firstError),
       origin,
     });
   }
@@ -1201,7 +1201,7 @@ async function runTranslate(
 const EXTENSION_PHOTO_MODE = "extensionPhotoMode" as const;
 const EXTENSION_PHOTO_CAPTURED_DATA_URL =
   "extensionPhotoCapturedDataUrl" as const;
-/** Foto modu'nun aktif olduğu sekme / pencere; focus değişiminde otomatik çıkış için. */
+/** Tab / window where photo mode is active; used to exit automatically on focus change. */
 const EXTENSION_PHOTO_MODE_TAB_ID = "extensionPhotoModeTabId" as const;
 const EXTENSION_PHOTO_MODE_WINDOW_ID = "extensionPhotoModeWindowId" as const;
 
@@ -1215,8 +1215,8 @@ async function clearPhotoModeStorage(): Promise<void> {
 }
 
 /**
- * extensionUi içindeki foto-mod mesajlarını döndür; yoksa İngilizce varsayılan.
- * extension-ui.ts DEFAULT_EXTENSION_UI ile eşleşen metinler.
+ * Return the photo mode messages in extensionUi, or the English default.
+ * Texts match DEFAULT_EXTENSION_UI in extension-ui.ts.
  */
 async function getPhotoErrorLabels(): Promise<{
   noText: string;
@@ -1335,10 +1335,10 @@ async function runTranslatePhoto(
   latestTranslateRequestId += 1;
   const requestId = latestTranslateRequestId;
 
-  lf.info("bg", "Foto çeviri başlatıldı", {
+  lf.info("bg", "Photo translation started", {
     tabId: context.tabId ?? null,
     windowId: context.windowId,
-    görselUzunluk: imageDataUrl.length,
+    imageLength: imageDataUrl.length,
   });
 
   const loadingState: TranslateUiState = {
@@ -1380,9 +1380,9 @@ async function runTranslatePhoto(
   const origin = await getApiOrigin();
   const url = `${origin}/api/translate-photo`;
 
-  lf.info("bg", "Foto çeviri POST", {
+  lf.info("bg", "Photo translation POST", {
     apiOrigin: origin,
-    uçNokta: "/api/translate-photo",
+    endpoint: "/api/translate-photo",
   });
 
   try {
@@ -1397,13 +1397,13 @@ async function runTranslatePhoto(
 
     if (skipIfTranslateSuperseded(requestId)) return;
 
-    lf.info("bg", "Foto çeviri HTTP yanıtı", {
-      durum: res.status,
+    lf.info("bg", "Photo translation HTTP response", {
+      status: res.status,
       durumMetni: res.statusText,
     });
 
     if (res.status === 401) {
-      lf.warn("bg", "Foto 401 — köprü deneniyor", { origin });
+      lf.warn("bg", "Photo 401 — trying the bridge", { origin });
       const via = await translatePhotoViaContentTab(
         origin,
         imageDataUrl,
@@ -1474,7 +1474,7 @@ async function runTranslatePhoto(
       const err: TranslateUiState = { status: "error", message: msg };
       await chrome.storage.local.set({ translateUi: err });
       await clearPhotoModeStorage();
-      lf.warn("bg", "Foto NDJSON hata satırı", { durum: status, code });
+      lf.warn("bg", "Photo NDJSON error line", { status: status, code });
       return;
     }
 
@@ -1490,7 +1490,7 @@ async function runTranslatePhoto(
       const err: TranslateUiState = { status: "error", message: msg };
       await chrome.storage.local.set({ translateUi: err });
       await clearPhotoModeStorage();
-      lf.warn("bg", "Foto 422 — metin çıkarılamadı", { code });
+      lf.warn("bg", "Photo 422 — no text could be extracted", { code });
       return;
     }
 
@@ -1509,11 +1509,11 @@ async function runTranslatePhoto(
       });
       await clearPhotoModeStorage();
       void fetchTranslateHistory();
-      lf.info("bg", "Foto çeviri bitti", {
-        tür: data.kind,
+      lf.info("bg", "Photo translation done", {
+        kind: data.kind,
         kaynakDil: data.sourceLang,
         hedefDil: data.targetLang,
-        çıkarılanUzunluk: (data.extractedText ?? "").length,
+        extractedLength: (data.extractedText ?? "").length,
       });
       return;
     }
@@ -1531,9 +1531,9 @@ async function runTranslatePhoto(
     };
     await chrome.storage.local.set({ translateUi: err });
     await clearPhotoModeStorage();
-  } catch (ilk) {
-    lf.warn("bg", "Foto çeviri ağ hatası — köprü deneniyor", {
-      hata: String(ilk),
+  } catch (firstError) {
+    lf.warn("bg", "Photo translation network error — trying the bridge", {
+      error: String(firstError),
       origin,
     });
     const via = await translatePhotoViaContentTab(
@@ -1641,8 +1641,8 @@ async function enterPhotoMode(): Promise<{ ok: boolean; error?: string }> {
     });
     return { ok: true };
   } catch (e) {
-    lf.error("bg", "Foto modu — START_PHOTO_SELECT başarısız", {
-      hata: String(e),
+    lf.error("bg", "Photo mode — START_PHOTO_SELECT failed", {
+      error: String(e),
       tabId: ctx.tabId,
     });
     await clearPhotoModeStorage();
@@ -1651,7 +1651,7 @@ async function enterPhotoMode(): Promise<{ ok: boolean; error?: string }> {
 }
 
 async function exitPhotoMode(): Promise<void> {
-  /* CANCEL mesajını foto modu açıldığı sekmeye yolla, aktif sekmeye değil. */
+  /* Send CANCEL to the tab where photo mode was opened, not the active tab. */
   const owner = await getPhotoModeOwner();
   await clearPhotoModeStorage();
   const ownerTabId = owner.tabId;
@@ -1664,43 +1664,43 @@ async function exitPhotoMode(): Promise<void> {
   }
 }
 
-/** Aktif sekme değişirse foto modunu kapat. */
+/** Close photo mode when the active tab changes. */
 chrome.tabs.onActivated.addListener(async (info) => {
   const owner = await getPhotoModeOwner();
   if (owner.mode !== "prompt" && owner.mode !== "captured") return;
   if (owner.tabId === null) return;
   if (info.tabId === owner.tabId) return;
-  lf.info("bg", "Foto modu — sekme değişti, modu kapat", {
+  lf.info("bg", "Photo mode — tab changed, closing", {
     eskiTab: owner.tabId,
     yeniTab: info.tabId,
   });
   await exitPhotoMode();
 });
 
-/** Pencere focus değişirse foto modunu kapat (windowId === NONE: tüm pencereler blur). */
+/** Close photo mode when window focus changes (windowId === NONE: all windows blurred). */
 chrome.windows.onFocusChanged.addListener(async (windowId) => {
   const owner = await getPhotoModeOwner();
   if (owner.mode !== "prompt" && owner.mode !== "captured") return;
   if (owner.windowId === null) return;
   if (windowId === chrome.windows.WINDOW_ID_NONE) {
-    /* tüm pencereler blur (kullanıcı başka uygulamaya geçti) — sessizce bekle,
-     * aynı pencereye dönerse kullanıcı devam edebilir. */
+    /* all windows blurred (user switched apps) — wait silently,
+     * so they can continue when they return to the same window. */
     return;
   }
   if (windowId === owner.windowId) return;
-  lf.info("bg", "Foto modu — pencere değişti, modu kapat", {
+  lf.info("bg", "Photo mode — window changed, closing", {
     eskiWindow: owner.windowId,
     yeniWindow: windowId,
   });
   await exitPhotoMode();
 });
 
-/** Foto modu sekmesi kapatılırsa storage'ı temizle. */
+/** Clear storage if the photo mode tab is closed. */
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   const owner = await getPhotoModeOwner();
   if (owner.mode !== "prompt" && owner.mode !== "captured") return;
   if (owner.tabId !== tabId) return;
-  lf.info("bg", "Foto modu — sekme kapatıldı, storage temizleniyor", {
+  lf.info("bg", "Photo mode — tab closed, clearing storage", {
     tabId,
   });
   await clearPhotoModeStorage();
@@ -1733,7 +1733,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: false, error: "no_window" });
           return;
         }
-        lf.info("bg", "captureVisibleTab çağrılıyor", {
+        lf.info("bg", "Calling captureVisibleTab", {
           windowId,
           tabId: sender.tab?.id ?? null,
           tabUrl: sender.tab?.url ?? null,
@@ -1744,12 +1744,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             format: "png",
           });
         } catch (err) {
-          /* Bazı durumlarda (sidepanel son etkileşim) activeTab kısıtlaması
-           * veya izin hatası; detaylı log + error bubbling yapalım. */
+          /* Sometimes (side panel was the last interaction) an activeTab restriction
+           * or permission error occurs; log details and bubble the error. */
           const msg = err instanceof Error ? err.message : String(err);
           const lastErr = chrome.runtime.lastError?.message;
-          lf.error("bg", "captureVisibleTab fırlattı", {
-            hata: msg,
+          lf.error("bg", "captureVisibleTab threw", {
+            error: msg,
             lastError: lastErr ?? null,
             windowId,
           });
@@ -1760,9 +1760,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
         if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image")) {
-          lf.warn("bg", "captureVisibleTab beklenmeyen çıktı", {
+          lf.warn("bg", "captureVisibleTab unexpected output", {
             dataUrlTipi: typeof dataUrl,
-            başlangıç:
+            start:
               typeof dataUrl === "string" ? dataUrl.slice(0, 32) : null,
           });
           sendResponse({
@@ -1771,13 +1771,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           });
           return;
         }
-        lf.info("bg", "captureVisibleTab başarılı", {
+        lf.info("bg", "captureVisibleTab succeeded", {
           dataUrlUzunluk: dataUrl.length,
         });
         sendResponse({ ok: true, dataUrl });
       } catch (e) {
-        lf.error("bg", "CAPTURE_VISIBLE_TAB_FOR_CROP handler hatası", {
-          hata: e instanceof Error ? e.message : String(e),
+        lf.error("bg", "CAPTURE_VISIBLE_TAB_FOR_CROP handler error", {
+          error: e instanceof Error ? e.message : String(e),
         });
         sendResponse({
           ok: false,
@@ -1891,20 +1891,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     void (async () => {
       const tabId = sender.tab?.id;
       let windowId = sender.tab?.windowId;
-      lf.info("bg", "Mesaj alındı: TRANSLATE", {
+      lf.info("bg", "Message received: TRANSLATE", {
         tabId: tabId ?? null,
         windowId: windowId ?? null,
-        gönderen: sender.tab?.url ? lfPreview(sender.tab.url, 100) : null,
+        sender: sender.tab?.url ? lfPreview(sender.tab.url, 100) : null,
       });
       if (windowId === undefined) {
         const w = await chrome.windows.getCurrent();
         windowId = w.id;
-        lf.info("bg", "windowId yoktu — getCurrent ile alındı", {
+        lf.info("bg", "No windowId — resolved with getCurrent", {
           windowId: windowId ?? null,
         });
       }
       if (windowId === undefined) {
-        lf.error("bg", "TRANSLATE iptal: pencere kimliği yok", {});
+        lf.error("bg", "TRANSLATE cancelled: no window id", {});
         sendResponse({ ok: false, error: "no_window" });
         return;
       }
@@ -1923,7 +1923,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               : undefined,
         },
       );
-      lf.info("bg", "TRANSLATE mesajı işlendi (runTranslate tamamlandı)", {
+      lf.info("bg", "TRANSLATE handled (runTranslate finished)", {
         tabId: tabId ?? null,
       });
       sendResponse({ ok: true });
@@ -1989,7 +1989,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             sourceLang: langOverride.sourceLang,
           });
           lf.warn("bg", "[youtube_subs] translate-page batch failed", {
-            hata: result.error,
+            error: result.error,
             count: sentences.length,
           });
         }
@@ -2077,7 +2077,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         console.warn("[youtube_subs] cache request failed", { op, error: msg });
-        lf.warn("bg", "[youtube_subs] cache request failed", { hata: msg, op });
+        lf.warn("bg", "[youtube_subs] cache request failed", { error: msg, op });
         sendResponse({ ok: false, error: msg, hit: false });
       }
     })();
@@ -2170,7 +2170,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         console.error("[youtube_subs] innertube bg error", { videoId, msg });
         lf.error("bg", "[youtube_subs] innertube bg error", {
           videoId,
-          hata: msg,
+          error: msg,
         });
         sendResponse({ ok: false, error: msg });
       }
@@ -2209,7 +2209,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           msg,
           url: url.slice(0, 120),
         });
-        lf.error("bg", "[youtube_subs] timedtext bg error", { hata: msg });
+        lf.error("bg", "[youtube_subs] timedtext bg error", { error: msg });
         sendResponse({ ok: false, error: msg });
       }
     })();
@@ -2226,12 +2226,12 @@ chrome.commands.onCommand.addListener((command) => {
         currentWindow: true,
       });
       if (!tab?.id) {
-        lf.warn("bg", "Kısayol: aktif sekme yok (youtube-subtitles)", {
+        lf.warn("bg", "Shortcut: no active tab (youtube-subtitles)", {
           komut: command,
         });
         return;
       }
-      lf.info("bg", "Kısayol: YouTube altyazı (youtube-subtitles)", {
+      lf.info("bg", "Shortcut: YouTube subtitles (youtube-subtitles)", {
         tabId: tab.id,
       });
       try {
@@ -2239,8 +2239,8 @@ chrome.commands.onCommand.addListener((command) => {
           type: "START_YOUTUBE_SUBTITLES",
         });
       } catch (e) {
-        lf.warn("bg", "YouTube altyazı: content script yok", {
-          hata: String(e),
+        lf.warn("bg", "YouTube subtitles: no content script", {
+          error: String(e),
           tabId: tab.id,
         });
       }
@@ -2254,12 +2254,12 @@ chrome.commands.onCommand.addListener((command) => {
         currentWindow: true,
       });
       if (!tab?.id || tab.windowId === undefined) {
-        lf.warn("bg", "Kısayol: aktif sekme yok (translate-page)", {
+        lf.warn("bg", "Shortcut: no active tab (translate-page)", {
           komut: command,
         });
         return;
       }
-      lf.info("bg", "Kısayol: sayfa çevirisi (translate-page)", {
+      lf.info("bg", "Shortcut: page translation (translate-page)", {
         tabId: tab.id,
       });
       await openSidePanelBestEffort({
@@ -2272,8 +2272,8 @@ chrome.commands.onCommand.addListener((command) => {
       try {
         await chrome.tabs.sendMessage(tab.id, { type: "START_PAGE_TRANSLATE" });
       } catch (e) {
-        lf.warn("bg", "Sayfa çevirisi: content script yok", {
-          hata: String(e),
+        lf.warn("bg", "Page translation: no content script", {
+          error: String(e),
           tabId: tab.id,
         });
       }
@@ -2287,11 +2287,11 @@ chrome.commands.onCommand.addListener((command) => {
       currentWindow: true,
     });
     if (!tab?.id || tab.windowId === undefined) {
-      lf.warn("bg", "Kısayol: aktif sekme veya pencere yok", { komut: command });
+      lf.warn("bg", "Shortcut: no active tab or window", { command: command });
       return;
     }
 
-    lf.info("bg", "Kısayol: seçim isteniyor (translate-selection)", {
+    lf.info("bg", "Shortcut: requesting selection (translate-selection)", {
       tabId: tab.id,
     });
 
@@ -2300,7 +2300,7 @@ chrome.commands.onCommand.addListener((command) => {
       { type: "REQUEST_SELECTION" },
       (resp: { text?: string | null } | undefined) => {
         if (chrome.runtime.lastError) {
-          lf.warn("bg", "Kısayol: içerik betiğine ulaşılamadı", {
+          lf.warn("bg", "Shortcut: content script unreachable", {
             sebep: chrome.runtime.lastError.message,
             tabId: tab.id,
           });
@@ -2313,7 +2313,7 @@ chrome.commands.onCommand.addListener((command) => {
             windowId: tab.windowId,
           });
         } else {
-          lf.info("bg", "Kısayol: boş seçim — çeviri başlatılmadı", {
+          lf.info("bg", "Shortcut: empty selection — translation not started", {
             tabId: tab.id,
           });
         }

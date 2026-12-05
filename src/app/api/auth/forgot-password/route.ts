@@ -24,7 +24,7 @@ async function handleForgotPassword(request: Request) {
 
   if (!email) {
     return NextResponse.json(
-      { ok: false, error: "E-posta adresi gerekli." },
+      { ok: false, error: "Email address is required." },
       { status: 400 },
     );
   }
@@ -47,7 +47,7 @@ async function handleForgotPassword(request: Request) {
   } catch (e) {
     if (isSupabaseEnvError(e)) return supabaseEnvMissingResponse();
     return NextResponse.json(
-      { ok: false, error: "İstek gönderilemedi. Lütfen tekrar deneyin." },
+      { ok: false, error: "The request could not be sent. Please try again." },
       { status: 500 },
     );
   }

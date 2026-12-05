@@ -6,10 +6,10 @@ export function PricingSection() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 text-center sm:mb-16">
           <h2 className="font-headline text-on-surface mb-3 text-2xl font-bold sm:mb-4 sm:text-3xl md:text-4xl">
-            Gelişiminize Uygun Planlar
+            Plans That Grow With You
           </h2>
           <p className="font-body text-on-surface-variant px-1 text-sm sm:text-base">
-            Dil yolculuğunuzda ihtiyacınız olan tüm araçlar burada.
+            All the tools you need for your language journey.
           </p>
         </div>
         <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
@@ -30,7 +30,7 @@ export function PricingSection() {
                   aria-hidden
                   strokeWidth={2}
                 />
-                Günde 20 Kelime Çevirisi
+                20 Word Translations per Day
               </li>
               <li className="text-on-surface-variant flex items-center gap-3">
                 <CheckCircle2
@@ -53,12 +53,12 @@ export function PricingSection() {
               type="button"
               className="text-primary border-outline-variant hover:bg-surface-container-high w-full rounded-xl border py-4 font-bold transition-all"
             >
-              Ücretsiz Başla
+              Start Free
             </button>
           </div>
           <div className="border-secondary bg-surface-container-high relative flex flex-col rounded-[2rem] border-2 p-6 shadow-[0_0_40px_rgba(210,187,255,0.1)] transition-all duration-500 hover:scale-[1.02] hover:shadow-[0_0_50px_rgba(210,187,255,0.2)] sm:rounded-[2.5rem] sm:p-8 md:p-10">
             <div className="bg-secondary text-on-secondary-fixed absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 rounded-full px-4 py-1 text-xs font-bold tracking-wider uppercase">
-              En Popüler
+              Most Popular
             </div>
             <h3 className="font-headline text-on-surface mb-2 text-xl font-bold">
               Pro
@@ -76,7 +76,7 @@ export function PricingSection() {
                   aria-hidden
                   strokeWidth={2.5}
                 />
-                Sınırsız Kelime Çevirisi
+                Unlimited Word Translations
               </li>
               <li className="text-on-surface flex items-center gap-3">
                 <CheckCircle2
@@ -92,7 +92,7 @@ export function PricingSection() {
                   aria-hidden
                   strokeWidth={2.5}
                 />
-                Tam Mobil Erişim
+                Full Mobile Access
               </li>
               <li className="text-on-surface flex items-center gap-3">
                 <CheckCircle2
@@ -100,14 +100,14 @@ export function PricingSection() {
                   aria-hidden
                   strokeWidth={2.5}
                 />
-                PDF &amp; Kindle Dışa Aktarma
+                PDF &amp; Kindle Export
               </li>
             </ul>
             <button
               type="button"
               className="bg-secondary text-on-secondary-fixed shadow-[0_4px_20px_rgba(210,187,255,0.3)] w-full rounded-xl py-4 font-bold transition-transform hover:scale-[1.02]"
             >
-              Pro&apos;ya Geç
+              Go Pro
             </button>
           </div>
         </div>

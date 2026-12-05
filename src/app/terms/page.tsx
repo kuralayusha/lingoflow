@@ -10,6 +10,9 @@ import {
   SubSection,
 } from "@/components/legal/LegalDocument";
 
+const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contact@example.com";
+
 export const metadata = {
   title: "Terms of Service · LingoFlow AI",
   description:
@@ -173,10 +176,10 @@ export default function TermsPage() {
           >
             <Paragraph>
               These Terms are governed by the laws of the Republic of
-              Türkiye. For any disputes arising out of these Terms, and
+              your country of residence. For any disputes arising out of these Terms, and
               without prejudice to mandatory consumer-protection
               legislation, the courts and enforcement offices of Istanbul
-              (Çağlayan) shall have jurisdiction.
+              the competent local courts shall have jurisdiction.
             </Paragraph>
           </Section>
 
@@ -202,10 +205,10 @@ export default function TermsPage() {
             </Paragraph>
             <Paragraph>
               <a
-                href="mailto:contact@example.com"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
-                contact@example.com
+                {CONTACT_EMAIL}
               </a>
             </Paragraph>
             <Paragraph>

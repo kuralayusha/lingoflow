@@ -7,8 +7,8 @@ import { useEffect, useState } from "react";
 const ATTR = "data-lf-extension-version";
 
 /**
- * İçerik betiği `document.documentElement` üzerine yüklü uzantı sürümünü yazar;
- * web uygulaması bunu okuyarak sunucudaki paket sürümüyle karşılaştırır.
+ * The content script writes the installed extension version on `document.documentElement`;
+ * the web app reads it and compares it with the packaged version on the server.
  */
 export function useExtensionVersionProbe(): {
   installed: string | null;

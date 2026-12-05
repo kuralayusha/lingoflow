@@ -90,7 +90,7 @@ function ytLog(
       detail: payload,
     });
   } catch {
-    /* SW yoksa sessiz */
+    /* silent without a SW */
   }
 }
 
@@ -449,7 +449,7 @@ function readPlayerResponse(): unknown | null {
       return JSON.parse(m[1]) as unknown;
     } catch (e) {
       ytLog("warn", "player_response_json_parse", {
-        hata: e instanceof Error ? e.message : String(e),
+        error: e instanceof Error ? e.message : String(e),
         snippet: lfPreview(m[1], 120),
       });
     }
@@ -543,7 +543,7 @@ async function discoverViaInnertubeAndroid(
       } catch (e) {
         ytLog("warn", "innertube_json_parse", {
           via: label,
-          hata: e instanceof Error ? e.message : String(e),
+          error: e instanceof Error ? e.message : String(e),
           body: lfPreview(text, 180),
         });
         return null;
@@ -559,7 +559,7 @@ async function discoverViaInnertubeAndroid(
     } catch (e) {
       ytLog("warn", "innertube_fetch_error", {
         via: label,
-        hata: e instanceof Error ? e.message : String(e),
+        error: e instanceof Error ? e.message : String(e),
         videoId,
       });
       return null;
@@ -591,13 +591,13 @@ async function discoverViaInnertubeAndroid(
         (resp: { ok?: boolean; player?: unknown; error?: string } | undefined) => {
           if (chrome.runtime.lastError) {
             ytLog("warn", "innertube_bg_no_response", {
-              mesaj: chrome.runtime.lastError.message,
+              message: chrome.runtime.lastError.message,
             });
             resolve(null);
             return;
           }
           if (!resp?.ok) {
-            ytLog("warn", "innertube_bg_fail", { hata: resp?.error ?? "unknown" });
+            ytLog("warn", "innertube_bg_fail", { error: resp?.error ?? "unknown" });
             resolve(null);
             return;
           }
@@ -606,7 +606,7 @@ async function discoverViaInnertubeAndroid(
       );
     } catch (e) {
       ytLog("warn", "innertube_bg_send_error", {
-        hata: e instanceof Error ? e.message : String(e),
+        error: e instanceof Error ? e.message : String(e),
       });
       resolve(null);
     }
@@ -662,7 +662,7 @@ async function discoverCaptionTracks(): Promise<CaptionTrack[]> {
     return tracks;
   } catch (e) {
     ytLog("warn", "caption_track_discovery_failed", {
-      hata: e instanceof Error ? e.message : String(e),
+      error: e instanceof Error ? e.message : String(e),
     });
     return [];
   }
@@ -766,7 +766,7 @@ function parseTimedtextBody(body: string): RawCue[] {
       return parseJson3Cues(JSON.parse(trimmed) as { events?: unknown });
     } catch (e) {
       ytLog("warn", "timedtext_json_parse", {
-        hata: e instanceof Error ? e.message : String(e),
+        error: e instanceof Error ? e.message : String(e),
         body: lfPreview(trimmed, 160),
       });
       throw Object.assign(new Error("timedtext_parse"), {
@@ -794,7 +794,7 @@ async function fetchTimedtextBody(url: string): Promise<{
     return { status: res.status, body, via: "content" };
   } catch (e) {
     ytLog("warn", "timedtext_content_fetch_error", {
-      hata: e instanceof Error ? e.message : String(e),
+      error: e instanceof Error ? e.message : String(e),
       url: lfPreview(url, 160),
     });
   }
@@ -851,7 +851,7 @@ async function fetchCuesFromTrack(track: CaptionTrack): Promise<RawCue[]> {
       lastExtra = e instanceof Error ? e.message : String(e);
       ytLog("warn", "timedtext_fetch_failed", {
         url: lfPreview(url, 160),
-        hata: lastExtra,
+        error: lastExtra,
         lang: track.languageCode,
       });
       continue;
@@ -956,7 +956,7 @@ function translateBatch(
         window.clearTimeout(timer);
         if (chrome.runtime.lastError) {
           ytLog("warn", "translate_batch_sw_error", {
-            mesaj: chrome.runtime.lastError.message,
+            message: chrome.runtime.lastError.message,
           });
           finish({
             translations: null,
@@ -966,7 +966,7 @@ function translateBatch(
         }
         if (!resp?.ok || !Array.isArray(resp.translations)) {
           ytLog("warn", "translate_batch_failed", {
-            hata: resp?.error ?? "unknown",
+            error: resp?.error ?? "unknown",
             targetLang,
             sourceLang,
             count: sentences.length,
@@ -1865,7 +1865,7 @@ function wireWord(span: HTMLSpanElement): void {
         })
         .catch((err) => {
           ytLog("error", "gloss_exception", {
-            hata: err instanceof Error ? err.message : String(err),
+            error: err instanceof Error ? err.message : String(err),
           });
           if (reqId !== glossReqSeq || tipActiveWord !== span) return;
           showTip(labels.glossFailed, x, y, true);
@@ -2338,11 +2338,11 @@ async function buildAndActivate(dual: DualCue[], cfg: SessionConfig): Promise<vo
   paintCurrentCue(true);
   renderControl();
   syncPlayerUi();
-  lf.info("content", "YouTube altyazı aktif", {
+  lf.info("content", "YouTube subtitles active", {
     cue: cues.length,
     main: cfg.mainLang,
     secondary: cfg.secondaryMode,
-    önizleme: lfPreview(cues[0]?.mainText ?? "", 80),
+    preview: lfPreview(cues[0]?.mainText ?? "", 80),
   });
   ytLog("info", "overlay_active", {
     cues: cues.length,
@@ -2625,7 +2625,7 @@ async function runPipeline(): Promise<void> {
     ytLog("error", "timedtext_pipeline_fail", {
       code,
       extra,
-      hata: e instanceof Error ? e.message : String(e),
+      error: e instanceof Error ? e.message : String(e),
     });
     isRunning = false;
     setBadge(failUserMessage(code, extra), false);
@@ -2669,7 +2669,7 @@ export async function runYoutubeSubtitles(): Promise<void> {
     await runPipeline();
   } catch (e) {
     ytLog("error", "pipeline_unhandled", {
-      hata: e instanceof Error ? e.message : String(e),
+      error: e instanceof Error ? e.message : String(e),
       stack: e instanceof Error ? e.stack : undefined,
     });
     setBadge(

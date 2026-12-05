@@ -10,9 +10,9 @@ export type SettingsPayload = {
   ok: true;
   authenticated: boolean;
   targetLanguage: string;
-  /** null = otomatik kaynak dil algılama */
+  /** null = automatic source language detection */
   sourceLanguage?: string | null;
-  /** Kelime çevirisinde kütüphane takibi otomatik */
+  /** Automatic library tracking on word translation */
   autoAddToLibrary?: boolean;
   email?: string;
   name?: string;
@@ -95,14 +95,14 @@ function sessionInit(init?: RequestInit): RequestInit {
 
 export async function getSettings(): Promise<SettingsPayload> {
   const payload = await fetchJson<unknown>("/api/settings", sessionInit());
-  return ensureOkEnvelope<SettingsPayload>(payload, "Ayarlar yüklenemedi.");
+  return ensureOkEnvelope<SettingsPayload>(payload, "Could not load settings.");
 }
 
 export async function patchSettings(input: {
   preferred_language?: string;
   name?: string;
   timezone?: string;
-  /** null = otomatik algıla */
+  /** null = auto detect */
   sourceLanguage?: string | null;
   autoAddToLibrary?: boolean;
 }): Promise<void> {
@@ -122,7 +122,7 @@ export async function patchSettings(input: {
       body: JSON.stringify(body),
     }),
   );
-  ensureOkEnvelope<{ ok: true }>(payload, "Ayarlar güncellenemedi.");
+  ensureOkEnvelope<{ ok: true }>(payload, "Could not update settings.");
 }
 
 export async function getDashboard(): Promise<DashboardPayload["data"]> {
@@ -138,7 +138,7 @@ export async function getDashboard(): Promise<DashboardPayload["data"]> {
   );
   const okPayload = ensureOkEnvelope<DashboardPayload>(
     payload,
-    "Dashboard verileri yüklenemedi.",
+    "Could not load dashboard data.",
   );
   return okPayload.data;
 }
@@ -164,7 +164,7 @@ export async function getLibraryEntries(params: {
   );
   const okPayload = ensureOkEnvelope<LibraryEntriesResponse>(
     payload,
-    "Kütüphane listesi yüklenemedi.",
+    "Could not load the library list.",
   );
   return okPayload.data;
 }
@@ -183,7 +183,7 @@ export async function patchLibraryEntriesBatch(input: {
   );
   const okPayload = ensureOkEnvelope<PatchBatchResponse>(
     payload,
-    "Kütüphane satırları güncellenemedi.",
+    "Could not update library rows.",
   );
   if ("deleted" in okPayload.data) {
     return okPayload.data.deleted;
@@ -196,7 +196,7 @@ export async function deleteLibraryEntry(trackedEntryId: string): Promise<void> 
     `/api/library/entries/${encodeURIComponent(trackedEntryId)}`,
     sessionInit({ method: "DELETE" }),
   );
-  ensureOkEnvelope<{ ok: true }>(payload, "Kütüphane satırı kaldırılamadı.");
+  ensureOkEnvelope<{ ok: true }>(payload, "Could not remove the library row.");
 }
 
 export async function getLibraryEntryDetail(
@@ -208,7 +208,7 @@ export async function getLibraryEntryDetail(
   );
   const okPayload = ensureOkEnvelope<LibraryEntryDetailResponse>(
     payload,
-    "Kütüphane satırı yüklenemedi.",
+    "Could not load the library row.",
   );
   return okPayload.data;
 }
@@ -226,9 +226,9 @@ export async function translateText(input: {
       body: JSON.stringify(input),
     }),
   );
-  ensureOkEnvelope<{ ok: true }>(payload, "Analiz oluşturulamadı.");
+  ensureOkEnvelope<{ ok: true }>(payload, "Could not create the analysis.");
   if (!isTranslateHttpSuccess(payload)) {
-    throw new Error("Analiz oluşturulamadı.");
+    throw new Error("Could not create the analysis.");
   }
   return {
     data: translateApiResponseToLearner(input.text.trim(), payload),
@@ -248,7 +248,7 @@ export async function loginWithPassword(input: {
       body: JSON.stringify(input),
     }),
   );
-  ensureOkEnvelope<{ ok: true }>(payload, "Giriş başarısız.");
+  ensureOkEnvelope<{ ok: true }>(payload, "Sign-in failed.");
 }
 
 export async function registerWithPassword(input: {
@@ -264,7 +264,7 @@ export async function registerWithPassword(input: {
       body: JSON.stringify(input),
     }),
   );
-  const okPayload = ensureOkEnvelope<RegisterResponse>(payload, "Kayıt başarısız.");
+  const okPayload = ensureOkEnvelope<RegisterResponse>(payload, "Registration failed.");
   return {
     session: okPayload.session === true,
     message: okPayload.message,
@@ -282,7 +282,7 @@ export async function sendForgotPasswordEmail(input: {
       body: JSON.stringify(input),
     }),
   );
-  ensureOkEnvelope<{ ok: true }>(payload, "Şifre sıfırlama isteği başarısız.");
+  ensureOkEnvelope<{ ok: true }>(payload, "Password reset request failed.");
 }
 
 export async function logout(): Promise<void> {
@@ -292,5 +292,5 @@ export async function logout(): Promise<void> {
       method: "POST",
     }),
   );
-  ensureOkEnvelope<{ ok: true }>(payload, "Çıkış yapılamadı.");
+  ensureOkEnvelope<{ ok: true }>(payload, "Could not sign out.");
 }

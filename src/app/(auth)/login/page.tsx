@@ -3,7 +3,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Giriş Yap · LingoFlow AI",
+  title: "Sign In · LingoFlow AI",
 };
 
 export default async function LoginPage() {
@@ -14,7 +14,7 @@ export default async function LoginPage() {
     } = await supabase.auth.getUser();
     if (user) redirect("/dashboard");
   } catch {
-    // env yok — form gösterilir
+    // no env — the form is still shown
   }
 
   return <LoginForm />;

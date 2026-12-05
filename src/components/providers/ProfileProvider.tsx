@@ -21,10 +21,10 @@ export type ProfileState = {
   error: string | null;
   displayName: string;
   email: string | null;
-  /** Profildeki görünen ad (tek alan) */
+  /** Display name from the profile (single field) */
   name: string;
   targetLanguage: string;
-  /** IANA; günlük grafik için takvim günü */
+  /** IANA; calendar day for the daily chart */
   timeZone: string;
 };
 
@@ -116,7 +116,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.settings });
   }, [queryClient]);
 
-  /** Tarayıcı IANA dilimi ile sunucu profili eşitlensin (gece yarısı takvim günü). */
+  /** Keep the server profile in sync with the browser IANA zone (calendar day at midnight). */
   useEffect(() => {
     if (profile.loading || profile.error || !profile.email) return;
     let clientTz: string;
@@ -147,7 +147,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 export function useProfile() {
   const ctx = useContext(ProfileContext);
   if (!ctx) {
-    throw new Error("useProfile yalnızca ProfileProvider içinde kullanılabilir.");
+    throw new Error("useProfile can only be used inside ProfileProvider.");
   }
   return ctx;
 }

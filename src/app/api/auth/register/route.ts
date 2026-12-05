@@ -41,7 +41,7 @@ async function handleRegister(request: Request) {
 
   if (!email || !password) {
     return NextResponse.json(
-      { ok: false, error: "E-posta ve parola gerekli." },
+      { ok: false, error: "Email and password are required." },
       { status: 400 },
     );
   }
@@ -49,7 +49,7 @@ async function handleRegister(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: `Parola en az ${PASSWORD_MIN_LENGTH} karakter olmalıdır.`,
+        error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`,
       },
       { status: 400 },
     );
@@ -88,12 +88,12 @@ async function handleRegister(request: Request) {
       session: hasSession,
       message: hasSession
         ? undefined
-        : "Kayıt alındı. E-posta doğrulaması açıksa gelen kutunuzu kontrol edin.",
+        : "Registration received. If email verification is on, check your inbox.",
     });
   } catch (e) {
     if (isSupabaseEnvError(e)) return supabaseEnvMissingResponse();
     return NextResponse.json(
-      { ok: false, error: "Kayıt tamamlanamadı. Lütfen tekrar deneyin." },
+      { ok: false, error: "Could not complete registration. Please try again." },
       { status: 500 },
     );
   }

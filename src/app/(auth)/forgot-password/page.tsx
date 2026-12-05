@@ -1,7 +1,7 @@
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
 export const metadata = {
-  title: "Şifremi Unuttum · LingoFlow AI",
+  title: "Forgot Password · LingoFlow AI",
 };
 
 export default function ForgotPasswordPage() {

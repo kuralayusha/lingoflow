@@ -24,7 +24,7 @@ import {
 
 type DashboardData = {
   welcomeName: string;
-  /** Sunucunun kullandığı takvim günü (profil saat diliminde), YYYY-MM-DD */
+  /** Calendar day used by the server (in the profile time zone), YYYY-MM-DD */
   calendarToday: string;
   metrics: {
     volume: number;

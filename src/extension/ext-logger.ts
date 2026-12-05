@@ -1,6 +1,6 @@
 /**
- * Uzantı konsol logları — DevTools’ta tek bakışta scope + olay + detay nesnesi.
- * (Service worker / içerik betiği / yan panel ayrı renk etiketi.)
+ * Extension console logs — scope + event + detail object at a glance in DevTools.
+ * (Separate color label for service worker / content script / side panel.)
  */
 
 export type LfScope = "bg" | "content" | "panel";
@@ -34,7 +34,7 @@ function pickConsole(level: LfLevel): typeof console.info {
   return console.info.bind(console);
 }
 
-/** Uzun URL / metin önizlemesi — log satırını taşırmasın. */
+/** Preview of long URL / text so a log line does not overflow. */
 export function lfPreview(s: string, max = 96): string {
   const t = s.replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;

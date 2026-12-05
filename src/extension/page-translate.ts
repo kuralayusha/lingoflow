@@ -461,15 +461,15 @@ function translateBatch(sentences: string[]): Promise<string[] | null> {
       },
       (resp: { ok?: boolean; translations?: string[]; error?: string } | undefined) => {
         if (chrome.runtime.lastError) {
-          lf.warn("content", "Sayfa çevirisi batch: SW yanıt vermedi", {
-            mesaj: chrome.runtime.lastError.message,
+          lf.warn("content", "Page translation batch: no response from SW", {
+            message: chrome.runtime.lastError.message,
           });
           resolve(null);
           return;
         }
         if (!resp?.ok || !Array.isArray(resp.translations)) {
-          lf.warn("content", "Sayfa çevirisi batch başarısız", {
-            hata: resp?.error ?? "unknown",
+          lf.warn("content", "Page translation batch failed", {
+            error: resp?.error ?? "unknown",
           });
           resolve(null);
           return;
@@ -589,10 +589,10 @@ export async function runPageTranslate(): Promise<void> {
     return;
   }
 
-  lf.info("content", "Sayfa çevirisi başladı", {
-    cümle: jobs.length,
+  lf.info("content", "Page translation started", {
+    sentences: jobs.length,
     blok: plans.length,
-    önizleme: lfPreview(jobs[0]?.original ?? "", 80),
+    preview: lfPreview(jobs[0]?.original ?? "", 80),
   });
 
   setBadge(formatProgress(0, jobs.length), true);

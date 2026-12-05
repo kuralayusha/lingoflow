@@ -29,8 +29,8 @@ export function LearningLoopSection() {
                   Spaced Repetition
                 </h4>
                 <p className="font-body text-on-surface-variant">
-                  Ebbinghaus Unutma Eğrisi&apos;ne dayalı akıllı hatırlatıcılar
-                  ile kelimeleri kalıcı hafızaya aktarın.
+                  Keep words in long-term memory with review ideas based on
+                  the Ebbinghaus forgetting curve.
                 </p>
               </div>
             </div>
@@ -47,8 +47,8 @@ export function LearningLoopSection() {
                   Collective Intelligence
                 </h4>
                 <p className="font-body text-on-surface-variant">
-                  Milyonlarca kullanıcının ortak öğrenme verilerinden beslenen
-                  en güncel bağlamsal örnekler.
+                  Contextual examples generated for the words
+                  you are learning.
                 </p>
               </div>
             </div>
@@ -69,7 +69,7 @@ export function LearningLoopSection() {
                   Ephemeral
                 </h3>
                 <p className="text-secondary mb-6 text-sm italic">
-                  Geçici, fani
+                  Fleeting, short-lived
                 </p>
                 <p className="text-on-surface-variant text-xs leading-relaxed">
                   &quot;The beauty of a sunset is ephemeral, lasting only a few

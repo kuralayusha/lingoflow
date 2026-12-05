@@ -1,15 +1,15 @@
-/** Form doğrulaması: minimum uzunluk (Supabase ile uyumlu). */
+/** Form validation: minimum length (compatible with Supabase). */
 export const PASSWORD_MIN_LENGTH = 6;
 
-export type StrengthLabel = "Zayıf" | "Orta" | "İyi" | "Güçlü";
+export type StrengthLabel = "Weak" | "Fair" | "Good" | "Strong";
 
 /**
- * 5 kriter (her biri 0 veya 1 puan), toplam 0–5:
- * 1) En az 8 karakter (kayıtta min 6 kabul; güç için eşik 8)
- * 2) En az bir küçük harf (a–z)
- * 3) En az bir büyük harf (A–Z)
- * 4) En az bir rakam
- * 5) En az bir özel karakter (harf/rakam dışı)
+ * 5 criteria (0 or 1 point each), total 0–5:
+ * 1) At least 8 characters (sign-up accepts 6; strength threshold is 8)
+ * 2) At least one lowercase letter (a–z)
+ * 3) At least one uppercase letter (A–Z)
+ * 4) At least one digit
+ * 5) At least one special character (not a letter or digit)
  */
 export function passwordStrengthScore(password: string): 0 | 1 | 2 | 3 | 4 | 5 {
   if (!password) return 0;
@@ -23,17 +23,17 @@ export function passwordStrengthScore(password: string): 0 | 1 | 2 | 3 | 4 | 5 {
 }
 
 /**
- * Skor → etiket: 1/5 zayıf, 5/5 güçlü; ara değerler orta/iyi.
+ * Score → label: 1/5 weak, 5/5 strong; fair/good in between.
  */
-/** Yalnızca skor 1–5 için kullanın; boş alan için UI’da "—" gösterin. */
+/** Use only for scores 1–5; show "—" in the UI for an empty field. */
 export function strengthLabel(score: 1 | 2 | 3 | 4 | 5): StrengthLabel {
-  if (score === 1) return "Zayıf";
-  if (score <= 3) return "Orta";
-  if (score === 4) return "İyi";
-  return "Güçlü";
+  if (score === 1) return "Weak";
+  if (score <= 3) return "Fair";
+  if (score === 4) return "Good";
+  return "Strong";
 }
 
-/** Dolu çubukların rengi (1=kırmızı … 5=yeşil). */
+/** Color of filled bars (1=red … 5=green). */
 export function strengthBarFilledClass(score: number): string {
   if (score <= 1)
     return "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.45)]";

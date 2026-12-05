@@ -14,10 +14,10 @@ export function BentoSection() {
               />
             </div>
             <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold sm:text-3xl">
-              Hızlı Çeviri
+              Quick Translation
             </h3>
             <p className="font-body text-on-surface-variant max-w-sm">
-              Web sayfalarında saniyeler içinde kaybolmadan anlamı yakalayın.
+              Catch the meaning on any web page in seconds without losing your place.
             </p>
           </div>
           <div className="bento-glow-green bg-tertiary-container group relative col-span-1 flex min-h-[180px] cursor-default flex-col justify-between overflow-hidden rounded-[2rem] p-6 transition-all duration-500 hover:scale-[1.02] sm:p-8 md:col-span-4 md:min-h-0 md:p-10">
@@ -31,7 +31,7 @@ export function BentoSection() {
                 Sesli Telaffuz
               </h3>
               <p className="font-body text-on-tertiary-container/80 text-sm">
-                Doğal AI sesleri ile kelimelerin ruhunu duyun.
+                Hear words with natural AI voices.
               </p>
             </div>
           </div>
@@ -43,10 +43,10 @@ export function BentoSection() {
             />
             <div>
               <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold">
-                Karanlık Mod
+                Dark Mode
               </h3>
               <p className="font-body text-on-surface-variant text-sm">
-                Gece çalışmaları için göz dostu arayüz.
+                An interface that is easy on the eyes at night.
               </p>
             </div>
           </div>
@@ -57,10 +57,10 @@ export function BentoSection() {
               <span className="bg-secondary/20 h-2 w-2 rounded-full" />
             </div>
             <h3 className="font-headline text-on-surface mb-2 text-2xl font-bold sm:text-3xl">
-              Anlık Senkronizasyon
+              Instant Sync
             </h3>
             <p className="font-body text-on-surface-variant">
-              Tüm cihazlarınızda (PC, Tablet, Mobil) kesintisiz deneyim.
+              Your library follows you across devices.
             </p>
           </div>
         </div>

@@ -5,7 +5,7 @@ function easeOutCubic(t: number): number {
 }
 
 /**
- * Hedef tam sayıya requestAnimationFrame ile yumuşak geçiş (dashboard metrikleri vb.).
+ * Smooth requestAnimationFrame transition to a target integer (dashboard metrics etc.).
  */
 export function useAnimatedInteger(
   target: number,
@@ -37,8 +37,8 @@ export function useAnimatedInteger(
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-    // value kasıtlı olarak bağımlılıkta yok: sadece target değişince yeniden başlar; startVal o anki render state'idir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- animasyon başlangıcı yalnızca target/disabled değişiminde
+    // value is intentionally not a dependency: restart only when target changes; startVal is the current render state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- animation start depends only on target/disabled changes
   }, [target, disabled, durationMs]);
 
   return value;

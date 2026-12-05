@@ -34,7 +34,7 @@ export function RegisterForm() {
     setError(null);
     setInfo(null);
     if (!accepted) {
-      setError("Devam etmek için koşulları kabul etmelisiniz.");
+      setError("You need to accept the terms to continue.");
       return;
     }
     try {
@@ -50,12 +50,12 @@ export function RegisterForm() {
       }
       setInfo(
         data.message ??
-          "Kayıt isteği alındı. E-posta doğrulaması açıksa gelen kutunuzu kontrol edin.",
+          "Registration received. If email verification is on, check your inbox.",
       );
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Kayıt olunamadı. Ayarları kontrol edin.",
+        err instanceof Error ? err.message : "Could not sign up. Check your settings.",
       );
     }
   }
@@ -74,11 +74,11 @@ export function RegisterForm() {
               AI Powered
             </span>
             <h2 className="font-headline text-primary mb-3 text-2xl font-black tracking-tight lg:text-3xl xl:text-4xl">
-              Dil Öğreniminin Geleceği.
+              The Future of Language Learning.
             </h2>
             <p className="text-on-surface-variant font-body leading-relaxed opacity-80">
-              Nöral ağlar ve kişiselleştirilmiş akış algoritmalarıyla ana diliniz
-              gibi konuşmaya başlayın.
+              Start speaking like a native with neural networks and
+              personalized flow algorithms.
             </p>
           </div>
           <div className="relative z-10 mt-auto">
@@ -93,7 +93,7 @@ export function RegisterForm() {
               ))}
             </div>
             <p className="text-on-surface-variant/60 text-xs font-medium">
-              10,000+ kullanıcı akışa katıldı.
+              Join the flow.
             </p>
           </div>
           <div className="from-primary/5 pointer-events-none absolute inset-0 bg-gradient-to-br to-transparent" />
@@ -126,7 +126,7 @@ export function RegisterForm() {
             <div className="shrink-0 space-y-3 md:space-y-4">
               <header>
                 <h1 className="font-headline text-primary mb-0.5 text-xl font-black tracking-tight md:text-2xl xl:text-3xl">
-                  Yeni Hesap Oluştur
+                  Create a New Account
                 </h1>
                 <p className="text-on-surface-variant text-xs font-medium md:text-sm">
                   Hesap bilgilerinizi girin
@@ -137,14 +137,14 @@ export function RegisterForm() {
                   <label className="text-on-surface-variant mb-2 ml-1 block text-[10px] font-bold tracking-widest uppercase">
                     Ad{" "}
                     <span className="font-normal normal-case opacity-70">
-                      (isteğe bağlı — boşsa e-postanızın @ öncesi kullanılır)
+                      (optional — the part of your email before @ is used if empty)
                     </span>
                   </label>
                   <div className="relative">
                     <User className="text-on-surface-variant/40 absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2" />
                     <input
                       className="text-on-surface placeholder:text-on-surface-variant/30 bg-surface-container-highest focus:ring-tertiary/20 w-full rounded-xl border-none py-3 pr-4 pl-12 transition-all focus:ring-2 focus:outline-none md:py-3.5"
-                      placeholder="Adınız"
+                      placeholder="Your name"
                       type="text"
                       autoComplete="given-name"
                       value={name}
@@ -173,7 +173,7 @@ export function RegisterForm() {
                 </div>
                 <div className="group">
                   <label className="text-on-surface-variant mb-2 ml-1 block text-[10px] font-bold tracking-widest uppercase">
-                    Şifre
+                    Password
                   </label>
                   <div className="relative">
                     <Lock className="text-on-surface-variant/40 absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2" />
@@ -224,18 +224,18 @@ export function RegisterForm() {
                       rel="noopener noreferrer"
                       className="text-primary hover:underline"
                     >
-                      Kullanım Koşulları
+                      Terms of Use
                     </Link>
-                    &apos;nı ve{" "}
+                    {" "}and{" "}
                     <Link
                       href="/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary hover:underline"
                     >
-                      Gizlilik Politikası
+                      Privacy Policy
                     </Link>
-                    &apos;nı okudum ve kabul ediyorum.
+                    — I have read and accept them.
                   </span>
                 </label>
               </div>
@@ -248,15 +248,15 @@ export function RegisterForm() {
                 disabled={loading}
                 className="font-headline from-primary to-primary-fixed-dim text-on-primary w-full rounded-xl bg-gradient-to-r py-3 font-black shadow-[0_12px_24px_rgba(190,198,224,0.2)] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-60 md:py-3.5"
               >
-                {loading ? "Kaydediliyor…" : "Kayıt Ol"}
+                {loading ? "Saving…" : "Sign Up"}
               </button>
               <div className="text-on-surface-variant/40 flex items-center justify-center gap-2 text-xs font-bold tracking-widest uppercase">
-                Zaten bir hesabınız var mı?
+                Already have an account?
                 <Link
                   href="/login"
                   className="text-secondary hover:text-primary font-black transition-colors"
                 >
-                  Giriş Yap
+                  Sign In
                 </Link>
               </div>
             </div>

@@ -210,8 +210,8 @@ async function handleSettingsGet(request: Request) {
   } catch (e) {
     // log.error("settings_get_fail", e);
     const error = isMissingTranslateTableError(e)
-      ? "translate_profiles, translate_profile_stats veya app_settings tablosu eksik; supabase/migrations SQL dosyalarını uygulayın."
-      : "Ayarlar yüklenemedi.";
+      ? "The translate_profiles, translate_profile_stats or app_settings table is missing; apply the SQL files in supabase/migrations."
+      : "Could not load settings.";
     return NextResponse.json(
       { ok: false, error },
       { status: 500, headers: getCorsHeaders(request) },
@@ -271,7 +271,7 @@ async function handleSettingsPatch(request: Request) {
   } catch {
     // log.warn("settings_patch_invalid_json");
     return NextResponse.json(
-      { ok: false, error: "Geçersiz JSON gövdesi." },
+      { ok: false, error: "Invalid JSON body." },
       { status: 400, headers: getCorsHeaders(request) },
     );
   }
@@ -282,7 +282,7 @@ async function handleSettingsPatch(request: Request) {
       {
         ok: false,
         error:
-          "Gövde en az bir alan içermelidir: preferred_language, name, timezone, source_language veya auto_add_to_library.",
+          "The body needs at least one of: preferred_language, name, timezone, source_language or auto_add_to_library.",
       },
       { status: 400, headers: getCorsHeaders(request) },
     );
@@ -296,7 +296,7 @@ async function handleSettingsPatch(request: Request) {
     //   targetLanguagePreview: parsed.preferred_language.slice(0, 16),
     // });
     return NextResponse.json(
-      { ok: false, error: "Geçersiz dil kodu." },
+      { ok: false, error: "Invalid language code." },
       { status: 400, headers: getCorsHeaders(request) },
     );
   }
@@ -310,14 +310,14 @@ async function handleSettingsPatch(request: Request) {
     //   sourceLanguagePreview: parsed.source_language.slice(0, 16),
     // });
     return NextResponse.json(
-      { ok: false, error: "Geçersiz kaynak dil kodu." },
+      { ok: false, error: "Invalid source language code." },
       { status: 400, headers: getCorsHeaders(request) },
     );
   }
 
   if (parsed.timezone !== undefined && !isValidIanaTimeZone(parsed.timezone)) {
     return NextResponse.json(
-      { ok: false, error: "Geçersiz saat dilimi (IANA gerekli, örn. Europe/Berlin)." },
+      { ok: false, error: "Invalid time zone (IANA required, e.g. Europe/Berlin)." },
       { status: 400, headers: getCorsHeaders(request) },
     );
   }
@@ -331,7 +331,7 @@ async function handleSettingsPatch(request: Request) {
         {
           ok: false,
           error:
-            "Supabase yapılandırması eksik. NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY gerekli.",
+            "Supabase configuration is incomplete. NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required.",
         },
         { status: 503, headers: getCorsHeaders(request) },
       );
@@ -343,7 +343,7 @@ async function handleSettingsPatch(request: Request) {
 
   if (!user) {
     return NextResponse.json(
-      { ok: false, error: "Oturum gerekli. Lütfen giriş yapın." },
+      { ok: false, error: "A session is required. Please sign in." },
       { status: 401, headers: getCorsHeaders(request) },
     );
   }
@@ -356,7 +356,7 @@ async function handleSettingsPatch(request: Request) {
     if (ensured.error) {
       // log.error("settings_patch_ensure_profile_fail", ensured.error);
       return NextResponse.json(
-        { ok: false, error: "Profil oluşturulamadı." },
+        { ok: false, error: "Could not create profile." },
         { status: 500, headers: getCorsHeaders(request) },
       );
     }
@@ -364,7 +364,7 @@ async function handleSettingsPatch(request: Request) {
   }
   if (!profileRow) {
     return NextResponse.json(
-      { ok: false, error: "Profil bulunamadı." },
+      { ok: false, error: "Profile not found." },
       { status: 500, headers: getCorsHeaders(request) },
     );
   }
@@ -419,8 +419,8 @@ async function handleSettingsPatch(request: Request) {
   } catch (e) {
     // log.error("settings_patch_fail", e);
     const msg = isMissingTranslateTableError(e)
-      ? "translate_profiles veya translate_profile_stats tablosu eksik; migration SQL dosyalarını Supabase’te çalıştırın."
-      : "Kayıt başarısız.";
+      ? "The translate_profiles or translate_profile_stats table is missing; run the migration SQL files in Supabase."
+      : "Could not save.";
     return NextResponse.json(
       { ok: false, error: msg },
       { status: 500, headers: getCorsHeaders(request) },

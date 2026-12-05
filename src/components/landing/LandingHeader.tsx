@@ -56,13 +56,13 @@ export function LandingHeader() {
             className="hover:text-secondary border-b-2 border-secondary pb-1 text-primary transition-colors duration-300"
             href="#features"
           >
-            Özellikler
+            Features
           </a>
           <a
             className="text-primary/60 hover:text-secondary transition-colors duration-300"
             href="#pricing"
           >
-            Fiyatlandırma
+            Pricing
           </a>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -76,7 +76,7 @@ export function LandingHeader() {
             type="button"
             className="text-primary hover:bg-primary/10 rounded-lg p-2 md:hidden"
             aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? "Menüyü kapat" : "Menüyü aç"}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
             onClick={() => setMobileOpen((o) => !o)}
           >
             {mobileOpen ? (
@@ -102,14 +102,14 @@ export function LandingHeader() {
                 className="hover:bg-primary/5 rounded-xl px-4 py-3 font-medium text-primary"
                 onClick={() => setMobileOpen(false)}
               >
-                Özellikler
+                Features
               </a>
               <a
                 href="#pricing"
                 className="hover:bg-primary/5 rounded-xl px-4 py-3 font-medium text-primary/80"
                 onClick={() => setMobileOpen(false)}
               >
-                Fiyatlandırma
+                Pricing
               </a>
               <Link
                 href="/settings"

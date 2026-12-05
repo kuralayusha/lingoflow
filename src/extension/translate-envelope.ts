@@ -1,16 +1,16 @@
 import { learnerJsonToUniversalWordContract } from "../lib/dictionary-bridge";
 import type { LearnerAnalysisJson as StoredLearnerAnalysis } from "../lib/learner-analysis";
 
-/** /api/translate başarı gövdesi (LearnerAnalysisJson dışı yeni sözleşme) */
+/** /api/translate success body (new contract besides LearnerAnalysisJson) */
 export type TranslateSuccessEnvelope = {
   ok: true;
   kind: "paragraph" | "sentence" | "phrase" | "word";
   recordId?: string;
-  /** translate_word_analyses v0 id — kütüphane yer imi */
+  /** translate_word_analyses v0 id — library bookmark */
   wordAnalysisId?: string;
   /** translate_user_tracked_words id — takipte dolu yer imi */
   libraryTrackedEntryId?: string | null;
-  /** Uzantı: POST tamamlanmadan yer imi görünümü (sunucudan gelmez) */
+  /** Extension: bookmark look before the POST completes (not sent by the server) */
   libraryTrackedOptimistic?: boolean;
   sourceLang: string;
   targetLang: string;
@@ -18,7 +18,7 @@ export type TranslateSuccessEnvelope = {
   data: unknown;
   fromCache?: boolean;
   legacyWordCache?: boolean;
-  /** Foto modu (/api/translate-photo): görselden çıkarılan kaynak metin */
+  /** Photo mode (/api/translate-photo): source text extracted from the image */
   extractedText?: string;
 };
 
@@ -86,8 +86,8 @@ export function langBadgeLabel(sourceCode: string, targetCode: string): string {
 }
 
 /**
- * Çeviri yüklenirken: hedef dil ayarlardan; kaynak ayarlarda sabit dil veya dil algılama.
- * Parantez / kind gösterilmez (sınıflandırma sonrası `metaBadgeFromClassifiedProgress` ile gelir).
+ * While translating: target from settings; source is the fixed setting or auto detect.
+ * No parentheses / kind (added later by `metaBadgeFromClassifiedProgress`).
  */
 export function metaBadgeLoadingPlaceholder(
   settingsSource: string | null | undefined,
@@ -104,7 +104,7 @@ export function metaBadgeLoadingPlaceholder(
     raw === "und" ||
     raw === "mul";
   const sourceLabel = isAutoDetect
-    ? "Dil Algıla"
+    ? "Detect Language"
     : (() => {
         try {
           const dn = new Intl.DisplayNames(["en"], { type: "language" });
@@ -123,12 +123,12 @@ export function metaBadgeLoadingPlaceholder(
   return `${sourceLabel} → ${targetLabel}`;
 }
 
-/** Uzantı rozeti — geliştirici için içerik türü parantez içinde (kind / API ile uyumlu). */
+/** Extension badge — content type in parentheses for developers (matches kind / API). */
 export function metaBadgeFromEnvelope(e: TranslateSuccessEnvelope): string {
   return `${langBadgeLabel(e.sourceLang, e.targetLang)} (${e.kind})`;
 }
 
-/** Sınıflandırma tamamlandı; tam çeviri gövdesi henüz yok (uzantı NDJSON ara satırı). */
+/** Classification done; full body not here yet (extension NDJSON progress line). */
 export function metaBadgeFromClassifiedProgress(
   sourceLang: string,
   targetLang: string,
@@ -144,8 +144,8 @@ export function metaBadgeFromLearner(r: LearnerAnalysisJson): string {
 }
 
 /**
- * Geçmiş / kütüphane önbelleğindeki kelime analizi → ana panel ile aynı HTML için envelope.
- * Yalnızca inputType === "word" (kütüphane satırları böyle); aksi halde null.
+ * Cached word analysis from history / library → envelope producing the same HTML as the main panel.
+ * Only inputType === "word" (as library rows are); otherwise null.
  */
 export function libraryLearnerToSuccessEnvelope(
   r: LearnerAnalysisJson,
@@ -194,8 +194,8 @@ export function metaBadgeFromDoneUi(prev: TranslateUiState): string | undefined 
 }
 
 /**
- * chrome.storage.local'dan gelen eski / kısmi nesneleri güvenli TranslateUiState'e çevirir.
- * Eski sürüm: { status: "done", result } — `source` yoktu.
+ * Turns old / partial objects from chrome.storage.local into a safe TranslateUiState.
+ * Old version: { status: "done", result } — had no `source`.
  */
 export function normalizeTranslateUiFromStorage(
   raw: unknown,

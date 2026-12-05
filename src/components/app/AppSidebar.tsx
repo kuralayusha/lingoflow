@@ -38,7 +38,7 @@ const navItems: NavItem[] = [
 
 const iconClass = "h-[22px] w-[22px] shrink-0";
 
-/** Alt rota (örn. /library/...) iken üst sekmenin aktif sayılması */
+/** Whether the parent tab counts as active on a sub route (e.g. /library/...) */
 function isNavActive(pathname: string, href: string): boolean {
   if (pathname === href) return true;
   if (href !== "/" && pathname.startsWith(`${href}/`)) return true;

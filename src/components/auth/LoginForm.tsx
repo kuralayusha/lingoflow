@@ -30,7 +30,7 @@ export function LoginForm() {
       setError(
         err instanceof Error
           ? mapAuthError(err.message)
-          : "Giriş yapılamadı. Ayarları kontrol edin.",
+          : "Could not sign in. Check your settings.",
       );
     }
   }
@@ -45,10 +45,10 @@ export function LoginForm() {
       <div className="border-on-surface-variant/10 bg-surface-container-low/40 rounded-[2rem] border-[0.5px] p-6 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] backdrop-blur-[40px] md:p-8">
           <div className="mb-6 text-center md:mb-8">
             <h1 className="font-headline text-primary mb-2 text-3xl font-black tracking-tight">
-              Hoş Geldiniz
+              Welcome
             </h1>
             <p className="text-on-surface-variant text-sm font-medium">
-              Yapay zeka ile dil öğrenme serüvenine devam et.
+              Continue your AI language learning journey.
             </p>
           </div>
 
@@ -56,7 +56,7 @@ export function LoginForm() {
             <button
               type="button"
               disabled
-              title="Yakında"
+              title="Coming soon"
               className="bg-surface-container-high hover:bg-surface-bright group flex cursor-not-allowed items-center justify-center gap-3 rounded-xl py-3 px-4 opacity-60 transition-all duration-300"
             >
               <Globe className="text-primary h-5 w-5" aria-hidden />
@@ -67,7 +67,7 @@ export function LoginForm() {
             <button
               type="button"
               disabled
-              title="Yakında"
+              title="Coming soon"
               className="bg-surface-container-high hover:bg-surface-bright group flex cursor-not-allowed items-center justify-center gap-3 rounded-xl py-3 px-4 opacity-60 transition-all duration-300"
             >
               <GitBranch className="text-primary h-5 w-5" aria-hidden />
@@ -80,7 +80,7 @@ export function LoginForm() {
           <div className="border-outline-variant/20 mb-5 flex items-center md:mb-6">
             <div className="flex-grow border-t" />
             <span className="text-outline mx-4 flex-shrink text-[10px] font-bold tracking-[0.2em] uppercase">
-              veya e-posta
+              or with email
             </span>
             <div className="flex-grow border-t" />
           </div>
@@ -123,7 +123,7 @@ export function LoginForm() {
                   href="/forgot-password"
                   className="text-secondary hover:text-primary text-[10px] font-bold tracking-widest uppercase transition-colors"
                 >
-                  Şifremi Unuttum
+                  Forgot password
                 </Link>
               </div>
               <div className="group relative">
@@ -141,12 +141,12 @@ export function LoginForm() {
                   type="button"
                   className="text-on-surface-variant/40 hover:text-on-surface absolute top-1/2 right-4 -translate-y-1/2"
                   onClick={() => setShowPw((s) => !s)}
-                  aria-label={showPw ? "Parolayı gizle" : "Parolayı göster"}
+                  aria-label={showPw ? "Hide password" : "Show password"}
                 >
                   {showPw ? (
                     <span className="text-sm font-semibold">Gizle</span>
                   ) : (
-                    <span className="text-sm font-semibold">Göster</span>
+                    <span className="text-sm font-semibold">Show</span>
                   )}
                 </button>
               </div>
@@ -162,7 +162,7 @@ export function LoginForm() {
                 className="text-on-surface-variant ml-3 cursor-pointer text-sm font-medium select-none"
                 htmlFor="remember"
               >
-                Beni hatırla
+                Remember me
               </label>
             </div>
 
@@ -172,19 +172,19 @@ export function LoginForm() {
               disabled={loading}
             >
               <span className="relative z-10">
-                {loading ? "Giriş yapılıyor…" : "Giriş Yap"}
+                {loading ? "Signing in…" : "Sign In"}
               </span>
               <div className="from-transparent via-white/20 to-transparent absolute inset-0 -translate-x-full bg-gradient-to-r transition-transform duration-1000 group-hover:translate-x-full" />
             </button>
           </form>
 
           <p className="text-on-surface-variant mt-6 text-center text-sm font-medium md:mt-7">
-            Hesabın yok mu?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               href="/register"
               className="text-secondary hover:text-primary font-bold transition-colors"
             >
-              Kayıt Ol
+              Sign Up
             </Link>
           </p>
       </div>

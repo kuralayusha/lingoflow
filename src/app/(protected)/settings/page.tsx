@@ -87,9 +87,9 @@ export default function SettingsPage() {
   const sourceLangId = useId();
   const nameId = useId();
   const autoAddId = useId();
-  /** null = henüz yerel düzenleme yok; sunucudaki targetLanguage kullanılır */
+  /** null = no local edit yet; the server targetLanguage is used */
   const [preferredLanguage, setPreferredLanguage] = useState<string | null>(null);
-  /** null = henüz yerel düzenleme yok; sunucu değeri kullanılır */
+  /** null = no local edit yet; the server value is used */
   const [sourceLanguage, setSourceLanguage] = useState<string | null>(null);
   /** null = sunucudaki autoAddToLibrary */
   const [autoAddToLibrary, setAutoAddToLibrary] = useState<boolean | null>(null);
@@ -455,7 +455,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* Extension Sync — lg:self-start: sol sütun yüksekliğine uzamaz, içeriğe göre boylanır */}
+        {/* Extension Sync — lg:self-start: sizes to its content instead of stretching to the left column */}
         <section className="border-secondary/10 bg-surface-container-low flex flex-col gap-6 rounded-[2rem] border p-6 sm:p-8 lg:col-span-5 lg:h-fit lg:self-start lg:max-h-none">
           <div className="space-y-6">
             <div className="flex items-center justify-between gap-3">
@@ -569,7 +569,7 @@ export default function SettingsPage() {
               className="flex w-full cursor-default items-center justify-center gap-3 rounded-xl border border-black/10 bg-white py-4 text-sm font-bold text-black shadow-sm transition-opacity hover:opacity-95 dark:border-white/20 dark:bg-zinc-100 dark:text-black"
               aria-label={dictionary.settings.extension.appStoreButtonAria}
               onClick={() => {
-                /* Yerel uygulama bağlantısı yakında */
+                /* Local app connection coming soon */
               }}
             >
               <AppleLogoMark className="h-6 w-6 shrink-0" />
@@ -658,7 +658,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Neural Tokens Usage — geçici olarak gizli
+          {/* Neural Tokens Usage — temporarily hidden
           <div className="border-outline-variant/10 from-primary-container to-surface-container-high relative mt-2 flex flex-col gap-6 overflow-hidden rounded-2xl border bg-gradient-to-r p-6 sm:flex-row sm:items-center">
             <div className="from-secondary/5 absolute top-0 right-0 bottom-0 w-32 bg-gradient-to-l to-transparent" />
             <div className="bg-tertiary/10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">

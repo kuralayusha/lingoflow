@@ -6,7 +6,7 @@ import {
 } from "@/lib/client-device";
 import { useLayoutEffect, useState } from "react";
 
-/** SSR ile ilk boya güvenli: mount sonrası gerçek cihaz. */
+/** Safe for SSR and first paint: the real device after mount. */
 export function useSettingsDeviceBucket(): SettingsDeviceBucket {
   const [bucket, setBucket] = useState<SettingsDeviceBucket>("desktop");
 

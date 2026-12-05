@@ -20,7 +20,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "LingoFlow AI",
   description:
-    "Tarayıcıda seçtiğiniz metin için AI destekli dil öğrenimi ve uzantı.",
+    "AI-powered language learning for text you select in the browser, with a Chrome extension.",
 };
 
 export const viewport: Viewport = {

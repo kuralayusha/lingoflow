@@ -260,7 +260,7 @@ async function handleTranslatePost(request: Request) {
     fallbackChain: FALLBACK_LANG_CHAIN,
   });
 
-  /** v2 önbellek: aynı parmak izi + hedef dil */
+  /** v2 cache: same fingerprint + target language */
   if (!refresh && admin) {
     const hit = await findCachedAnalysisByFingerprint(
       admin,
@@ -324,7 +324,7 @@ async function handleTranslatePost(request: Request) {
         if (wordData) {
         const term = normalizeTerm(text);
         const slHit = normalizeSourceLangCode(hit.sourceLang);
-        /** Parmak izi kaydı dictionary satırından gelir; tek dildeki v0 araması başarısız olunca `wordAnalysisId` eksik kalıyordu (yer imi düğmesi yoktu). Global kelime önbelleği ile aynı çözümleme sırasını kullan. */
+        /** The fingerprint record comes from the dictionary row; use the same lookup order as the global word cache so `wordAnalysisId` (and the bookmark button) is not lost. */
         let wordAnalysisId: string | null = null;
         let trackSourceLang = slHit;
         if (admin && term) {
@@ -390,7 +390,7 @@ async function handleTranslatePost(request: Request) {
     }
   }
 
-  /** Global kelime önbelleği (translate_word_analyses) — yalnız tek token */
+  /** Global word cache (translate_word_analyses) — single token only */
   if (!refresh && admin && isLikelySingleWordForCache(text)) {
     const term = normalizeTerm(text);
     let cachedRow = null as Awaited<ReturnType<typeof getWordAnalysisV0Row>>;
@@ -455,7 +455,7 @@ async function handleTranslatePost(request: Request) {
   let totalThoughtTokens = 0;
   let hasThoughtTokens = false;
   let totalCachedPromptTokens = 0;
-  /** Son başarılı AI çağrısının metadata'sı — DB kaydı ve maliyet tablosu için. */
+  /** Metadata of the last successful AI call — for the DB record and cost table. */
   let lastUsageSnapshot: GeminiUsageSnapshot | null = null;
 
   async function generateJsonOnce(
@@ -518,13 +518,13 @@ async function handleTranslatePost(request: Request) {
     let result;
     try {
       if (cacheName) {
-        /** Cache hit path — log yalnız per-request preamble'ı gösterir (statik cache'de). */
+        /** Cache hit path — the log shows only the per-request preamble. */
         logAiPromptFull(promptParts.dynamicPreamble);
         try {
           result = await runCached(cacheName);
         } catch (err) {
           if (isContextCacheInvalidError(err)) {
-            /** Google cache TTL'den önce düşmüş olabilir — state temizle ve inline retry. */
+            /** The Google cache may have expired before its TTL — clear state and retry inline. */
             await invalidateContextCache(admin, cacheName);
             logAiPromptFull(inlinePrompt);
             result = await runInline();
@@ -633,7 +633,7 @@ async function handleTranslatePost(request: Request) {
               {
                 ok: false,
                 error:
-                  "Seçilen metin anlamlı bir ifade olarak sınıflandırılamadı. Lütfen başka bir metin deneyin.",
+                  "The selected text could not be classified as a meaningful expression. Please try another text.",
                 code: "invalid_selection",
               },
               { status: 422, headers: getCorsHeaders(request) },
@@ -704,7 +704,7 @@ async function handleTranslatePost(request: Request) {
             {
               ok: false,
               error:
-                "Seçilen metin anlamlı bir ifade olarak sınıflandırılamadı. Lütfen başka bir metin deneyin.",
+                "The selected text could not be classified as a meaningful expression. Please try another text.",
               code: "invalid_selection",
             },
             { status: 422, headers: getCorsHeaders(request) },
@@ -742,7 +742,7 @@ async function handleTranslatePost(request: Request) {
       };
     }
 
-    /** Sınıflandırıcının ham kaynak kodu — rozet / API gövdesi için (profil kilidi uygulanmaz). */
+    /** Raw source code from the classifier — for the badge / API body (profile lock not applied). */
     const classifierSourceLang = normalizeSourceLangCode(classified.source_lang);
 
     let classifiedSourceLang = classifierSourceLang;
@@ -752,11 +752,11 @@ async function handleTranslatePost(request: Request) {
     ) {
       classifiedSourceLang = preferredSourceLang;
     }
-    /** Kaynak dil: yalnızca birleşik Gemini yanıtındaki sınıflandırma (+ profil kaynak kilidi); franc kullanılmaz */
+    /** Source language: only from the classification in the unified Gemini response (+ profile source lock); franc is not used */
     const sourceLang = resolveSourceLangForStorage(pText, classifiedSourceLang, {
       preferredSource: preferredSourceLang,
     });
-    /** İstemci rozeti ve JSON `sourceLang`: her zaman sınıflandırıcının algıladığı dil. */
+    /** Client badge and JSON `sourceLang`: always the language the classifier detected. */
     const displaySourceLang =
       classifierSourceLang.length >= 2 ? classifierSourceLang : sourceLang;
     if (admin) {
@@ -1083,7 +1083,7 @@ async function handleTranslatePost(request: Request) {
         cachedInputPricePer1MUsd,
         outputPricePer1MUsd,
       });
-    /** Dinamik model: Gemini yanıtındaki modelVersion öncelikli; yoksa env. */
+    /** Dynamic model: prefer modelVersion from the Gemini response; otherwise env. */
     const resolvedModel = lastUsageSnapshot?.modelVersion ?? modelName;
     const thoughtTokenCount = hasThoughtTokens ? totalThoughtTokens : null;
 

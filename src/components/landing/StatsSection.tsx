@@ -14,14 +14,14 @@ export function StatsSection() {
               1M+
             </div>
             <p className="font-body text-on-surface-variant">
-              Gerçek Hayat Örneği
+              Real-Life Example
             </p>
           </div>
           <div>
             <div className="font-headline text-tertiary mb-2 text-4xl font-extrabold sm:text-5xl">
               50ms
             </div>
-            <p className="font-body text-on-surface-variant">AI Yanıt Hızı</p>
+            <p className="font-body text-on-surface-variant">AI Response Speed</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-6 opacity-50 grayscale transition-all duration-500 hover:grayscale-0 sm:gap-10 md:gap-12">

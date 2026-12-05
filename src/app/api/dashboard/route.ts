@@ -68,7 +68,7 @@ async function handleDashboardGet(request: Request) {
         {
           ok: false,
           error:
-            "Supabase yapılandırması eksik. NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY gerekli.",
+            "Supabase configuration is incomplete. NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required.",
         },
         { status: 503, headers: cors },
       );
@@ -80,7 +80,7 @@ async function handleDashboardGet(request: Request) {
 
   if (!user) {
     return NextResponse.json(
-      { ok: false, error: "Oturum gerekli. Lütfen giriş yapın." },
+      { ok: false, error: "A session is required. Please sign in." },
       { status: 401, headers: cors },
     );
   }
@@ -104,7 +104,7 @@ async function handleDashboardGet(request: Request) {
   if (trackedError) {
     // log.error("dashboard_tracked_words_read_fail", trackedError);
     return NextResponse.json(
-      { ok: false, error: "Dashboard verileri okunamadı." },
+      { ok: false, error: "Could not read dashboard data." },
       { status: 500, headers: cors },
     );
   }
@@ -112,7 +112,7 @@ async function handleDashboardGet(request: Request) {
   if (statsErr && !isRecoverableTranslateTableError(statsErr)) {
     // log.error("dashboard_tracked_stats_read_fail", statsErr);
     return NextResponse.json(
-      { ok: false, error: "Dashboard verileri okunamadı." },
+      { ok: false, error: "Could not read dashboard data." },
       { status: 500, headers: cors },
     );
   }
@@ -202,7 +202,7 @@ async function handleDashboardGet(request: Request) {
         welcomeName:
           profileData?.name?.trim() ||
           user.email?.split("@")[0]?.trim() ||
-          "Kullanıcı",
+          "User",
         calendarToday,
         metrics: {
           volume: volumeMetric,

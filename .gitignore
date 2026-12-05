@@ -40,5 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# iOS / Swift mobil proje (yerel, GitHub’a gönderilmez)
-translator-mpbile/
+
+# built Chrome extension
+/public/extension/
+/public/extension.zip
+
+!.env.example

@@ -21,7 +21,7 @@ async function handleLogout(request: Request) {
   } catch (e) {
     if (isSupabaseEnvError(e)) return supabaseEnvMissingResponse();
     return NextResponse.json(
-      { ok: false, error: "Çıkış yapılamadı." },
+      { ok: false, error: "Could not sign out." },
       { status: 500 },
     );
   }

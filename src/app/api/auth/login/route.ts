@@ -30,7 +30,7 @@ async function handleLogin(request: Request) {
 
   if (!email || !password) {
     return NextResponse.json(
-      { ok: false, error: "E-posta ve parola gerekli." },
+      { ok: false, error: "Email and password are required." },
       { status: 400 },
     );
   }
@@ -59,7 +59,7 @@ async function handleLogin(request: Request) {
   } catch (e) {
     if (isSupabaseEnvError(e)) return supabaseEnvMissingResponse();
     return NextResponse.json(
-      { ok: false, error: "Giriş yapılamadı. Lütfen tekrar deneyin." },
+      { ok: false, error: "Could not sign in. Please try again." },
       { status: 500 },
     );
   }

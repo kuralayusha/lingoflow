@@ -9,7 +9,7 @@ import {
   runYoutubeSubtitles,
 } from "./youtube-subtitles";
 
-/** Web uygulaması (aynı sekmede) yüklü uzantı sürümünü DOM üzerinden okuyabilsin */
+/** Lets the web app (same tab) read the installed extension version from the DOM */
 function publishInstalledExtensionVersion(): void {
   try {
     const v = chrome.runtime.getManifest().version;
@@ -23,7 +23,7 @@ publishInstalledExtensionVersion();
 
 const CHIP_ID = "lingoflow-ext-chip";
 const LEGACY_CHIP_ID = "translate-ext-chip";
-/** Eski uzantı sürümlerinin bıraktığı #translate-ext-chip-style ile çakışmayı önler */
+/** Avoids clashing with #translate-ext-chip-style left by older extension versions */
 const CHIP_STYLE_ID = "translate-ext-chip-style-v4";
 
 function removeChip(): void {
@@ -44,7 +44,7 @@ async function getApiOrigin(): Promise<string> {
   return DEFAULT_APP_ORIGIN;
 }
 
-/** Aynı sekmede app açıkken çerezlerle oturumu storage’a yazar (service worker CORS/cookie sorunu için). */
+/** Writes the session to storage using page cookies while the app is open (SW CORS/cookie issue). */
 async function syncExtensionAuthFromPage(): Promise<void> {
   const configuredOrigin = await getApiOrigin();
   const isHttpPage =
@@ -97,10 +97,10 @@ async function syncExtensionAuthFromPage(): Promise<void> {
   }
 }
 
-/** Lucide `languages` — çeviri / dil ikonu (24×24 viewBox, stroke currentColor) */
+/** Lucide `languages` — translation icon (24×24 viewBox, stroke currentColor) */
 const CHIP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
 
-/** Önceki panel analizi “translate” ve yeni seçim önceki kapsamın içindeyse derin tıklama sayılır (geri yığını). */
+/** A new selection inside the previous scope while the panel shows "translate" counts as a deep click (back stack). */
 function shouldDrillDownFromChip(
   translateUi: unknown,
   selectedText: string,
@@ -177,9 +177,9 @@ function showChip(rect: DOMRect, text: string): void {
       const { translateUi } = await chrome.storage.local.get("translateUi");
       const drillDown = shouldDrillDownFromChip(translateUi, text);
       const payload = { type: "TRANSLATE" as const, text, drillDown };
-      lf.info("content", "Chip: seçim arka plana iletiliyor", {
+      lf.info("content", "Chip: sending selection to the background", {
         metinUzunluk: text.length,
-        derinTıklama: drillDown,
+        deepClick: drillDown,
         sayfa: lfPreview(window.location.href, 120),
       });
       chrome.runtime.sendMessage(payload, (response) => {
@@ -187,14 +187,14 @@ function showChip(rect: DOMRect, text: string): void {
         if (err) {
           lf.error(
             "content",
-            "Chip: mesaj gönderilemedi (SW kapalı veya uzantı hatası)",
+            "Chip: could not send message (SW stopped or extension error)",
             {
-              mesaj: err.message,
+              message: err.message,
             },
           );
           return;
         }
-        lf.info("content", "Chip: arka plan yanıtı alındı", {
+        lf.info("content", "Chip: background response received", {
           tamam: (response as { ok?: boolean })?.ok ?? null,
         });
       });
@@ -208,7 +208,7 @@ function showChip(rect: DOMRect, text: string): void {
   if (!document.getElementById(CHIP_STYLE_ID)) {
     const st = document.createElement("style");
     st.id = CHIP_STYLE_ID;
-    /* Her zaman koyu panel görünümü (OS light/dark fark etmez; sidepanel dark paleti) */
+    /* Always the dark panel look (independent of OS theme; side panel dark palette) */
     st.textContent = `
 @keyframes translateExtChipIn{from{opacity:0;transform:translate(0,4px)}to{opacity:1;transform:translate(0,0)}}
 #${CHIP_ID} .lingoflow-ext-chip__btn{
@@ -334,7 +334,7 @@ function applyDimClipPath(
   const { left, top, right, bottom } = rect;
   const w = window.innerWidth;
   const h = window.innerHeight;
-  /* "delik" efekti: dış polygon - iç dikdörtgen (evenodd) */
+  /* "hole" effect: outer polygon minus inner rectangle (evenodd) */
   dim.style.clipPath = `polygon(
     0 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px, 0 0,
     ${left}px ${top}px, ${left}px ${bottom}px,
@@ -379,7 +379,7 @@ async function captureAndCropSelection(rect: {
 }): Promise<CaptureCropResult> {
   const dpr = window.devicePixelRatio || 1;
 
-  /** Overlay gizlenmesi bir karede boyansın — aksi halde ss'de dim görülür. */
+  /** Let the hidden overlay paint for one frame, otherwise the dimming shows in the screenshot. */
   await new Promise<void>((r) => requestAnimationFrame(() => r()));
   await new Promise<void>((r) => requestAnimationFrame(() => r()));
 
@@ -410,8 +410,8 @@ async function captureAndCropSelection(rect: {
 
   let bitmap: ImageBitmap;
   try {
-    /* createImageBitmap + blob, canvas taint'ini engeller ve Safari/Chromium'da
-     * data URL Image() yüklemesinden daha güvenilirdir. */
+    /* createImageBitmap + blob avoids canvas taint and is more reliable
+     * than loading a data URL into Image() in Safari/Chromium. */
     const blob = await (await fetch(dataUrl)).blob();
     bitmap = await createImageBitmap(blob);
   } catch (e) {
@@ -534,7 +534,7 @@ function startPhotoSelectMode(): void {
       applyDimClipPath(dim, null);
       return;
     }
-    /* Yakalama öncesi overlay'i gizle ki ekran görüntüsünde dim görünmesin */
+    /* Hide the overlay before capture so the screenshot is not dimmed */
     overlay.style.display = "none";
     void (async () => {
       try {
@@ -546,8 +546,8 @@ function startPhotoSelectMode(): void {
         });
         cleanup();
         if (!cropped.ok) {
-          lf.warn("content", "Foto modu: yakalama/kırpma başarısız", {
-            hata: cropped.error,
+          lf.warn("content", "Photo mode: capture/crop failed", {
+            error: cropped.error,
           });
           await chrome.runtime.sendMessage({
             type: "PHOTO_CAPTURE_ERROR",
@@ -555,7 +555,7 @@ function startPhotoSelectMode(): void {
           });
           return;
         }
-        lf.info("content", "Foto modu: kırpılmış PNG SW'ye gönderiliyor", {
+        lf.info("content", "Photo mode: sending cropped PNG to the SW", {
           uzunluk: cropped.dataUrl.length,
         });
         await chrome.runtime.sendMessage({
@@ -563,8 +563,8 @@ function startPhotoSelectMode(): void {
           dataUrl: cropped.dataUrl,
         });
       } catch (err) {
-        lf.error("content", "Foto modu: yakalama akışı hatası", {
-          hata: err instanceof Error ? err.message : String(err),
+        lf.error("content", "Photo mode: capture flow error", {
+          error: err instanceof Error ? err.message : String(err),
         });
         cleanup();
         await chrome.runtime.sendMessage({
@@ -603,7 +603,7 @@ function startPhotoSelectMode(): void {
   overlay.addEventListener("mouseup", onMouseUp, true);
   overlay.addEventListener("contextmenu", onContextMenu, true);
   document.addEventListener("keydown", onKeyDown, true);
-  lf.info("content", "Foto modu başlatıldı (overlay aktif)", {});
+  lf.info("content", "Photo mode started (overlay active)", {});
 }
 
 function cancelPhotoSelectMode(): void {
@@ -722,14 +722,14 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
     void (async () => {
       const origin = await getApiOrigin();
       if (window.location.origin !== origin) {
-        lf.warn("content", "Köprü çeviri: origin eşleşmedi", {
+        lf.warn("content", "Bridge translation: origin mismatch", {
           beklenen: origin,
           sayfa: window.location.origin,
         });
         sendResponse({ ok: false, error: "wrong_origin" });
         return;
       }
-      lf.info("content", "Köprü çeviri: istek (sayfa çerezleri)", {
+      lf.info("content", "Bridge translation: request (page cookies)", {
         origin,
         metinUzunluk: msg.text.length,
       });
@@ -751,7 +751,7 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
           }),
         });
         const ct = (res.headers.get("content-type") ?? "").toLowerCase();
-        lf.info("content", "Köprü çeviri: yanıt", {
+        lf.info("content", "Bridge translation: response", {
           httpDurum: res.status,
         });
         if (ct.includes("ndjson")) {
@@ -762,8 +762,8 @@ chrome.runtime.onMessage.addListener((msg, _s, sendResponse) => {
           sendResponse({ ok: true, status: res.status, json });
         }
       } catch (e) {
-        lf.error("content", "Köprü çeviri: ağ veya ayrıştırma hatası", {
-          hata: e instanceof Error ? e.message : String(e),
+        lf.error("content", "Bridge translation: network or parse error", {
+          error: e instanceof Error ? e.message : String(e),
         });
         sendResponse({
           ok: false,

@@ -24,7 +24,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}${next.startsWith("/") ? next : `/${next}`}`);
     }
   } catch {
-    // env eksik veya exchange başarısız
+    // env missing or exchange failed
   }
 
   return NextResponse.redirect(`${origin}/login?error=auth`);

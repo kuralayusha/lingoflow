@@ -24,19 +24,19 @@ export function LandingFooter({ className }: { className?: string }) {
             className="text-primary/40 transition-colors hover:text-tertiary"
             href="/#features"
           >
-            Özellikler
+            Features
           </Link>
           <Link
             className="text-primary/40 transition-colors hover:text-tertiary"
             href="/#pricing"
           >
-            Fiyatlandırma
+            Pricing
           </Link>
           <Link
             className="text-primary/40 transition-colors hover:text-tertiary"
             href="/terms"
           >
-            Şartlar
+            Terms
           </Link>
           <Link
             className="text-primary/40 transition-colors hover:text-tertiary"
@@ -56,7 +56,7 @@ export function LandingFooter({ className }: { className?: string }) {
           <a
             href="#"
             className="text-primary/40 hover:text-secondary transition-colors"
-            aria-label="Geliştirici"
+            aria-label="Developer"
           >
             <Terminal className="h-5 w-5" strokeWidth={2} />
           </a>

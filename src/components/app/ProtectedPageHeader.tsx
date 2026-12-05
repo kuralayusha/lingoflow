@@ -6,12 +6,12 @@ type ProtectedPageHeaderProps = {
   description?: ReactNode;
   actions?: ReactNode;
   className?: string;
-  /** Varsayılan: üst boşluk için mb-10 (panel / ayarlar ile aynı ritim) */
+  /** Default: mb-10 spacing (same rhythm as dashboard / settings) */
   marginBottomClass?: string;
 };
 
 /**
- * Korumalı alan sayfalarında tutarlı ana başlık + kısa açıklama bloğu.
+ * Consistent title + short description block for protected pages.
  */
 export function ProtectedPageHeader({
   title,

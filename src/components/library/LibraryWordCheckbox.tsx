@@ -6,13 +6,13 @@ import type { MouseEvent } from "react";
 type Props = {
   checked: boolean;
   onCheckedChange: (next: boolean) => void;
-  /** Shift+aralık seçimi için: içeride input onClick’te çağrılır (preventDefault olabilir). */
+  /** For Shift range selection: called from the inner input onClick (may preventDefault). */
   onInputClick?: (e: MouseEvent<HTMLInputElement>) => void;
   ariaLabel: string;
   className?: string;
 };
 
-/** Özel görünümlü erişilebilir checkbox (kart seçimi). */
+/** Custom-styled accessible checkbox (card selection). */
 export function LibraryWordCheckbox({
   checked,
   onCheckedChange,

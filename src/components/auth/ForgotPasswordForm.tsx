@@ -24,7 +24,7 @@ export function ForgotPasswordForm() {
       setSent(true);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : mapAuthError("İstek başarısız."),
+        err instanceof Error ? err.message : mapAuthError("Request failed."),
       );
     }
   }
@@ -41,28 +41,28 @@ export function ForgotPasswordForm() {
           {sent ? (
             <div className="space-y-4 text-center">
               <h2 className="font-headline text-primary text-2xl font-black tracking-tighter">
-                Bağlantı gönderildi
+                Link sent
               </h2>
               <p className="text-on-surface-variant leading-relaxed">
-                E-posta kutunuzu kontrol edin. Mesaj gelmezse spam klasörüne
-                bakın.
+                Check your inbox. If nothing arrives, look in your spam
+                folder.
               </p>
               <Link
                 href="/login"
                 className="text-secondary hover:text-primary inline-block font-bold"
               >
-                Girişe dön
+                Back to sign in
               </Link>
             </div>
           ) : (
             <>
               <div className="space-y-3">
                 <h1 className="font-headline text-primary text-3xl font-black tracking-tighter md:text-4xl">
-                  Şifrenizi mi unuttunuz?
+                  Forgot your password?
                 </h1>
                 <p className="text-on-surface-variant text-base leading-relaxed md:text-lg">
-                  Hesabınıza erişmek için kayıtlı e-posta adresinizi girin. Size
-                  bir sıfırlama bağlantısı göndereceğiz.
+                  Enter the email address of your account and we will send
+                  you a reset link.
                 </p>
               </div>
               <form className="space-y-6" onSubmit={onSubmit}>
@@ -82,7 +82,7 @@ export function ForgotPasswordForm() {
                     <input
                       id="forgot-email"
                       className="text-on-surface placeholder:text-outline/50 bg-surface-container-highest w-full rounded-xl border-none px-4 py-4 transition-all outline-none focus:ring-0"
-                      placeholder="ornek@lingoflow.ai"
+                      placeholder="you@example.com"
                       type="email"
                       required
                       value={email}
@@ -97,7 +97,7 @@ export function ForgotPasswordForm() {
                   type="submit"
                   disabled={loading}
                 >
-                  {loading ? "Gönderiliyor…" : "Sıfırlama Bağlantısı Gönder"}
+                  {loading ? "Sending…" : "Send Reset Link"}
                 </button>
               </form>
               <div className="flex items-center justify-center pt-4">
@@ -106,7 +106,7 @@ export function ForgotPasswordForm() {
                   className="text-on-surface-variant hover:text-primary flex items-center gap-2 text-sm font-medium transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  Giriş ekranına geri dön
+                  Return to the sign-in screen
                 </Link>
               </div>
             </>
@@ -119,10 +119,10 @@ export function ForgotPasswordForm() {
               <Shield className="h-5 w-5" aria-hidden />
             </div>
             <div>
-              <h4 className="text-primary font-bold">Güvenli Şifreleme</h4>
+              <h4 className="text-primary font-bold">Secure Encryption</h4>
               <p className="text-on-surface-variant text-sm">
-                Oturum ve şifre sıfırlama bağlantıları güvenli kanallar
-                üzerinden iletilir.
+                Session and password reset links are delivered over secure
+                channels.
               </p>
             </div>
           </div>

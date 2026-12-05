@@ -51,11 +51,11 @@ export function UpdatePasswordForm() {
     e.preventDefault();
     setError(null);
     if (password !== password2) {
-      setError("Parolalar eşleşmiyor.");
+      setError("Passwords do not match.");
       return;
     }
     if (password.length < 6) {
-      setError("Parola en az 6 karakter olmalı.");
+      setError("Password must be at least 6 characters.");
       return;
     }
     setLoading(true);
@@ -69,7 +69,7 @@ export function UpdatePasswordForm() {
       router.replace("/login");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Güncellenemedi.");
+      setError(err instanceof Error ? err.message : "Could not update.");
     } finally {
       setLoading(false);
     }
@@ -79,7 +79,7 @@ export function UpdatePasswordForm() {
     return (
       <div className="flex items-center justify-center py-8">
         <p className="text-on-surface-variant text-sm">
-          Sıfırlama bağlantısı doğrulanıyor…
+          Verifying the reset link…
         </p>
       </div>
     );
@@ -89,14 +89,14 @@ export function UpdatePasswordForm() {
     return (
       <div className="mx-auto max-w-md px-2 py-6 text-center md:py-8">
         <p className="text-on-surface-variant mb-4 text-sm">
-          Bu bağlantı geçersiz veya süresi dolmuş. Yeni bir sıfırlama isteği
-          gönderin.
+          This link is invalid or has expired. Request a new reset
+          email.
         </p>
         <Link
           href="/forgot-password"
           className="text-secondary hover:text-primary font-bold"
         >
-          Şifremi unuttum
+          Forgot password
         </Link>
       </div>
     );
@@ -112,7 +112,7 @@ export function UpdatePasswordForm() {
             Yeni parola
           </h1>
           <p className="text-on-surface-variant mb-6 text-sm">
-            Hesabınız için yeni bir parola belirleyin.
+            Choose a new password for your account.
           </p>
           <form className="space-y-4" onSubmit={onSubmit}>
             {error ? (
@@ -153,12 +153,12 @@ export function UpdatePasswordForm() {
               disabled={loading}
               className="from-primary to-primary-fixed-dim text-on-primary w-full rounded-xl bg-gradient-to-r py-3 font-bold disabled:opacity-60"
             >
-              {loading ? "Kaydediliyor…" : "Parolayı güncelle"}
+              {loading ? "Saving…" : "Update password"}
             </button>
           </form>
           <p className="text-on-surface-variant mt-5 text-center text-sm md:mt-6">
             <Link href="/login" className="text-secondary hover:text-primary">
-              Girişe dön
+              Back to sign in
             </Link>
           </p>
       </div>
