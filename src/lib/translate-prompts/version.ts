@@ -1,9 +1,9 @@
 /**
- * Statik prompt sürümü — Gemini context cache anahtarının bir parçası olarak
- * kullanılır. Statik instruction'da (BASE_INSTRUCTIONS_LINES, typology kuralları,
- * word contract, JSON shape'leri, target-lang yönergesi vs.) anlamlı bir değişiklik
- * yapıldığında bu sürümü artırın; eski cache otomatik olarak by-pass edilip yenisi
- * oluşturulur.
+ * Static prompt version — part of the Gemini context cache key.
+ * Bump it after a meaningful change to the static instruction (BASE_INSTRUCTIONS_LINES,
+ * typology rules, word contract, JSON shapes, target language directive etc.);
+ * the old cache is then bypassed and a new one
+ * is created.
  *
  * Format: tarih-revizyon (YYYY-MM-DD-N).
  */

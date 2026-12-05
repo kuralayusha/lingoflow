@@ -1,10 +1,10 @@
 /**
- * Kütüphane detay paneli — uzantı sidepanel içerik alanlarıyla aynı bölümler
- * (LearnerAnalysisJson / sidepanel.ts renderDone “word” akışına yakın).
+ * Library detail panel — same sections as the extension side panel
+ * (close to the LearnerAnalysisJson / sidepanel.ts renderDone "word" flow).
  */
 export type LibraryEntryDetail = {
   original: string;
-  /** Örn. English → Turkish */
+  /** e.g. English → Turkish */
   badgeLabel: string;
   translation: string;
   meaning: string;
@@ -13,9 +13,9 @@ export type LibraryEntryDetail = {
   antonyms: string[];
   collocations: string[];
   examples: { source: string; target: string }[];
-  /** Kelime modunda altta “quick gloss” olarak */
+  /** Shown below as "quick gloss" in word mode */
   inputType: "word";
-  /** Kaynak dilde okunuş (IPA vb.); yoksa gösterilmez */
+  /** Pronunciation in the source language (IPA etc.); hidden when missing */
   sourcePronunciation?: string;
 };
 
@@ -23,7 +23,7 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
   Ephemeral: {
     original: "Ephemeral",
     badgeLabel: "English → Turkish",
-    translation: "Geçici, kısa ömürlü",
+    translation: "Vergänglich, flüchtig",
     meaning:
       "Lasting for a very short time; transient. Often used for beauty, fame, or digital content that disappears.",
     grammar:
@@ -39,11 +39,11 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
     examples: [
       {
         source: "The joy was ephemeral but intense.",
-        target: "O mutluluk geçiciydi ama yoğundu.",
+        target: "Das Glück war flüchtig, aber intensiv.",
       },
       {
         source: "Social media stories are ephemeral by design.",
-        target: "Sosyal medya hikâyeleri tasarım gereği geçicidir.",
+        target: "Social-Media-Storys sind absichtlich kurzlebig.",
       },
     ],
     inputType: "word",
@@ -51,7 +51,7 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
   Serendipity: {
     original: "Serendipity",
     badgeLabel: "English → Turkish",
-    translation: "Mutlu tesadüf",
+    translation: "Glücklicher Zufall",
     meaning:
       "The occurrence of pleasant or beneficial things by chance, without looking for them.",
     grammar:
@@ -66,7 +66,7 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
     examples: [
       {
         source: "Meeting her there was pure serendipity.",
-        target: "Onunla orada karşılaşmak tam bir mutlu tesadüftü.",
+        target: "Ihn dort zu treffen war ein glücklicher Zufall.",
       },
     ],
     inputType: "word",
@@ -74,7 +74,7 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
   Luminous: {
     original: "Luminous",
     badgeLabel: "English → Turkish",
-    translation: "Işıltılı, parlak; ışık saçan",
+    translation: "Leuchtend, strahlend",
     meaning:
       "Emitting or reflecting light; bright; also used figuratively for clarity or intelligence.",
     grammar:
@@ -93,7 +93,7 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
   Quintessential: {
     original: "Quintessential",
     badgeLabel: "English → Turkish",
-    translation: "Tipik örnek, mükemmel örnek",
+    translation: "Inbegriff, Musterbeispiel",
     meaning:
       "Representing the most perfect or typical example of a quality or class.",
     grammar:
@@ -108,7 +108,7 @@ export const LIBRARY_ENTRY_DETAILS: Record<string, LibraryEntryDetail> = {
     examples: [
       {
         source: "She is the quintessential modern learner.",
-        target: "O tipik modern öğrencidir.",
+        target: "Das ist der Inbegriff des modernen Studenten.",
       },
     ],
     inputType: "word",

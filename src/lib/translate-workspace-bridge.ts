@@ -39,7 +39,7 @@ function langNames(source: string, target: string): {
   }
 }
 
-/** Workspace kartları hâlâ LearnerAnalysisJson beklediği için API v2 yanıtını dönüştürür. */
+/** Workspace cards still expect LearnerAnalysisJson, so the v2 API response is converted. */
 export function translateApiResponseToLearner(
   selectedText: string,
   res: TranslateHttpSuccess,

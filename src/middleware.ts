@@ -7,7 +7,7 @@ const PROTECTED_PREFIXES = [
   "/settings",
 ] as const;
 
-/** Oturum varken auth sayfalarından dashboard’a (giriş yapmış kullanıcı auth ekranlarını görmez). */
+/** Auth pages redirect to the dashboard when already signed in. */
 const AUTH_ROUTES_REDIRECT_WHEN_LOGGED_IN = [
   "/login",
   "/register",

@@ -1,4 +1,4 @@
--- Paylaşımlı kelime analizi önbelleği (yalnızca word tipi; sürüm 0 = genel önbellek, >0 = premium yenileme)
+-- Shared word analysis cache (word type only; version 0 = general cache, >0 = premium refresh)
 create table if not exists public.translate_word_analyses (
   id uuid primary key default gen_random_uuid(),
   term text not null,
@@ -22,7 +22,7 @@ create index if not exists translate_word_analyses_lookup_v0_idx
 
 alter table public.translate_word_analyses enable row level security;
 
--- Authenticated kullanıcılar paylaşımlı önbelleği okuyabilir (yazma yalnızca service role / API)
+-- Authenticated users can read the shared cache (writes only via service role / API)
 create policy "translate_word_analyses_select_authenticated"
   on public.translate_word_analyses
   for select

@@ -5,7 +5,7 @@ import type { UniversalWordContract } from "@/lib/translate-prompts/grammar-cont
 
 export type TutorInputType = "word" | "sentence" | "multiple";
 
-/** v1 = yalnız düz LearnerAnalysisJson; v2 = grammarContract ile birlikte saklanır */
+/** v1 = flat LearnerAnalysisJson only; v2 = stored together with grammarContract */
 export type GrammarSchemaVersion = 1 | 2;
 
 export type BreakdownPart = {
@@ -43,12 +43,12 @@ export type LearnerAnalysisJson = {
   };
   translation: string;
   /**
-   * Kaynak dilde telaffuz: IPA veya dilin yaygın notasyonu, çoğunlukla eğik çizgi ile (örn. /ˈfæmɪli/).
-   * Yalnızca inputType === "word"; sentence/multiple için "".
+   * Pronunciation in the source language: IPA or the usual notation, mostly between slashes (e.g. /ˈfæmɪli/).
+   * Only for inputType === "word"; "" for sentence/multiple.
    */
   sourcePronunciation: string;
   examples: { source: string; target: string; isFigurative?: boolean }[];
-  /** Kelime önbelleği v2 tam sözleşme — yoksa anlam çıkarımı düz alanlardan */
+  /** Full v2 contract from the word cache — otherwise meaning comes from the flat fields */
   grammarSchemaVersion?: GrammarSchemaVersion;
   grammarContract?: UniversalWordContract;
 };

@@ -1,6 +1,6 @@
 /**
- * Gemini sistem/prompt dili İngilizce olsa da öğrenci çıktısı hedef dilde olmalı.
- * Bu blok tüm çeviri/sözlük/deyim promptlarına eklenir.
+ * Even though the system/prompt language is English, learner output must be in the target language.
+ * This block is added to all translation/dictionary/idiom prompts.
  */
 export function strictTargetLanguageInstructionLines(
   targetLang: string,
@@ -19,7 +19,7 @@ export function strictTargetLanguageInstructionLines(
   ];
 }
 
-/** Log için — doldurulmamış hedef dil alanları `{targetLangCode}` / `{targetLangName}`. */
+/** For logs — unfilled target language fields `{targetLangCode}` / `{targetLangName}`. */
 export function strictTargetLanguageInstructionLinesTemplate(): string[] {
   return [
     "",
@@ -31,7 +31,7 @@ export function strictTargetLanguageInstructionLinesTemplate(): string[] {
 }
 
 /**
- * Universal word (grammar contract) alanlarının hangi dilde olacağı — modelin `glossInTarget` / `function` / `grammarNoteSource` karıştırmasını önler.
+ * Which language each universal word field uses — keeps the model from mixing `glossInTarget` / `function` / `grammarNoteSource`.
  */
 export function wordBranchFieldLanguageInstructionLines(): string[] {
   return [
@@ -58,7 +58,7 @@ export function wordBranchFieldLanguageInstructionLines(): string[] {
 }
 
 /**
- * Modeller sıkça küfürlü/agresif metni hedef dilde yumuşatır; çeviri sadakati için tüm aşamalara eklenir.
+ * Models often soften profane/aggressive text in the target language; added to all stages for fidelity.
  */
 export function registerFidelityInstructionLines(): string[] {
   return [
@@ -80,7 +80,7 @@ export function registerFidelityInstructionLines(): string[] {
 }
 
 /**
- * Küfürlü/duygusal cümlelerde model sıkça yarım çeviri veya yanlış referans (mess→iş) üretir.
+ * On profane/emotional sentences models often produce partial translations or wrong referents.
  */
 export function contentCompletenessInstructionLines(): string[] {
   return [
@@ -94,7 +94,7 @@ export function contentCompletenessInstructionLines(): string[] {
 }
 
 /**
- * Aynı JSON yanıtında üst çeviri ile span/diğer alanların birbirini çürütmesini engeller.
+ * Prevents the top translation and the span/other fields from contradicting each other in one JSON.
  */
 export function internalConsistencyInstructionLines(): string[] {
   return [

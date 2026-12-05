@@ -1,5 +1,5 @@
--- Kullanıcı başına özet istatistikler (rank_point, takip sayısı, mastery toplamı).
--- translate_profiles.rank_point buraya taşınır; translate_user_tracked_words trigger ile güncellenir.
+-- Per-user summary statistics (tracked word count, mastery total),
+-- kept up to date by a trigger on translate_user_tracked_words.
 
 create table if not exists public.translate_profile_stats (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -7,19 +7,16 @@ create table if not exists public.translate_profile_stats (
     check (tracked_words_count >= 0),
   mastery_sum numeric(14, 2) not null default 0
     check (mastery_sum >= 0),
-  rank_point integer not null default 0
-    check (rank_point >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 -- Mevcut profiller + takip agregasyonu
-insert into public.translate_profile_stats (user_id, tracked_words_count, mastery_sum, rank_point)
+insert into public.translate_profile_stats (user_id, tracked_words_count, mastery_sum)
 select
   p.id,
   coalesce(a.cnt, 0)::integer,
-  coalesce(a.sm, 0)::numeric(14, 2),
-  p.rank_point
+  coalesce(a.sm, 0)::numeric(14, 2)
 from public.translate_profiles p
 left join (
   select
@@ -32,16 +29,14 @@ left join (
 on conflict (user_id) do update set
   tracked_words_count = excluded.tracked_words_count,
   mastery_sum = excluded.mastery_sum,
-  rank_point = excluded.rank_point,
   updated_at = now();
 
--- Profili olmayan ama takibi olan kullanıcılar (edge case)
-insert into public.translate_profile_stats (user_id, tracked_words_count, mastery_sum, rank_point)
+-- Users without a profile but with tracked words (edge case)
+insert into public.translate_profile_stats (user_id, tracked_words_count, mastery_sum)
 select
   tw.user_id,
   count(*)::integer,
-  sum(tw.mastery_score)::numeric(14, 2),
-  0
+  sum(tw.mastery_score)::numeric(14, 2)
 from public.translate_user_tracked_words tw
 where not exists (
   select 1 from public.translate_profile_stats s where s.user_id = tw.user_id
@@ -59,7 +54,7 @@ create policy "translate_profile_stats_select_own"
 
 grant select on table public.translate_profile_stats to authenticated;
 
--- Profil satırı sonradan oluşturulduğunda boş stats satırı (RLS bypass; auth.uid() kontrolü)
+-- Empty stats row when a profile is created later (bypasses RLS; checks auth.uid())
 create or replace function public.ensure_translate_profile_stats(p_user_id uuid)
 returns void
 language plpgsql
@@ -84,7 +79,7 @@ create trigger translate_profile_stats_updated_at
   for each row
   execute function public.translate_profiles_set_updated_at();
 
--- translate_user_tracked_words değişince özet satırını güncelle (backfill sonrası)
+-- Update the summary row when translate_user_tracked_words changes (after backfill)
 create or replace function public.translate_profile_stats_sync_from_tracked_words()
 returns trigger
 language plpgsql
@@ -133,7 +128,7 @@ create trigger translate_profile_stats_on_tracked_words
   for each row
   execute function public.translate_profile_stats_sync_from_tracked_words();
 
--- Yeni kullanıcıda boş stats satırı
+-- Empty stats row for new users
 create or replace function public.translate_handle_new_user()
 returns trigger
 language plpgsql
@@ -160,6 +155,3 @@ begin
   return new;
 end;
 $$;
-
-alter table public.translate_profiles
-  drop column if exists rank_point;

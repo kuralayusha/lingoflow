@@ -391,10 +391,10 @@ export function resolveUniversalInflectionGrammarDisplay(input: {
 }
 
 /**
- * Yalnızca UD `label` + aspect + düzensizlik (model notu yokken).
+ * Only UD `label` + aspect + irregularity (when there is no model note).
  *
- * Evrensel kelime sözleşmesi çekim satırı: `PERFECTIVE · PAST_PART · (irregular)` benzeri,
- * hedef öğrenen diline (UI) göre yerelleştirilmiş tek dize.
+ * Inflection row of the universal word contract, like `PERFECTIVE · PAST_PART · (irregular)`,
+ * as one string localized to the learner (UI) language.
  */
 export function formatUniversalInflectionGrammarNote(input: {
   label: string;

@@ -1,3 +1,3 @@
--- Liste sayfalama: kullanıcı + eklenme sırası
+-- List pagination: user + insertion order
 create index if not exists translate_user_tracked_words_user_created_id_idx
   on public.translate_user_tracked_words (user_id, created_at desc, id desc);

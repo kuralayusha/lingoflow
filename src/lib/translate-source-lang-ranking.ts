@@ -22,7 +22,7 @@ function parsePercentageJson(raw: unknown): SourceLangRankEntry[] {
 }
 
 /**
- * Çeviri API sırası: önce source_lang_percentage, yoksa source_lang_mix, yoksa yedek kod listesi.
+ * Order for the translate API: source_lang_percentage first, then source_lang_mix, then a fallback code list.
  */
 export function buildSourceLangProbeOrder(input: {
   sourceLangPercentage: unknown;

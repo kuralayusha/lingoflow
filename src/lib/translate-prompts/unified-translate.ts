@@ -43,13 +43,13 @@ import {
 } from "./target-lang-instruction";
 import type { TranslateContentType } from "./types";
 
-/** Tek JSON çıktısı — şema başında ve `=== Input ===` öncesinde (recency bias). */
+/** Single JSON output — at the top of the schema and before `=== Input ===` (recency bias). */
 const JSON_OUTPUT_FORMAT_REMINDER_LINE =
   "Return exactly ONE JSON object matching the schema. No markdown.";
 
 /**
- * "Word branch — no parent sentence" kuralları. Statik talimatın parçası;
- * parent sentence yokken dinamik preamble bunu ezmez. Parent verildiğinde
+ * "Word branch — no parent sentence" rules. Part of the static instruction;
+ * the dynamic preamble does not override it without a parent sentence. With a parent,
  * dinamik preamble {@link WORD_BRANCH_WITH_PARENT_BLOCK} ile override eder.
  */
 const WORD_BRANCH_NO_PARENT_BLOCK = [
@@ -67,7 +67,7 @@ const WORD_BRANCH_NO_PARENT_BLOCK = [
   "- **Figurative example rule:** If the lemma is commonly usable with a figurative/metaphorical meaning in the SOURCE language, `examples` MUST include exactly one figurative bilingual pair as the final item with `isFigurative: true`. Do not invent an unnatural figurative use; if none exists, every example has `isFigurative: false`.",
 ].join("\n");
 
-/** Parent sentence verildiğinde dinamik preamble'da yer alır — yukarıdaki defaultu ezer. */
+/** In the dynamic preamble when a parent sentence is given — overrides the default above. */
 const WORD_BRANCH_WITH_PARENT_BLOCK = [
   "Word branch — semantics (critical) — OVERRIDES the default no-parent policy:",
   "- `semantics.directTranslation` = short lexical equivalent in TARGET for this sense from the parent sentence.",
@@ -76,7 +76,7 @@ const WORD_BRANCH_WITH_PARENT_BLOCK = [
   "- If this lemma has a common figurative/metaphorical use in SOURCE, `examples` MUST include exactly one final figurative bilingual pair with `isFigurative: true`; otherwise all examples have `isFigurative: false`.",
 ].join("\n");
 
-/** Photo modu için no-parent block (paragrafsız ve daha kısa, mevcut davranış). */
+/** No-parent block for photo mode (no paragraph, shorter). */
 const PHOTO_WORD_BRANCH_NO_PARENT_BLOCK = [
   "Word branch — no parent sentence (photo mode):",
   "- `semantics.explanationTarget` MUST be exactly \"\".",
@@ -112,7 +112,7 @@ export function buildUnifiedTranslateResponseSchema(): Schema {
   } satisfies Schema;
 }
 
-/** Foto modu — extractedSourceText zorunlu, ek olarak görselden çıkarılan metni içerir. */
+/** Photo mode — extractedSourceText is required and contains the text read from the image. */
 export function buildUnifiedTranslatePhotoResponseSchema(): Schema {
   const cls = buildClassifyResponseSchema();
   if (cls.type !== Type.OBJECT || !cls.properties) {
@@ -173,7 +173,7 @@ export function extractAnalysisNested(
 // TEXT MODE — static instruction + dynamic preamble
 // ============================================================================
 
-/** Cache anahtarı (model, mode=text, target_lang, prompt_version) için sabit gövde. */
+/** Static body for the cache key (model, mode=text, target_lang, prompt_version). */
 function buildUnifiedTranslateStaticBodyLines(input: {
   targetLangCode: string;
   targetLangName: string;
@@ -234,7 +234,7 @@ function buildUnifiedTranslateStaticBodyLines(input: {
   ];
 }
 
-/** Aynı gövde için template (loglarda dinamik alanlar `{…}` ile gösterilir). */
+/** Template of the same body (dynamic fields shown as `{…}` in logs). */
 function buildUnifiedTranslateStaticBodyLinesTemplate(): string[] {
   return [
     ...BASE_INSTRUCTIONS_LINES,
@@ -290,10 +290,10 @@ function buildUnifiedTranslateStaticBodyLinesTemplate(): string[] {
 }
 
 /**
- * Gemini context cache için tek `systemInstruction` metni — model + mode=text +
- * target_lang + prompt_version anahtarına bağlanır. Yalnızca bu anahtarlar
- * değişince cache miss olmalı; per-request alanlardan (preferredSourceLang,
- * sourceLangRanking, parentSentence, kullanıcı metni) tamamen bağımsızdır.
+ * Single `systemInstruction` for the Gemini context cache — keyed by model + mode=text +
+ * target_lang + prompt_version. Only changes to these should cause a cache miss;
+ * it is independent of per-request fields (preferredSourceLang,
+ * sourceLangRanking, parentSentence, user text).
  */
 export function buildUnifiedTranslateStaticInstruction(input: {
   targetLangCode: string;
@@ -303,9 +303,9 @@ export function buildUnifiedTranslateStaticInstruction(input: {
 }
 
 /**
- * Per-request bağlam — kullanıcı turunda statik talimatın üstüne eklenir.
- * Cache dışında kalan alanlar: kaynak dil sıralaması, sabit kaynak dil,
- * parent sentence, tipoloji odak ipuçları, "Selected text" yer tutucusu.
+ * Per-request context — added on top of the static instruction in the user turn.
+ * Fields outside the cache: source ranking, fixed source language,
+ * parent sentence, typology focus hints, "Selected text" placeholder.
  */
 export function buildUnifiedTranslateDynamicPreamble(
   input: UnifiedTranslatePromptInput,
@@ -340,7 +340,7 @@ export function buildUnifiedTranslateDynamicPreamble(
   ].join("\n");
 }
 
-/** Aynı dinamik bölge için template — loglarda kullanılır. */
+/** Template of the same dynamic part — used in logs. */
 function buildUnifiedTranslateDynamicPreambleTemplate(
   input: UnifiedTranslatePromptInput,
 ): string {
@@ -375,10 +375,10 @@ function buildUnifiedTranslateDynamicPreambleTemplate(
 }
 
 /**
- * Inline / fallback prompt — statik + dinamik birleşimi tek `systemInstruction`
- * olarak gönderilir. Cache hit yoksa veya kapalıysa kullanılır; cache hit
- * durumunda statik kısım `cachedContent` üzerinden gelir, dinamik preamble
- * kullanıcı turunda ayrıca gönderilir.
+ * Inline / fallback prompt — static + dynamic sent as one `systemInstruction`.
+ * Used when there is no cache hit or caching is off; on a cache hit
+ * the static part comes from `cachedContent` and the dynamic preamble
+ * is sent separately in the user turn.
  */
 export function buildUnifiedTranslatePrompt(
   input: UnifiedTranslatePromptInput,
@@ -390,7 +390,7 @@ export function buildUnifiedTranslatePrompt(
   ].join("\n");
 }
 
-/** Loglar için — statik + dinamik birleşimi, dinamik alanlar `{…}` placeholder. */
+/** For logs — static + dynamic combined, dynamic fields as `{…}`. */
 export function buildUnifiedTranslatePromptTemplate(
   input: UnifiedTranslatePromptInput,
 ): string {
@@ -405,7 +405,7 @@ export function buildUnifiedTranslatePromptTemplate(
 // PHOTO MODE — static instruction + dynamic preamble
 // ============================================================================
 
-/** Cache anahtarı (model, mode=photo, target_lang, prompt_version) için sabit gövde. */
+/** Static body for the cache key (model, mode=photo, target_lang, prompt_version). */
 function buildUnifiedTranslatePhotoStaticBodyLines(input: {
   targetLangCode: string;
   targetLangName: string;
@@ -551,8 +551,8 @@ function buildUnifiedTranslatePhotoStaticBodyLinesTemplate(): string[] {
 }
 
 /**
- * Photo modu için Gemini context cache `systemInstruction` metni —
- * model + mode=photo + target_lang + prompt_version anahtarına bağlanır.
+ * `systemInstruction` for the photo mode Gemini context cache —
+ * keyed by model + mode=photo + target_lang + prompt_version.
  */
 export function buildUnifiedTranslatePhotoStaticInstruction(input: {
   targetLangCode: string;
@@ -561,7 +561,7 @@ export function buildUnifiedTranslatePhotoStaticInstruction(input: {
   return buildUnifiedTranslatePhotoStaticBodyLines(input).join("\n");
 }
 
-/** Photo per-request bağlamı — kullanıcı turunda image part'tan ÖNCE gönderilir. */
+/** Photo per-request context — sent BEFORE the image part in the user turn. */
 export function buildUnifiedTranslatePhotoDynamicPreamble(
   input: UnifiedTranslatePhotoPromptInput,
 ): string {
@@ -590,7 +590,7 @@ function buildUnifiedTranslatePhotoDynamicPreambleTemplate(
   ].join("\n");
 }
 
-/** Inline / fallback photo prompt — cache hit yoksa veya kapalıysa. */
+/** Inline / fallback photo prompt — when there is no cache hit or it is off. */
 export function buildUnifiedTranslatePhotoPrompt(
   input: UnifiedTranslatePhotoPromptInput,
 ): string {
@@ -601,7 +601,7 @@ export function buildUnifiedTranslatePhotoPrompt(
   ].join("\n");
 }
 
-/** Loglar için — photo statik + dinamik birleşimi, dinamik alanlar `{…}` placeholder. */
+/** For logs — photo static + dynamic combined, dynamic fields as `{…}`. */
 export function buildUnifiedTranslatePhotoPromptTemplate(
   input: UnifiedTranslatePhotoPromptInput,
 ): string {
@@ -612,7 +612,7 @@ export function buildUnifiedTranslatePhotoPromptTemplate(
   ].join("\n");
 }
 
-/** Foto modu — sınıflandırma sonrası nested payload'tan extractedSourceText'i ayıklar. */
+/** Photo mode — extracts extractedSourceText from the nested payload after classification. */
 export function extractExtractedSourceText(parsed: unknown): string {
   if (typeof parsed !== "object" || parsed === null) return "";
   const o = parsed as Record<string, unknown>;

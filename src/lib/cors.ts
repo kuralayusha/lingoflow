@@ -2,7 +2,7 @@
  * CORS for browser extensions or cross-origin clients.
  * If EXTENSION_ALLOWED_ORIGINS is empty or *, Allow-Origin is *.
  * If a comma-separated list is set, echo the request Origin when it matches; otherwise use the first entry (dev convenience).
- * Uzantı `credentials: "include"` ile çağırdığında tarayıcı * ile credential’a izin vermez; listeyi (ör. chrome-extension://…) tanımlayın.
+ * When the extension calls with `credentials: "include"`, browsers reject * with credentials; set the list (e.g. chrome-extension://…).
  */
 export function getCorsHeaders(request: Request): HeadersInit {
   const origin = request.headers.get("origin");

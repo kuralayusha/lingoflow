@@ -13,7 +13,7 @@ export async function parseJsonBody(
 
 export function jsonInvalidBody() {
   return NextResponse.json(
-    { ok: false, error: "Geçersiz JSON gövdesi." },
+    { ok: false, error: "Invalid JSON body." },
     { status: 400 },
   );
 }
@@ -23,7 +23,7 @@ export function supabaseEnvMissingResponse() {
     {
       ok: false,
       error:
-        "Sunucu yapılandırması eksik. NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY gerekli.",
+        "Server configuration is incomplete. NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required.",
     },
     { status: 503 },
   );

@@ -39,16 +39,16 @@ export function buildClassifyResponseSchema(): Schema {
 
 export type ClassifyPromptInput = {
   /**
-   * Seçili metin. `buildClassifyPrompt` (tek round-trip classifier) tam bir
-   * prompt üretmek için bu alanı kullanır. Yeni birleşik akışta (systemInstruction
-   * yaklaşımı) seçili metin kullanıcı turunda ayrıca gönderildiğinden bu alan
-   * opsiyonel olarak boş bırakılabilir.
+   * Selected text. `buildClassifyPrompt` (single round-trip classifier) uses this
+   * field to build a complete prompt. In the unified flow (systemInstruction)
+   * the selected text is sent separately in the user turn, so this field
+   * may be left empty.
    */
   selectedText?: string;
   targetLangCode: string;
-  /** Azalan öncelik sırası (yüzde ile); boşsa talimat yok */
+  /** Descending priority order (with percentages); no instruction when empty */
   sourceLangRanking: { lang: string; percent: number }[];
-  /** Profilde sabit kaynak dil; null/undefined = otomatik (ek blok yok) */
+  /** Fixed source language from the profile; null/undefined = auto (no extra block) */
   preferredSourceLang?: string | null;
 };
 
@@ -63,7 +63,7 @@ const SOURCE_LANG_RULES_WHEN_UNLOCKED = [
   "",
 ].join("\n");
 
-/** Sınıflandırma görevleri + UD hatırlatıcısı — önbelleğe uygun sabit blok. */
+/** Classification tasks + UD reminder — static, cache-friendly block. */
 export function buildClassifyPromptStaticTasksSection(): string {
   return [
     "Tasks:",
@@ -85,7 +85,7 @@ export function buildClassifyPromptStaticTasksSection(): string {
 }
 
 export type ClassifyPromptDynamicOptions = {
-  /** Birleşik promptta `Learner TARGET (UI)` zaten verildiğinde tekrar etme. */
+  /** Do not repeat when the unified prompt already gives `Learner TARGET (UI)`. */
   omitLearnerTargetExplanationLine?: boolean;
 };
 
@@ -151,7 +151,7 @@ const SOURCE_LANG_RULES_WHEN_LOCKED_TEMPLATE = [
   "",
 ].join("\n");
 
-/** Kaynak dil sırası, varsayılan kaynak dil ve hedef dil kodu — istek başına değişen bağlam. */
+/** Source ranking, default source and target code — context that changes per request. */
 export function buildClassifyPromptDynamicSection(
   input: ClassifyPromptInput,
   options?: ClassifyPromptDynamicOptions,
@@ -165,7 +165,7 @@ export function buildClassifyPromptDynamicSection(
   return parts.join("\n");
 }
 
-/** Log şablonu — {@link buildClassifyPromptDynamicSection} ile aynı yapı. */
+/** Log template — same structure as {@link buildClassifyPromptDynamicSection}. */
 export function buildClassifyPromptDynamicSectionTemplate(
   input: ClassifyPromptInput,
   options?: ClassifyPromptDynamicOptions,
@@ -179,7 +179,7 @@ export function buildClassifyPromptDynamicSectionTemplate(
   return parts.join("\n");
 }
 
-/** Seçili metin veya kullanıcı turu — her zaman en sonda. */
+/** Selected text or user turn — always last. */
 export function buildClassifyPromptInputSection(input: ClassifyPromptInput): string {
   return typeof input.selectedText === "string" && input.selectedText.length > 0
     ? ["Selected text:", '"""', input.selectedText, '"""'].join("\n")
@@ -193,8 +193,8 @@ export function buildClassifyPromptInputSectionTemplate(input: ClassifyPromptInp
 }
 
 /**
- * Şekil banner'ı (CLASSIFY_JSON_SHAPE) hariç classifys gövdesi — tek adımlı unified çeviri promptunda yeniden kullanılır.
- * Sıra: sabit görevler → dinamik bağlam → girdi.
+ * Classify body without the CLASSIFY_JSON_SHAPE banner — reused in the single step unified prompt.
+ * Order: static tasks → dynamic context → input.
  */
 export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): string {
   return [
@@ -207,7 +207,7 @@ export function buildClassifyPromptBodyAfterShape(input: ClassifyPromptInput): s
 }
 
 /**
- * Log için: istek başına doldurulan alanlar `{placeholder}` ile gösterilir (AI'ya gönderilmez).
+ * For logs: per-request fields shown as `{placeholder}` (not sent to the AI).
  */
 export function buildClassifyPromptBodyAfterShapeTemplate(
   input: ClassifyPromptInput,
@@ -221,7 +221,7 @@ export function buildClassifyPromptBodyAfterShapeTemplate(
   ].join("\n");
 }
 
-/** Foto modu — görevler + UD (sabit blok). */
+/** Photo mode — tasks + UD (static block). */
 export function buildClassifyPromptPhotoStaticTasksSection(): string {
   return [
     "Tasks (apply to the text you extract from the image):",
@@ -310,8 +310,8 @@ export function buildClassifyPromptPhotoDynamicSectionTemplate(
 }
 
 /**
- * Foto modu için classify gövdesi — `Selected text` literal bloğu yerine
- * görselden okunacak `extractedSourceText` üzerinden sınıflandırma yapılır.
+ * Classify body for photo mode — instead of a literal `Selected text` block,
+ * classification runs on `extractedSourceText` read from the image.
  */
 export function buildClassifyPromptBodyForPhoto(
   input: Omit<ClassifyPromptInput, "selectedText">,
@@ -323,7 +323,7 @@ export function buildClassifyPromptBodyForPhoto(
   ].join("\n");
 }
 
-/** Log için — {@link buildClassifyPromptBodyForPhoto} ile aynı yapı, dinamik alanlar placeholder. */
+/** For logs — same structure as {@link buildClassifyPromptBodyForPhoto}, with placeholders. */
 export function buildClassifyPromptBodyForPhotoTemplate(
   input: Omit<ClassifyPromptInput, "selectedText">,
 ): string {

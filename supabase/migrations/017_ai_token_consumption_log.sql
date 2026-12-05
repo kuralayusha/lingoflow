@@ -1,5 +1,5 @@
--- AI token consumption log: her Gemini çağrısında token/maliyet verilerini kaydet.
--- Amaç: maliyet araştırması ve kullanım analizi. Her kayıt tek bir başarılı AI çağrısını temsil eder.
+-- AI token consumption log: token/cost data of every Gemini call.
+-- Purpose: cost research and usage analysis. One row per successful AI call.
 
 create table if not exists public.translate_ai_token_consumption_log (
   id uuid primary key default gen_random_uuid(),
@@ -62,10 +62,10 @@ grant select on table public.translate_ai_token_consumption_log to authenticated
 grant all on table public.translate_ai_token_consumption_log to service_role;
 
 comment on table public.translate_ai_token_consumption_log is
-  'Her başarılı AI çağrısı için token/maliyet/model/seçili metin kaydı (maliyet analizi).';
+  'Token/cost/model/selected text record of each successful AI call (cost analysis).';
 comment on column public.translate_ai_token_consumption_log.model is
-  'Gemini response.modelVersion (dinamik). Yanıtta yoksa env GEMINI_MODEL fallback.';
+  'Gemini response.modelVersion (dynamic). Falls back to env GEMINI_MODEL.';
 comment on column public.translate_ai_token_consumption_log.selected_text is
-  '/api/translate için kullanıcı metni; /api/translate-photo için AI''ın görüntüden çıkardığı metin.';
+  'User text for /api/translate; text the AI extracted from the image for /api/translate-photo.';
 comment on column public.translate_ai_token_consumption_log.raw_usage_metadata is
-  'Gemini usageMetadata kopyası (promptTokensDetails, thoughtsTokenCount vs. ileride kullanılmak için).';
+  'Copy of Gemini usageMetadata (promptTokensDetails, thoughtsTokenCount etc. for later use).';

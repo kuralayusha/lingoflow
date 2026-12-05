@@ -1,4 +1,4 @@
-/** Manifest sürüm dizilerini (ör. 0.0.80) güvenli karşılaştırır. */
+/** Safely compares manifest version strings (e.g. 0.0.80). */
 export function compareSemver(a: string, b: string): number {
   const pa = a.split(".").map((x) => {
     const n = Number.parseInt(x, 10);

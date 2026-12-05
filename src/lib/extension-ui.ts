@@ -13,7 +13,7 @@ export const EXTENSION_UI_KEYS = [
   "sectionPhrasePrep",
   "sectionWordForms",
   "sectionLemma",
-  /** Introflexive root + pattern kartı */
+  /** Introflexive root + pattern card */
   "sectionRootPattern",
   "analyzeSegmentTitle",
   "analyzePhraseTitle",

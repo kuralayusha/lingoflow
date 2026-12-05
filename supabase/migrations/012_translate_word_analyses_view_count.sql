@@ -1,4 +1,4 @@
--- Kelime analizi önbelleği: görüntülenme sayacı (aynı term + kaynak + hedef için tüm version satırları aynı sayıyı taşır)
+-- Word analysis cache: view counter (all version rows of a term + source + target share it)
 
 alter table public.translate_word_analyses
   add column if not exists view_count bigint not null default 0;
@@ -10,7 +10,7 @@ alter table public.translate_word_analyses
   add constraint translate_word_analyses_view_count_nonnegative
   check (view_count >= 0);
 
--- Atomik artırım: eşleşen tüm sürümlerde aynı anda +1
+-- Atomic increment: +1 on all matching versions at once
 create or replace function public.increment_translate_word_analyses_view_count(
   p_term text,
   p_source_lang text,

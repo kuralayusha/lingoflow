@@ -142,8 +142,8 @@ function rebuildIfExactJoin(
 }
 
 /**
- * Model bazen `text` doğru sırayla gelirken UTF-16 indeksleri kayar veya cümle arası
- * boşlukları bir cümleye dahil etmez. Bu durumda indeksleri orijinale göre yeniden üretir.
+ * Sometimes `text` is in the right order but the UTF-16 indexes drift or inter-sentence
+ * spaces are not assigned to a sentence. Rebuild the indexes from the original.
  */
 export function repairParagraphPayload(
   original: string,

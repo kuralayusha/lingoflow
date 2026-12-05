@@ -4,12 +4,12 @@ import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 
 const TERM_MAX_LEN = 128;
 
-/** Trim, NFKC, lowercase (ASCII); kelime anahtarı için. */
+/** Trim, NFKC, lowercase (ASCII); for the word key. */
 export function normalizeTerm(raw: string): string {
   return raw.normalize("NFKC").trim().toLowerCase();
 }
 
-/** Önbellek okuması için: tek token, makul uzunluk. */
+/** For cache reads: a single token of reasonable length. */
 export function isLikelySingleWordForCache(text: string): boolean {
   const t = text.normalize("NFKC").trim();
   if (t.length === 0 || t.length > TERM_MAX_LEN) return false;
@@ -25,8 +25,8 @@ export function normalizeSourceLangCode(iso: string): string {
 }
 
 /**
- * Ayarlarda sabit kaynak dil varken sınıflandırıcı çıktısını bu dile kilitlemek güvenli mi.
- * Kiril / Arapça / CJK vb. metinde kullanıcı tercihini zorlamayın.
+ * Whether it is safe to lock the classifier output to the fixed source language from settings.
+ * Do not force the preference on Cyrillic / Arabic / CJK and similar text.
  */
 export function selectionAllowsProfileSourceLock(text: string): boolean {
   const t = text.normalize("NFKC").trim();
@@ -43,8 +43,8 @@ export function selectionAllowsProfileSourceLock(text: string): boolean {
 }
 
 /**
- * Tek kelime + yalnızca temel Latin ASCII (a–z, tire, kesme).
- * Bu biçimde sınıflandırıcı (Gemini) kullanılır; çok anlamlı ek sinyal yok.
+ * Single word using only basic Latin ASCII (a–z, hyphen, apostrophe).
+ * The classifier (Gemini) is used for this shape; there is no extra disambiguating signal.
  */
 function isAsciiOnlySingleLatinToken(original: string): boolean {
   const t = original.normalize("NFKC").trim();
@@ -53,8 +53,8 @@ function isAsciiOnlySingleLatinToken(original: string): boolean {
 }
 
 /**
- * DB / API kaynak dili: yalnızca çeviri Gemini birleşik yanıtındaki `source_lang`
- * çıktısı (+ route tarafında profil kaynak kilidi). franc veya başka n-gram dedektörü kullanılmaz.
+ * DB / API source language: only the `source_lang` output of the unified Gemini
+ * response (+ profile source lock in the route). No franc or other n-gram detector.
  */
 export function resolveSourceLangForStorage(
   original: string,
@@ -111,8 +111,8 @@ export async function getWordAnalysisV0Row(
 }
 
 /**
- * Aynı term + target_lang için yalnızca tek bir v0 satırı varsa döndürür.
- * Dedektör ISO üretemediğinde veya yanlış source_lang ile anahtar kaçırdığında önbellek yedek yolu.
+ * Returns the row only if there is exactly one v0 row for term + target_lang.
+ * Cache fallback when the detector yields no ISO code or a wrong source_lang misses the key.
  */
 export async function getWordAnalysisV0RowIfUniqueForTermAndTarget(
   admin: SupabaseClient,
@@ -169,7 +169,7 @@ export async function hasWordAnalysisV0(
   return (count ?? 0) > 0;
 }
 
-/** Aynı term + dil çifti için mevcut satırlardan görüntülenme sayısı (tüm version’larda aynı olmalı). */
+/** View count from existing rows for the same term + language pair (same across versions). */
 export async function getViewCountForTermTriple(
   admin: SupabaseClient,
   term: string,
@@ -194,8 +194,8 @@ export async function getViewCountForTermTriple(
 }
 
 /**
- * Aynı term + kaynak dil + hedef dil için tüm version satırlarında view_count +1.
- * Sunucu yalnızca service role ile RPC çağırır.
+ * view_count +1 on every version row for the same term + source + target language.
+ * The server calls the RPC with the service role only.
  */
 export async function incrementWordAnalysisViewCount(
   admin: SupabaseClient,

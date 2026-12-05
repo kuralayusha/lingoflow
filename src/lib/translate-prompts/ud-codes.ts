@@ -1,4 +1,4 @@
-/** UD-üst kümesi: AI çıktısı yalnızca bu kodlardan biri olabilir. */
+/** UD superset: AI output must be one of these codes. */
 export const ALLOWED_UD_TYPES = [
   "NOUN",
   "VERB",

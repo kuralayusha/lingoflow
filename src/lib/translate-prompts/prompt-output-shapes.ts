@@ -1,12 +1,12 @@
 import { ALLOWED_UD_TYPES } from "./ud-codes";
 
-/** Tüm aşama promptlarına eklenen üst başlık (model İngilizce talimat alıyor). */
+/** Header added to every stage prompt (the model receives English instructions). */
 export const PROMPT_JSON_SHAPE_BANNER =
   "=== Exact JSON root object shape (TypeScript-like summary; must match response schema) ===";
 
 const UD_UNION = ALLOWED_UD_TYPES.join(" | ");
 
-/** Sınıflandırma aşaması — tek kök nesne. */
+/** Classification stage — single root object. */
 export const CLASSIFY_JSON_SHAPE = `
 type ContentType = "paragraph" | "sentence" | "word" | "phrase";
 
@@ -18,7 +18,7 @@ interface Root {
 }
 `.trim();
 
-/** Tek Gemini yanıtı: sınıflandırma + iç içe analiz (yalnızca biri dolu). */
+/** One Gemini response: classification + nested analysis (only one filled). */
 export const UNIFIED_TRANSLATE_ROOT_SHAPE = `
 type ContentType = "paragraph" | "sentence" | "word" | "phrase";
 
@@ -36,7 +36,7 @@ interface Root {
 }
 `.trim();
 
-/** Kelime dalı — Universal Grammar Contract (v2). */
+/** Word branch — Universal Grammar Contract (v2). */
 export const GRAMMAR_CONTRACT_JSON_SHAPE = `
 type UdType = ${UD_UNION};
 type TypologyTag = "AGGLUTINATIVE" | "FUSIONAL" | "ISOLATING" | "INTROFLEXIVE";
@@ -81,7 +81,7 @@ interface UniversalWord {
 interface Root extends UniversalWord {}
 `.trim();
 
-/** Paragraf çevirisi + cümle dilimleri. */
+/** Paragraph translation + sentence slices. */
 export const PARAGRAPH_JSON_SHAPE = `
 interface SentenceSlice {
   text: string;              // MUST === original.slice(startIndex, endIndex)
@@ -95,7 +95,7 @@ interface Root {
 }
 `.trim();
 
-/** Tek cümle UD breakdown. */
+/** UD breakdown of a single sentence. */
 export const SENTENCE_JSON_SHAPE = `
 type UdType = ${UD_UNION};
 
@@ -123,7 +123,7 @@ interface Root {
 }
 `.trim();
 
-/** Deyim / kalıp ifade. */
+/** Idiom / fixed expression. */
 export const PHRASE_JSON_SHAPE = `
 type UdType = ${UD_UNION};
 
@@ -152,7 +152,7 @@ interface Root {
 }
 `.trim();
 
-/** Sözlük / tek kelime. */
+/** Dictionary / single word. */
 export const DICTIONARY_JSON_SHAPE = `
 type UdType = ${UD_UNION};
 
@@ -189,7 +189,7 @@ interface Root {
 }
 `.trim();
 
-/** Prompt gövdesine yapıştırılacak tek blok (banner + şekil + boş satır). */
+/** Block to paste into the prompt body (banner + shape + blank line). */
 export function appendJsonShapeBlock(shapeBody: string): string {
   return ["", PROMPT_JSON_SHAPE_BANNER, shapeBody, ""].join("\n");
 }

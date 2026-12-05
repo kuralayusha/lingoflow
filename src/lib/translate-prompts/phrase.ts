@@ -12,7 +12,7 @@ import {
 import type { PhraseAnalysisPayload } from "./types";
 
 /**
- * Model bazen "çekimlenmez" / "not conjugated" gibi dolgu döndürür; kart gizlensin diye boş kabul edilir.
+ * The model sometimes returns filler such as "not conjugated"; treat it as empty so the card is hidden.
  */
 export function normalizeTenseConjugationDisplay(raw: string): string {
   const t = raw.normalize("NFKC").trim();
@@ -27,7 +27,7 @@ export function normalizeTenseConjugationDisplay(raw: string): string {
   return t;
 }
 
-/** Noktalama hariç kelime özü — tekrar tespiti için */
+/** Word core without punctuation — for repetition detection */
 function wordCoreForDedupe(w: string): string {
   return w.replace(/^[\p{P}\p{Z}]+|[\p{P}\p{Z}]+$/gu, "").toLowerCase();
 }
@@ -50,7 +50,7 @@ function collapseConsecutiveDuplicateWords(seg: string): string {
 }
 
 /**
- * "sanki, sanki sanki" gibi anlamsız tekrarları sadeleştirir (virgülle ayrılmış aynı öbekler dahil).
+ * Collapses meaningless repetition (including identical comma separated chunks).
  */
 export function normalizePhraseTranslationField(s: string): string {
   const t = s.normalize("NFKC").replace(/\s+/g, " ").trim();

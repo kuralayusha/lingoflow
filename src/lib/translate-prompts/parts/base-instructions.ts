@@ -1,4 +1,4 @@
-/** Çekirdek rol ve çıktı biçimi — birleşik çeviri promptunun başında */
+/** Core role and output format — start of the unified translation prompt */
 export const BASE_INSTRUCTIONS_LINES = [
   "ROLE (word branch within unified JSON): You are the LingoFlow AI Universal Linguistic Processor for dictionary-sized selections.",
   "You do not produce free prose outside JSON. Output ONLY one JSON object matching the response schema.",

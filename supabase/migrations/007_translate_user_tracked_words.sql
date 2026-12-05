@@ -1,4 +1,4 @@
--- Kullanıcı başına takip edilen kelimeler (yalnızca translate_word_analyses v0 satırına FK)
+-- Tracked words per user (FK only to translate_word_analyses v0 rows)
 create table if not exists public.translate_user_tracked_words (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,

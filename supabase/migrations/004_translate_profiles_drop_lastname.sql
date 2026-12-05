@@ -1,4 +1,4 @@
--- Soyad alanı kaldırıldı; tetikleyici yalnızca id, email, name yazar.
+-- Last name removed; the trigger writes only id, email, name.
 alter table public.translate_profiles
   drop column if exists lastname;
 

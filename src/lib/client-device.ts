@@ -1,4 +1,4 @@
-/** Ayarlar / indirme UI için geniş-taraayıcı UA + iPad masaüstü UA kılığı. */
+/** UA check for the settings / download UI, including iPad posing as desktop. */
 
 export type SettingsDeviceBucket = "desktop" | "ios" | "android";
 
@@ -20,7 +20,7 @@ function isAndroid(): boolean {
 }
 
 /**
- * İstemci tarayıcıda çalışır (`window` gerekli).
+ * Runs in the client browser (`window` required).
  */
 export function detectSettingsDeviceBucket(): SettingsDeviceBucket {
   if (typeof navigator === "undefined") return "desktop";

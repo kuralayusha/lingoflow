@@ -1,20 +1,20 @@
--- Geri alma: migrations/015_translate_flow_v2.sql
+-- Geri alma: migrations/014_translate_flow_v2.sql
 --
--- Bu dosya Supabase migration zincirine DAHİL DEĞİLDİR; yalnızca 015’i
--- üretim/staging’de geri almak için elle çalıştırın (SQL Editor veya psql).
+-- This file is NOT part of the Supabase migration chain; run it by hand only to
+-- roll back the translation flow v2 migration.
 --
--- Uyarı: Aşağıdaki tablolar silinir; içindeki tüm satırlar kalıcı olarak gider.
--- İsterseniz önce yedek: pg_dump -t 'public.translate_*' ...
+-- Warning: the tables below are dropped; all their rows are lost permanently.
+-- Back up first if needed: pg_dump -t 'public.translate_*' ...
 
 begin;
 
--- Analiz tabloları (RLS/policy/trigger tablo ile birlikte düşer)
+-- Analysis tables (RLS/policies/triggers drop with the table)
 drop table if exists public.translate_dictionary_entries cascade;
 drop table if exists public.translate_phrase_analyses cascade;
 drop table if exists public.translate_sentence_analyses cascade;
 drop table if exists public.translate_paragraph_analyses cascade;
 
--- translate_source_lang_usage tablosuna bağımlı; tablodan önce kaldırılmalı
+-- Depends on translate_source_lang_usage; drop it before the table
 drop function if exists public.increment_translate_source_lang_usage(uuid, text);
 
 drop table if exists public.translate_source_lang_usage cascade;

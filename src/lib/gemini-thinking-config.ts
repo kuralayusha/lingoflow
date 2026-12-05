@@ -4,9 +4,9 @@ import { ThinkingLevel } from "@google/genai";
 const FLASH_LITE = "gemini-2.5-flash-lite";
 const PRO_25 = "gemini-2.5-pro";
 
-/** 2.5 Pro için `thinkingLevel` yerine `thinkingBudget` kullanılır (`thinkingLevel` 400 döner). */
+/** 2.5 Pro uses `thinkingBudget` instead of `thinkingLevel` (`thinkingLevel` returns 400). */
 
-/** `gemini-2.5-flash-lite` için thinking kapalı (0); `gemini-2.5-pro` için dinamik bütçe (-1); diğer modellerde düşük thinking seviyesi. */
+/** Thinking off (0) for `gemini-2.5-flash-lite`, dynamic budget (-1) for `gemini-2.5-pro`, low level for others. */
 export function thinkingConfigForGeminiModel(
   modelName: string,
 ): ThinkingConfig {

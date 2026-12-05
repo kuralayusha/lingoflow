@@ -1,4 +1,4 @@
--- Kullanıcının takvim günü (streak, haftalık graf): IANA saat dilimi (örn. Europe/Berlin).
+-- The user's calendar day (weekly chart): IANA time zone (e.g. Europe/Berlin).
 alter table public.translate_profiles
   add column if not exists timezone text not null default 'UTC';
 

@@ -1,19 +1,19 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * Gemini fiyatlandırması her zaman $/1M token üzerinden verilir; hesaplamada
- * tek doğruluk noktası olarak bu sabiti kullan. Env'e taşımıyoruz: Google
- * resmi fiyat birimi sabit, değişkenleştirmek yanlış hesap riski doğurur.
+ * Gemini pricing is always given in $/1M tokens; use this constant as the
+ * single source of truth. It is not an env variable on purpose: the unit of
+ * the official price list is fixed, and making it configurable invites errors.
  */
 export const TOKENS_PER_MILLION = 1_000_000;
 
-/** Gemini usageMetadata + yanıt metadata kesiti (yalnız kullanımımıza giren alanlar). */
+/** Gemini usageMetadata + response metadata (only the fields we use). */
 export type GeminiUsageSnapshot = {
   promptTokenCount: number;
   candidatesTokenCount: number;
   totalTokenCount: number;
   thoughtTokenCount: number | null;
-  /** Context caching: input tokenlarının kaç tanesi cache'den geldi (implicit veya explicit). */
+  /** Context caching: how many input tokens came from the cache (implicit or explicit). */
   cachedContentTokenCount: number;
   modelVersion: string | null;
   finishReason: string | null;
@@ -38,7 +38,7 @@ function toOptionalString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-/** Gemini generateContent sonucundan token/maliyet için kullanılabilir alanları çıkarır. */
+/** Extracts the token / cost fields from a Gemini generateContent result. */
 export function extractUsageFromGeminiResult(
   result: unknown,
 ): GeminiUsageSnapshot {
@@ -55,7 +55,7 @@ export function extractUsageFromGeminiResult(
     };
   }
 
-  /** Yeni SDK'de yanıt doğrudan result; eski SDK'de result.response altında. */
+  /** The new SDK returns the response directly; the old one under result.response. */
   const inner = (result as { response?: unknown }).response;
   const resp: Record<string, unknown> =
     typeof inner === "object" && inner !== null
@@ -79,7 +79,7 @@ export function extractUsageFromGeminiResult(
     promptTokenCount: toInt(usage.promptTokenCount),
     candidatesTokenCount: toInt(usage.candidatesTokenCount),
     totalTokenCount: toInt(usage.totalTokenCount),
-    /** Gemini bazı sürümlerde `thoughtsTokenCount`, bazılarında `thoughtTokenCount` döndürür. */
+    /** Some Gemini versions return `thoughtsTokenCount`, others `thoughtTokenCount`. */
     thoughtTokenCount:
       toOptionalInt(usage.thoughtsTokenCount) ??
       toOptionalInt(usage.thoughtTokenCount),
@@ -117,8 +117,8 @@ export type AiTokenConsumptionInsert = {
 };
 
 /**
- * translate_ai_token_consumption_log tablosuna tek kayıt ekler. Best-effort:
- * başarısız olursa console.warn yazar, istisna fırlatmaz (ana akışı bozmaz).
+ * Inserts one row into translate_ai_token_consumption_log. Best effort:
+ * on failure it logs a warning and does not throw (the main flow continues).
  */
 export async function insertAiTokenConsumption(
   admin: SupabaseClient,
@@ -181,13 +181,13 @@ export type GeminiPricingResolution = {
   inputPricePer1MUsd: number;
   outputPricePer1MUsd: number;
   cachedInputPricePer1MUsd: number;
-  /** Input ve output fiyatları env'de geçerli olarak tanımlıysa true. */
+  /** True if valid input and output prices are set in env. */
   pricingConfigured: boolean;
 };
 
 /**
- * Env'den Gemini fiyatlarını tek noktadan çözer. Cached fiyat env'de yoksa
- * full input fiyatının %25'ine düşer (Google'ın context caching resmi indirim oranı).
+ * Resolves Gemini prices from env. Without a cached price it falls back to
+ * 25% of the full input price (Google's context caching discount).
  */
 export function resolveGeminiPricingFromEnv(): GeminiPricingResolution {
   const inputPrice = parsePricePer1M(process.env.GEMINI_INPUT_PRICE_PER_1M_USD);
@@ -213,9 +213,9 @@ export function resolveGeminiPricingFromEnv(): GeminiPricingResolution {
 export type GeminiCostInput = {
   /** Gemini usageMetadata.promptTokenCount (cache dahil toplam input). */
   promptTokenCount: number;
-  /** Gemini usageMetadata.cachedContentTokenCount (cache'den gelen kısım). */
+  /** Gemini usageMetadata.cachedContentTokenCount (the cached part). */
   cachedContentTokenCount: number;
-  /** Modelin ürettiği yanıt tokenları (candidatesTokenCount). */
+  /** Response tokens produced by the model (candidatesTokenCount). */
   candidatesTokenCount: number;
   inputPricePer1MUsd: number;
   cachedInputPricePer1MUsd: number;
@@ -231,11 +231,11 @@ export type GeminiCostBreakdown = {
 };
 
 /**
- * Gemini maliyetini standart formülle hesaplar. Kural:
+ * Computes Gemini cost with the standard formula. Rules:
  *   - uncached = promptTokenCount - cachedContentTokenCount
  *   - total = uncached*input + cached*cachedInput + output*output   (hepsi /1M)
- * Storage maliyeti dahil EDİLMEZ (0 kabul edilir).
- * Toplam input tokenı ayrıca faturalandırılmaz; sadece kırılım kullanılır.
+ * Storage cost is NOT included (assumed 0).
+ * Total input tokens are not billed separately; only the breakdown is used.
  */
 export function calculateGeminiCost(
   input: GeminiCostInput,

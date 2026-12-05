@@ -1,4 +1,4 @@
-/** İstemci tarafında .zip indirme bağlantısı (.env ile yapılandırılır). */
+/** .zip download link on the client (configured with .env). */
 export function getExtensionInstallUrl(): string {
   const raw = process.env.NEXT_PUBLIC_EXTENSION_INSTALL_URL?.trim();
   if (!raw) return "";

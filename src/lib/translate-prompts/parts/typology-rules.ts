@@ -4,7 +4,7 @@ function head2(code: string): string {
   return code.trim().toLowerCase().slice(0, 2);
 }
 
-/** Önbelleğe uygun sabit tipoloji kuralları (istek başına değişmez metin). */
+/** Static, cache-friendly typology rules (text does not change per request). */
 export function buildTypologyRulesStaticLines(): string[] {
   return [
     "=== TYPOLOGY-SPECIFIC WORD RULES ===",
@@ -20,7 +20,7 @@ export function buildTypologyRulesStaticLines(): string[] {
   ];
 }
 
-/** Tercih edilen kaynak dile göre ekstra ipuçları — dinamik blokta kullanılır. */
+/** Extra hints for the preferred source language — used in the dynamic block. */
 export function buildTypologyFocusedHintsLines(
   input: Pick<ClassifyPromptInput, "preferredSourceLang">,
 ): string[] {
@@ -63,7 +63,7 @@ export function buildTypologyFocusedHintsLines(
   return [];
 }
 
-/** Log şablonu — odak başlığında `{preferredSourceLang}` placeholder. */
+/** Log template — `{preferredSourceLang}` placeholder in the focus heading. */
 export function buildTypologyFocusedHintsLinesTemplate(
   input: Pick<ClassifyPromptInput, "preferredSourceLang">,
 ): string[] {
@@ -75,8 +75,8 @@ export function buildTypologyFocusedHintsLinesTemplate(
 }
 
 /**
- * Kaynak dil ipucuna göre tipoloji kuralları — model yine de gerçek `source_lang` ile tutarlı olmalı.
- * Tek çağrıda classify ile aynı anda üretildiği için, kullanıcı tercihi + sıralama ile daraltılmış kurallar eklenir.
+ * Typology rules for the source hint — the model must still agree with the real `source_lang`.
+ * Produced in the same call as classification, so rules narrowed by preference + ranking are added.
  */
 export function buildTypologyRulesLines(
   input: Pick<ClassifyPromptInput, "preferredSourceLang">,
@@ -84,7 +84,7 @@ export function buildTypologyRulesLines(
   return [...buildTypologyRulesStaticLines(), ...buildTypologyFocusedHintsLines(input)];
 }
 
-/** Log için — {@link buildTypologyRulesLines} ile aynı içerik; odak başlığında `{preferredSourceLang}`. */
+/** For logs — same content as {@link buildTypologyRulesLines}; `{preferredSourceLang}` in the heading. */
 export function buildTypologyRulesLinesTemplate(
   input: Pick<ClassifyPromptInput, "preferredSourceLang">,
 ): string[] {

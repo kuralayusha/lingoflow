@@ -1,9 +1,9 @@
--- Gemini context caching desteği: translate_ai_token_consumption_log tablosuna
--- cache'den gelen input tokenları ve indirimli fiyatlandırma kolonları ekle.
--- Google, cache'lenmiş input tokenlarını ~%25 indirimli faturalar — gerçek maliyet
--- analizini doğru yapabilmek için bu değerleri ayrı tutuyoruz.
+-- Gemini context caching support: adds cached input token and discounted price
+-- columns to translate_ai_token_consumption_log.
+-- Google bills cached input tokens at a discount, so these values are stored
+-- separately for accurate cost analysis.
 --
--- Hesap şeması:
+-- Calculation:
 --   uncached_tokens = prompt_token_count - cached_content_token_count
 --   input_cost_usd        = uncached_tokens * input_price_per_1m_usd / 1M   (tam fiyat)
 --   cached_input_cost_usd = cached_content_token_count * cached_input_price_per_1m_usd / 1M
@@ -37,8 +37,8 @@ alter table public.translate_ai_token_consumption_log
   check (cached_input_cost_usd >= 0);
 
 comment on column public.translate_ai_token_consumption_log.cached_content_token_count is
-  'Gemini context caching: input tokenlarının kaç tanesi cache''den geldi (indirimli fiyatlandırıldı).';
+  'Gemini context caching: input tokens served from the cache (billed at a discount).';
 comment on column public.translate_ai_token_consumption_log.cached_input_price_per_1m_usd is
-  'Cache''den gelen input tokenları için $/1M (env GEMINI_CACHED_INPUT_PRICE_PER_1M_USD; genelde full input''un ~%25''i).';
+  '$/1M for cached input tokens (env GEMINI_CACHED_INPUT_PRICE_PER_1M_USD).';
 comment on column public.translate_ai_token_consumption_log.cached_input_cost_usd is
-  'Cache''den gelen input tokenlarının USD maliyeti — input_cost_usd ile birlikte total_cost_usd''yi oluşturur.';
+  'USD cost of cached input tokens — together with input_cost_usd part of total_cost_usd.';

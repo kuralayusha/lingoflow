@@ -279,7 +279,7 @@ body {
   display: block;
 }
 
-/* Boş/idle: analiz ekranındaki sağ üst aksiyon hizası */
+/* Empty/idle: same alignment as the top right actions of the analysis screen */
 .extension-chrome-row {
   display: flex;
   align-items: center;
@@ -325,7 +325,7 @@ body {
   transform: translateX(-50%);
 }
 
-/* Split sütunları: translate (main) ile history/settings (library) aynı yatay iç boşluk — üst aksiyonlar hizalı */
+/* Split columns: same horizontal padding for translate (main) and history/settings (library) */
 .panel-plane {
   flex: 0 0 50%;
   width: 50%;
@@ -352,7 +352,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Derin analiz: yeni katman sağdan, geri üst seviye soldan (history ile aynı 0.32s eğri) */
+/* Deep analysis: new layer from the right, back to parent from the left (same 0.32s curve) */
 .main-slide-root {
   display: flex;
   flex-direction: column;
@@ -394,7 +394,7 @@ body {
   }
 }
 
-/* Geri stack: mevcut analiz sağa çıkar (bekleme süresi = MAIN_DRILL_SLIDE_MS) */
+/* Back stack: current analysis exits to the right (wait = MAIN_DRILL_SLIDE_MS) */
 .extension-nav-back-exit {
   animation: lf-main-slide-nav-back-exit 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   will-change: transform;
@@ -419,7 +419,7 @@ body {
   }
 }
 
-/* Derin analiz: iki tam genişlik panel + ara boşluk — şerit genişliği (2 × sütun) + gap */
+/* Deep analysis: two full width panels + gap — strip width (2 × column) + gap */
 .main-drill-planes {
   --main-drill-gap: 12px;
   display: flex;
@@ -434,8 +434,8 @@ body {
 }
 
 /*
- * Açık: iki eşit panel + ortada gap → kaydırma = ilk panel + gap = %50 şeritte + gap/2.
- * Ek -1px alt piksel sızdırmasını bastırır.
+ * Open: two equal panels + middle gap → scroll = first panel + gap = 50% of strip + gap/2.
+ * The extra -1px suppresses subpixel bleed.
  */
 .main-drill-planes--open {
   transform: translate3d(
@@ -445,7 +445,7 @@ body {
   );
 }
 
-/* Deep dive geri: geçiş bitene kadar çift düzlemde etkileşim yok */
+/* Deep dive back: no interaction on either plane until the transition ends */
 .main-drill-planes[data-main-drill-nav-back="1"] {
   pointer-events: none;
 }
@@ -492,7 +492,7 @@ body {
   flex-shrink: 0;
 }
 
-/* Geçmiş sütunu: liste ↔ ayarlar (sağdan giriş) */
+/* History column: list ↔ settings (enters from the right) */
 .library-column {
   display: flex;
   flex-direction: column;
@@ -521,7 +521,7 @@ body {
 }
 
 .library-stack-planes--settings {
-  /* %50 bazen alt piksel yuvarlamasıyla solda liste sızdırır; tam yarım genişlik kaydır */
+  /* 50% sometimes bleeds the list on the left due to rounding; scroll an exact half width */
   transform: translate3d(-50%, 0, 0);
 }
 
@@ -994,7 +994,7 @@ body {
   font-size: 1rem;
 }
 
-/* Kelime başlığı: lemma aynı satırda, IPA satırıyla aynı tip boyutunda gri */
+/* Word header: lemma on one line, grey IPA line in the same size */
 .source-hero--word .source-hero__lemma-suffix {
   font-size: 1rem;
   font-weight: 500;
@@ -1029,7 +1029,7 @@ body {
   }
 }
 
-/* Primary translation / kısa karşılık: accent strip + colored value + sparkles */
+/* Primary translation / quick gloss: accent strip + colored value + sparkles */
 .surface-card--translation {
   border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--border));
   padding-left: 15px;
@@ -1263,7 +1263,7 @@ body {
   padding: 0;
 }
 
-/* Eş / zıt kartı: tablo her zaman 2 sütun; hücre içi listeler tek sütun kalsın */
+/* Synonym / antonym card: table always has 2 columns; lists inside cells stay single column */
 .terms-grid .surface-list {
   grid-template-columns: 1fr;
 }
@@ -1690,7 +1690,7 @@ body {
   font-size: 12px;
 }
 
-/* Paragraf kaynak metni: kart yok; cümleler span ile yan yana akar */
+/* Paragraph source text: no card; sentences flow inline as spans */
 .para-source-paragraph {
   margin: 0 0 4px;
   padding: 2px 2px 8px;
@@ -1736,7 +1736,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Altı komşu cümle birbirinden farklı ana renk (aynı tondan iki mor yok) */
+/* Six neighbouring sentences get different main colors (no two purples of one tone) */
 .para-sentence-seg--0 {
   --para-seg-line: color-mix(in srgb, #2563eb 42%, transparent);
   --para-seg-line-hover: color-mix(in srgb, #2563eb 68%, transparent);
@@ -1773,7 +1773,7 @@ body {
   --para-seg-hover-bg: color-mix(in srgb, #0891b2 10%, transparent);
 }
 
-/* 7+ cümle: aynı renk indeksi yinelenince (komşu değil) kesik çizgi + biraz güçlü çizgi */
+/* 7+ sentences: when a color index repeats (not adjacent), dashed and slightly stronger line */
 .para-sentence-seg--repeat {
   border-bottom-style: dashed;
   border-bottom-width: 2px;

@@ -11,7 +11,7 @@ const zipPath = join(publicDir, "extension.zip");
 const tmpZip = join(publicDir, "extension.zip.part");
 
 if (!existsSync(join(extDir, "manifest.json"))) {
-  console.error("Önce uzantıyı derleyin: npm run build:extension");
+  console.error("Build the extension first: npm run build:extension");
   process.exit(1);
 }
 
@@ -26,4 +26,4 @@ execFileSync(
 
 rmSync(zipPath, { force: true });
 renameSync(tmpZip, zipPath);
-console.log("ZIP oluşturuldu:", zipPath);
+console.log("ZIP created:", zipPath);

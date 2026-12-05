@@ -1,4 +1,4 @@
-/** Tam site kökü (yönlendirme ve e-posta linkleri için). */
+/** Full site root (for redirects and email links). */
 export function getAppUrl(): string {
   const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (raw) return raw.replace(/\/$/, "");

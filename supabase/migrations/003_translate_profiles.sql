@@ -1,9 +1,8 @@
--- Kullanıcı profili (auth.users ile 1:1). Yeni tablolar translate_ öneki ile.
+-- User profile (1:1 with auth.users). New tables use the translate_ prefix.
 create table if not exists public.translate_profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text not null,
   preferred_language text not null default 'en',
-  rank_point integer not null default 0,
   name text not null default '',
   lastname text not null default '',
   created_at timestamptz not null default now(),
@@ -12,7 +11,7 @@ create table if not exists public.translate_profiles (
 
 create index if not exists translate_profiles_email_idx on public.translate_profiles (lower(email));
 
--- Mevcut auth kullanıcıları için profil satırı (trigger yalnızca yeni insert’lerde çalışır)
+-- Profile rows for existing auth users (the trigger only covers new inserts)
 insert into public.translate_profiles (id, email, name, lastname)
 select
   u.id,
@@ -48,7 +47,7 @@ create policy "translate_profiles_update_own"
 
 grant select, insert, update on table public.translate_profiles to authenticated;
 
--- Yeni kayıtta profil satırı; raw_user_meta_data'dan ad/soyad
+-- Profile row on sign-up; first/last name from raw_user_meta_data
 create or replace function public.translate_handle_new_user()
 returns trigger
 language plpgsql
@@ -73,7 +72,7 @@ create trigger on_translate_auth_user_created
   for each row
   execute function public.translate_handle_new_user();
 
--- E-posta auth tarafında değişince profili senkronize et
+-- Sync the profile when the email changes in auth
 create or replace function public.translate_sync_profile_email()
 returns trigger
 language plpgsql

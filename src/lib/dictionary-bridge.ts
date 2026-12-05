@@ -13,7 +13,7 @@ import type {
   DictionarySenseAlternativesSection,
 } from "@/lib/translate-prompts/types";
 
-/** Kütüphane / eski UI için düz metin yedek. */
+/** Plain text fallback for the library / old UI. */
 export function formatDictionarySenseAlternativesPlain(
   sections: DictionarySenseAlternativesSection[],
 ): string {
@@ -48,7 +48,7 @@ function langDisplay(code: string, uiLocale: string): string {
   }
 }
 
-/** Eski düz sözlük satırı → evrensel sözleşme (önbellek / geçmiş uyumu). */
+/** Old flat dictionary row → universal contract (cache / history compatibility). */
 export function legacyDictionaryPayloadToUniversal(
   dict: DictionaryAnalysisPayload,
 ): UniversalWordContract {
@@ -112,7 +112,7 @@ export function legacyDictionaryPayloadToUniversal(
 }
 
 /**
- * Ham AI / önbellek gövdesi → UniversalWordContract (yeni şema veya eski sözlük).
+ * Raw AI / cache body → UniversalWordContract (new schema or old dictionary).
  */
 export function coerceWordAnalysisPayload(raw: unknown): UniversalWordContract | null {
   const u = normalizeUniversalWordPayload(raw);
@@ -122,7 +122,7 @@ export function coerceWordAnalysisPayload(raw: unknown): UniversalWordContract |
   return legacyDictionaryPayloadToUniversal(dictNorm);
 }
 
-/** Kelime önbelleği satırından API kelime gövdesi — her zaman v2 universal */
+/** Word cache row → API word body — always v2 universal */
 export function learnerJsonToUniversalWordContract(
   learner: LearnerAnalysisJson,
 ): UniversalWordContract {
@@ -141,7 +141,7 @@ export function learnerJsonToUniversalWordContract(
   );
 }
 
-/** Eski kelime önbelleği (LearnerAnalysisJson) → düz sözlük şeması (test / araçlar). */
+/** Old word cache (LearnerAnalysisJson) → flat dictionary schema (tests / tools). */
 export function learnerWordToLegacyDictionaryPayload(
   learner: LearnerAnalysisJson,
 ): DictionaryAnalysisPayload {
@@ -166,7 +166,7 @@ export function learnerWordToLegacyDictionaryPayload(
   };
 }
 
-/** @deprecated Yerine learnerJsonToUniversalWordContract kullanın (uzantı genelde universal bekler). */
+/** @deprecated Use learnerJsonToUniversalWordContract (the extension expects universal). */
 export function learnerWordToDictionaryPayload(
   learner: LearnerAnalysisJson,
 ): DictionaryAnalysisPayload {
@@ -213,7 +213,7 @@ export function grammarContractToLearnerAnalysis(
   };
 }
 
-/** Yeni sözlük analizi → mevcut translate_word_analyses satırı (flashcard / topluluk uyumu) */
+/** New dictionary analysis → existing translate_word_analyses row */
 export function dictionaryPayloadToLearnerAnalysis(
   dict: DictionaryAnalysisPayload,
   input: {

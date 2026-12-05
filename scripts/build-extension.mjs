@@ -19,7 +19,7 @@ const envLocalPath = join(root, ".env.local");
 if (existsSync(envPath)) loadEnvFile(envPath);
 if (existsSync(envLocalPath)) loadEnvFile(envLocalPath);
 
-/** `npm run build:extension-zip` → gömülü varsayılan origin için prod URL kullan */
+/** `npm run build:extension-zip` → use the prod URL as the embedded default origin */
 const embedProd = process.argv.includes("--embed-prod");
 
 function normalizeOrigin(value) {
@@ -31,7 +31,7 @@ if (embedProd) {
   buildAppOrigin = normalizeOrigin(process.env.NEXT_PUBLIC_PROD_APP_URL);
   if (!buildAppOrigin) {
     console.error(
-      "NEXT_PUBLIC_PROD_APP_URL tanımlı değil; zip paketi için .env / .env.local içinde prod kök URL gerekli.",
+      "NEXT_PUBLIC_PROD_APP_URL is not set; the zip needs a production URL in .env / .env.local.",
     );
     process.exit(1);
   }
@@ -45,7 +45,7 @@ const define = {
 };
 
 if (embedProd) {
-  console.log("Gömülü origin:", defaultAppOrigin);
+  console.log("Embedded origin:", defaultAppOrigin);
 }
 
 mkdirSync(out, { recursive: true });
@@ -68,7 +68,7 @@ await esbuild.build({
   platform: "browser",
   target: "chrome114",
   define,
-  /** DevTools → Sources → content.js ilk satırda sürümü doğrula (Analyze metni bu dosyada yok) */
+  /** DevTools → Sources → check the version on the first line of content.js */
   banner: {
     js: `// LINGOFLOW_CONTENT_ICON_V2\n`,
   },
@@ -97,4 +97,4 @@ copyFileSync(
   join(out, "sidepanel.css"),
 );
 
-console.log("Uzantı derlendi:", out);
+console.log("Extension built:", out);

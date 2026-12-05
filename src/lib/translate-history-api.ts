@@ -1,4 +1,4 @@
-/** Uzantı geçmiş listesi: önizleme + satır türü */
+/** Extension history list: preview + row type */
 
 export type TranslateHistoryKind = "paragraph" | "sentence" | "phrase" | "word";
 

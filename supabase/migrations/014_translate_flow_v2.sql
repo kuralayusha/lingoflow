@@ -1,6 +1,6 @@
--- Çeviri akışı v2: kaynak dil kullanım istatistiği, sınıflandırma sonrası kayıt tabloları.
+-- Translation flow v2: source language usage statistics and result tables.
 
--- Kullanıcı başına kaynak dil sayaçları (çeviri sıklığı; translate_profile_stats.source_lang_percentage buradan türetilir)
+-- Per-user source language counters (translate_profile_stats.source_lang_percentage derives from these)
 create table if not exists public.translate_source_lang_usage (
   user_id uuid not null references auth.users (id) on delete cascade,
   source_lang text not null
@@ -19,9 +19,9 @@ alter table public.translate_profile_stats
   add column if not exists source_lang_percentage jsonb;
 
 comment on column public.translate_profile_stats.source_lang_percentage is
-  'Çeviri/sorgu sıklığına göre [{lang, percent}, ...] azalan sıra; null veya boş = henüz veri yok.';
+  '[{lang, percent}, ...] in descending order of query frequency; null or empty = no data yet.';
 
--- Sayaç artır + yüzdeleri yeniden hesapla (tüm diller; _build_lang_percent_json migration 014)
+-- Increment the counter and recompute percentages (all languages; uses _build_lang_percent_json)
 create or replace function public.increment_translate_source_lang_usage(
   p_user_id uuid,
   p_lang text
@@ -81,7 +81,7 @@ grant execute on function public.increment_translate_source_lang_usage(uuid, tex
 revoke all on table public.translate_source_lang_usage from public;
 grant all on table public.translate_source_lang_usage to service_role;
 
--- —— Analiz tabloları (kullanıcıya özel; is_private topluluk için filtre)
+-- —— Analysis tables (private per user)
 
 create table if not exists public.translate_paragraph_analyses (
   id uuid primary key default gen_random_uuid(),
@@ -159,7 +159,7 @@ create table if not exists public.translate_dictionary_entries (
 create index if not exists translate_dictionary_entries_user_fp_idx
   on public.translate_dictionary_entries (user_id, content_fingerprint, target_lang);
 
--- RLS: yalnızca kendi satırlarını okuyabilir (yazma service_role)
+-- RLS: users read only their own rows (writes via service_role)
 alter table public.translate_paragraph_analyses enable row level security;
 alter table public.translate_sentence_analyses enable row level security;
 alter table public.translate_phrase_analyses enable row level security;

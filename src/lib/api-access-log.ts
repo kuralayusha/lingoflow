@@ -1,15 +1,15 @@
 /**
- * Sunucu konsol logları — tek çağrıda çok-satırlı bloklar, emoji başlıklı gruplar.
- * Her blok `console.log` ile tek seferde gider ki Next.js'in kendi satırları araya girmesin.
+ * Server console logs — multi-line blocks per call, grouped with emoji headers.
+ * Each block is written with one `console.log` so Next.js lines do not interleave.
  *
  * Gruplar:
- *   🚀 API REQUEST   — istek girişi
- *   📝 SELECTED TEXT — kullanıcı seçimi / görüntüden çıkarılan metin
- *   📋 AI PROMPT SKELETON — dinamik alanlar `{placeholder}` (gerçek istek değerleri değil)
+ *   🚀 API REQUEST   — incoming request
+ *   📝 SELECTED TEXT — user selection / text extracted from an image
+ *   📋 AI PROMPT SKELETON — dynamic fields as `{placeholder}` (not real request values)
  *   🧠 AI PROMPT     — tam sistem prompt'u
- *   🤖 AI RAW RESP.  — Gemini ham yanıtı (response.text ve candidates[].content.parts[].text kırpılır)
- *   💰 TOKEN & COST  — token sayaçları + USD maliyet tablosu
- *   ✅/⚠️ API RESP.   — istek çıkışı + süre
+ *   🤖 AI RAW RESP.  — raw Gemini response (response.text and candidates[].content.parts[].text are cropped)
+ *   💰 TOKEN & COST  — token counters + USD cost table
+ *   ✅/⚠️ API RESP.   — outgoing response + duration
  */
 
 const LINE = "═".repeat(72);
@@ -105,7 +105,7 @@ export function logTranslateSelectedText(text: string): void {
   );
 }
 
-/** İstek başına doldurulan alanları `{…}` ile gösteren şablon — modele gönderilmez. */
+/** Template showing per-request fields as `{…}` — not sent to the model. */
 export function logAiPromptSkeleton(prompt: string): void {
   const { body, wasJson } = prettyMaybeJson(prompt);
   console.log(
@@ -126,7 +126,7 @@ export function logAiPromptFull(prompt: string): void {
   );
 }
 
-/** @google/genai GenerateContent yanıtı (yalnızca log için alan seçimi). */
+/** @google/genai GenerateContent response (fields picked for logging only). */
 type GeminiResponseLike = {
   candidates?: unknown;
   usageMetadata?: unknown;
@@ -161,7 +161,7 @@ function readResponseText(resp: GeminiResponseLike): {
   return { text: "" };
 }
 
-/** candidates[].content.parts[].text alanlarını "<cropped N chars>" ile değiştirir. */
+/** Replaces candidates[].content.parts[].text with "<cropped N chars>". */
 function cropCandidatesText(candidates: unknown): unknown {
   if (!Array.isArray(candidates)) return candidates;
   return candidates.map((c) => {
@@ -187,7 +187,7 @@ function cropCandidatesText(candidates: unknown): unknown {
   });
 }
 
-/** @google/genai ve ağ hatalarını tek JSON nesnesine indirger. */
+/** Reduces @google/genai and network errors to a single JSON object. */
 export function serializeAiSdkError(err: unknown): Record<string, unknown> {
   if (err === null || err === undefined) return { kind: "empty", value: String(err) };
   if (typeof err !== "object") return { kind: "non_object", value: String(err) };
@@ -237,10 +237,10 @@ export function serializeAiSdkError(err: unknown): Record<string, unknown> {
 }
 
 /**
- * generateContent() başarılı döndüğünde ham yanıtı loglar.
- * `response.text` ve `candidates[].content.parts[].text` alanları tamamen kırpılır;
+ * Logs the raw response after a successful generateContent().
+ * `response.text` and `candidates[].content.parts[].text` are fully cropped;
  * usageMetadata / modelVersion / finishReason / promptFeedback korunur.
- * @returns Birleşik metin (AI çıktısı) — parser tarafından kullanılır.
+ * @returns The joined text (AI output) — used by the parser.
  */
 export function logAiGeminiGenerateContentResult(result: unknown): string {
   const resp = extractResponseLike(result);
@@ -280,7 +280,7 @@ export function logAiGeminiGenerateContentResult(result: unknown): string {
   return text ?? "";
 }
 
-/** generateContent() istisna fırlattığında (HTTP / ağ / SDK). */
+/** When generateContent() throws (HTTP / network / SDK). */
 export function logAiGeminiGenerateContentError(err: unknown): void {
   const serialized = serializeAiSdkError(err);
   console.log(
@@ -294,7 +294,7 @@ export function logAiGeminiGenerateContentError(err: unknown): void {
   );
 }
 
-/** Model metni döndü ama JSON.parse başarısız. */
+/** The model returned text but JSON.parse failed. */
 export function logAiResponseJsonParseFailure(rawText: string, err: unknown): void {
   const serialized = serializeAiSdkError(err);
   console.log(
@@ -323,15 +323,15 @@ export type AiUsageTotalsInput = {
   candidatesTokenCount: number;
   totalTokenCount: number;
   thoughtTokenCount?: number | null;
-  /** Gemini context caching: bu input'un kaç tokeni cache'den geldi. */
+  /** Gemini context caching: how many tokens of this input came from the cache. */
   cachedContentTokenCount: number;
   inputPricePer1MUsd: number;
-  /** Cache'den gelen input tokenları için indirimli fiyat ($/1M). */
+  /** Discounted price for cached input tokens ($/1M). */
   cachedInputPricePer1MUsd: number;
   outputPricePer1MUsd: number;
-  /** Yalnızca cache'lenmemiş input (promptTokenCount - cachedContentTokenCount) bedeli. */
+  /** Cost of non-cached input only (promptTokenCount - cachedContentTokenCount). */
   inputCostUsd: number;
-  /** Cache'den gelen input tokenlarının bedeli (genelde çok daha düşük). */
+  /** Cost of cached input tokens (usually much lower). */
   cachedInputCostUsd: number;
   outputCostUsd: number;
   totalCostUsd: number;
@@ -366,7 +366,7 @@ export function logAiUsageTotals(m: AiUsageTotalsInput): void {
     0,
     m.promptTokenCount - m.cachedContentTokenCount,
   );
-  /** Cache olmasaydı ödeyeceğimiz bedel (her şeyi full input fiyatı üzerinden). */
+  /** What it would cost without the cache (everything at the full input price). */
   const noCacheHypothetical =
     (m.promptTokenCount / 1_000_000) * m.inputPricePer1MUsd + m.outputCostUsd;
   const savingsUsd = Math.max(0, noCacheHypothetical - m.totalCostUsd);

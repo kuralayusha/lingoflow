@@ -5,10 +5,10 @@ const SETTINGS_ROW_ID = 1;
 
 const PROFILE_NAME_MAX = 80;
 
-/** Profil yokken veya ad boşken: e-postanın @ öncesi (local-part). */
+/** When there is no profile or name: the local part of the email. */
 export function defaultNameFromEmail(email: string): string {
   const local = email.split("@")[0]?.trim() ?? "";
-  if (!local) return "Kullanıcı";
+  if (!local) return "User";
   return local.slice(0, PROFILE_NAME_MAX);
 }
 
@@ -21,10 +21,10 @@ export class SupabaseNotConfiguredError extends Error {
 }
 
 /**
- * Son çare hedef dil (`app_settings.target_language`).
+ * Last-resort target language (`app_settings.target_language`).
  *
- * `app_settings` tablosu **deprecated** — oturumlu kullanıcılar için önce
- * `translate_profiles.preferred_language` kullanın; bu fonksiyon yalnızca yedek zincir için kalmalıdır.
+ * The `app_settings` table is **deprecated** — for signed-in users use
+ * `translate_profiles.preferred_language` first; this function is only a fallback.
  */
 export async function getTargetLanguage(): Promise<string | null> {
   const supabase = getAdminClient();
@@ -40,7 +40,7 @@ export async function getTargetLanguage(): Promise<string | null> {
   return data?.target_language ?? null;
 }
 
-/** Yazar `app_settings` (deprecated). Yeni mantık profil `preferred_language` üzerinden olmalıdır. */
+/** Writes `app_settings` (deprecated). New logic should use the profile `preferred_language`. */
 export async function setTargetLanguage(targetLanguage: string): Promise<void> {
   const supabase = getAdminClient();
   if (!supabase) throw new SupabaseNotConfiguredError();
@@ -61,26 +61,26 @@ export type TranslateProfileRow = {
   email: string;
   preferred_language: string;
   name: string;
-  /** IANA (örn. Europe/Berlin); takvim günü — grafik. */
+  /** IANA (e.g. Europe/Berlin); calendar day for charts. */
   timezone: string;
-  /** ISO 639-1; null = otomatik kaynak dil algılama */
+  /** ISO 639-1; null = automatic source language detection */
   source_language: string | null;
-  /** Kelime çevirisinde translate_user_tracked_words satırı otomatik oluşturulsun mu */
+  /** Whether a word translation creates a translate_user_tracked_words row automatically */
   auto_add_to_library: boolean;
 };
 
-/** translate_profile_stats: kullanıcı başına tek satır (takip sayısı, mastery toplamı). */
+/** translate_profile_stats: one row per user (tracked count, mastery total). */
 export type LangMixJsonEntry = { lang: string; percent: number };
 
 export type TranslateProfileStatsRow = {
   user_id: string;
   tracked_words_count: number;
   mastery_sum: number;
-  /** Çeviri sıklığına göre sıralı yüzdeler (jsonb); null = henüz yok */
+  /** Percentages ordered by translation frequency (jsonb); null = none yet */
   source_lang_percentage: unknown;
-  /** Takip edilen kelimelerden: en çok 3 kaynak dil, yüzdeler toplamı ~100 */
+  /** From tracked words: up to 3 source languages, percentages summing to ~100 */
   source_lang_mix: LangMixJsonEntry[] | unknown;
-  /** Aynı mantıkla hedef çeviri dilleri */
+  /** Same logic for target languages */
   target_lang_mix: LangMixJsonEntry[] | unknown;
 };
 
@@ -139,7 +139,7 @@ export async function fetchTranslateProfileStatsRow(
   return { data: data as TranslateProfileStatsRow | null, error: null };
 }
 
-/** Boş stats satırı oluşturur (migration RPC; RLS bypass). */
+/** Creates an empty stats row (migration RPC; bypasses RLS). */
 export async function ensureTranslateProfileStats(
   supabase: SupabaseClient,
   userId: string,
@@ -180,8 +180,8 @@ export async function upsertTranslateProfileRow(
 }
 
 /**
- * translate_profiles satırı yoksa oluşturur (ilk giriş / eski hesap edge case).
- * İsim: e-postanın @ öncesi (veya metadata adı).
+ * Creates the translate_profiles row if missing (first sign-in / old account).
+ * Name: local part of the email (or the metadata name).
  */
 export async function ensureTranslateProfileForUser(
   supabase: SupabaseClient,
@@ -208,7 +208,7 @@ export async function ensureTranslateProfileForUser(
   return { created: true, error: null };
 }
 
-/** Stats satırı yoksa RPC ile oluşturup tekrar okur. */
+/** Creates the stats row through the RPC if missing, then reads it again. */
 export async function fetchTranslateProfileStatsWithEnsure(
   supabase: SupabaseClient,
   userId: string,
@@ -224,7 +224,7 @@ export async function fetchTranslateProfileStatsWithEnsure(
   return { data, error: null };
 }
 
-/** Ayarlar / dashboard: tablo yok veya PostgREST şema önbelleği hataları. */
+/** Settings / dashboard: missing table or PostgREST schema cache errors. */
 export function isMissingTranslateTableError(e: unknown): boolean {
   const msg = e instanceof Error ? e.message : String(e);
   const lower = msg.toLowerCase();

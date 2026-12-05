@@ -1,5 +1,5 @@
--- Kullanıcı başına kaynak/hedef dil karışımı (takip edilen kelimelerden, en fazla 3 dil, yüzdeler toplam kütüphaneyi yansıtır).
--- Global hedef dil dağılımı: app_settings.global_target_lang_mix
+-- Per-user source/target language mix (from tracked words, at most 3 languages).
+-- Global target language distribution: app_settings.global_target_lang_mix
 
 alter table public.translate_profile_stats
   add column if not exists source_lang_mix jsonb not null default '[]'::jsonb;
@@ -10,7 +10,7 @@ alter table public.translate_profile_stats
 alter table public.app_settings
   add column if not exists global_target_lang_mix jsonb not null default '[]'::jsonb;
 
--- Üst 3 dil için yüzdeler (toplam kelime sayısına göre; son dil kalanı 100 tamamlar)
+-- Percentages for the top 3 languages (of the total word count; the last takes the remainder to 100)
 create or replace function public._build_lang_percent_json(
   p_langs text[],
   p_counts bigint[],
@@ -166,7 +166,7 @@ begin
 end;
 $$;
 
--- Takip istatistikleri güncellendikten sonra dil karışımlarını yenile
+-- Refresh language mixes after tracking statistics change
 create or replace function public.translate_profile_stats_sync_from_tracked_words()
 returns trigger
 language plpgsql
@@ -222,130 +222,10 @@ begin
 end;
 $$;
 
--- Topluluk: en yüksek rank, eşitlikte isim A-Z
-create or replace function public.get_community_featured_leaders(p_limit integer default 5)
-returns table (
-  user_id uuid,
-  display_name text,
-  rank_point integer
-)
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select
-    p.id,
-    p.name,
-    s.rank_point
-  from public.translate_profile_stats s
-  inner join public.translate_profiles p on p.id = s.user_id
-  order by s.rank_point desc, p.name asc
-  limit least(greatest(coalesce(p_limit, 5), 1), 20);
-$$;
-
-grant execute on function public.get_community_featured_leaders(integer) to authenticated;
-
--- Günün kelimesi: global havuzdan (kütüphanede yok)
-create or replace function public.pick_community_word_candidate(
-  p_target_lang text,
-  p_source_lang text,
-  p_exclude_ids uuid[]
-)
-returns table (
-  id uuid,
-  term text,
-  meaning_json jsonb,
-  source_lang text,
-  target_lang text
-)
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select
-    w.id,
-    w.term,
-    w.meaning_json,
-    w.source_lang,
-    w.target_lang
-  from public.translate_word_analyses w
-  where w.version = 0
-    and lower(w.target_lang) = lower(trim(p_target_lang))
-    and lower(w.source_lang) = lower(trim(p_source_lang))
-    and coalesce(w.meaning_json->>'inputType', '') = 'word'
-    and not (w.id = any (coalesce(p_exclude_ids, '{}')))
-  order by random()
-  limit 1;
-$$;
-
-create or replace function public.pick_community_word_any_source(
-  p_target_lang text,
-  p_exclude_ids uuid[]
-)
-returns table (
-  id uuid,
-  term text,
-  meaning_json jsonb,
-  source_lang text,
-  target_lang text
-)
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select
-    w.id,
-    w.term,
-    w.meaning_json,
-    w.source_lang,
-    w.target_lang
-  from public.translate_word_analyses w
-  where w.version = 0
-    and lower(w.target_lang) = lower(trim(p_target_lang))
-    and coalesce(w.meaning_json->>'inputType', '') = 'word'
-    and not (w.id = any (coalesce(p_exclude_ids, '{}')))
-  order by random()
-  limit 1;
-$$;
-
-grant execute on function public.pick_community_word_candidate(text, text, uuid[]) to service_role;
-grant execute on function public.pick_community_word_any_source(text, uuid[]) to service_role;
-
-create or replace function public.pick_community_word_from_library(p_user_id uuid)
-returns table (
-  id uuid,
-  term text,
-  meaning_json jsonb,
-  source_lang text,
-  target_lang text
-)
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select
-    w.id,
-    w.term,
-    w.meaning_json,
-    w.source_lang,
-    w.target_lang
-  from public.translate_user_tracked_words tw
-  inner join public.translate_word_analyses w on w.id = tw.word_analysis_id
-  where tw.user_id = p_user_id
-  order by random()
-  limit 1;
-$$;
-
-grant execute on function public.pick_community_word_from_library(uuid) to service_role;
-
 grant execute on function public.refresh_translate_profile_lang_mixes(uuid) to service_role;
 grant execute on function public.refresh_global_target_lang_mix() to service_role;
 
--- Mevcut kullanıcılar: kütüphaneden dil karışımlarını doldur
+-- Existing users: fill language mixes from the library
 do $$
 declare
   r record;

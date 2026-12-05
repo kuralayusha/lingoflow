@@ -1,6 +1,6 @@
 import type { LearnerAnalysisJson } from "@/lib/learner-analysis";
 
-/** v1 önbellek satırı — yeniden AI analizi ile v2 grammarContract üretilebilir */
+/** v1 cache row — can be re-analyzed to produce a v2 grammarContract */
 export function learnerNeedsGrammarUpgrade(
   analysis: LearnerAnalysisJson,
 ): boolean {

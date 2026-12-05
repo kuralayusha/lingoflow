@@ -1,4 +1,4 @@
-/** Şema ve null kuralları — prompt sonunda */
+/** Schema and null rules — end of the prompt */
 export const HARD_CONSTRAINT_LINES = [
   "=== HARD CONSTRAINT (contract) ===",
   "Stay inside the schema. Omit keys that are not in the schema.",

@@ -1,14 +1,14 @@
 import { DateTime } from "luxon";
 
-/** Tarayıcı / ayarlardan gelen IANA saat dilimi adı geçerli mi (örn. Europe/Berlin). */
+/** Whether an IANA time zone name from the browser / settings is valid (e.g. Europe/Berlin). */
 export function isValidIanaTimeZone(zone: string): boolean {
   if (!zone || zone.length > 120) return false;
   return DateTime.now().setZone(zone).isValid;
 }
 
 /**
- * DB'deki timestamptz anını kullanıcının takvim gününe (YYYY-MM-DD) çevirir.
- * Streak ve günlük grafikler bu tarihle gruplanmalı; UTC günü değil.
+ * Converts a timestamptz instant from the DB to the user's calendar day (YYYY-MM-DD).
+ * Daily charts must group by this date, not the UTC day.
  */
 export function instantToCalendarDate(isoTimestamp: string, timeZone: string): string {
   const dt = DateTime.fromISO(isoTimestamp, { setZone: true });
@@ -16,13 +16,13 @@ export function instantToCalendarDate(isoTimestamp: string, timeZone: string): s
   return zoned.toISODate() ?? "";
 }
 
-/** Bugünün tarihi (kullanıcı takviminde). */
+/** Today's date in the user's calendar. */
 export function getCalendarTodayIso(timeZone: string): string {
   return DateTime.now().setZone(timeZone).toISODate() ?? "";
 }
 
 /**
- * Bugün dahil son `count` takvim günü, eskiden yeniye [..., d-6, ..., bugün].
+ * The last `count` calendar days including today, oldest first [..., d-6, ..., today].
  */
 export function getCalendarDatesEndingToday(timeZone: string, count: number): string[] {
   const out: string[] = [];

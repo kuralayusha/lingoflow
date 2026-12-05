@@ -3,8 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeSourceLangCode } from "@/lib/word-analysis-store";
 
 /**
- * Kullanıcıyı kelimeye bağlar (yalnızca translate_word_analyses v0 id’si).
- * Aynı çift varsa satır eklenmez (duplicate yok).
+ * Links a user to a word (only translate_word_analyses v0 ids).
+ * If the pair already exists no row is added (no duplicates).
  */
 export async function ensureUserTracksWordAnalysis(
   admin: SupabaseClient,
@@ -31,7 +31,7 @@ export async function ensureUserTracksWordAnalysis(
   return { ok: true };
 }
 
-/** Kullanıcının bu kelime analizi için kütüphane satırı id’si (yoksa null). */
+/** The user's library row id for this word analysis (null if none). */
 export async function getTrackedEntryIdForWordAnalysis(
   admin: SupabaseClient,
   userId: string,

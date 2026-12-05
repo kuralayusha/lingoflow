@@ -1,4 +1,4 @@
-/** Birleşik kelime dalı promptuna eklenen evrensel sözleşme ilkeleri (İngilizce). */
+/** Universal contract principles added to the unified word branch prompt. */
 export const WORD_CONTRACT_PILLAR_LINES = [
   "=== CONTRACT PILLARS (word branch) ===",
   "LEMMA PURITY (critical): lemma.term MUST be the dictionary-entry citation form (e.g. ‘wrought’ → ‘work’, ‘houses’ → ‘house’). Wrong lemma invalidates the whole analysis.",

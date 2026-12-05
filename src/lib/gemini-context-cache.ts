@@ -7,7 +7,7 @@ import {
   TRANSLATE_PROMPT_VERSION,
 } from "@/lib/translate-prompts";
 
-/** Cache modülü: (model, mode, target_lang, prompt_version) → cachedContents/<id>. */
+/** Cache module: (model, mode, target_lang, prompt_version) → cachedContents/<id>. */
 
 /** Unified text/photo, or multi-agent `ma_<skill|chef>` lanes. */
 export type ContextCacheMode = "text" | "photo" | (string & {});
@@ -17,7 +17,7 @@ export type ContextCacheKey = {
   mode: ContextCacheMode;
   targetLangCode: string;
   targetLangName: string;
-  /** varsayılan olarak `TRANSLATE_PROMPT_VERSION` kullanılır. */
+  /** defaults to `TRANSLATE_PROMPT_VERSION`. */
   promptVersion?: string;
   /**
    * When set (required for `ma_*` modes), used as the cached systemInstruction
@@ -32,19 +32,19 @@ type CacheRow = {
   tokenCount: number | null;
 };
 
-/** Google API cache'i için güvenlik payı: expire'dan 60 sn önce yenile. */
+/** Safety margin for the Google API cache: refresh 60 s before expiry. */
 const REFRESH_SAFETY_WINDOW_MS = 60 * 1000;
 
-/** TTL — Google'a `ttl` alanında gönderilir (duration string). */
+/** TTL — sent to Google in the `ttl` field (duration string). */
 const CACHE_TTL_SECONDS = 24 * 60 * 60;
 
-/** `caches.create` başarısız olduktan sonra aynı model için yeniden deneme bekleme süresi. */
+/** Wait before retrying the same model after `caches.create` fails. */
 const FAILED_MODEL_COOLDOWN_MS = 60 * 60 * 1000;
 
 /**
- * Process-local negatif-cache: desteksiz / hatalı modeller için sürekli
+ * Process-local negative cache: avoids repeated attempts for unsupported or
  * `caches.create` denemek yerine 1 saat cooldown uygula. Process restart'ta
- * sıfırlanır (DB'ye yazmıyoruz çünkü modeller zamanla desteklenebilir).
+ * failing models; reset on restart (not stored in the DB because support may change).
  */
 const failedModels = new Map<string, number>();
 
@@ -222,12 +222,12 @@ async function createGoogleCache(
 }
 
 /**
- * Aktif bir Gemini context cache döndürür; yoksa oluşturur. Aşağıdaki durumların
- * herhangi birinde `null` döner — çağıran taraf inline fallback'e düşer:
+ * Returns an active Gemini context cache, creating one if needed. Returns `null`
+ * in any of these cases, and the caller falls back to an inline prompt:
  *   - `GEMINI_CONTEXT_CACHE_DISABLE` env'i aktifse,
- *   - Supabase admin yoksa (RLS'li `translate_gemini_context_cache`'e erişim yok),
- *   - Aynı model için process-local cooldown aktifse (`caches.create` yakın zamanda başarısız oldu),
- *   - `caches.create` çağrısı throw ettiyse (desteksiz model, token azlığı, vs.).
+ *   - no Supabase admin client (no access to `translate_gemini_context_cache` behind RLS),
+ *   - a process-local cooldown is active for the model (`caches.create` failed recently),
+ *   - `caches.create` threw (unsupported model, too few tokens, etc.).
  */
 export async function getOrCreateContextCache(
   admin: SupabaseClient | null,
@@ -270,10 +270,10 @@ export async function getOrCreateContextCache(
 }
 
 /**
- * Gemini API 404/NOT_FOUND/FAILED_PRECONDITION döndürdüğünde DB'deki eski cache
- * kaydını sil — sıradaki `getOrCreateContextCache` taze cache oluşturur.
+ * When the Gemini API returns 404/NOT_FOUND/FAILED_PRECONDITION, delete the stale
+ * cache row so the next `getOrCreateContextCache` creates a fresh one.
  *
- * `ai.caches.delete` çağrısı YAPMAZ (cache zaten kayıp); yalnızca state temizler.
+ * Does not call `ai.caches.delete` (the cache is already gone); only clears state.
  */
 export async function invalidateContextCache(
   admin: SupabaseClient | null,
@@ -284,9 +284,9 @@ export async function invalidateContextCache(
 }
 
 /**
- * Cache-aware çağrıların ortak hata kontrolü: Google API
- * `NOT_FOUND` / `FAILED_PRECONDITION` / 404 döndürdüyse cache kaybolmuş demektir;
- * caller tek sefer inline retry uygulamalıdır.
+ * Shared error check for cache-aware calls: if the Google API returned
+ * `NOT_FOUND` / `FAILED_PRECONDITION` / 404 the cache was lost and
+ * the caller should retry inline once.
  */
 export function isContextCacheInvalidError(err: unknown): boolean {
   const e = err as {

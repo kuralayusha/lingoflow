@@ -26,17 +26,17 @@ export type SentenceBreakdownPart = {
   originalSpan: string;
   segmentTranslations: string[];
   gloss: string;
-  /** Öğrenci için: vurgulanan öğe mi */
+  /** For the learner: whether the item is highlighted */
   isEmphasis?: boolean;
-  /** UD dışı kısa rol etiketi (hedef dilde) */
+  /** Short non-UD role label (in the target language) */
   roleLabel?: string;
 };
 
-/** Cümle içi kalıp / deyim / phrasal verb / sıkı kolokasyon */
+/** Pattern / idiom / phrasal verb / tight collocation inside a sentence */
 export type SentenceFixedPhrase = {
-  /** Kaynak cümleden birebir alt dizgi */
+  /** Exact substring of the source sentence */
   sourceSpan: string;
-  /** Hedef dilde kısa anlam veya kullanım notu */
+  /** Short meaning or usage note in the target language */
   meaningInTarget: string;
 };
 
@@ -46,7 +46,7 @@ export type SentenceAnalysisPayload = {
   breakdown: {
     parts: SentenceBreakdownPart[];
   };
-  /** Boş dizi olabilir; yoksa normalize ile [] */
+  /** May be an empty array; normalized to [] if missing */
   fixedPhrases?: SentenceFixedPhrase[];
 };
 
@@ -74,18 +74,18 @@ export type PhraseAnalysisPayload = {
   falseFriendsWarning?: string;
 };
 
-/** Sözlük çekim satırı: kaynak yüzey (gerekirse artikel/ek ile) + hedef karşılık + kaynak dilde çekim notu */
+/** Dictionary inflection row: source surface (with article/affix) + target gloss + grammar note */
 export type DictionaryInflection = {
   /**
-   * Kaynak dilde doğal yüzey: yalnızca tek kelime değil, dilde o yapı için gereken
-   * artikel, yardımcı fiil, ek, kısa kolokasyon vb. burada birlikte.
+   * Natural surface in the source language: not just the word, but also the article,
+   * auxiliary, affix or short collocation the construction needs.
    */
   form: string;
-  /** Hedef dilde yalnızca `form` için en yaygın karşılık; parantez / bağlam yok */
+  /** Most common target equivalent of `form` only; no parentheses / context */
   glossInTarget: string;
   /**
-   * Canonical grammar code for UI localization (örn. NOM_SG, ACC_SG, PAST_PART);
-   * UI parantez içinde hedef dile mapleyerek gösterir.
+   * Canonical grammar code for UI localization (e.g. NOM_SG, ACC_SG, PAST_PART);
+   * the UI maps it to the target language inside parentheses.
    */
   grammarNoteSource: string;
 };
@@ -96,7 +96,7 @@ export type DictionaryExample = {
   isFigurative: boolean;
 };
 
-/** Bağlam yokken: kelimenin farklı sözcük türlerindeki / ek anlamlarındaki hedef dil karşılıkları (UI’da bölüm bölüm). */
+/** Without context: target equivalents across parts of speech / extra senses (sectioned in the UI). */
 export type DictionarySenseAlternativesSection = {
   pos: UdType;
   glossesInTarget: string[];
@@ -105,21 +105,21 @@ export type DictionarySenseAlternativesSection = {
 export type DictionaryAnalysisPayload = {
   pronunciationRule: string;
   udHeadCategory: UdType;
-  /** Hedef dilde kısa ana karşılık (sözlük başlık satırı; doğrudan anlam) */
+  /** Short main equivalent in the target language (dictionary headline) */
   directTranslation: string;
   /**
-   * Üst cümle bağlamı varken: ton, kayıt, nüans (öğretici metin).
-   * Bağlam yokken: boş string — ayrıntılar `senseAlternativesByPos` içindedir.
+   * With parent sentence context: tone, register, nuance (teaching text).
+   * Without context: empty string — details are in `senseAlternativesByPos`.
    */
   meaningExplanationTarget: string;
   /**
-   * Bağlam yokken: `udHeadCategory` dışındaki sözcük türleri önce (VERB, NOUN, …),
-   * ardından aynı türdeki ek anlamlar için son bölüm; bağlam varken `[]`.
+   * Without context: parts of speech other than `udHeadCategory` first (VERB, NOUN, …),
+   * then extra senses of the same one; `[]` with context.
    */
   senseAlternativesByPos: DictionarySenseAlternativesSection[];
   isLemmaSurface: boolean;
   lemma: string;
-  /** Yüzey çekimliyse diğer çekimler; kök ise yaygın çekimler */
+  /** Other forms if the surface is inflected; common forms if it is the lemma */
   inflections: DictionaryInflection[];
   /** SOURCE: words/phrases close in meaning to the headword (near-synonyms; JSON field name stays `synonyms`) */
   synonyms: string[];

@@ -2,7 +2,7 @@ import { isSupportedLocale, type SupportedLocale } from "@/lib/i18n/config";
 
 export const UI_LOCALE_CACHE_KEY = "lingoflow.ui.locale";
 
-/** Sunucunun ilk HTML’de doğru sözlüğü seçmesi için (F5 sıçramasını önler). */
+/** Lets the server pick the right dictionary in the first HTML (prevents a flash on reload). */
 export const UI_LOCALE_COOKIE_NAME = "lingoflow_ui_locale";
 
 const COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 365;
