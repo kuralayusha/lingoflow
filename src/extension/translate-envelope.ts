@@ -8,7 +8,7 @@ export type TranslateSuccessEnvelope = {
   recordId?: string;
   /** translate_word_analyses v0 id — library bookmark */
   wordAnalysisId?: string;
-  /** translate_user_tracked_words id — takipte dolu yer imi */
+  /** translate_user_tracked_words id — filled bookmark when tracked */
   libraryTrackedEntryId?: string | null;
   /** Extension: bookmark look before the POST completes (not sent by the server) */
   libraryTrackedOptimistic?: boolean;

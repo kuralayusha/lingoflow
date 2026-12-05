@@ -50,7 +50,7 @@ const JSON_OUTPUT_FORMAT_REMINDER_LINE =
 /**
  * "Word branch — no parent sentence" rules. Part of the static instruction;
  * the dynamic preamble does not override it without a parent sentence. With a parent,
- * dinamik preamble {@link WORD_BRANCH_WITH_PARENT_BLOCK} ile override eder.
+ * the dynamic preamble overrides it with {@link WORD_BRANCH_WITH_PARENT_BLOCK}.
  */
 const WORD_BRANCH_NO_PARENT_BLOCK = [
   "Word branch — DEFAULT (no parent sentence) — applies unless the per-request preamble explicitly supplies a parent sentence:",

@@ -132,7 +132,7 @@ type GeminiResponseLike = {
   usageMetadata?: unknown;
   promptFeedback?: unknown;
   modelVersion?: unknown;
-  /** Eski SDK'de fonksiyon; yeni SDK'de getter property. */
+  /** A function in the old SDK; a getter property in the new one. */
   text?: string | (() => string);
 };
 

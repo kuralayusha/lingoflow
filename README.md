@@ -1,38 +1,104 @@
-# Translate (Next.js + Supabase + Gemini + Chrome extension)
+# LingoFlow
+
+Learn a language from the pages and videos you already read and watch. LingoFlow
+is a Next.js web app plus a Chrome extension: select text and get an explanation
+that goes beyond translation (grammar, forms, idioms, examples), translate a whole
+page, or show dual-language subtitles on YouTube.
+
+## Features
+
+- Select text for a word, phrase, sentence or paragraph analysis in the side panel
+- Whole page translation with the original on hover
+- Dual-language YouTube subtitles
+- Translate text captured from a region of the screen
+- Text-to-speech
+- A personal word library with history
+- Interface available in many languages
+
+## Architecture
+
+```
+Chrome extension (MV3) ─┐
+                        ├─► Next.js API routes ─► Gemini
+Web app (Next.js) ──────┘            │
+                                     └─► Supabase (Auth, Postgres with RLS)
+```
+
+| Path | Contents |
+|---|---|
+| `src/app/` | Web pages and API routes |
+| `src/extension/` | Chrome extension: background worker, content script, side panel |
+| `src/lib/translate-prompts/` | Prompts and JSON schemas |
+| `src/lib/` | Auth, caching, library, cost logging |
+| `supabase/migrations/` | Database schema and policies |
+| `tests/` | Unit and API route tests |
+
+Word analyses are cached and shared between users, so a word is not paid for twice.
 
 ## Setup
 
-1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env.local` and fill in values.
-3. Run the SQL in [supabase/migrations/001_app_settings.sql](supabase/migrations/001_app_settings.sql) on your Supabase project (single table, row `id = 1`).
-4. Run [supabase/migrations/002_extension_ui.sql](supabase/migrations/002_extension_ui.sql) — creates `extension_ui` (`locale` PK, `strings` jsonb) for translated extension side-panel labels. Keys match [src/lib/extension-ui.ts](src/lib/extension-ui.ts) (`pageTitle`, `sectionSelection`, …). Missing locales or keys fall back to English from code. Add a row per language, e.g. `insert into public.extension_ui (locale, strings) values ('de', '{"pageTitle":"Lernnotiz",...}'::jsonb) on conflict (locale) do update set strings = excluded.strings, updated_at = now();`
-5. Dev server: `npm run dev` → open [http://localhost:3000](http://localhost:3000), pick a target language, and save.
+You need Node.js 22.3 or newer, a [Supabase](https://supabase.com) project and a
+[Gemini API key](https://aistudio.google.com/apikey).
 
-### Environment variables
+```bash
+npm install
+cp .env.example .env.local   # fill it in
+```
 
-| Variable | Description |
-|----------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server-side) |
-| `GEMINI_API_KEY` | Google AI / Gemini API key |
-| `GEMINI_MODEL` | e.g. `gemini-2.5-flash-lite` |
-| `GEMINI_TTS_MODEL` | Optional; default `gemini-2.5-flash-preview-tts` |
-| `GEMINI_TTS_VOICE` | Optional prebuilt voice; default `Kore` |
-| `EXTENSION_ALLOWED_ORIGINS` | Optional CORS; use `*` in development |
-| `NEXT_PUBLIC_APP_URL` | Optional; default `http://localhost:3000` |
+Run every file in `supabase/migrations/` **in order** in the Supabase SQL editor,
+then start the app:
 
-## Chrome extension
+```bash
+npm run dev                  # http://localhost:3000
+```
 
-1. Build: `npm run build:extension`
-2. In Chrome: **Extensions** → **Developer mode** → **Load unpacked**
-3. Choose the **`public/extension`** folder (created after the build).
+### Chrome extension
 
-The extension calls `http://localhost:3000` by default. You can set `apiOrigin` in `chrome.storage.local` for another URL (an options page may be added later).
+```bash
+npm run build:extension
+```
 
-**Usage:** Select text on any page → click the **Analyze** chip or press **Alt+Shift+T**. Results appear in the side panel.
+Open `chrome://extensions`, enable Developer mode, choose **Load unpacked** and
+select `public/extension/`. Sign in on the web app first. The extension calls
+`NEXT_PUBLIC_APP_URL` as it was at build time (default `http://localhost:3000`).
 
-## API
+The extension asks for access to all sites because selection and page translation
+work on any page. It talks to your LingoFlow server and, for subtitles, to YouTube.
+It contains no analytics. The key starting with `AIza` in the subtitle code is
+YouTube's public web player key, not a private credential.
 
-- `GET` / `PATCH` `/api/settings` — `GET` returns `{ ok, targetLanguage, extensionUi }`: `extensionUi` is a flat map of side-panel strings for `targetLanguage` (merged from [src/lib/extension-ui.ts](src/lib/extension-ui.ts) defaults + `extension_ui` row if present). `PATCH` body still `{ targetLanguage }` only.
-- `POST` `/api/translate` — body: `{ "text": "..." }`, response: `{ ok, data }` where `data` is the Language Tutor JSON: `inputType`, `original`, `targetLanguage` (ISO code from settings), `sourceLanguageName` and `targetLanguageName` (human-readable language names, e.g. `English` → `Türkçe`), nested `analysis` (…), `translation`, `examples`. Sentences: `analysis.breakdown` is `{ parts: [{ label, span, segmentTranslation, gloss }] }`.
-- `POST` `/api/tts` — body: `{ "text": "...", "lang?": "en" }` (auth required). Gemini TTS → `audio/wav`. See [docs/EXTENSION_TTS.md](docs/EXTENSION_TTS.md).
+## Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm test` | Tests |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint (some known findings remain) |
+| `npm run build:extension` | Build the extension |
+
+## What gets stored and logged
+
+Know this before you run it for other people:
+
+- **Server console logs** include the selected or extracted text, the full prompts
+  sent to the model and token costs.
+- **The database** keeps a token and cost record per AI call, including the
+  selected or extracted text (`translate_ai_token_consumption_log`).
+- **Page and subtitle translations** are cached in the database.
+- Selected text, page text and captured images are sent to the Gemini API.
+
+## Limitations
+
+This is a working prototype, not a hardened service.
+
+- Every request spends your Gemini credits. Apart from a basic limit on
+  text-to-speech there are no quotas or rate limits. Disable open sign-up or add
+  limits before exposing it.
+- The privacy and terms pages are examples. Adapt them to your own deployment.
+- The pricing section on the landing page is a design mock; there is no billing.
+
+## License
+
+[MIT](LICENSE)

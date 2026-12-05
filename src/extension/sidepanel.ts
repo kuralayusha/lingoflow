@@ -2135,7 +2135,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
       await applyPhotoOverlay(ui);
     });
   }
-  /* extensionPanelSurface / extensionLibrarySubView ile paint() tetiklenmez: tam DOM
+  /* extensionPanelSurface / extensionLibrarySubView changes do not trigger paint(): a full DOM
    * a redraw would break the .panel-planes scroll and other transitions. The panel surface
    * only toggles classes; the settings sub view is redrawn by open/close functions. */
 });

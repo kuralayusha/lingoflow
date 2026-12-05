@@ -747,7 +747,7 @@ body {
   display: block;
 }
 
-/* Tam panel — extension resync */
+/* Full panel — extension resync */
 .extension-resync-overlay {
   position: fixed;
   inset: 0;

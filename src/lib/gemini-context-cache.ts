@@ -224,7 +224,7 @@ async function createGoogleCache(
 /**
  * Returns an active Gemini context cache, creating one if needed. Returns `null`
  * in any of these cases, and the caller falls back to an inline prompt:
- *   - `GEMINI_CONTEXT_CACHE_DISABLE` env'i aktifse,
+ *   - `GEMINI_CONTEXT_CACHE_DISABLE` is set,
  *   - no Supabase admin client (no access to `translate_gemini_context_cache` behind RLS),
  *   - a process-local cooldown is active for the model (`caches.create` failed recently),
  *   - `caches.create` threw (unsupported model, too few tokens, etc.).
